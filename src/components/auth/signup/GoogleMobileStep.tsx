@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Phone } from "lucide-react";
 import { AuthField } from "@/components/auth/AuthShell";
 import { SubmitButton, TextField } from "@/components/auth/TextField";
 import PolicyLink from "@/components/legal/PolicyDialog";
+import ReferralField from "@/components/referral/ReferralField";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, authApi, type SignupResume } from "@/lib/api";
 
@@ -109,6 +110,8 @@ export default function GoogleMobileStep({
             }}
           />
         </AuthField>
+
+        <ReferralField onEdit={() => setError(null)} />
 
         <div className="flex items-start gap-2.5">
           <button

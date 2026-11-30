@@ -23,6 +23,7 @@ import GoogleMobileStep, { GOOGLE_NEW_KEY, type GoogleNewAccount } from "@/compo
 import { useToast } from "@/components/ui/Toast";
 import VerifyAndPay from "@/components/auth/signup/VerifyAndPay";
 import MemberDetails, { type MemberDetailsValue } from "@/components/auth/signup/MemberDetails";
+import ReferralField from "@/components/referral/ReferralField";
 import { authApi, meApi, uploadsApi, type SignupResume, type SignupStart } from "@/lib/api";
 import {
   AuthField,
@@ -653,6 +654,8 @@ export default function SignupForm() {
               onChange={update("confirmPassword")}
             />
           </AuthField>
+
+          <ReferralField error={errors.referralCode} onEdit={() => setErrors((prev) => ({ ...prev, referralCode: undefined, form: undefined }))} />
 
           <div className="flex flex-col gap-2.5">
             {/* "Become a Member of Shyam Jagat (optional)" checkbox: hidden for now

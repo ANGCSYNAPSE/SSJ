@@ -1,5 +1,6 @@
 "use client";
 
+import AdSlot from "@/components/ui/AdSlot";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import SuccessDialog from "@/components/ui/SuccessDialog";
@@ -168,7 +169,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-[#E07C2D] uppercase tracking-wide">Central Office</p>
-                    <p className="text-[#583939] font-semibold">Shree Shyam Jagat Trust, Sector 3, Vidhyadhar Nagar, Jaipur, Rajasthan - 302039</p>
+                    <p className="text-[#583939] font-semibold">{CONTACT.office}</p>
                   </div>
                 </div>
 
@@ -310,6 +311,8 @@ export default function ContactPage() {
       </section>
 
       {/* Our Location Map Section */}
+      <AdSlot size="leaderboard" />
+
       <section className="py-16 lg:py-24 bg-[#FBF6F1]">
         <div className="mx-auto max-w-6xl px-6 lg:px-10">
           {/* Heading */}

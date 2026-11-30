@@ -15,7 +15,11 @@ const inputClass =
  */
 export default function EditProfileDialog({ account, onClose, onSaved }: { account: Dashboard["account"]; onClose: () => void; onSaved: () => void }) {
   const [name, setName] = useState(account.fullName);
-  const [location, setLocation] = useState(account.location ?? "");
+  // The account keeps "City, State": the last part is the state.
+  const parts = (account.location ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const [city, setCity] = useState(parts.length > 1 ? parts.slice(0, -1).join(", ") : (parts[0] ?? ""));
+  const [region, setRegion] = useState(parts.length > 1 ? parts[parts.length - 1] : "");
+  const [address, setAddress] = useState(account.address ?? "");
   const [bio, setBio] = useState(account.bio ?? "");
   const [links, setLinks] = useState<Record<LinkKey, string>>(() => Object.fromEntries(PLATFORMS.map((p) => [p.key, account.socialLinks?.[p.key] ?? ""])) as Record<LinkKey, string>);
   const [saving, setSaving] = useState(false);
@@ -47,7 +51,8 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
     try {
       await meApi.update({
         fullName: name.trim(),
-        location: location.trim() || null,
+        location: [city.trim(), region.trim()].filter(Boolean).join(", ") || null,
+        ...(account.address !== undefined && { address: address.trim() || null }),
         bio: bio.trim() || null,
         socialLinks: Object.fromEntries(PLATFORMS.map((p) => [p.key, links[p.key].trim() || null])),
       });
@@ -86,12 +91,22 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
               <input ref={first} value={name} onChange={(e) => setName(e.target.value)} className={inputClass} autoComplete="name" />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold text-[#444]">
-                {"City / location"}
-                <span className="ml-1.5 text-xs font-normal text-[#8c8c8c]">{"(optional)"}</span>
-              </span>
-              <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Jaipur, Rajasthan" className={inputClass} autoComplete="address-level2" />
+              <span className="text-[13px] font-semibold text-[#444]">{"City"}</span>
+              <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} placeholder="e.g. Jaipur" className={inputClass} autoComplete="address-level2" />
             </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-semibold text-[#444]">{"State"}</span>
+              <input value={region} onChange={(e) => setRegion(e.target.value)} maxLength={50} placeholder="e.g. Rajasthan" className={inputClass} autoComplete="address-level1" />
+            </label>
+            {account.address !== undefined && (
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[13px] font-semibold text-[#444]">
+                  {"Address"}
+                  <span className="ml-1.5 text-xs font-normal text-[#8c8c8c]">{"(for your membership card)"}</span>
+                </span>
+                <input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={250} placeholder="House, street, area, PIN code" className={inputClass} autoComplete="street-address" />
+              </label>
+            )}
           </div>
 
           <label className="mt-4 flex flex-col gap-1.5">

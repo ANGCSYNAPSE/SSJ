@@ -6,6 +6,9 @@ import { PolicyHost } from "@/components/legal/PolicyDialog";
 import { ToastProvider } from "@/components/ui/Toast";
 import GTranslateWidget from "@/components/i18n/GTranslateWidget";
 import HindiPolish from "@/components/i18n/HindiPolish";
+import TranslateGuard from "@/components/i18n/TranslateGuard";
+import { NavigationTracker } from "@/components/ui/BackButton";
+import ReferralCapture from "@/components/referral/ReferralCapture";
 
 export const metadata: Metadata = {
   title: {
@@ -35,13 +38,16 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@100..900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+Devanagari:wght@100..900&display=swap"
           rel="stylesheet"
         />
       </head>
       <body className="antialiased">
+        <TranslateGuard />
         <GTranslateWidget />
         <HindiPolish />
+        <NavigationTracker />
+        <ReferralCapture />
         <ToastProvider>
           <AuthProvider>
             <NotificationWatcher />

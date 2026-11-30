@@ -107,7 +107,13 @@ export default function SharedCardPage() {
             <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-[#d4af37]/30 bg-white px-8 py-7">
               <Link2 className="h-6 w-6 text-[#e47105]" aria-hidden />
               <p className="max-w-[420px] text-[#595656]">{"Shyam Jagat is a community of faith and seva. Join us and get your own card."}</p>
-              <Link href="/signup" className="rounded-lg bg-[#e47105] px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90">{"Join Shyam Jagat"}</Link>
+              {card.referralCode && (
+                <p className="text-sm text-[#6b4f4f]">
+                  {"Referral code: "}
+                  <strong className="notranslate tracking-[0.18em] text-[#6b1f1f]" translate="no">{card.referralCode}</strong>
+                </p>
+              )}
+              <Link href={card.referralCode ? `/signup?ref=${card.referralCode}` : "/signup"} className="rounded-lg bg-[#e47105] px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90">{"Join Shyam Jagat"}</Link>
             </div>
 
             {/* Kept off-screen: this is the picture that "Save as picture" downloads. */}

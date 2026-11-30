@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { APP_PROMO } from "@/lib/appPromo";
+import type { LocaleCode } from "@/lib/gtranslate";
 
 const GATE = "/hero/final-day-gate.png";
 
@@ -12,7 +14,10 @@ const GATE = "/hero/final-day-gate.png";
  * through. The loop is plain CSS (one 8s timeline), and stops for visitors who
  * ask their device for reduced motion — the doors then simply stay open.
  */
-export default function AppComingSoonDialog({ onClose }: { onClose: () => void }) {
+export default function AppComingSoonDialog({ locale, onClose }: { locale: LocaleCode; onClose: () => void }) {
+  const words = APP_PROMO[locale];
+  // Scripts other than Latin need a smaller size and more room between lines.
+  const latin = locale === "en";
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -54,7 +59,7 @@ export default function AppComingSoonDialog({ onClose }: { onClose: () => void }
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Shyam Jagat app, coming soon"
+        aria-label={words.title}
         onClick={(e) => e.stopPropagation()}
         className="relative flex w-full max-w-[420px] flex-col items-center gap-5 rounded-3xl border border-[#d4af37]/40 bg-gradient-to-b from-[#fff8ec] to-[#fde9c8] px-6 pb-7 pt-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
       >
@@ -116,10 +121,10 @@ export default function AppComingSoonDialog({ onClose }: { onClose: () => void }
                 <span className="text-[10px] font-semibold tracking-[0.3em] text-[#ffd66b] [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">
                   SHYAM JAGAT
                 </span>
-                <span className="bg-gradient-to-b from-[#fff3c4] via-[#ffc94d] to-[#f08a00] bg-clip-text font-serif text-[34px] font-extrabold leading-[1.05] text-transparent [filter:drop-shadow(0_2px_8px_rgba(0,0,0,0.7))]">
-                  Coming
+                <span className={`notranslate bg-gradient-to-b from-[#fff3c4] via-[#ffc94d] to-[#f08a00] bg-clip-text text-center font-serif font-extrabold text-transparent [filter:drop-shadow(0_2px_8px_rgba(0,0,0,0.7))] ${latin ? "text-[34px] leading-[1.05]" : "text-[24px] leading-[1.35]"}`} translate="no">
+                  {words.art[0]}
                   <br />
-                  Soon
+                  {words.art[1]}
                 </span>
                 <span className="h-[2px] w-12 rounded-full bg-[#ffd66b]" />
               </div>
@@ -127,11 +132,9 @@ export default function AppComingSoonDialog({ onClose }: { onClose: () => void }
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <h2 className="font-serif text-2xl font-bold text-maroon">Our app is on its way</h2>
-          <p className="text-sm leading-relaxed text-[#595656]">
-            We are building the Shyam Jagat app so you can stay close to Baba Shyam, wherever you are. It is coming soon.
-          </p>
+        <div className="notranslate flex flex-col gap-1.5" translate="no">
+          <h2 className="font-serif text-2xl font-bold text-maroon">{words.title}</h2>
+          <p className="text-sm leading-relaxed text-[#595656]">{words.body}</p>
         </div>
 
         <button
@@ -139,7 +142,7 @@ export default function AppComingSoonDialog({ onClose }: { onClose: () => void }
           onClick={onClose}
           className="rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-8 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5"
         >
-          Got it
+          <span className="notranslate" translate="no">{words.ok}</span>
         </button>
       </div>
     </div>,

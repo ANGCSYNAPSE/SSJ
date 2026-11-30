@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bell, Images, CheckCircle2, CircleAlert, ClipboardList, HandHeart, Heart, Pencil, UserRound, Wallet } from "lucide-react";
+import { ArrowRight, Award, Bell, Gift, Images, CheckCircle2, CircleAlert, ClipboardList, HandHeart, Heart, Pencil, UserRound, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
@@ -16,6 +16,8 @@ import VerifyPhoneDialog from "@/components/profile/VerifyPhoneDialog";
 import RegistrationFeeCard from "@/components/payments/RegistrationFeeCard";
 import VolunteerCard from "@/components/profile/VolunteerCard";
 import DigitalCardSection from "@/components/profile/DigitalCardSection";
+import CertificateSection from "@/components/profile/CertificateSection";
+import ReferralSection, { ReferralStrip } from "@/components/profile/ReferralSection";
 import PaymentDocuments from "@/components/payments/PaymentDocuments";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { CATEGORIES, categoryByKey, type Field } from "@/components/auth/signup/categories";
@@ -187,9 +189,12 @@ function Stat({ icon: Icon, label, value, hint }: { icon: typeof Heart; label: s
   );
 }
 
-/** The four places of the account. "Profile" holds everything about the person (the numbers, the chart, the details, the links and the digital card). */
-type TabKey = "profile" | "registrations" | "payments" | "gallery" | "messages";
-const TAB_KEYS: TabKey[] = ["profile", "registrations", "payments", "gallery", "messages"];
+/** The places of the account. "Profile" holds everything about the person (the numbers, the chart, the details, the links and the digital card). */
+type TabKey = "profile" | "card" | "registrations" | "referrals" | "payments" | "gallery" | "messages";
+const TAB_KEYS: TabKey[] = ["profile", "card", "registrations", "referrals", "payments", "gallery", "messages"];
+
+/** Addresses that open the card tab at one of its two parts. */
+const PARTS: Record<string, string> = { "my-card": "my-card", certificate: "my-certificate" };
 
 function DashboardView() {
   const { user, refreshUser } = useAuth();
@@ -215,23 +220,24 @@ function DashboardView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Opens the digital card: it lives on the Profile tab, so go there and bring it into view. */
-  const openCard = () => {
-    setTab("profile");
-    window.history.replaceState(null, "", "#my-card");
-    window.setTimeout(() => document.getElementById("my-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 160);
+  /** Opens the membership card or the certificate, and brings it into view. */
+  const openPart = (hash: "my-card" | "certificate") => {
+    setTab("card");
+    window.history.replaceState(null, "", `#${hash}`);
+    window.setTimeout(() => document.getElementById(PARTS[hash])?.scrollIntoView({ behavior: "smooth", block: "start" }), 160);
   };
+  const openCard = () => openPart("my-card");
 
-  // The address can name a tab (#registrations), or the card (#my-card, which lives on the Profile tab).
+  // The address can name a tab (#registrations), or the card or certificate (#my-card, #certificate).
   useEffect(() => {
     const read = () => {
       const hash = window.location.hash.replace("#", "");
       // the old names still work: "overview" is now part of Profile, and "notifications" is the messages
       const named = hash === "overview" ? "profile" : hash === "notifications" ? "messages" : hash;
       if ((TAB_KEYS as string[]).includes(named)) setTab(named as TabKey);
-      else if (hash === "my-card") {
-        setTab("profile");
-        window.setTimeout(() => document.getElementById("my-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+      else if (PARTS[hash]) {
+        setTab("card");
+        window.setTimeout(() => document.getElementById(PARTS[hash])?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
       }
     };
     read();
@@ -273,11 +279,13 @@ function DashboardView() {
   const incomplete = profiles.filter((p) => !p.isComplete).length;
 
   // Whatever shows on the card changes this key, so the card is made again at once and always matches the page.
-  const cardKey = JSON.stringify([account.fullName, account.avatarUrl, account.location, account.bio, account.socialLinks, account.isMember, account.isVerified, profiles.map((p) => [p.category, p.status]), data.volunteer?.status]);
+  const cardKey = JSON.stringify([account.fullName, account.avatarUrl, account.location, account.address, account.bio, account.socialLinks, account.isMember, account.isVerified, profiles.map((p) => [p.category, p.status]), data.volunteer?.status]);
 
   const tabs: NavTab<TabKey>[] = [
     { key: "profile", label: "Profile", short: "Profile", icon: UserRound },
+    { key: "card", label: "Card & certificate", short: "Card", icon: Award },
     { key: "registrations", label: "Registrations", short: "Forms", icon: ClipboardList, badge: incomplete || undefined },
+    { key: "referrals", label: "Refer & earn", short: "Refer", icon: Gift },
     { key: "payments", label: "Payments & seva", short: "Payments", icon: Wallet, dot: feeDue },
     { key: "gallery", label: "My gallery", short: "Gallery", icon: Images },
     { key: "messages", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
@@ -320,6 +328,8 @@ function DashboardView() {
 
               <CompleteNudge data={data} onEdit={() => setEditing(true)} />
 
+              <ReferralStrip onOpen={() => choose("referrals")} />
+
               <div className="grid gap-6 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
                   <ReportTiles data={data} onGo={choose} />
@@ -332,8 +342,22 @@ function DashboardView() {
                 </div>
               </div>
 
-              <div id="my-card" className="scroll-mt-24">
-                <DigitalCardSection syncKey={cardKey} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  { hash: "my-card" as const, title: "My membership card", text: "See, print and share your identity card." },
+                  { hash: "certificate" as const, title: "My certificate", text: "Download it to frame, or share it with others." },
+                ].map((item) => (
+                  <button key={item.hash} type="button" onClick={() => openPart(item.hash)} className="group flex items-center gap-4 rounded-2xl border border-[#e0b94f]/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white">
+                      <Award className="h-6 w-6" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-serif text-lg font-bold text-maroon">{item.title}</span>
+                      <span className="block text-xs text-[#6b6b6b]">{item.text}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[#e47105] transition-transform group-hover:translate-x-1" aria-hidden />
+                  </button>
+                ))}
               </div>
               {data.volunteer && <VolunteerCard volunteer={data.volunteer} />}
             </>
@@ -419,6 +443,19 @@ function DashboardView() {
             </>
           )}
 
+          {tab === "card" && (
+            <>
+              <div id="my-card" className="scroll-mt-24">
+                <DigitalCardSection syncKey={cardKey} onEdit={() => setEditing(true)} />
+              </div>
+              <div id="my-certificate" className="scroll-mt-24">
+                <CertificateSection syncKey={cardKey} />
+              </div>
+            </>
+          )}
+
+          {tab === "referrals" && <ReferralSection />}
+
           {tab === "gallery" && <ProfileGallery />}
 
           {tab === "messages" && (
@@ -447,7 +484,8 @@ function DashboardView() {
         <HandHeart className="h-6 w-6" aria-hidden />
       </Link>
 
-      <ProfileBottomNav tabs={tabs} tab={tab} onChoose={choose} />
+      {/* On a phone the bell at the top already opens the messages, so the bar keeps to six places. */}
+      <ProfileBottomNav tabs={tabs.filter((t) => t.key !== "messages")} tab={tab} onChoose={choose} />
     </div>
   );
 }

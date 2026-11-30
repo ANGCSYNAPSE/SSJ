@@ -21,6 +21,9 @@ export function siteOrigin(): string {
 export const CONTACT = {
   email: "shyamjagatindia@gmail.com",
   phone: "+91 99900 53600",
+  /** The central office, as the Contact page gives it (also printed on the back of the membership card). */
+  office: "Shree Shyam Jagat Trust, Sector 3, Vidhyadhar Nagar, Jaipur, Rajasthan - 302039",
+  website: "www.shyamjagat.com",
 } as const;
 
 /** A phone number as a dialable link: digits only, with the country code, e.g. tel:+919990053600. */

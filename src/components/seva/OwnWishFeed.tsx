@@ -58,9 +58,9 @@ export default function OwnWishFeed({ compact = false, limit = 6 }: { compact?: 
   return (
     <ul className={`grid gap-4 ${compact ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
       {wishes.map((w, i) => (
-        <li key={`${w.time}-${i}`} className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-[#e0b94f]/50 bg-gradient-to-br from-[#fffdf8] to-[#fdf0d8] p-5 shadow-[0_10px_24px_rgba(107,31,31,0.08)]">
+        <li key={`${w.time}-${i}`} className="relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-[#e0b94f]/50 bg-gradient-to-br from-[#fffdf8] to-[#fdf0d8] p-5 shadow-[0_10px_24px_rgba(107,31,31,0.08)]">
           <Quote aria-hidden className="absolute -right-2 -top-2 h-16 w-16 rotate-180 text-[#e47105]/10" />
-          <p className="relative font-serif text-[17px] italic leading-snug text-[#3e1815]">&ldquo;{w.wish}&rdquo;</p>
+          <p className="relative break-words font-serif text-[17px] italic leading-snug text-[#3e1815] [overflow-wrap:anywhere]">&ldquo;{w.wish}&rdquo;</p>
           <p className="relative mt-auto text-xs text-[#6b4f4f]">
             <span className="notranslate font-semibold" translate="no">{w.name}</span>
             {" · "}

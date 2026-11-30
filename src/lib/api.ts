@@ -5,6 +5,8 @@
  * cannot exfiltrate a long-lived credential. Across reloads the session is
  * restored from the httpOnly refresh cookie via `authApi.refresh()`.
  */
+import { referralStore } from "@/lib/referral";
+
 // Trailing slash stripped defensively — if NEXT_PUBLIC_API_URL is ever set
 // with one (e.g. "https://api.example.com/"), the request path below would
 // otherwise end up as ".../api" + "/v1/..." with a double slash, which
@@ -182,6 +184,8 @@ export interface SignupInput {
   acceptTerms: boolean;
   /** Plain sign-up path: the optional "Become a Member" checkbox. */
   becomeMember?: boolean;
+  /** A friend's referral code. Filled in by signupStart from the signup form's referral box. */
+  referralCode?: string;
   /** Registering as artist, temple, ...: the category and its own fields. */
   category?: CategoryKey;
   profile?: Record<string, unknown>;
@@ -252,7 +256,7 @@ let refreshing: Promise<AuthResult | null> | null = null;
 export const authApi = {
   /** Registration, in steps: start (emails a code) -> verifyOtp -> payOrder/payVerify, which creates the account. */
   signupStart: (input: SignupInput, channel: CodeChannel = "email") =>
-    request<SignupStart>("/auth/signup/start", { body: { ...input, channel } }),
+    request<SignupStart>("/auth/signup/start", { body: { ...input, referralCode: referralStore.get(), channel } }),
   signupResend: (pendingId: string, channel: CodeChannel = "email") =>
     request<{ sent: boolean; resendAfterSeconds: number }>("/auth/signup/resend", { body: { pendingId, channel } }),
   /** After the code is verified and the form is finished: saves the artist / temple / ... details. */
@@ -279,7 +283,8 @@ export const authApi = {
   google: (credential: string, remember = true) => request<GoogleResult>("/auth/google", { body: { credential, remember } }),
 
   /** A new Google person adds their mobile number: starts the registration at its details step (no password, no code). */
-  googleStart: (credential: string, mobile: string) => request<SignupResume>("/auth/google/start", { body: { credential, mobile, acceptTerms: true } }),
+  googleStart: (credential: string, mobile: string) =>
+    request<SignupResume>("/auth/google/start", { body: { credential, mobile, acceptTerms: true, referralCode: referralStore.get() } }),
 
   /**
    * Restores the session from the refresh cookie; null when nobody is signed in on this browser. Overlapping calls share ONE request: the server swaps the cookie on every
@@ -440,6 +445,8 @@ export type Dashboard = {
     bio?: string | null;
     /** Their own links: only the ones they have filled in. */
     socialLinks?: SocialLinks;
+    /** Postal address; undefined while the server cannot keep one. */
+    address?: string | null;
     createdAt: string;
   };
   completion: { percent: number; missingAccount: string[] };
@@ -458,7 +465,7 @@ export const contactApi = {
 export const meApi = {
   /** Everything the signed-in user's dashboard shows, in one call. */
   dashboard: () => request<Dashboard>("/me/dashboard", { method: "GET", auth: true }),
-  update: (patch: { fullName?: string; location?: string | null; avatarUrl?: string | null; bio?: string | null; socialLinks?: Partial<Record<LinkKey, string | null>> }) =>
+  update: (patch: { fullName?: string; location?: string | null; avatarUrl?: string | null; bio?: string | null; address?: string | null; socialLinks?: Partial<Record<LinkKey, string | null>> }) =>
     request<unknown>("/me", { method: "PATCH", body: patch, auth: true }),
 
   /** Texts a 6-digit code to the account's mobile number. */
@@ -476,12 +483,28 @@ export const meApi = {
   verifyMobileOtp: (code: string) => request<{ verified: boolean }>("/me/mobile/verify-otp", { body: { code }, auth: true }),
 };
 
-/** What a shared digital card shows. Never an email, a phone number or an address. */
+/** An approved listing of the card's owner (their temple, their art ...). */
+export interface CardListing {
+  type: "artist" | "dancer" | "musician" | "temple" | "dharamshala" | "mandal";
+  id: string;
+  label: string;
+  name: string | null;
+  detail: string | null;
+  city: string | null;
+}
+
+/** What a shared digital card shows. A phone number and email only when the owner chose to show them; never an address. */
 export interface MemberCardData {
   code: string;
+  /** "SJ-2026-00042". Missing from an older server. */
+  memberId?: string;
   name: string;
   photoUrl: string | null;
   location: string | null;
+  city?: string | null;
+  state?: string | null;
+  /** Their postal address: on their own card, and to others only when they show their contact details. */
+  address?: string | null;
   /** A few words about themselves, if they wrote any. */
   bio?: string | null;
   /** The links they chose to put on their card. */
@@ -490,12 +513,58 @@ export interface MemberCardData {
   memberSince: string;
   /** What the team has approved, or they have paid for: Member, Volunteer, Artist... ("Devotee" if none yet). */
   kinds: string[];
+  listings?: CardListing[];
+  /** The seva an approved volunteer helps with. */
+  seva?: string[];
+  referralCode?: string | null;
+  contact?: { phone: string; email: string } | null;
 }
+
+export interface MyCard {
+  enabled: boolean;
+  /** Missing until the server supports showing contact details. */
+  showContact?: boolean;
+  url: string;
+  card: MemberCardData;
+}
+
+/** A person who registered with someone's referral code, as a short card. */
+export interface ReferredPerson {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  location: string | null;
+  verified: boolean;
+  isMember: boolean;
+  isVolunteer: boolean;
+  /** Their approved registrations: artist, temple ... */
+  types: string[];
+  /** Set only while they share their digital card. */
+  cardCode: string | null;
+  points: number;
+  joinedAt: string;
+}
+
+export interface ReferralSummary {
+  code: string;
+  link: string;
+  pointsPerReferral: number;
+  points: number;
+  count: number;
+  invitedBy: { id: string; name: string; joinedAt: string } | null;
+  people: ReferredPerson[];
+}
+
+export const referralApi = {
+  me: () => request<ReferralSummary>("/me/referrals", { method: "GET", auth: true }),
+  /** Whose code this is (first name), or a 404. */
+  check: (code: string) => request<{ code: string; name: string }>(`/referrals/${encodeURIComponent(code)}`, { method: "GET" }),
+};
 
 export const cardApi = {
   /** The signed-in person's own card (made on first use), its share link, and whether sharing is on. */
-  me: () => request<{ enabled: boolean; url: string; card: MemberCardData }>("/me/card", { method: "GET", auth: true }),
-  setEnabled: (enabled: boolean) => request<{ enabled: boolean; url: string; card: MemberCardData }>("/me/card", { method: "PATCH", body: { enabled }, auth: true }),
+  me: () => request<MyCard>("/me/card", { method: "GET", auth: true }),
+  update: (patch: { enabled?: boolean; showContact?: boolean }) => request<MyCard>("/me/card", { method: "PATCH", body: patch, auth: true }),
   /** A shared card, for anyone with its link. */
   get: (code: string) => request<MemberCardData>(`/cards/${encodeURIComponent(code)}`, { method: "GET" }),
 };

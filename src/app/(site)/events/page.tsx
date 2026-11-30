@@ -7,8 +7,6 @@ import {
   Calendar,
   MapPin,
   Filter,
-  ShieldCheck,
-  Clock,
   Landmark,
   BookOpenText,
   Music4,
@@ -19,7 +17,8 @@ import {
 import AdSlot from "@/components/ui/AdSlot";
 import { DharmaCard, type DharmaPattern } from "@/components/ui/ArtCard";
 import RegularCalendar from "@/components/events/RegularCalendar";
-import { EVENTS } from "@/lib/events";
+import EventCard from "@/components/events/EventCard";
+import { eventCity, splitEvents, useEvents, type SiteEvent } from "@/lib/events";
 
 type SelectProps = {
   icon: ComponentType<{ className?: string }>;
@@ -38,8 +37,15 @@ function FilterSelect({ icon: Icon, options, selectedIndex, onChange }: SelectPr
         setIsOpen(false);
       }
     }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
   return (
@@ -47,13 +53,14 @@ function FilterSelect({ icon: Icon, options, selectedIndex, onChange }: SelectPr
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
         className="flex w-full items-center gap-2 rounded-lg bg-cream px-4 py-3 text-sm"
       >
         <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />
         <span className="truncate text-[#595656]">{options[selectedIndex]}</span>
       </button>
       {isOpen && (
-        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-lg border border-[rgba(212,175,55,0.25)] bg-white shadow-lg">
+        <div className="absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-lg border border-[rgba(212,175,55,0.25)] bg-white shadow-lg">
           {options.map((option, i) => (
             <button
               key={option}
@@ -99,32 +106,70 @@ function SectionHeader({
   );
 }
 
+const DATE_OPTIONS = ["Select Date (All Upcoming)", "This Week", "This Month", "Next Month"];
+const ALL_LOCATIONS = "Location (All Cities)";
+const ALL_TYPES = "Event Type (All Category)";
+
+/** Words in an event's type that put it under one of the "Browse by" cards. */
+const CATEGORY_WORDS: Record<string, string[]> = {
+  "Temple Festivals": ["festival", "mela", "temple", "janmotsav", "mahotsav"],
+  "Spiritual Discourses": ["discourse", "katha", "pravachan", "satsang"],
+  "Bhajan Sandhya": ["bhajan", "sankirtan", "kirtan", "jagran", "music"],
+  "Cultural Programs": ["cultural", "culture", "dance", "drama", "exhibit"],
+  "Seva Charity Drives": ["seva", "charity", "annadan", "langar", "camp"],
+  "Meditation Retreats": ["meditation", "yoga", "retreat", "shivir", "pranayam"],
+};
+
+/** Does the event take place at any time within the chosen period? */
+function inPeriod(event: SiteEvent, dateIndex: number): boolean {
+  if (dateIndex === 0) return true;
+  const now = new Date();
+  const from =
+    dateIndex === 3 ? new Date(now.getFullYear(), now.getMonth() + 1, 1) : new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const to =
+    dateIndex === 1
+      ? new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)
+      : new Date(now.getFullYear(), now.getMonth() + (dateIndex === 3 ? 2 : 1), 1);
+  const start = new Date(event.startDate).getTime();
+  const end = new Date(event.endDate ?? event.startDate).getTime();
+  return start < to.getTime() && end >= from.getTime();
+}
+
+const scrollToResults = () => document.getElementById("upcoming")?.scrollIntoView({ behavior: "smooth", block: "start" });
+
 export default function EventsPage() {
+  const { events, state, retry } = useEvents();
   const [dateIndex, setDateIndex] = useState(0);
-  const [locationIndex, setLocationIndex] = useState(0);
-  const [typeIndex, setTypeIndex] = useState(0);
+  const [city, setCity] = useState("");
+  /** Either one of the admin's event types, or one of the "Browse by" categories. */
+  const [kind, setKind] = useState<{ by: "type" | "category"; value: string } | null>(null);
 
-  const dateOptions = [
-    "Select Date (All Upcoming)",
-    "This Week",
-    "This Month",
-    "Next Month",
-  ];
-  const locationOptions = [
-    "Location (All Cities)",
-    "Jaipur",
-    "Sikar",
-    "Khatu",
-    "Delhi",
-  ];
-  const typeOptions = [
-    "Event Type (All Category)",
-    "Temple Festival",
-    "Music & Bhajan",
-    "Seva & Charity",
-  ];
+  const cities = Array.from(new Set(events.map(eventCity))).sort();
+  const types = Array.from(new Set(events.map((e) => e.type))).sort();
+  const locationOptions = [ALL_LOCATIONS, ...cities];
+  const typeOptions = [ALL_TYPES, ...types, ...(kind?.by === "category" ? [kind.value] : [])];
 
-  const upcomingEvents = EVENTS;
+  const matches = (event: SiteEvent) => {
+    if (!inPeriod(event, dateIndex)) return false;
+    if (city && eventCity(event) !== city) return false;
+    if (kind?.by === "type" && event.type !== kind.value) return false;
+    if (kind?.by === "category") {
+      const type = event.type.toLowerCase();
+      return CATEGORY_WORDS[kind.value]?.some((word) => type.includes(word)) ?? false;
+    }
+    return true;
+  };
+
+  const { upcoming, past } = splitEvents(events);
+  const shownUpcoming = upcoming.filter(matches);
+  const shownPast = past.filter(matches);
+  const isFiltered = dateIndex !== 0 || city !== "" || kind !== null;
+
+  const clearFilters = () => {
+    setDateIndex(0);
+    setCity("");
+    setKind(null);
+  };
 
   const categories: { icon: typeof Landmark; title: string; desc: string; tone: string; pattern: DharmaPattern }[] = [
     { icon: Landmark, title: "Temple Festivals", desc: "Janmashtami, Holi, Phalguna & Deepawali celebrations", tone: "#c2570c", pattern: "mandala" },
@@ -138,7 +183,7 @@ export default function EventsPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative flex flex-col items-center justify-center gap-8 overflow-hidden px-6 pb-10 pt-16 lg:px-20 lg:pb-10 lg:pt-16">
+      <section className="relative z-10 flex flex-col items-center justify-center gap-8 px-6 pb-10 pt-16 lg:px-20 lg:pb-10 lg:pt-16">
         <div aria-hidden className="absolute inset-0">
           <Image
             src="/images/events/hero.png"
@@ -161,11 +206,22 @@ export default function EventsPage() {
           </p>
 
           <div className="flex w-full max-w-[1000px] flex-col gap-3 rounded-xl bg-white p-3 shadow-[0px_8px_12px_rgba(0,0,0,0.13)] lg:flex-row lg:items-center">
-            <FilterSelect icon={Calendar} options={dateOptions} selectedIndex={dateIndex} onChange={setDateIndex} />
-            <FilterSelect icon={MapPin} options={locationOptions} selectedIndex={locationIndex} onChange={setLocationIndex} />
-            <FilterSelect icon={Filter} options={typeOptions} selectedIndex={typeIndex} onChange={setTypeIndex} />
+            <FilterSelect icon={Calendar} options={DATE_OPTIONS} selectedIndex={dateIndex} onChange={setDateIndex} />
+            <FilterSelect
+              icon={MapPin}
+              options={locationOptions}
+              selectedIndex={Math.max(0, locationOptions.indexOf(city))}
+              onChange={(i) => setCity(i === 0 ? "" : locationOptions[i])}
+            />
+            <FilterSelect
+              icon={Filter}
+              options={typeOptions}
+              selectedIndex={kind ? Math.max(0, typeOptions.lastIndexOf(kind.value)) : 0}
+              onChange={(i) => setKind(i === 0 ? null : { by: i > types.length ? "category" : "type", value: typeOptions[i] })}
+            />
             <button
               type="button"
+              onClick={scrollToResults}
               className="rounded-lg bg-primary px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-primary-dark"
             >
               {"FIND EVENTS"}
@@ -176,71 +232,59 @@ export default function EventsPage() {
 
       <AdSlot size="leaderboard" />
 
-      {/* Upcoming Events */}
-      <section className="bg-white px-6 py-16 lg:px-20 lg:py-24">
+      {/* Events published from the admin panel */}
+      <section id="upcoming" className="scroll-mt-28 bg-white px-6 py-16 lg:px-20 lg:py-24">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-12">
           <SectionHeader
-            eyebrow={"Every Year, Every Fortnight"}
-            title={"Regular Observances"}
-            desc={"The festivals and days that come round again and again for devotees of Baba Shyam. Their dates follow the lunar calendar, so confirm them with the temple committee before you travel."}
+            eyebrow={"Join the Gathering"}
+            title={"Upcoming Events"}
+            desc={"Bhajan sandhyas, melas and seva programmes for devotees of Baba Shyam. Open an event to see its venue, timings and contact details."}
           />
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            {upcomingEvents.map((event) => (
-              <Link
-                key={event.title}
-                href={`/events/${event.slug}`}
-                className="flex flex-col justify-between overflow-hidden rounded-[20px] border border-[rgba(212,175,55,0.25)] bg-cream-light shadow-[0px_12px_32px_rgba(139,0,0,0.05)]"
-              >
-                <div>
-                  <div className="relative h-[220px] w-full">
-                    <Image
-                      src={event.image}
-                      alt={event.title}
-                      fill
-                      className="object-cover"
-                      sizes="(min-width: 1024px) 33vw, 100vw"
-                    />
-                    <div className="absolute left-4 top-4 flex min-w-16 flex-col items-center justify-center rounded-xl border border-[#d4af37] bg-white px-3 py-2.5">
-                      <p className="text-lg font-bold leading-none text-primary">{event.day}</p>
-                      <p className="mt-1 text-[10px] font-semibold uppercase text-[#595656]">{event.month}</p>
-                    </div>
-                    <span className="absolute right-4 top-4 rounded-full bg-[#7b2d2d] px-3 py-1.5 text-[11px] font-bold text-white">
-                      {event.tag}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-4 p-6">
-                    <h3 className="font-serif text-2xl font-bold leading-[1.2] text-[#3e1815]">
-                      {event.title}
-                    </h3>
-                    <div className="flex flex-col gap-2.5">
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#595656]" />
-                        <p className="truncate text-[13px] text-[#595656]">{event.organizer}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#595656]" />
-                        <p className="truncate text-[13px] text-[#595656]">{event.location}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-3.5 w-3.5 shrink-0 text-[#595656]" />
-                        <p className="text-[13px] text-[#595656]">{event.time}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between border-t border-[#e5e7eb] p-5">
-                  <div className="flex items-center gap-1">
-                    <p className="text-sm font-semibold text-primary">{"Free"}</p>
-                    <p className="text-xs text-[#8c8c8c]">{"(no pass needed)"}</p>
-                  </div>
-                  <span className="rounded-md bg-primary px-4 py-2 text-[13px] font-bold text-white">
-                    {"Know more"}
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          {state === "loading" && (
+            <p role="status" className="text-center text-sm text-[#8c8c8c]">{"Loading events…"}</p>
+          )}
+
+          {state === "error" && (
+            <div className="flex flex-col items-center gap-4 text-center">
+              <p className="text-sm text-[#595656]">{"The events could not be loaded just now."}</p>
+              <button type="button" onClick={retry} className="rounded-lg bg-primary px-6 py-3 text-sm font-bold text-white transition hover:bg-primary-dark">
+                {"Try again"}
+              </button>
+            </div>
+          )}
+
+          {state === "ready" && shownUpcoming.length === 0 && (
+            <div className="flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-[rgba(212,175,55,0.6)] bg-cream-light px-6 py-12 text-center">
+              <p className="text-[15px] text-[#595656]">
+                {isFiltered ? "No upcoming events match your choice." : "No upcoming events are listed yet. Please check back soon."}
+              </p>
+              {isFiltered && (
+                <button type="button" onClick={clearFilters} className="rounded-lg border border-primary px-6 py-3 text-sm font-bold text-primary transition hover:bg-cream">
+                  {"Show all events"}
+                </button>
+              )}
+            </div>
+          )}
+
+          {state === "ready" && shownUpcoming.length > 0 && (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {shownUpcoming.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          )}
+
+          {state === "ready" && shownPast.length > 0 && (
+            <div className="flex flex-col gap-8">
+              <h3 className="text-center font-serif text-2xl font-bold text-[#3e1815] sm:text-3xl">{"Past Events"}</h3>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {shownPast.map((event) => (
+                  <EventCard key={event.id} event={event} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -269,9 +313,21 @@ export default function EventsPage() {
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => (
-              <DharmaCard key={category.title} icon={category.icon} title={category.title} tone={category.tone} pattern={category.pattern}>
-                {category.desc}
-              </DharmaCard>
+              <button
+                key={category.title}
+                type="button"
+                onClick={() => {
+                  setDateIndex(0);
+                  setCity("");
+                  setKind({ by: "category", value: category.title });
+                  scrollToResults();
+                }}
+                className="block h-full w-full text-left"
+              >
+                <DharmaCard icon={category.icon} title={category.title} tone={category.tone} pattern={category.pattern}>
+                  {category.desc}
+                </DharmaCard>
+              </button>
             ))}
           </div>
         </div>
@@ -311,22 +367,14 @@ export default function EventsPage() {
             {"Host & Promote Your Spiritual Events"}
           </h2>
           <p className="text-base leading-relaxed text-cream max-w-[700px]">
-            {"Expand your spiritual reach. List your upcoming temple celebrations, continuous live darshan timings, or bhajan gatherings on Shree Shyam Jagat to connect with millions of devotees globally."}
+            {"Would you like your temple celebration, live darshan timings or bhajan gathering to reach devotees on Shree Shyam Jagat? Tell our team and we will help you."}
           </p>
-          <div className="flex flex-col items-center gap-4 sm:flex-row">
-            <Link
-              href="#"
-              className="rounded-lg bg-primary px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-primary-dark"
-            >
-              {"SUBMIT EVENT"}
-            </Link>
-            <Link
-              href="/contact"
-              className="rounded-lg border border-white px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-white hover:text-maroon"
-            >
-              {"CONTACT FOR HELP"}
-            </Link>
-          </div>
+          <Link
+            href="/contact"
+            className="rounded-lg bg-primary px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-primary-dark"
+          >
+            {"CONTACT FOR HELP"}
+          </Link>
         </div>
       </section>
     </>

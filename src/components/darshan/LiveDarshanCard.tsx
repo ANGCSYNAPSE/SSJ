@@ -47,8 +47,8 @@ export default function LiveDarshanCard({ className = "" }: { className?: string
   const watchUrl = darshan.live ? LIVE_DARSHAN_URL : `https://www.youtube.com/watch?v=${darshan.videoId}`;
 
   return (
-    <div className={`w-full overflow-hidden rounded-2xl bg-white text-[#3e1815] ${className}`}>
-      <div className="relative aspect-video w-full bg-black">
+    <div className={`flex w-full flex-col overflow-hidden rounded-2xl bg-white text-[#3e1815] ${className}`}>
+      <div className="relative aspect-video w-full shrink-0 bg-black">
         {playing && darshan.embeddable ? (
           <iframe
             key={darshan.videoId}
@@ -92,15 +92,12 @@ export default function LiveDarshanCard({ className = "" }: { className?: string
         </span>
       </div>
 
-      <div className="p-6 text-center lg:p-7">
-        <h3 className="font-serif text-2xl font-extrabold leading-tight">{"Aarti"}</h3>
-        <p className="notranslate mt-2 text-sm font-medium text-[#6b4f4f]" translate="no">
+      <div className="flex flex-1 flex-col items-center justify-center p-6 text-center lg:p-7">
+        <p className="notranslate text-base font-semibold leading-relaxed text-[#3e1815]" translate="no">
           {darshan.title}
         </p>
-        <p className="mt-2 text-sm leading-relaxed text-[#6b4f4f]">
-          {darshan.live
-            ? "The aarti is being streamed live from Shri Shyam Mandir, Khatushyamji."
-            : "The latest aarti from Shri Shyam Mandir, Khatushyamji. When the next aarti begins, it appears here by itself."}
+        <p key={String(darshan.live)} className="mt-1.5 text-sm leading-relaxed text-[#6b4f4f]">
+          {darshan.live ? "This aarti is live now." : "The latest aarti. The next one appears here by itself."}
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <a

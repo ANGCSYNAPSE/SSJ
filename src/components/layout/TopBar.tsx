@@ -14,6 +14,7 @@ import {
 } from "@/lib/gtranslate";
 import { cn } from "@/lib/utils";
 import { CONTACT, telHref } from "@/lib/constants";
+import { APP_PROMO } from "@/lib/appPromo";
 import AppComingSoonDialog from "./AppComingSoonDialog";
 
 const SOCIAL_LINKS = [
@@ -133,9 +134,9 @@ export default function TopBar() {
             className="hidden items-center gap-2 rounded-md bg-primary px-3 py-1.5 font-semibold text-white transition-opacity hover:opacity-90 sm:flex"
           >
             <Smartphone className="h-3.5 w-3.5" aria-hidden />
-            {"Get the App"}
-            <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold">
-              {"Soon"}
+            <span className="notranslate whitespace-nowrap" translate="no">{APP_PROMO[activeLang].get}</span>
+            <span className="notranslate rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold" translate="no">
+              {APP_PROMO[activeLang].soon}
             </span>
           </button>
 
@@ -166,7 +167,7 @@ export default function TopBar() {
           </div>
         </div>
       </div>
-      {appOpen && <AppComingSoonDialog onClose={() => setAppOpen(false)} />}
+      {appOpen && <AppComingSoonDialog locale={activeLang} onClose={() => setAppOpen(false)} />}
     </div>
   );
 }

@@ -482,7 +482,7 @@ export default function TempleRegistrationPage() {
               </div>
               <div className="flex flex-col gap-3">
                 <p className="text-sm font-semibold text-[#3e1815]">{"Services Offered"}</p>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid gap-3 sm:grid-cols-3">
                   {services.map((service, index) => (
                     <Checkbox
                       key={index}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Lamp } from "lucide-react";
-import { AARTI_TIMES, SEASONS, TIMINGS_NOTE, currentSeason, type Season } from "@/lib/data/darshan";
+import { AARTI_TIMES, SEASONS, currentSeason, type Season } from "@/lib/data/darshan";
 
 /** What each of the five aartis is, in a line (the names are the temple's own). */
 const MEANING: Record<string, string> = {
@@ -56,8 +56,7 @@ export default function RitualsTimeline() {
 
       <div className="mx-auto flex max-w-[760px] flex-col items-center gap-2 text-center">
         <p className="text-[13px] leading-relaxed text-[#6b4f4f]">
-          {`${SEASONS.winter.label} timings run ${SEASONS.winter.months}; ${SEASONS.summer.label} timings run ${SEASONS.summer.months}. `}
-          {TIMINGS_NOTE}
+          {`${SEASONS.winter.label} timings run ${SEASONS.winter.months}; ${SEASONS.summer.label} timings run ${SEASONS.summer.months}.`}
         </p>
         <Link href="/aarti/darshan" className="text-sm font-bold text-[#e47105] hover:underline">
           {"See the full timetable and the aarti darshan"}

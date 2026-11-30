@@ -86,7 +86,8 @@ export function SubmitButton({
       disabled={pending || blocked}
       className="w-full rounded-[14px] bg-gradient-to-r from-primary to-primary-dark py-2 text-base font-semibold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
     >
-      {pending ? "Please wait…" : children}
+      {/* A new element for each state, so the translated page never keeps the old words. */}
+      <span key={pending ? "wait" : "go"}>{pending ? "Please wait…" : children}</span>
     </button>
   );
 }

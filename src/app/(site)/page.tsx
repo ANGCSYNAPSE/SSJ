@@ -25,8 +25,7 @@ import {
   CalendarDays,
   Landmark,
 } from "lucide-react";
-import { INITIATIVES } from "@/lib/data/initiatives";
-import InitiativeShowcase from "@/components/initiatives/InitiativeShowcase";
+import { ActiveSeva, UpcomingSeva } from "@/components/initiatives/SevaBoard";
 import AdSlot from "@/components/ui/AdSlot";
 import OwnWishSection from "@/components/seva/OwnWishSection";
 import InitiativesGalleryButton from "@/components/initiatives/InitiativesGalleryButton";
@@ -37,8 +36,7 @@ import { CONTACT, HOME_HERO, telHref } from "@/lib/constants";
 import HeroGateway from "@/components/home/HeroGateway";
 import HeroParda from "@/components/home/HeroParda";
 import StoriesSoon from "@/components/home/StoriesSoon";
-import DarshanSchedule from "@/components/darshan/DarshanSchedule";
-import LiveDarshanCard from "@/components/darshan/LiveDarshanCard";
+import DarshanPair from "@/components/darshan/DarshanPair";
 
 /** Underline-arrow accent used next to hero and about-section CTAs. */
 function CtaArrow({ src, className = "" }: { src: string; className?: string }) {
@@ -297,37 +295,24 @@ export default function HomePage() {
 
       {/* SHYAM BABA DARSHAN: the aarti timetable (winter and summer) and the latest aarti from the temple */}
       <section className="bg-maroon py-16 text-white lg:py-20">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 lg:flex-row lg:gap-16 lg:px-[80px]">
-          <div className="flex flex-1 flex-col gap-10">
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <span className="h-px w-6 bg-[#d4af37]" />
-                <p className="text-xs font-bold uppercase tracking-widest text-[#d4af37]">
-                  {"Shri Shyam Mandir, Khatushyamji"}
-                </p>
-                <span className="h-px w-6 bg-[#d4af37]" />
-              </div>
-              <h2 className="font-serif text-4xl font-semibold leading-[1.1] lg:text-[48px]">
-                {"Shyam Baba Darshan"}
-              </h2>
-              <p className="max-w-[560px] text-base leading-relaxed text-white/85">
-                {"The daily aarti timings, with the winter and summer times side by side, and the aarti darshan from the temple."}
-              </p>
-            </div>
-            <DarshanSchedule />
-            {/* Hidden for now, along with "All Aarti" in the More menu:
-            <Link href="/aarti" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#ffd04f] hover:underline">
-              {"All Aarti, Chalisa, Bhajan and Yatra"}
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-            */}
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 lg:px-[80px]">
+          <div className="flex items-center justify-center gap-3">
+            <span className="h-px w-6 bg-[#d4af37]" />
+            <p className="text-xs font-bold uppercase tracking-widest text-[#d4af37]">{"Shri Shyam Mandir, Khatushyamji"}</p>
+            <span className="h-px w-6 bg-[#d4af37]" />
           </div>
 
-          <LiveDarshanCard className="lg:w-[480px] lg:self-start" />
+          <DarshanPair />
+          {/* Hidden for now, along with "All Aarti" in the More menu:
+          <Link href="/aarti" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#ffd04f] hover:underline">
+            {"All Aarti, Chalisa, Bhajan and Yatra"}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+          */}
         </div>
       </section>
 
-      {/* OUR INITIATIVES - BENTO */}
+      {/* OUR INITIATIVES: three, two and one, then those coming soon */}
       <section className="bg-[#fdf6ec] py-20 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-6 lg:px-[120px]">
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
@@ -343,8 +328,12 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mx-auto mt-16 max-w-[1300px]">
-            <InitiativeShowcase items={INITIATIVES} layout="bento" />
+          <div className="mx-auto mt-16 flex max-w-[1200px] flex-col gap-12">
+            <ActiveSeva />
+            <div className="flex flex-col gap-6">
+              <h3 className="text-center font-serif text-3xl font-semibold text-[#6b1f1f]">{"Coming Soon"}</h3>
+              <UpcomingSeva />
+            </div>
           </div>
 
           <div className="mt-14 flex flex-wrap items-center justify-center gap-4 text-center">

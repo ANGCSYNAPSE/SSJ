@@ -5,8 +5,8 @@ import Link from "next/link";
 import { BookOpenText, BadgeCheck, Handshake, HandHelping, Heart, Soup } from "lucide-react";
 import { DharmaCard, type DharmaPattern } from "@/components/ui/ArtCard";
 import AdSlot from "@/components/ui/AdSlot";
-import InitiativeShowcase from "@/components/initiatives/InitiativeShowcase";
-import { COMING_SOON, INITIATIVES } from "@/lib/data/initiatives";
+import { ActiveSeva, UpcomingSeva } from "@/components/initiatives/SevaBoard";
+import { COMING_SOON } from "@/lib/data/initiatives";
 
 export const metadata: Metadata = {
   title: "Our Initiatives - Seva we are working towards",
@@ -100,7 +100,7 @@ export default function InitiativesPage() {
             </p>
           </div>
 
-          <InitiativeShowcase items={INITIATIVES} layout="grid" />
+          <ActiveSeva />
         </div>
       </section>
 
@@ -113,8 +113,9 @@ export default function InitiativesPage() {
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[44px]">{"Coming Soon"}</h2>
             <Ornament />
-            <p className="text-lg leading-7 text-[#595656]">{"Seva we hope to start in time. We will share it here when it begins."}</p>
+            <p className="text-lg leading-7 text-[#595656]">{"We are working on these. They will become active soon, and we will share it here when they begin."}</p>
           </div>
+          <UpcomingSeva />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {COMING_SOON.map((item) => (
               <div key={item.title} className="flex flex-col gap-2 rounded-2xl border border-dashed border-[#d4af37]/60 bg-[#fffbf3] p-6">

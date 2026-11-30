@@ -51,6 +51,9 @@ function Hung({ children, width, height, delay = 0 }: { children: React.ReactNod
   );
 }
 
+/** The largest the card is shown, as a share of its drawn size. */
+const MAX_SCALE = 0.92;
+
 /** A card drawn at its natural size and shrunk to fit. */
 function Scaled({ scale, children }: { scale: number; children: React.ReactNode }) {
   return (
@@ -81,8 +84,9 @@ export default function HangingCards({ card, url, locked = false }: { card: Memb
     return () => ro.disconnect();
   }, []);
 
-  const wide = width >= CARD_W * 2 + 90;
-  const scale = wide ? 1 : Math.min(1, Math.max(0.6, (width - 24) / CARD_W));
+  // A neat size, a little smaller than it is drawn; smaller again where the screen is narrow.
+  const wide = width >= CARD_W * 2 * MAX_SCALE + 90;
+  const scale = wide ? MAX_SCALE : Math.min(MAX_SCALE, Math.max(0.6, (width - 24) / CARD_W));
   const w = CARD_W * scale;
   const h = CARD_H * scale;
 
@@ -96,10 +100,14 @@ export default function HangingCards({ card, url, locked = false }: { card: Memb
       {width > 0 && wide && (
         <div className="relative flex justify-center gap-14 pt-1">
           <Hung width={w} height={h}>
-            <CardFront card={card} />
+            <Scaled scale={scale}>
+              <CardFront card={card} />
+            </Scaled>
           </Hung>
           <Hung width={w} height={h} delay={0.18}>
-            <CardBack card={card} url={url} qr={qr} locked={locked} />
+            <Scaled scale={scale}>
+              <CardBack card={card} url={url} qr={qr} locked={locked} />
+            </Scaled>
           </Hung>
         </div>
       )}

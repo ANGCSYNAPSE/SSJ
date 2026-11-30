@@ -22,6 +22,8 @@ export type LocaleCode = (typeof LOCALES)[number]["code"];
 export const DEFAULT_LOCALE: LocaleCode = "hi";
 
 const STORAGE_KEY = "ssj-lang";
+/** Announced on the window when the visitor picks another language. */
+export const LOCALE_CHANGED = "ssj:locale";
 
 /** The visitor's saved language choice, or the default when they have not chosen yet. */
 export function savedLocale(): LocaleCode {
@@ -40,6 +42,7 @@ export function saveLocale(code: LocaleCode) {
   } catch {
     /* ignore */
   }
+  window.dispatchEvent(new Event(LOCALE_CHANGED));
 }
 
 /** Whether GTranslate has already translated this page into `code` (it keeps a googtrans cookie). */

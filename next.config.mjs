@@ -25,6 +25,8 @@ const nextConfig = {
       { protocol: "https", hostname: "ssj-backend-chi.vercel.app" },
       { protocol: "http", hostname: "localhost", port: "5000" },
       { protocol: "https", hostname: "res.cloudinary.com" },
+      // Whichever backend this build talks to.
+      { protocol: new URL(BACKEND).protocol.replace(":", ""), hostname: new URL(BACKEND).hostname },
     ],
   },
 };

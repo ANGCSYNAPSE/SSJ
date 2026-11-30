@@ -118,12 +118,14 @@ export function ProfileSidebar<K extends string>({
  * pill that slides to the place you choose.
  */
 export function ProfileBottomNav<K extends string>({ tabs, tab, onChoose }: { tabs: NavTab<K>[]; tab: K; onChoose: (key: K) => void }) {
-  const index = Math.max(0, tabs.findIndex((t) => t.key === tab));
+  // A place that is not on the bar (the messages) leaves no pill showing.
+  const index = tabs.findIndex((t) => t.key === tab);
   return (
     <nav aria-label="Profile sections" className="fixed inset-x-3 bottom-3 z-40 lg:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
       <div className="relative mx-auto grid max-w-[440px] rounded-[26px] border border-[#e0b94f]/50 bg-white/90 p-1.5 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         <span
           aria-hidden
+          hidden={index < 0}
           className="absolute bottom-1.5 left-1.5 top-1.5 rounded-[20px] bg-gradient-to-br from-[#f47700] to-[#ff9d2e] shadow-[0_8px_18px_rgba(244,119,0,0.4)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
           style={{ width: `calc((100% - 0.75rem) / ${tabs.length})`, transform: `translateX(${index * 100}%)` }}
         />

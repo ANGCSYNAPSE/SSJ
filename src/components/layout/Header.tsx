@@ -363,7 +363,7 @@ export default function Header() {
       </div>
 
       {open && (
-        <nav className="absolute inset-x-0 top-full max-h-[calc(100vh-112px)] overflow-y-auto border-t border-[#d4af37]/25 bg-white lg:hidden">
+        <nav className="absolute inset-x-0 top-full max-h-[calc(100dvh-112px)] overflow-y-auto border-t border-[#d4af37]/25 bg-white lg:hidden">
           <div className="mx-auto flex w-full max-w-[1440px] flex-col px-6 py-2">
             {NAV_LINKS.map((link) => (
               <Link

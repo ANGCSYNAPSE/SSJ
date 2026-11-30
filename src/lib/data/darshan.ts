@@ -6,7 +6,6 @@ export const TEMPLE = {
   name: "Shri Shyam Mandir, Khatushyamji",
   place: "Khatushyamji, Sikar, Rajasthan",
   committee: "Shri Shyam Mandir Committee",
-  phone: "01576-231182",
   website: "https://www.shrishyammandir.com/",
 } as const;
 
@@ -42,6 +41,3 @@ export const AARTI_TIMES: readonly AartiTime[] = [
   { key: "sandhya", name: "Sandhya Aarti", hindi: "संध्या आरती", winter: "06:30 PM", summer: "07:30 PM" },
   { key: "shayan", name: "Shayan Aarti", hindi: "शयन आरती", winter: "09:00 PM", summer: "10:00 PM" },
 ];
-
-export const TIMINGS_NOTE =
-  "Timings follow the Shri Shyam Mandir Committee. They can change on festivals and special days (Ekadashi, the Falgun Mela), so please confirm with the temple before you travel.";

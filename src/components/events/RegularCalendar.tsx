@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarHeart, Clock, Flag, Flower2, Lamp, MapPin, Sunrise } from "lucide-react";
-import { AARTI_TIMES, SEASONS, TIMINGS_NOTE, currentSeason, type Season } from "@/lib/data/darshan";
+import { AARTI_TIMES, SEASONS, currentSeason, type Season } from "@/lib/data/darshan";
 import SourceNote from "@/components/ui/SourceNote";
 
 const ROWS = [
@@ -12,7 +12,7 @@ const ROWS = [
     icon: Lamp,
     tone: "#c2570c",
     title: "Five aartis at Shri Shyam Mandir",
-    when: "Mangala, Shringar, Bhog, Sandhya and Shayan, at the times listed on the left",
+    when: "Mangala, Shringar, Bhog, Sandhya and Shayan, at the times in the daily list",
     where: "Khatushyamji, Sikar, Rajasthan",
     href: "/aarti/darshan",
     cta: "Timings and live darshan",
@@ -86,7 +86,6 @@ export default function RegularCalendar() {
             </li>
           ))}
         </ul>
-        <p className="rounded-lg bg-[#fdf6ec] px-3 py-2.5 text-xs leading-relaxed text-[#6b4f4f]">{TIMINGS_NOTE}</p>
         <SourceNote />
       </div>
 

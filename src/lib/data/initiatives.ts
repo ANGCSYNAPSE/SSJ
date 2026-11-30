@@ -23,6 +23,13 @@ export interface Initiative {
   focus?: string;
 }
 
+/** The seva being run or started now, row by row, as the home and initiatives pages show them: three, then two, then one. */
+export const ACTIVE_ROWS = [["annadan", "shauchalay", "pani-ki-pyau"], ["juta-seva", "dharamshala"], ["swachh-vahini"]];
+
+export const initiativesBySlug = (slugs: string[]) => slugs.map((slug) => INITIATIVES.find((i) => i.slug === slug)).filter((i): i is Initiative => Boolean(i));
+/** Everything not yet active: shown as coming soon. */
+export const upcomingInitiatives = () => INITIATIVES.filter((i) => !ACTIVE_ROWS.flat().includes(i.slug));
+
 const img = (slug: string, count = 1) => Array.from({ length: count }, (_, i) => `/images/initiatives/seva/${slug}-${i + 1}.jpg`);
 
 export const INITIATIVES: Initiative[] = [
@@ -156,8 +163,8 @@ export const INITIATIVES: Initiative[] = [
   {
     slug: "juta-seva",
     tag: "SEVA",
-    title: "Juta Seva Kendra",
-    hindi: "जूता सेवा केंद्र",
+    title: "Juta Seva Sankalp Kendra",
+    hindi: "जूता सेवा संकल्प केंद्र",
     desc: "Footwear and simple repair for those who need it.",
     intro: "A pair of footwear is a small thing that can mean a lot, especially for people who walk long distances. We aim to offer this seva with respect.",
     aims: [
@@ -165,8 +172,9 @@ export const INITIATIVES: Initiative[] = [
       "Offer simple repair and care for footwear near temples and busy places.",
       "Work with volunteers and donors, and keep the seva simple and dignified.",
     ],
-    // The temple-counter picture (juta-seva-1.jpg) is left out on purpose.
-    images: ["/images/initiatives/seva/juta-seva-2.jpg", "/images/initiatives/seva/juta-seva-3.jpg"],
+    // One picture: the "Sankalp Kendra" stall. The other drawings (juta-seva-1 and -2) are left out on purpose.
+    images: ["/images/initiatives/seva/juta-seva-3.jpg"],
+    focus: "center 25%",
   },
   {
     slug: "shauchalay",

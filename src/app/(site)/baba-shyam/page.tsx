@@ -218,15 +218,15 @@ export default function BabaShyamPage() {
               <p>{"His temple in Khatu, Rajasthan, draws millions of devotees each year who come seeking his blessings, believing that he hears every sincere prayer, especially those made from a place of true devotion and surrender."}</p>
               <p>{"Baba Shyam's story is one of ultimate sacrifice, unwavering faith, and boundless compassion — a story that continues to inspire generations of devotees across the world."}</p>
             </div>
-            <div className="grid w-full grid-cols-3 gap-6 text-center text-white">
+            <div className="grid w-full grid-cols-3 gap-2 text-center text-white sm:gap-6">
               {[
                 { value: "Millions", label: "Devotees every year" },
                 { value: `${KHATU.history.firstTempleYear} CE`, label: "First temple, by tradition" },
                 { value: String(KHATU.aartiCount), label: "Aartis every day" },
               ].map((stat) => (
-                <div key={stat.label} className="flex flex-col gap-1 rounded-xl bg-[#e47105] p-5">
-                  <p className="font-serif text-[28px] font-bold">{stat.value}</p>
-                  <p className="text-xs font-medium uppercase">{stat.label}</p>
+                <div key={stat.label} className="flex min-w-0 flex-col gap-1 rounded-xl bg-[#e47105] px-2 py-4 sm:p-5">
+                  <p className="break-words font-serif text-lg font-bold sm:text-[28px]">{stat.value}</p>
+                  <p className="break-words text-[11px] font-medium uppercase sm:text-xs">{stat.label}</p>
                 </div>
               ))}
             </div>
@@ -438,7 +438,7 @@ export default function BabaShyamPage() {
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-8 rounded-3xl bg-white/[0.03] p-10 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-5 rounded-3xl bg-white/[0.03] p-5 sm:gap-8 sm:p-10 lg:grid-cols-4">
             {miracleStats.map((s) => (
               <div key={s.label} className="flex flex-col items-center gap-2 text-center">
                 <p className="font-serif text-4xl font-bold text-[#d4a017]">{s.value}</p>

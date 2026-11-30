@@ -156,3 +156,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 @keyframes gs-spin-slow-rev { to { transform: rotate(-360deg); } }
 .gs-spin-slow-rev { animation: gs-spin-slow-rev 120s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .gs-spin-slow-rev { animation: none; } }
+
+/* iPhones zoom the whole page in when a field with text smaller than 16px is tapped. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

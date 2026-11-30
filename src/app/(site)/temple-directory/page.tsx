@@ -1,170 +1,37 @@
 "use client";
 import Ornament from "@/components/ui/Ornament";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useState } from "react";
 import { CONTACT, telHref } from "@/lib/constants";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  MapPin,
-  Building2,
-  Flower2,
-  Star,
-  ChevronDown,
-  Search,
-  ArrowRight,
-} from "lucide-react";
+import { Building2, Star, ArrowRight } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
-
-type SelectProps = {
-  icon: ComponentType<{ className?: string }>;
-  options: string[];
-  value: string;
-  onChange: (value: string) => void;
-};
-
-function FilterSelect({ icon: Icon, options, value, onChange }: SelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  return (
-    <div className="relative flex-1" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        className="flex w-full items-center gap-2 rounded-lg border border-[rgba(212,175,55,0.25)] bg-white px-4 py-3 text-sm"
-      >
-        <Icon className="h-4 w-4 shrink-0 text-[#595656]" aria-hidden />
-        <span className="flex-1 text-left text-[#595656]">{value}</span>
-        <ChevronDown
-          className={`h-3 w-3 shrink-0 text-[#595656] transition-transform ${isOpen ? "rotate-180" : ""}`}
-          aria-hidden
-        />
-      </button>
-      {isOpen && (
-        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-lg border border-[rgba(212,175,55,0.25)] bg-white shadow-lg">
-          {options.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => {
-                onChange(option);
-                setIsOpen(false);
-              }}
-              className={`block w-full px-4 py-2.5 text-left text-sm ${
-                value === option
-                  ? "bg-primary text-white"
-                  : "text-[#595656] hover:bg-cream"
-              }`}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-const cities = ["Select City", "Khatu", "Jaipur", "Udaipur", "Delhi", "Veraval"];
-const templeTypes = ["All Types", "Ancient Temple", "Modern Temple", "Pilgrimage Site"];
-const pujaTypes = ["Puja, Darshan, Seva", "Puja Only", "Darshan Only", "Seva Only"];
-const ratings = ["Any Rating", "4.8+ Stars", "4.5+ Stars", "4.0+ Stars"];
-
-const regions = ["All", "Rajasthan", "Delhi", "Gujarat", "Maharashtra", "UP"];
-
-const temples = [
-  {
-    id: 1,
-    name: "Khatu Shyam Temple",
-    location: "Sikar, Rajasthan",
-    region: "Rajasthan",
-    rating: 4.9,
-    image: "/images/temple-directory/khatu-shyam.png",
-    description: "The sacred abode of Baba Shyam — India's most revered pilgrimage.",
-    services: ["Darshan", "Puja", "Live Aarti"],
-  },
-  {
-    id: 2,
-    name: "Salasar Balaji Temple",
-    location: "Churu, Rajasthan",
-    region: "Rajasthan",
-    rating: 4.8,
-    image: "/images/temple-directory/salasar-balaji.png",
-    description: "Ancient Hanuman temple known for miraculous blessings and devotion.",
-    services: ["Darshan", "Seva"],
-  },
-  {
-    id: 3,
-    name: "Mehandipur Balaji",
-    location: "Dausa, Rajasthan",
-    region: "Rajasthan",
-    rating: 4.7,
-    image: "/images/temple-directory/mehandipur.png",
-    description: "A powerful spiritual destination for healing and divine intervention.",
-    services: ["Puja", "Healing"],
-  },
-  {
-    id: 4,
-    name: "ISKCON Temple",
-    location: "Delhi",
-    region: "Delhi",
-    rating: 4.8,
-    image: "/images/temple-directory/iskcon.png",
-    description: "A grand Krishna temple promoting devotion, education, and community.",
-    services: ["Darshan", "Bhajan", "Food"],
-  },
-  {
-    id: 5,
-    name: "Akshardham Temple",
-    location: "Delhi",
-    region: "Delhi",
-    rating: 4.9,
-    image: "/images/temple-directory/akshardham.png",
-    description: "Magnificent temple showcasing Indian culture, spirituality, and architecture.",
-    services: ["Darshan", "Exhibition"],
-  },
-  {
-    id: 6,
-    name: "Somnath Temple",
-    location: "Gujarat",
-    region: "Gujarat",
-    rating: 4.9,
-    image: "/images/temple-directory/somnath.png",
-    description: "One of the 12 Jyotirlingas — a timeless symbol of faith and resilience.",
-    services: ["Darshan", "Puja", "Aarti"],
-  },
-];
+import ListingBrowser from "@/components/directory/ListingBrowser";
 
 const services = [
   {
     emoji: "🛕",
     title: "Register Your Temple",
+    href: "/signup?register=temple",
     desc: "List your temple on our platform — manage profiles, schedules, offerings, and connect with thousands of devotees online.",
   },
   {
     emoji: "📅",
     title: "Book Puja & Seva",
+    href: "/contact",
     desc: "Browse available pujas, sevas, and special rituals at registered temples. Book online with instant confirmation.",
   },
   {
     emoji: "📺",
     title: "Live Darshan",
+    href: "/aarti/darshan",
     desc: "Watch live aarti and darshan streams from temples across India. Stay connected to your faith from anywhere.",
   },
   {
     emoji: "🎤",
     title: "Book Artists",
+    href: "/artists",
     desc: "Find and book bhajan singers, katha speakers, and performers for temple events and celebrations.",
   },
 ];
@@ -252,15 +119,7 @@ const faqsRight: Faq[] = [
 ];
 
 export default function TempleDirectoryPage() {
-  const [city, setCity] = useState(cities[0]);
-  const [templeType, setTempleType] = useState(templeTypes[0]);
-  const [pujaType, setPujaType] = useState(pujaTypes[0]);
-  const [rating, setRating] = useState(ratings[0]);
-  const [region, setRegion] = useState("All");
   const [openFaq, setOpenFaq] = useState<string | null>("left-0");
-
-  const filteredTemples =
-    region === "All" ? temples : temples.filter((t) => t.region === region);
 
   return (
     <>
@@ -287,117 +146,21 @@ export default function TempleDirectoryPage() {
             </p>
           </div>
 
-          <div className="mt-10 flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-[0px_15px_15px_rgba(0,0,0,0.04)] lg:flex-row lg:items-center">
-            <FilterSelect icon={MapPin} options={cities} value={city} onChange={setCity} />
-            <FilterSelect icon={Building2} options={templeTypes} value={templeType} onChange={setTempleType} />
-            <FilterSelect icon={Flower2} options={pujaTypes} value={pujaType} onChange={setPujaType} />
-            <FilterSelect icon={Star} options={ratings} value={rating} onChange={setRating} />
-            <button
-              type="button"
-              className="flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-[15px] font-semibold text-white transition hover:bg-primary-dark"
-            >
-              <Search className="h-[18px] w-[18px]" aria-hidden />
-              Search Temples
-            </button>
-          </div>
-
-          <p className="mt-6 text-sm font-medium text-[#8c8c8c]">
-            500+ Temples Listed &nbsp;•&nbsp; 50+ Cities &nbsp;•&nbsp; 10,000+ Bookings
-            &nbsp;•&nbsp; 4.8★ Avg Rating
-          </p>
         </div>
       </section>
+
+      <ListingBrowser
+        kinds={["temple"]}
+        words={{
+          plural: "Temples",
+          searchPlaceholder: "Search by temple, deity or city...",
+          emptyTitle: "Be the first temple listed",
+          emptyText: "A temple registered on Shyam Jagat appears here, with its own page, once our team has approved the registration.",
+          register: { href: "/signup?register=temple", label: "Register Your Temple" },
+        }}
+      />
 
       <AdSlot size="leaderboard" />
-
-      {/* Featured Temples */}
-      <section className="bg-white px-6 py-16 lg:px-20 lg:py-20">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-serif text-3xl font-semibold text-maroon sm:text-4xl">
-                Featured Temples
-              </h2>
-              <Ornament className="mt-4" />
-            </div>
-            <Link
-              href="#"
-              className="flex items-center gap-1.5 text-[15px] font-semibold text-primary sm:text-base"
-            >
-              View All <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            {regions.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRegion(r)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  region === r ? "bg-primary text-white" : "bg-cream text-maroon"
-                }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTemples.map((temple) => (
-              <div
-                key={temple.id}
-                className="overflow-hidden rounded-2xl bg-white shadow-[0px_10px_24px_rgba(0,0,0,0.05)]"
-              >
-                <div className="relative h-[220px] w-full">
-                  <Image
-                    src={temple.image}
-                    alt={temple.name}
-                    fill
-                    className="object-cover"
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  />
-                  <div className="absolute left-4 top-4 flex items-center gap-1 rounded-full bg-white px-3 py-1.5">
-                    <Star className="h-3.5 w-3.5 fill-primary text-primary" />
-                    <span className="text-[13px] font-semibold text-maroon">
-                      {temple.rating}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-3 p-5">
-                  <h3 className="font-serif text-[22px] font-bold text-maroon">
-                    {temple.name}
-                  </h3>
-                  <div className="flex items-center gap-1.5 text-[13px] text-[#8c8c8c]">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {temple.location}
-                  </div>
-                  <p className="text-sm leading-5 text-[#595656]">{temple.description}</p>
-                  <div className="h-px w-full bg-border" />
-                  <div className="flex items-center justify-between">
-                    <div className="flex flex-wrap gap-1.5">
-                      {temple.services.map((service) => (
-                        <span
-                          key={service}
-                          className="rounded-md bg-cream px-2 py-1 text-[11px] font-semibold text-maroon"
-                        >
-                          {service}
-                        </span>
-                      ))}
-                    </div>
-                    <Link
-                      href="#"
-                      className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-primary"
-                    >
-                      View Details <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Temple Services */}
       <section className="bg-cream px-6 py-16 lg:px-20 lg:py-20">
@@ -428,7 +191,7 @@ export default function TempleDirectoryPage() {
                   {service.title}
                 </h3>
                 <p className="text-sm leading-[22px] text-[#595656]">{service.desc}</p>
-                <Link href="#" className="flex items-center gap-1.5 text-sm font-semibold text-primary">
+                <Link href={service.href} className="flex items-center gap-1.5 text-sm font-semibold text-primary">
                   Learn More <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -496,7 +259,7 @@ export default function TempleDirectoryPage() {
               </h2>
               <Ornament className="mt-4" />
             </div>
-            <Link href="#" className="flex shrink-0 items-center gap-1.5 text-base font-semibold text-primary">
+            <Link href="/blog" className="flex shrink-0 items-center gap-1.5 text-base font-semibold text-primary">
               View All <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -523,7 +286,7 @@ export default function TempleDirectoryPage() {
                   <p className="text-xs font-semibold uppercase text-primary">{post.tag}</p>
                   <h3 className="font-serif text-xl font-bold text-maroon">{post.title}</h3>
                   <p className="text-sm leading-[22px] text-[#595656]">{post.desc}</p>
-                  <Link href="#" className="flex items-center gap-1.5 pt-2 text-sm font-semibold text-primary">
+                  <Link href="/blog" className="flex items-center gap-1.5 pt-2 text-sm font-semibold text-primary">
                     Read More <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -621,8 +384,7 @@ export default function TempleDirectoryPage() {
               Ready to Bring Your Temple Online?
             </h2>
             <p className="text-base text-[#595656]">
-              Join 500+ temples already connecting with millions of devotees through
-              Shyam Jagat.
+              Join the temples connecting with devotees through Shyam Jagat.
             </p>
           </div>
           <div className="flex flex-col items-center gap-4 sm:flex-row">

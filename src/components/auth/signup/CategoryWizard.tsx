@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import ReferralField from "@/components/referral/ReferralField";
+import { referralStore } from "@/lib/referral";
 import PolicyLink from "@/components/legal/PolicyDialog";
 import Link from "next/link";
 import { ArrowLeft, Check, CheckCircle2, Info, Lock, Mail, Phone, TriangleAlert, User } from "lucide-react";
@@ -41,7 +43,7 @@ import FieldGrid, {
 } from "./FieldInputs";
 
 type AccountErrors = Partial<
-  Record<"fullName" | "mobile" | "email" | "password" | "confirmPassword" | "acceptTerms", string>
+  Record<"fullName" | "mobile" | "email" | "password" | "confirmPassword" | "referralCode" | "acceptTerms", string>
 >;
 
 const emptyAccount = { fullName: "", mobile: "", email: "", password: "", confirmPassword: "" };
@@ -169,7 +171,7 @@ export default function CategoryWizard({
 
   /** The step that holds a given backend field name, so errors send people to the right place. */
   function stepOf(field: string): number {
-    if (["fullName", "mobile", "email", "password", "confirmPassword"].includes(field)) return 0;
+    if (["fullName", "mobile", "email", "password", "confirmPassword", "referralCode"].includes(field)) return 0;
     const key = field.replace(/^profile\./, "");
     const found = category.steps.findIndex((step) => step.fields.some((f) => f.key === key));
     return found === -1 ? 0 : found + firstProfileStep;
@@ -314,7 +316,7 @@ export default function CategoryWizard({
         for (const { field, message } of err.errors) {
           earliest = Math.min(earliest, stepOf(field));
           messages.push(message);
-          const isAccountField = ["fullName", "mobile", "email", "password", "confirmPassword"].includes(field);
+          const isAccountField = ["fullName", "mobile", "email", "password", "confirmPassword", "referralCode"].includes(field);
           if (!complete && isAccountField) (mappedAccount as Record<string, string>)[field] = message;
           else mapped[field.replace(/^profile\./, "")] = message;
         }
@@ -356,7 +358,7 @@ export default function CategoryWizard({
       }
 
       const email = account.email.trim().toLowerCase();
-      const snapshot = JSON.stringify([account.fullName.trim(), email, account.mobile.trim(), account.password]);
+      const snapshot = JSON.stringify([account.fullName.trim(), email, account.mobile.trim(), account.password, referralStore.get()]);
       // Already verified for exactly these details (they went Back and forward): do not ask again.
       const unchangedSinceResume = resume && signup?.emailVerified && email === resume.account.email && account.mobile.trim() === resume.account.mobile;
       if (signup && (verifiedFor.current === snapshot || unchangedSinceResume)) {
@@ -392,7 +394,7 @@ export default function CategoryWizard({
         if (err instanceof ApiError && err.errors?.length) {
           const mappedAccount: AccountErrors = {};
           for (const { field, message } of err.errors) {
-            if (["fullName", "mobile", "email", "password", "confirmPassword"].includes(field)) {
+            if (["fullName", "mobile", "email", "password", "confirmPassword", "referralCode"].includes(field)) {
               (mappedAccount as Record<string, string>)[field] = message;
             }
           }
@@ -610,6 +612,7 @@ export default function CategoryWizard({
                 onChange={(e) => setAccountField("confirmPassword", e.target.value)}
               />
             </AuthField>
+            <ReferralField error={accountErrors.referralCode} onEdit={() => setAccountErrors((e) => ({ ...e, referralCode: undefined }))} />
             <div className="flex flex-col gap-1">
               <div className="flex items-start gap-2.5">
                 <button
