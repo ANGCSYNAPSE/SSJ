@@ -6,6 +6,7 @@ import { ArrowLeft, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import RegistrationGate from "@/components/payments/RegistrationGate";
+import LanguageMenu from "@/components/i18n/LanguageMenu";
 import { SITE } from "@/lib/constants";
 
 /**
@@ -30,11 +31,11 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
             </span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <Link href="/" className="flex items-center gap-1.5 rounded-full border border-[#e0b94f] px-3 py-2 text-xs font-bold text-maroon transition-all hover:-translate-y-0.5 hover:bg-[#fff4d6] sm:px-4">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <LanguageMenu />
+            <Link href="/" aria-label="Back to website" className="flex items-center gap-1.5 rounded-full border border-[#e0b94f] px-3 py-2 text-xs font-bold text-maroon transition-all hover:-translate-y-0.5 hover:bg-[#fff4d6] sm:px-4">
               <ArrowLeft className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">{"Back to website"}</span>
-              <span className="sm:hidden">{"Back"}</span>
             </Link>
             {user && <NotificationBell />}
             {user && (

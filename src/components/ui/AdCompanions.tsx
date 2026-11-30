@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import AdCreative, { type AdShape } from "@/components/ui/AdCreative";
+import AdCreative, { themeColours, type AdShape } from "@/components/ui/AdCreative";
 import { DEFAULT_ROTATION, adsFor, loadAds, loadRotation, reportClick, resolveImage, type Ad, type Rotation } from "@/components/ui/AdSlot";
 import { asWritten, useCopy } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,8 @@ import { cn } from "@/lib/utils";
  *    wide, whatever fits). Each side is looked at on its own as the page scrolls, and a column steps aside wherever the page
  *    itself needs the room. A phone and a tablet get none;
  *  - on a phone, one small card at the foot of the screen.
- * Both move on to the next ad every few seconds, and both can be closed for the rest of the visit.
+ * Both move on to the next ad every few seconds. The cross takes away only the ad it sits on, only from that place (the
+ * left side, the right side or the foot), and only on the page being read: the other ads carry on.
  */
 
 const EN = { ad: "Advertisement", close: "Close advertisement" };
@@ -55,24 +56,11 @@ const NO_PICTURE = /^\/(card|certificate|notifications|privacy-policy|terms|refu
 /** Forms are left clear of the card at the foot of a phone: it would sit over the buttons. */
 const NO_FOOT = /registration|complete-registration/;
 
-const CLOSED = "ssj-ads-closed";
-const wasClosed = (which: string) => {
-  try {
-    return window.sessionStorage.getItem(`${CLOSED}-${which}`) === "1";
-  } catch {
-    return false;
-  }
-};
-const remember = (which: string) => {
-  try {
-    window.sessionStorage.setItem(`${CLOSED}-${which}`, "1");
-  } catch {
-    /* closed for now only */
-  }
-};
-
-/** One ad at a time, the next one fading in every few seconds. Waits while the pointer is on it. */
-function Rotator({ ads, shape, start, rotation }: { ads: Ad[]; shape: AdShape; start: number; rotation: Rotation }) {
+/**
+ * One ad at a time, the next one fading in every few seconds. Waits while the pointer is on it, so that the cross always
+ * closes the ad that was on show when it was reached for.
+ */
+function Rotator({ ads, shape, start, rotation, closeLabel, closeAt, onClose }: { ads: Ad[]; shape: AdShape; start: number; rotation: Rotation; closeLabel: string; closeAt: string; onClose: (ad: Ad) => void }) {
   const [at, setAt] = useState(start);
   const [hover, setHover] = useState(false);
   useEffect(() => {
@@ -83,16 +71,20 @@ function Rotator({ ads, shape, start, rotation }: { ads: Ad[]; shape: AdShape; s
 
   const ad = ads[at % ads.length];
   const creative = <AdCreative ad={ad} shape={shape} src={resolveImage(ad.imageUrl)} />;
-  const card = "gs-ad-in group block h-full w-full overflow-hidden rounded-xl shadow-[0_10px_24px_rgba(40,15,10,0.22)] ring-1 ring-black/5";
+  const card = "gs-ad-in group block h-full w-full overflow-hidden rounded-xl";
   return (
-    <div className="h-full w-full" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-      {ad.linkUrl ? (
-        <a key={ad.id} href={ad.linkUrl} target="_blank" rel="noopener noreferrer sponsored" aria-label={ad.headline ?? ad.title ?? "Advertisement"} onClick={() => reportClick(ad.id)} className={card}>
-          {creative}
-        </a>
-      ) : (
-        <div key={ad.id} className={card}>{creative}</div>
-      )}
+    <div className="relative h-full w-full" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      {/* the ad's own colour behind it, so the next one never fades in over the bare page */}
+      <div className="h-full w-full overflow-hidden rounded-xl shadow-[0_10px_24px_rgba(40,15,10,0.22)] ring-1 ring-black/5" style={{ background: themeColours(ad)[1] }}>
+        {ad.linkUrl ? (
+          <a key={ad.id} href={ad.linkUrl} target="_blank" rel="noopener noreferrer sponsored" aria-label={ad.headline ?? ad.title ?? "Advertisement"} onClick={() => reportClick(ad.id)} className={card}>
+            {creative}
+          </a>
+        ) : (
+          <div key={ad.id} className={card}>{creative}</div>
+        )}
+      </div>
+      <Close label={closeLabel} className={cn("absolute", closeAt)} onClose={() => onClose(ad)} />
     </div>
   );
 }
@@ -131,7 +123,8 @@ export default function AdCompanions() {
   const [ads, setAds] = useState<Ad[]>([]);
   const [rotation, setRotation] = useState<Rotation>(DEFAULT_ROTATION);
   const [view, setView] = useState({ width: 0, height: 0, scrolled: 0, left: 0, footer: Infinity, columns: { left: 0, right: 0 } });
-  const [closed, setClosed] = useState({ side: true, foot: true });
+  // What has been closed on the page being read: "left:<ad>", "right:<ad>", and "foot" for the card on a phone.
+  const [closed, setClosed] = useState<{ path: string; what: string[] }>({ path: "", what: [] });
 
   useEffect(() => {
     let cancelled = false;
@@ -140,7 +133,6 @@ export default function AdCompanions() {
       setAds(list);
       setRotation(rules);
     });
-    setClosed({ side: wasClosed("side"), foot: wasClosed("foot") });
     return () => {
       cancelled = true;
     };
@@ -187,50 +179,51 @@ export default function AdCompanions() {
   const railHeight = heightFor(view.height);
   // A page that opens with a full-width picture keeps it clear: the columns come once it has been scrolled past.
   const pastTop = NO_PICTURE.test(pathname) || view.scrolled > 480;
-  const room = !closed.side && railHeight >= 360 && pastTop && view.footer > TOP + railHeight + 16;
+  const room = railHeight >= 360 && pastTop && view.footer > TOP + railHeight + 16;
+
+  const gone = closed.path === pathname ? closed.what : [];
+  const close = (what: string) => setClosed({ path: pathname, what: [...gone, what] });
 
   // The card at the foot of a phone comes after a little scrolling, and gets out of the way at the bottom of the page.
-  const foot = !closed.foot && view.width < 640 && view.scrolled > 420 && view.left > 360 && !NO_FOOT.test(pathname);
+  const foot = !gone.includes("foot") && view.width < 640 && view.scrolled > 420 && view.left > 360 && !NO_FOOT.test(pathname);
 
   return (
     <>
       {room &&
-        (["left", "right"] as const).map((side, i) => (
-          <Column key={`${pathname}-${side}`} side={side} width={view.columns[side]} height={railHeight}>
-            {(width) => (
-              <>
-                <p key={String(hindi)} {...asWritten(hindi, "mb-1 text-center text-[9px] font-semibold tracking-wider text-[#9c8f7a]")}>{t.ad}</p>
-                <div className="relative" style={{ height: railHeight }}>
-                  <Rotator ads={list} shape={width < 150 ? "slimTower" : "tower"} start={i === 0 ? list.length - 1 : Math.floor(list.length / 2)} rotation={rotation} />
-                  <Close
-                    label={t.close}
-                    className="absolute -right-2 -top-2"
-                    onClose={() => {
-                      remember("side");
-                      setClosed((now) => ({ ...now, side: true }));
-                    }}
-                  />
-                </div>
-              </>
-            )}
-          </Column>
-        ))}
+        (["left", "right"] as const).map((side, i) => {
+          // each side has its own ads left to show
+          const mine = list.filter((ad) => !gone.includes(`${side}:${ad.id}`));
+          if (mine.length === 0) return null;
+          return (
+            <Column key={`${pathname}-${side}`} side={side} width={view.columns[side]} height={railHeight}>
+              {(width) => (
+                <>
+                  <p key={String(hindi)} {...asWritten(hindi, "mb-1 text-center text-[9px] font-semibold tracking-wider text-[#9c8f7a]")}>{t.ad}</p>
+                  <div style={{ height: railHeight }}>
+                    <Rotator
+                      ads={mine}
+                      shape={width < 150 ? "slimTower" : "tower"}
+                      start={i === 0 ? list.length - 1 : Math.floor(list.length / 2)}
+                      rotation={rotation}
+                      closeLabel={t.close}
+                      closeAt="-right-2 -top-2"
+                      onClose={(ad) => close(`${side}:${ad.id}`)}
+                    />
+                  </div>
+                </>
+              )}
+            </Column>
+          );
+        })}
 
       {foot && (
         <aside aria-label={t.ad} className="gs-rise fixed inset-x-0 bottom-0 z-40 border-t border-[#e0b94f]/50 bg-[#f8f4ec]/95 px-3 pb-2 pt-1.5 shadow-[0_-8px_24px_rgba(40,15,10,0.18)] backdrop-blur">
           <div className="relative mx-auto max-w-[360px]">
             <p key={String(hindi)} {...asWritten(hindi, "mb-1 text-[9px] font-semibold tracking-widest text-[#9c8f7a]")}>{t.ad}</p>
             <div className="h-16">
-              <Rotator ads={list} shape="mini" start={0} rotation={rotation} />
+              {/* a phone has room for this one card only, so its cross puts the card away until the next page */}
+              <Rotator ads={list} shape="mini" start={0} rotation={rotation} closeLabel={t.close} closeAt="-top-6 right-0" onClose={() => close("foot")} />
             </div>
-            <Close
-              label={t.close}
-              className="absolute -top-1 right-0"
-              onClose={() => {
-                remember("foot");
-                setClosed((now) => ({ ...now, foot: true }));
-              }}
-            />
           </div>
         </aside>
       )}

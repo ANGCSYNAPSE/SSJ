@@ -28,6 +28,7 @@ import {
 import { ActiveSeva, UpcomingSeva } from "@/components/initiatives/SevaBoard";
 import AdSlot from "@/components/ui/AdSlot";
 import OwnWishSection from "@/components/seva/OwnWishSection";
+import DevoteeSevas from "@/components/seva/DevoteeSevas";
 import InitiativesGalleryButton from "@/components/initiatives/InitiativesGalleryButton";
 import TickerBand from "@/components/ui/TickerBand";
 import { Mandala, SEVA_ICONS } from "@/components/seva/DharmaIcons";
@@ -423,6 +424,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* SEVAS BY OUR DEVOTEES: a small scrolling band of what others have given */}
+      <DevoteeSevas />
 
       {/* AD - MEDIUM RECTANGLE */}
       <AdSlot size="rectangle" />
