@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import PolicyLink from "@/components/legal/PolicyDialog";
+import PaymentPausedDialog from "@/components/payments/PaymentPausedDialog";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { BadgeCheck, CircleAlert, Loader2, ShieldCheck } from "lucide-react";
 import { ApiError, paymentsApi, type FeeStatus } from "@/lib/api";
@@ -17,10 +18,11 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "n
  * what is pending, and lets them pay the minimum, the whole amount, or their own amount in
  * between. Checkout is Razorpay's own window; the server checks the signature.
  */
-export default function RegistrationFeeCard({ onPaid }: { onPaid?: () => void }) {
+export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () => void; /** What "Skip for now" leads to, while online payment is paused (nothing: the message just closes). */ onSkip?: () => void }) {
   const [fee, setFee] = useState<FeeStatus | null>(null);
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
 
   const apply = (next: FeeStatus) => {
@@ -52,8 +54,18 @@ export default function RegistrationFeeCard({ onPaid }: { onPaid?: () => void })
   const valid = Number.isInteger(value) && value >= fee.nextMin && value <= fee.nextMax;
   const mustPayAll = fee.nextMin === fee.nextMax;
 
+  /** Picks an amount; while payment is paused, also says why nothing can be paid. */
+  function choose(next: number) {
+    setAmount(String(next));
+    if (fee?.paused) setNotice(true);
+  }
+
   async function pay() {
     setMessage(null);
+    if (fee?.paused) {
+      setNotice(true);
+      return;
+    }
     setBusy(true);
     try {
       const order = await paymentsApi.createOrder(value);
@@ -138,7 +150,7 @@ export default function RegistrationFeeCard({ onPaid }: { onPaid?: () => void })
         {!mustPayAll && (
           <button
             type="button"
-            onClick={() => setAmount(String(fee.nextMin))}
+            onClick={() => choose(fee.nextMin)}
             className={cn("rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors", value === fee.nextMin ? "border-primary bg-[#fff1d8] text-maroon" : "border-[#d4af37]/40 text-[#595656] hover:bg-[#fff8ec]")}
           >
             Pay minimum {rupees(fee.nextMin)}
@@ -146,7 +158,7 @@ export default function RegistrationFeeCard({ onPaid }: { onPaid?: () => void })
         )}
         <button
           type="button"
-          onClick={() => setAmount(String(fee.nextMax))}
+          onClick={() => choose(fee.nextMax)}
           className={cn("rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors", value === fee.nextMax ? "border-primary bg-[#fff1d8] text-maroon" : "border-[#d4af37]/40 text-[#595656] hover:bg-[#fff8ec]")}
         >
           {partial ? `Pay balance ${rupees(fee.nextMax)}` : `Pay in full ${rupees(fee.nextMax)}`}
@@ -174,6 +186,15 @@ export default function RegistrationFeeCard({ onPaid }: { onPaid?: () => void })
       )}
 
       {message && <p className={cn("mt-3 text-sm", message.kind === "error" ? "text-red-600" : "text-green-700")}>{message.text}</p>}
+      {fee.paused && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">{"Online payment is not working just now. Please pay later."}</p>}
+      <PaymentPausedDialog
+        open={notice}
+        onSkip={() => {
+          setNotice(false);
+          onSkip?.();
+        }}
+        onClose={() => setNotice(false)}
+      />
 
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <button

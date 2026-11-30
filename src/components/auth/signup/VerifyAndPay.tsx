@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import PolicyLink from "@/components/legal/PolicyDialog";
+import PaymentPausedDialog from "@/components/payments/PaymentPausedDialog";
 import { ArrowLeft, ArrowRight, Check, Loader2, MailCheck, ShieldCheck, Wallet } from "lucide-react";
 import { ApiError, authApi, type AuthResult, type CodeChannel, type SignupFee, type SignupStart } from "@/lib/api";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
@@ -131,7 +132,9 @@ function EmailVerified({ start, onNext }: { start: SignupStart; onNext: () => vo
             <span>
               <b>Pay the registration fee.</b>{" "}
               <span className="text-muted-foreground">
-                It is {rupees(fee.total)}; you can pay as little as {rupees(fee.minimum)} now and the rest later.
+                {fee.paused
+                  ? `It is ${rupees(fee.total)}. Online payment is not working just now, so you can skip it and pay later.`
+                  : `It is ${rupees(fee.total)}; you can pay as little as ${rupees(fee.minimum)} now and the rest later.`}
               </span>
             </span>
           </li>
@@ -140,7 +143,7 @@ function EmailVerified({ start, onNext }: { start: SignupStart; onNext: () => vo
               <Check className="h-3 w-3" aria-hidden />
             </span>
             <span>
-              <b>Your account is ready.</b> <span className="text-muted-foreground">It is created as soon as the payment succeeds.</span>
+              <b>Your account is ready.</b> <span className="text-muted-foreground">{fee.paused ? "It is created as soon as you finish this step." : "It is created as soon as the payment succeeds."}</span>
             </span>
           </li>
         </ol>
@@ -337,6 +340,27 @@ function PayStep({
 }) {
   const [amount, setAmount] = useState(String(fee.nextMax));
   const [busy, setBusy] = useState(false);
+  // While online payment is paused, choosing to pay says so instead of opening the payment window.
+  const [notice, setNotice] = useState(false);
+  const paused = Boolean(fee.paused);
+
+  /** Picks an amount; while payment is paused, also says why nothing can be paid. */
+  function choose(next: number) {
+    setAmount(String(next));
+    if (paused) setNotice(true);
+  }
+
+  /** Makes the account without a payment. */
+  async function skip() {
+    setBusy(true);
+    setError(null);
+    try {
+      onCreated(await authApi.signupComplete(start.pendingId, true));
+    } catch (err) {
+      setError(errorText(err, "Could not create your account. Please try again."));
+      setBusy(false);
+    }
+  }
 
   const value = Number(amount);
   const valid = Number.isInteger(value) && value >= fee.nextMin && value <= fee.nextMax;
@@ -354,6 +378,11 @@ function PayStep({
   }
 
   async function pay() {
+    if (paused) {
+      setError(null);
+      setNotice(true);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -401,16 +430,22 @@ function PayStep({
       </span>
       <h1 className="font-serif text-2xl font-bold text-maroon">Complete your registration</h1>
       <p className="max-w-[360px] text-sm text-muted-foreground">
-        Email verified. The registration fee is <b className="text-maroon">{rupees(fee.total)}</b>. Pay at least{" "}
-        <b className="text-maroon">{rupees(fee.minimum)}</b> now and the rest whenever you like. Your account is created as soon as
-        the payment succeeds.
+        Email verified. The registration fee is <b className="text-maroon">{rupees(fee.total)}</b>.{" "}
+        {paused ? (
+          "Online payment is not working just now, so please skip it for now. You can pay later from your profile."
+        ) : (
+          <>
+            Pay at least <b className="text-maroon">{rupees(fee.minimum)}</b> now and the rest whenever you like. Your account is created
+            as soon as the payment succeeds.
+          </>
+        )}
       </p>
 
       <div className="flex w-full flex-wrap items-center justify-center gap-2">
         {!mustPayAll && (
           <button
             type="button"
-            onClick={() => setAmount(String(fee.nextMin))}
+            onClick={() => choose(fee.nextMin)}
             className={cn(
               "rounded-lg border px-3 py-2 text-sm font-semibold transition-colors",
               value === fee.nextMin ? "border-primary bg-[#fff1d8] text-maroon" : "border-border text-muted-foreground hover:bg-cream",
@@ -421,7 +456,7 @@ function PayStep({
         )}
         <button
           type="button"
-          onClick={() => setAmount(String(fee.nextMax))}
+          onClick={() => choose(fee.nextMax)}
           className={cn(
             "rounded-lg border px-3 py-2 text-sm font-semibold transition-colors",
             value === fee.nextMax ? "border-primary bg-[#fff1d8] text-maroon" : "border-border text-muted-foreground hover:bg-cream",
@@ -450,7 +485,7 @@ function PayStep({
           Enter an amount between {rupees(fee.nextMin)} and {rupees(fee.nextMax)}.
         </p>
       )}
-      {valid && value < fee.total && (
+      {!paused && valid && value < fee.total && (
         <p className="text-xs text-amber-700">
           {rupees(fee.total - value)} will stay pending. We will remind you, and you can pay it from your profile.
         </p>
@@ -467,6 +502,18 @@ function PayStep({
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         Pay {valid ? rupees(value) : ""} & create account
       </button>
+      {paused && (
+        <button
+          type="button"
+          onClick={() => void skip()}
+          disabled={busy}
+          className="flex w-full items-center justify-center gap-2 rounded-[14px] border-2 border-primary py-2.5 text-base font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-60"
+        >
+          Skip for now
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </button>
+      )}
+      <PaymentPausedDialog open={notice} busy={busy} error={error} onSkip={() => void skip()} onClose={() => setNotice(false)} />
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <ShieldCheck className="h-4 w-4" aria-hidden /> Payments are processed securely by Razorpay.
       </p>

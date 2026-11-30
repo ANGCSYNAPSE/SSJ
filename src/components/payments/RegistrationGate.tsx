@@ -18,7 +18,8 @@ export default function RegistrationGate({ children }: { children: React.ReactNo
   const pathname = usePathname();
   const router = useRouter();
 
-  const unpaid = Boolean(user) && user?.registrationFee === "pending";
+  // While online payment is paused, nobody is held back for not having paid.
+  const unpaid = Boolean(user) && user?.registrationFee === "pending" && !user?.paymentsPaused;
   const onOpenPath = OPEN_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const blocked = unpaid && !onOpenPath;
 

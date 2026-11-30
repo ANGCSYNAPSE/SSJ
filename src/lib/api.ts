@@ -165,6 +165,8 @@ export interface AuthUser {
   profiles?: UserProfileSummary[];
   /** Whether the registration fee has been paid (admins never owe it). "free" is a volunteer who has not paid, and owes nothing. */
   registrationFee?: "paid" | "partial" | "pending" | "free";
+  /** Online payment is paused: an unpaid fee neither holds the person back nor is asked for. */
+  paymentsPaused?: boolean;
   /** Present when this account is a volunteer. */
   volunteer?: VolunteerRecord;
   createdAt: string;
@@ -239,6 +241,8 @@ export interface SignupFee {
   nextMin: number;
   nextMax: number;
   canComplete: boolean;
+  /** Online payment is not working just now: the person may skip it and pay later. */
+  paused?: boolean;
 }
 
 export interface SignupOrder {
@@ -269,7 +273,8 @@ export const authApi = {
     payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string },
   ) => request<AuthResult>("/auth/signup/pay/verify", { body: { pendingId, ...payload } }),
   /** For someone who already paid and came back: creates the account. */
-  signupComplete: (pendingId: string) => request<AuthResult>("/auth/signup/complete", { body: { pendingId } }),
+  /** `skipPayment` goes on without paying; the server allows it only while online payment is paused. */
+  signupComplete: (pendingId: string, skipPayment = false) => request<AuthResult>("/auth/signup/complete", { body: { pendingId, ...(skipPayment && { skipPayment }) } }),
 
   signup: (input: SignupInput) =>
     request<AuthResult>("/auth/signup", { body: input }),
@@ -283,8 +288,9 @@ export const authApi = {
   google: (credential: string, remember = true) => request<GoogleResult>("/auth/google", { body: { credential, remember } }),
 
   /** A new Google person adds their mobile number: starts the registration at its details step (no password, no code). */
-  googleStart: (credential: string, mobile: string) =>
-    request<SignupResume>("/auth/google/start", { body: { credential, mobile, acceptTerms: true, referralCode: referralStore.get() } }),
+  /** `category` is how they chose to join: a role, or null for an ordinary member. */
+  googleStart: (credential: string, mobile: string, category: CategoryKey | null = null) =>
+    request<SignupResume>("/auth/google/start", { body: { credential, mobile, category, acceptTerms: true, referralCode: referralStore.get() } }),
 
   /**
    * Restores the session from the refresh cookie; null when nobody is signed in on this browser. Overlapping calls share ONE request: the server swaps the cookie on every
@@ -589,6 +595,8 @@ export interface FeeStatus {
   nextMax: number;
   lastPaidAt: string | null;
   receipt: string | null;
+  /** Online payment is not working just now. */
+  paused?: boolean;
 }
 
 export interface PaymentOrder {

@@ -85,23 +85,27 @@ export default function CategoryWizard({
   onBack,
   existing,
   resume,
+  skipAccount = false,
 }: {
   category: Category;
   onBack: () => void;
   existing?: MyProfile;
   /** An unfinished signup picked up after signing in: its saved account details and the step it had reached. */
   resume?: SignupResume;
+  /** The account is already known (they signed in with Google): start at the role's own details. Needs `resume`. */
+  skipAccount?: boolean;
 }) {
   const { adopt, refreshUser } = useAuth();
   const toast = useToast();
   const complete = Boolean(existing);
-  const steps: (Step | "account")[] = complete ? [...category.steps] : ["account", ...category.steps];
-  const firstProfileStep = complete ? 0 : 1;
+  const noAccountStep = complete || Boolean(skipAccount && resume);
+  const steps: (Step | "account")[] = noAccountStep ? [...category.steps] : ["account", ...category.steps];
+  const firstProfileStep = noAccountStep ? 0 : 1;
   const profileFields = allFields(category);
   const uploaded = useMemo(() => (existing ? uploadedFromProfile(category, existing) : {}), [category, existing]);
 
   // Resuming after the email was verified: the first step is already done, so start at the next one.
-  const [index, setIndex] = useState(resume && resume.stage !== "otp" ? 1 : 0);
+  const [index, setIndex] = useState(!noAccountStep && resume && resume.stage !== "otp" ? 1 : 0);
   const [account, setAccount] = useState(resume ? { ...emptyAccount, ...resume.account } : emptyAccount);
   const [acceptTerms, setAcceptTerms] = useState(false); // not ticked to begin with; the first step cannot go on without it
   const [accountErrors, setAccountErrors] = useState<AccountErrors>({});

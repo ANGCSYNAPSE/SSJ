@@ -70,11 +70,13 @@ export default function LoginForm() {
         return;
       }
       // Not signed in yet: carry on at the signup page, which picks up where Google left off.
+      // A Google person who has not yet said how they want to join (new, or begun earlier with no role and no details) is
+      // asked there first.
+      const unchosen = outcome.kind === "resume" && !outcome.resume.category && outcome.resume.stage === "details";
+      const choose = outcome.kind === "new" ? outcome.account : unchosen ? { credential, ...outcome.resume.account } : null;
       try {
-        window.sessionStorage.setItem(
-          outcome.kind === "resume" ? RESUME_KEY : GOOGLE_NEW_KEY,
-          JSON.stringify(outcome.kind === "resume" ? outcome.resume : outcome.account),
-        );
+        if (choose) window.sessionStorage.setItem(GOOGLE_NEW_KEY, JSON.stringify(choose));
+        else if (outcome.kind === "resume") window.sessionStorage.setItem(RESUME_KEY, JSON.stringify(outcome.resume));
       } catch {
         /* storage blocked: the signup page will ask them to start again */
       }

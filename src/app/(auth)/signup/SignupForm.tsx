@@ -181,10 +181,14 @@ export default function SignupForm() {
   const [categoryKey, setCategoryKey] = useState<string | null>(null);
   // An unfinished signup picked up from the login screen: the wizard continues from its stage.
   const [resume, setResume] = useState<SignupResume | null>(null);
-  // A new person who signed in with Google and still has to add a mobile number.
-  const [googleNew, setGoogleNew] = useState<GoogleNewAccount | null>(null);
+  // A person who signed in with Google and is choosing how to join (a user, or one of the roles), before anything else.
+  const [googlePick, setGooglePick] = useState<(GoogleNewAccount & { mobile?: string }) | null>(null);
+  // They have chosen, and still have to add a mobile number.
+  const [googleNew, setGoogleNew] = useState<(GoogleNewAccount & { mobile?: string }) | null>(null);
   // The Google person once their registration has started, so Back from the details returns to the mobile step.
   const [googleAccount, setGoogleAccount] = useState<(GoogleNewAccount & { mobile: string }) | null>(null);
+  // This registration is a Google one: the role's form then has no "create your login" step.
+  const [viaGoogle, setViaGoogle] = useState(false);
   // Set when this page was opened already part-way (from the login screen), so that first step replaces the entry.
   const arrivedMidway = useRef(false);
   const [values, setValues] = useState(initial);
@@ -245,7 +249,7 @@ export default function SignupForm() {
     }
     if (google) {
       try {
-        setGoogleNew(JSON.parse(google) as GoogleNewAccount);
+        setGooglePick(JSON.parse(google) as GoogleNewAccount);
       } catch {
         /* unreadable: they simply start again */
       }
@@ -261,11 +265,23 @@ export default function SignupForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function onGoogle(credential: string) {
+  /** `chosen` is true when they had already picked "As a User" before pressing the Google button. */
+  async function onGoogle(credential: string, chosen = false) {
     try {
       const outcome = await loginWithGoogle(credential);
-      if (outcome.kind === "new") setGoogleNew(outcome.account);
-      else if (outcome.kind === "resume") await carryOn(outcome.resume, "Email verified", "Google confirmed your email. Let's finish your registration.");
+      if (outcome.kind === "new") {
+        if (chosen) setGoogleNew(outcome.account);
+        else setGooglePick(outcome.account);
+      } else if (outcome.kind === "resume") {
+        const { resume: earlier } = outcome;
+        // Begun before, but no role and no details yet: ask how they want to join, as for a new person.
+        if (!chosen && !earlier.category && earlier.stage === "details") {
+          setGooglePick({ credential, ...earlier.account });
+        } else {
+          setViaGoogle(true);
+          await carryOn(earlier, "Email verified", "Google confirmed your email. Let's finish your registration.");
+        }
+      }
       // "signedIn": the redirect below takes them home.
     } catch (err) {
       toast.show({ tone: "error", title: "Google sign-in did not work", message: err instanceof ApiError ? err.message : "Please try again, or use your email and password." });
@@ -292,10 +308,16 @@ export default function SignupForm() {
         break;
       case "details":
         setDetails(false);
-        if (googleAccount) setGoogleNew(googleAccount);
+        if (googleAccount) {
+          // Back to the mobile number, and behind it the choice of how to join.
+          setStage("choose");
+          setGoogleNew(googleAccount);
+        }
         break;
       case "wizard":
         setStage("categories");
+        // A Google registration steps back to the mobile number.
+        if (googleAccount) setGoogleNew(googleAccount);
         break;
       case "member":
       case "categories":
@@ -420,11 +442,13 @@ export default function SignupForm() {
     return (
       <GoogleMobileStep
         account={googleNew}
-        initialMobile={googleAccount?.mobile}
+        initialMobile={googleNew.mobile}
         onCancel={() => window.history.back()}
         onStarted={(started) => {
           setGoogleAccount({ ...googleNew, mobile: started.account.mobile });
           setGoogleNew(null);
+          setViaGoogle(true);
+          setDetails(false);
           carryOn(started, "Email verified", "Google confirmed your email. Let's finish your registration.").catch(() =>
             toast.show({ tone: "error", message: "Something went wrong. Please try again." }),
           );
@@ -515,12 +539,23 @@ export default function SignupForm() {
           <p className="text-xs text-muted-foreground">{"How would you like to join?"}</p>
         </div>
 
+        {googlePick && (
+          <p className="mt-3 rounded-xl bg-green-50 px-3.5 py-2.5 text-center text-xs font-medium text-green-800">
+            {"Signed in with Google as "}
+            <b className="notranslate break-all" translate="no">{googlePick.email}</b>
+            {". Choose one to continue."}
+          </p>
+        )}
+
         <div className="mt-4 flex flex-col gap-2.5">
           <ChoiceCard
             icon={UserRound}
             title={"As a User"}
             desc={"Create an account to join the devotee community."}
-            onClick={() => setStage("member")}
+            onClick={() => {
+              if (googlePick) setGoogleNew({ ...googlePick, category: undefined });
+              else setStage("member");
+            }}
           />
           <ChoiceCard
             tint
@@ -532,8 +567,24 @@ export default function SignupForm() {
         </div>
 
         <div className="mt-4 flex flex-col gap-3">
-          <AuthDivider label={"— or continue with —"} />
-          <GoogleSignInButton onCredential={(c) => void onGoogle(c)} disabled={pending} />
+          {googlePick ? (
+            <button
+              type="button"
+              onClick={() => {
+                setGooglePick(null);
+                setGoogleAccount(null);
+                setViaGoogle(false);
+              }}
+              className="self-center text-[13px] font-semibold text-primary hover:underline"
+            >
+              {"Not you? Use another way to join"}
+            </button>
+          ) : (
+            <>
+              <AuthDivider label={"— or continue with —"} />
+              <GoogleSignInButton onCredential={(c) => void onGoogle(c)} disabled={pending} />
+            </>
+          )}
           <AuthSwitchLink prompt={"Already have an account?"} href="/login" label={"Sign In"} />
         </div>
       </>
@@ -559,7 +610,10 @@ export default function SignupForm() {
                 type="button"
                 onClick={() => {
                   setCategoryKey(key);
-                  setStage("wizard");
+                  setResume(null);
+                  // Google already knows who they are: only the mobile number is needed before the role's form.
+                  if (googlePick) setGoogleNew({ ...googlePick, mobile: googleAccount?.mobile ?? googlePick.mobile, category: key });
+                  else setStage("wizard");
                 }}
                 className="flex items-center gap-3 rounded-xl border-[1.5px] border-primary/40 bg-primary/5 px-3.5 py-2.5 text-left transition-colors hover:border-primary hover:bg-primary/10"
               >
@@ -582,7 +636,7 @@ export default function SignupForm() {
 
   const chosen = categoryByKey(categoryKey);
   if (stage === "wizard" && chosen) {
-    return <CategoryWizard category={chosen} resume={resume ?? undefined} onBack={() => window.history.back()} />;
+    return <CategoryWizard key={resume?.pendingId ?? chosen.key} category={chosen} resume={resume ?? undefined} skipAccount={viaGoogle} onBack={() => window.history.back()} />;
   }
 
   return (
@@ -699,7 +753,7 @@ export default function SignupForm() {
 
       <div className="mt-2 flex flex-col gap-3">
         <AuthDivider label={"— or continue with —"} />
-        <GoogleSignInButton onCredential={(c) => void onGoogle(c)} disabled={pending} />
+        <GoogleSignInButton onCredential={(c) => void onGoogle(c, true)} disabled={pending} />
         <AuthSwitchLink prompt={"Already have an account?"} href="/login" label={"Sign In"} />
       </div>
     </>

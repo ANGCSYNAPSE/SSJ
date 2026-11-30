@@ -7,12 +7,15 @@ import { SubmitButton, TextField } from "@/components/auth/TextField";
 import PolicyLink from "@/components/legal/PolicyDialog";
 import ReferralField from "@/components/referral/ReferralField";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError, authApi, type SignupResume } from "@/lib/api";
+import { ApiError, authApi, type CategoryKey, type SignupResume } from "@/lib/api";
+import { categoryByKey } from "@/components/auth/signup/categories";
 
 export interface GoogleNewAccount {
   credential: string;
   fullName: string;
   email: string;
+  /** How they chose to join: a role, or nothing for an ordinary member. */
+  category?: CategoryKey;
 }
 
 /** Where the login page leaves a brand-new Google person for the signup page to pick up. */
@@ -53,7 +56,7 @@ export default function GoogleMobileStep({
     setPending(true);
     setError(null);
     try {
-      onStarted(await authApi.googleStart(account.credential, mobile));
+      onStarted(await authApi.googleStart(account.credential, mobile, account.category ?? null));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         toast.show({
@@ -74,6 +77,7 @@ export default function GoogleMobileStep({
   }
 
   const first = account.fullName.trim().split(/\s+/)[0] || "friend";
+  const role = categoryByKey(account.category)?.label;
 
   return (
     <>
@@ -83,6 +87,12 @@ export default function GoogleMobileStep({
           {"Google has confirmed "}
           <b className="text-maroon">{account.email}</b>
           {". Add your mobile number to continue."}
+          {role && (
+            <span className="mt-1 block font-semibold text-primary">
+              {"Registering as: "}
+              {role}
+            </span>
+          )}
         </p>
       </div>
 

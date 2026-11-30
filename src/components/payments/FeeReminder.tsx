@@ -40,7 +40,8 @@ export default function FeeReminder() {
   const pathname = usePathname();
   const [fee, setFee] = useState<FeeStatus | null>(null);
 
-  const owes = user && (user.registrationFee === "partial" || user.registrationFee === "pending");
+  // No reminder to pay while online payment is paused.
+  const owes = user && !user.paymentsPaused && (user.registrationFee === "partial" || user.registrationFee === "pending");
   const onProfile = pathname === "/profile";
 
   useEffect(() => {
