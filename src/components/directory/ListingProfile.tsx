@@ -10,6 +10,7 @@ import { SocialIcons } from "@/components/profile/socialLinks";
 import { telHref } from "@/lib/constants";
 import { KIND_LABEL, KIND_PATH, useListings, type Listing, type ListingKind } from "@/lib/listings";
 import { seedOf, themeFor, type ListingTheme } from "@/lib/listingThemes";
+import AdSlot from "@/components/ui/AdSlot";
 
 function Section({ title, theme, children }: { title: string; theme: ListingTheme; children: React.ReactNode }) {
   return (
@@ -295,6 +296,7 @@ function Profile({ item, others }: { item: Listing; others: Listing[] }) {
           </div>
         </section>
       )}
+      <AdSlot />
     </div>
   );
 }

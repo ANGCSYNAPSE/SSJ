@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { RotateCw } from "lucide-react";
 import { CARD_H, CARD_W, CardBack, CardFront, useQr } from "@/components/card/MemberCard";
 import type { MemberCardData } from "@/lib/api";
+import { asWritten, useCopy } from "@/lib/hindi";
+
+const EN = { toFront: "Show the front of the card", toBack: "Show the QR side of the card", sides: "Which side of the card", front: "Front", code: "QR code", tap: "Tap the card to turn it over" };
+const HI: typeof EN = { toFront: "कार्ड का आगे का भाग देखें", toBack: "कार्ड का क्यूआर वाला भाग देखें", sides: "कार्ड का कौन सा भाग", front: "आगे", code: "क्यूआर कोड", tap: "पलटने के लिए कार्ड पर दबाएँ" };
 
 /**
  * The cord (dori) a card hangs by: a brass hook on the rail, two strands twisted together, two knots, and a loop through the
@@ -70,6 +74,7 @@ function Scaled({ scale, children }: { scale: number; children: React.ReactNode 
  */
 export default function HangingCards({ card, url, locked = false }: { card: MemberCardData; url: string; locked?: boolean }) {
   const qr = useQr(url);
+  const { t, hindi } = useCopy(EN, HI);
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [back, setBack] = useState(false);
@@ -115,7 +120,7 @@ export default function HangingCards({ card, url, locked = false }: { card: Memb
       {width > 0 && !wide && (
         <div className="relative flex flex-col items-center gap-5 pt-1">
           <Hung width={w} height={h}>
-            <button type="button" onClick={() => setBack((b) => !b)} aria-label={back ? "Show the front of the card" : "Show the QR side of the card"} className="block cursor-pointer text-left" style={{ width: w, height: h }}>
+            <button type="button" onClick={() => setBack((b) => !b)} aria-label={back ? t.toFront : t.toBack} className="block cursor-pointer text-left" style={{ width: w, height: h }}>
               <div style={{ width: CARD_W, height: CARD_H, transform: `scale(${scale})`, transformOrigin: "top left", perspective: 1600 }}>
                 <div style={{ position: "relative", width: CARD_W, height: CARD_H, transformStyle: "preserve-3d", transition: "transform 0.9s cubic-bezier(0.4, 0.2, 0.2, 1)", transform: back ? "rotateY(180deg)" : "rotateY(0deg)" }}>
                   <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
@@ -128,19 +133,19 @@ export default function HangingCards({ card, url, locked = false }: { card: Memb
               </div>
             </button>
           </Hung>
-          <div role="group" aria-label="Which side of the card" className="inline-flex items-center rounded-full bg-white p-1 shadow-md">
+          <div key={`sides-${hindi}`} role="group" aria-label={t.sides} {...asWritten(hindi, "inline-flex items-center rounded-full bg-white p-1 shadow-md")}>
             {[
-              { label: "Front", on: !back },
-              { label: "QR code", on: back },
-            ].map((t) => (
-              <button key={t.label} type="button" onClick={() => setBack(t.label === "QR code")} aria-pressed={t.on} className={`rounded-full px-5 py-2 text-sm font-bold transition-all duration-300 ${t.on ? "bg-[#e47105] text-white shadow" : "text-[#6b1f1f]"}`}>
-                {t.label}
+              { label: t.front, toBack: false },
+              { label: t.code, toBack: true },
+            ].map((side) => (
+              <button key={side.label} type="button" onClick={() => setBack(side.toBack)} aria-pressed={back === side.toBack} className={`rounded-full px-5 py-2 text-sm font-bold transition-all duration-300 ${back === side.toBack ? "bg-[#e47105] text-white shadow" : "text-[#6b1f1f]"}`}>
+                {side.label}
               </button>
             ))}
           </div>
-          <p className="flex items-center gap-1.5 text-xs text-[#8a6a4a]">
+          <p key={`tap-${hindi}`} {...asWritten(hindi, "flex items-center gap-1.5 text-xs text-[#8a6a4a]")}>
             <RotateCw className="h-3.5 w-3.5" aria-hidden />
-            {"Tap the card to turn it over"}
+            {t.tap}
           </p>
         </div>
       )}

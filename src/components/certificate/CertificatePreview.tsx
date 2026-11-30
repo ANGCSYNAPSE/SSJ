@@ -13,20 +13,20 @@ export default function CertificatePreview({ data, lang, design = "shyam", scale
   const [state, setState] = useState<"drawing" | "ready" | "failed">("drawing");
   const drawn = useRef(onDrawn);
   drawn.current = onDrawn;
-  const { name, memberId, since, city, verifyUrl } = data;
+  const { name, memberId, since, city } = data;
 
   useEffect(() => {
     let cancelled = false;
     setState("drawing");
     drawn.current?.(null);
-    drawCertificate({ name, memberId, since, city, verifyUrl }, lang, design, scale)
+    drawCertificate({ name, memberId, since, city }, lang, design, scale)
       .then((canvas) => {
         if (cancelled || !holder.current) return;
         canvas.style.width = "100%";
         canvas.style.height = "auto";
         canvas.style.display = "block";
         canvas.setAttribute("role", "img");
-        canvas.setAttribute("aria-label", `Certificate of appreciation for ${name}`);
+        canvas.setAttribute("aria-label", lang === "hi" ? `${name} का सम्मान पत्र` : `Certificate of appreciation for ${name}`);
         holder.current.replaceChildren(canvas);
         setState("ready");
         drawn.current?.(canvas);
@@ -35,14 +35,18 @@ export default function CertificatePreview({ data, lang, design = "shyam", scale
     return () => {
       cancelled = true;
     };
-  }, [name, memberId, since, city, verifyUrl, lang, design, scale]);
+  }, [name, memberId, since, city, lang, design, scale]);
 
   return (
     <span className="relative block aspect-[3508/2480] w-full overflow-hidden bg-white">
       <span ref={holder} className="notranslate block" translate="no" />
       {state !== "ready" && (
         <span className="absolute inset-0 flex items-center justify-center">
-          {state === "drawing" ? <Loader2 className="h-6 w-6 animate-spin text-[#e47105]" aria-label="Preparing the certificate" /> : <span className="px-3 text-center text-xs text-red-700">{"The certificate could not be drawn. Please reload the page."}</span>}
+          {state === "drawing" ? (
+            <Loader2 className="h-6 w-6 animate-spin text-[#e47105]" aria-label={lang === "hi" ? "प्रमाणपत्र बन रहा है" : "Preparing the certificate"} />
+          ) : (
+            <span className="notranslate px-3 text-center text-xs text-red-700" translate="no">{lang === "hi" ? "प्रमाणपत्र नहीं बन सका। कृपया पेज दोबारा खोलें।" : "The certificate could not be drawn. Please reload the page."}</span>
+          )}
         </span>
       )}
     </span>

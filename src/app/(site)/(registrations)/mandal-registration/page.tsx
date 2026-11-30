@@ -4,6 +4,7 @@ import Ornament from "@/components/ui/Ornament";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Check, ChevronDown, FileText, Image as ImageIcon } from "lucide-react";
+import AdSlot from "@/components/ui/AdSlot";
 import {
   LoginDetailsCard,
   RegistrationErrors,
@@ -12,50 +13,6 @@ import {
   useRegistrationSubmit,
 } from "@/components/registration/RegistrationAccount";
 
-function AdLeaderboard() {
-  return (
-    <div className="flex w-full flex-col items-center justify-center bg-[#f7f7f7] py-6">
-      <div className="h-px w-full bg-[#e0e0e0]" />
-      <div className="flex flex-col items-center justify-center gap-2 py-3 text-center">
-        <p className="text-[10px] font-medium tracking-[1.5px] text-[#8c8c8c]">
-          SHYAM JAGAT SANSKRUTIK PARTNER ADVERTISEMENT
-        </p>
-        <div
-          className="flex max-w-full flex-col items-center justify-center gap-1 rounded border border-[#e0e0e0] bg-[#ebebeb]"
-          style={{ width: 728, height: 90, maxWidth: "92vw" }}
-        >
-          <p className="text-[13px] font-semibold text-[#8c8c8c]">Devotional Ad Space (728 × 90)</p>
-          <p className="text-[11px] text-[#b4b4b4]">Sponsor a Temple Seva or Cultural Event</p>
-        </div>
-      </div>
-      <div className="h-px w-full bg-[#e0e0e0]" />
-    </div>
-  );
-}
-
-function AdMediumRectangle() {
-  return (
-    <div className="flex w-full flex-col items-center justify-center bg-[#f7f7f7] py-8">
-      <div className="h-px w-full bg-[#e0e0e0]" />
-      <div className="flex flex-col items-center justify-center gap-2 py-4 text-center">
-        <p className="text-[10px] font-medium tracking-[1.5px] text-[#8c8c8c]">
-          SANSKRUTIK PARTNER ADVERTISEMENT
-        </p>
-        <div
-          className="flex flex-col items-center justify-center gap-2 rounded border border-[#e0e0e0] bg-[#ebebeb]"
-          style={{ width: 300, height: 250, maxWidth: "92vw" }}
-        >
-          <p className="text-sm font-semibold text-[#8c8c8c]">Medium Ad Space (300 × 250)</p>
-          <p className="text-[11px] text-[#b4b4b4]">Promote Your Religious Publications</p>
-          <span className="rounded bg-maroon px-4 py-1.5 text-[11px] font-semibold text-white">
-            Book Ad Space
-          </span>
-        </div>
-      </div>
-      <div className="h-px w-full bg-[#e0e0e0]" />
-    </div>
-  );
-}
 
 const stepTracker = [
   { n: 1, label: "Mandal Identity" },
@@ -420,7 +377,7 @@ export default function MandalRegistrationPage() {
       </section>
 
       {/* Ad - Leaderboard */}
-      <AdLeaderboard />
+      <AdSlot />
 
       {/* Registration form section */}
       <section className="bg-cream px-6 py-16 lg:px-20 lg:py-24">
@@ -598,7 +555,7 @@ export default function MandalRegistrationPage() {
                 <span className="flex-1 text-sm text-[#595656]">
                   We solemnly declare that all details provided above are true to our knowledge.
                   We promise to abide by the spiritual ethos, discipline, and Seva guidelines of
-                  Shree Shyam Jagat Organization.
+                  Shyam Jagat Organization.
                 </span>
               </label>
 
@@ -656,7 +613,7 @@ export default function MandalRegistrationPage() {
       </section>
 
       {/* Ad - Medium Rectangle */}
-      <AdMediumRectangle />
+      <AdSlot />
 
       {/* Testimonials */}
       <section className="bg-white px-6 py-16 lg:px-20 lg:py-24">
@@ -664,7 +621,7 @@ export default function MandalRegistrationPage() {
           <SectionHeader
             eyebrow="Our Shared Strength"
             title="Experiences of Registered Mandals"
-            desc="Hear from community leads and pradhans who integrated their devotional groups with Shree Shyam Jagat."
+            desc="Hear from community leads and pradhans who integrated their devotional groups with Shyam Jagat."
           />
           <div className="grid gap-6 lg:grid-cols-2">
             {testimonials.map((t) => (

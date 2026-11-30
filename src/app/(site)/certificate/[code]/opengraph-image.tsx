@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { sharedMemberName } from "./member";
 
-export const alt = "Certificate of Appreciation from Shree Shyam Jagat";
+export const alt = "Certificate of Appreciation from Shyam Jagat";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -13,7 +13,7 @@ export default async function Image({ params }: { params: { code: string } }) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", padding: 36, background: "linear-gradient(135deg,#8a2222,#2e0609)" }}>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#fffaf0", border: "8px solid #b8860b", borderRadius: 16, color: "#3d0a0a" }}>
-          <div style={{ fontSize: 34, letterSpacing: 6, color: "#c2570c" }}>SHREE SHYAM JAGAT</div>
+          <div style={{ fontSize: 34, letterSpacing: 6, color: "#c2570c" }}>SHYAM JAGAT</div>
           <div style={{ fontSize: 68, marginTop: 28, color: "#6b1414" }}>Certificate of Appreciation</div>
           <div style={{ fontSize: shown && shown.length > 24 ? 46 : 60, marginTop: 40 }}>{shown ?? "Presented to our member"}</div>
           <div style={{ width: 420, height: 5, marginTop: 20, background: "#b8860b" }} />

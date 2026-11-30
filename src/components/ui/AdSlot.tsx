@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { API_URL } from "@/lib/api";
-import AdCreative, { SHAPE_HEIGHT, type AdCreativeData, type AdShape, type AdSize } from "@/components/ui/AdCreative";
+import AdCreative, { type AdCreativeData, type AdShape, type AdSize } from "@/components/ui/AdCreative";
 import { cn } from "@/lib/utils";
 
-interface Ad extends AdCreativeData {
+export interface Ad extends AdCreativeData {
   id: string;
   placement: AdSize;
   page: string | null;
@@ -18,7 +18,7 @@ interface Ad extends AdCreativeData {
 }
 
 /** How the slots rotate; set by the admin (Advertisement page). */
-interface Rotation {
+export interface Rotation {
   seconds: number;
   /** tiles: the row slides along by one card; fade: the row fades over to the next. */
   transition: "tiles" | "fade";
@@ -26,7 +26,10 @@ interface Rotation {
   /** A page with only a few ads of its own is topped up with ads booked on other pages, so its rows can move. */
   fill?: boolean;
 }
-const DEFAULT_ROTATION: Rotation = { seconds: 6, transition: "tiles", pauseOnHover: true, fill: true };
+export const DEFAULT_ROTATION: Rotation = { seconds: 2.5, transition: "tiles", pauseOnHover: true, fill: true };
+
+/** Ads move on every two to three seconds: a longer time saved earlier is brought within that. */
+const quick = (seconds: number) => Math.min(3, Math.max(2, Number(seconds) || DEFAULT_ROTATION.seconds));
 
 /**
  * Where each placement area chosen in the admin panel is shown. An ad whose
@@ -69,13 +72,13 @@ function matchesPage(ad: Ad, pathname: string, footer: boolean): boolean {
   return routes.some((route) => (route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(`${route}/`)));
 }
 
-function resolveImage(url?: string | null): string | null {
+export function resolveImage(url?: string | null): string | null {
   if (!url) return null;
   return url.startsWith("http") ? url : `${API_URL}${url}`;
 }
 
-/** The most ads one spot is given when a page is topped up with ads from other pages. */
-const PER_SPOT = 3;
+/** How many ads are side by side in one row, on a screen wide enough for them. */
+const IN_VIEW = 3;
 
 /** The same artwork booked on several pages or in several sizes is one ad: a page never shows it twice. */
 const creativeOf = (ad: Ad) => ad.imageUrl || [ad.headline, ad.linkUrl].join("|");
@@ -93,30 +96,32 @@ function uniqueAds(list: Ad[], taken = new Set<string>()): Ad[] {
 
 const hashOf = (text: string) => Array.from(text).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/**
- * Shares a page's ads between its spots (from the top of the page), so that no ad appears twice on one page and every spot
- * that shows has at least two to move between.
- *
- * The ads booked for the page come first. If there are not enough to give each spot a few, the row is topped up with ads
- * booked on other pages (the admin can switch this off). A page with nothing booked shows nothing. When there are still too
- * few ads for every spot, some spots, spread down the page, stay empty.
- */
-export function sharePageAds(all: Ad[], pathname: string, spots: number, fill: boolean): Ad[][] {
-  const groups: Ad[][] = Array.from({ length: spots }, () => []);
+/** Every different ad for a page (not the footer's own): the page's own first, then, if `fill`, other pages' ads. */
+export function adsFor(all: Ad[], pathname: string, fill: boolean): Ad[] {
   const taken = new Set<string>();
   const booked = uniqueAds(all.filter((a) => matchesPage(a, pathname, false)), taken);
-  if (spots === 0 || booked.length === 0) return groups;
-
-  const others = fill ? uniqueAds(all.filter((a) => a.page !== FOOTER_AREA), taken) : [];
+  if (!fill) return booked;
+  const others = uniqueAds(all.filter((a) => a.page !== FOOTER_AREA), taken);
   // Different pages start the borrowed ads at different places.
   const start = others.length ? hashOf(pathname) % others.length : 0;
-  const borrowed = [...others.slice(start), ...others.slice(0, start)].slice(0, Math.max(0, spots * PER_SPOT - booked.length));
-  const pool = [...booked, ...borrowed];
+  return [...booked, ...others.slice(start), ...others.slice(0, start)];
+}
 
-  const used = Math.min(spots, Math.max(1, Math.floor(pool.length / 2)));
-  const where = Array.from({ length: used }, (_, i) => (used === 1 ? 0 : Math.round((i * (spots - 1)) / (used - 1))));
-  pool.forEach((ad, i) => groups[where[i % used]].push(ad));
-  return groups;
+/**
+ * Gives a page's ads to its spots (from the top of the page). Every spot gets all of them, so its row is full and has more
+ * waiting to scroll in; each spot starts three further along than the one above, so neighbouring rows show different ads.
+ * No ad is ever shown twice within one row.
+ *
+ * The ads booked for the page come first. The row is topped up with ads booked on other pages (the admin can switch this
+ * off, and then a page with nothing booked shows nothing).
+ */
+export function sharePageAds(all: Ad[], pathname: string, spots: number, fill: boolean): Ad[][] {
+  const pool = adsFor(all, pathname, fill);
+  return Array.from({ length: spots }, (_, i) => {
+    if (pool.length === 0) return [];
+    const from = (i * IN_VIEW) % pool.length;
+    return [...pool.slice(from), ...pool.slice(0, from)];
+  });
 }
 
 /** The spots now on the page, so each knows which one it is, counting from the top. */
@@ -152,7 +157,7 @@ function useSpot(counted: boolean) {
 
 // One request each, shared by every slot on the page (and across navigations).
 let adsRequest: Promise<Ad[]> | null = null;
-function loadAds(): Promise<Ad[]> {
+export function loadAds(): Promise<Ad[]> {
   if (!adsRequest) {
     adsRequest = fetch(`${API_URL}/api/v1/ads`)
       .then((res) => (res.ok ? res.json() : null))
@@ -166,14 +171,14 @@ function loadAds(): Promise<Ad[]> {
 }
 
 let rotationRequest: Promise<Rotation> | null = null;
-function loadRotation(): Promise<Rotation> {
+export function loadRotation(): Promise<Rotation> {
   if (!rotationRequest) {
     rotationRequest = fetch(`${API_URL}/api/v1/ads/rotation`)
       .then((res) => (res.ok ? res.json() : null))
       .then((payload) => {
         const data = payload?.data ?? {};
         // An older saved value ("slide") means nothing now: slide the cards.
-        return { ...DEFAULT_ROTATION, ...data, transition: data.transition === "fade" ? "fade" : "tiles" } as Rotation;
+        return { ...DEFAULT_ROTATION, ...data, seconds: quick(data.seconds), transition: data.transition === "fade" ? "fade" : "tiles" } as Rotation;
       })
       .catch(() => {
         rotationRequest = null;
@@ -184,7 +189,7 @@ function loadRotation(): Promise<Rotation> {
 }
 
 /** Counts a click for the admin's numbers. Fire and forget: it must never hold up the visitor's navigation. */
-function reportClick(id: string) {
+export function reportClick(id: string) {
   const url = `${API_URL}/api/v1/ads/${id}/click`;
   try {
     if (navigator.sendBeacon?.(url)) return;
@@ -194,24 +199,72 @@ function reportClick(id: string) {
   }
 }
 
-/** How wide one card is on a phone, a tablet and a computer. The gap between cards is 16px. */
-const CARD_WIDTH: Record<AdShape, string> = {
-  billboard: "w-[86%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)]",
-  spotlight: "w-[92%] lg:w-[calc((100%-16px)/2)]",
-  poster: "w-[74%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)]",
-  strip: "w-[86%] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)]",
-};
-/** With only two ads, two cards share the width: three places would show one of them twice. */
-const PAIR_WIDTH: Record<AdShape, string> = {
-  billboard: "w-[86%] sm:w-[calc((100%-16px)/2)]",
-  spotlight: "w-[92%] lg:w-[calc((100%-16px)/2)]",
-  poster: "w-[74%] sm:w-[calc((100%-16px)/2)]",
-  strip: "w-[86%] sm:w-[calc((100%-16px)/2)]",
+/** The kinds of row a spot on a page can be. Each page mixes them, so its ads are not one repeated strip. */
+export type AdFormat = "cards" | "boxes" | "slim" | "tall" | "footer";
+
+/** A phone shows one wide card at a time (never a tall one); a tablet and a computer show three side by side. */
+type Screen = "phone" | "tablet" | "desktop";
+
+interface Look {
+  shape: AdShape;
+  height: string;
+}
+
+const LOOKS: Record<Screen, Record<AdFormat, Look>> = {
+  desktop: {
+    cards: { shape: "card", height: "h-[190px] xl:h-[210px]" },
+    boxes: { shape: "box", height: "h-[260px]" },
+    slim: { shape: "leader", height: "h-[100px]" },
+    tall: { shape: "poster", height: "h-[350px]" },
+    footer: { shape: "leader", height: "h-[112px]" },
+  },
+  tablet: {
+    cards: { shape: "box", height: "h-[230px]" },
+    boxes: { shape: "box", height: "h-[250px]" },
+    slim: { shape: "box", height: "h-[210px]" },
+    tall: { shape: "box", height: "h-[270px]" },
+    footer: { shape: "box", height: "h-[200px]" },
+  },
+  phone: {
+    cards: { shape: "card", height: "h-[150px]" },
+    boxes: { shape: "card", height: "h-[160px]" },
+    slim: { shape: "leader", height: "h-[100px]" },
+    tall: { shape: "card", height: "h-[160px]" },
+    footer: { shape: "leader", height: "h-[96px]" },
+  },
 };
 
-const SHAPES: Record<AdSize, AdShape> = { leaderboard: "billboard", banner: "spotlight", rectangle: "poster" };
-const MAX_WIDTH: Record<AdShape, number> = { billboard: 1280, spotlight: 1280, poster: 1120, strip: 1280 };
-const PAIR_MAX_WIDTH: Record<AdShape, number> = { billboard: 880, spotlight: 1280, poster: 760, strip: 880 };
+/** One card's width: on a phone one card with the next peeking in; otherwise a third of the row (half, with only two). */
+const cardWidth = (screen: Screen, count: number) => {
+  if (screen === "phone") return count === 1 ? "w-full" : "w-[88%]";
+  return count >= IN_VIEW ? "w-[calc((100%-32px)/3)]" : count === 2 ? "w-[calc((100%-16px)/2)]" : "w-full";
+};
+
+function useScreen(): Screen {
+  const [screen, setScreen] = useState<Screen>("desktop");
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)");
+    const tablet = window.matchMedia("(max-width: 1023px)");
+    const read = () => setScreen(phone.matches ? "phone" : tablet.matches ? "tablet" : "desktop");
+    read();
+    phone.addEventListener("change", read);
+    tablet.addEventListener("change", read);
+    return () => {
+      phone.removeEventListener("change", read);
+      tablet.removeEventListener("change", read);
+    };
+  }, []);
+  return screen;
+}
+
+const ORDER: AdFormat[] = ["cards", "boxes", "slim", "tall"];
+
+/** The kind of a page's `index`th row: a wide one at the top, then the others in turn. Pages start at different kinds. */
+function formatFor(pathname: string, index: number): AdFormat {
+  const first: AdFormat = hashOf(pathname) % 2 ? "cards" : "slim";
+  const rest = ORDER.filter((f) => f !== first);
+  return index <= 0 ? first : rest[(index - 1) % rest.length];
+}
 
 function AdLink({ ad, shape, hidden }: { ad: Ad; shape: AdShape; hidden?: boolean }) {
   const creative = <AdCreative ad={ad} shape={shape} src={resolveImage(ad.imageUrl)} />;
@@ -226,12 +279,12 @@ function AdLink({ ad, shape, hidden }: { ad: Ad; shape: AdShape; hidden?: boolea
 }
 
 /**
- * The looping row: two or three cards in view (one and a bit on a phone) that move along by one every few seconds and go round
+ * The looping row: three cards in view (one and a bit on a phone) that move along by one every few seconds and go round
  * for ever. It can be swiped, scrolled or stepped with the arrows; it waits while someone is reading or touching it, while it is
  * off the screen, and for visitors who ask for reduced motion. The row holds the set three times over and quietly steps back to
  * the middle copy, which is what makes it endless.
  */
-function Carousel({ ads, shape, rotation }: { ads: Ad[]; shape: AdShape; rotation: Rotation }) {
+function Carousel({ ads, look, width, rotation }: { ads: Ad[]; look: Look; width: string; rotation: Rotation }) {
   const count = ads.length;
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -291,7 +344,7 @@ function Carousel({ ads, shape, rotation }: { ads: Ad[]; shape: AdShape; rotatio
     let swap = 0;
     const timer = window.setInterval(() => {
       const h = hold.current;
-      if (document.hidden || !h.seen || h.focus || (h.hover && rotation.pauseOnHover) || Date.now() - h.touchedAt < 8000) return;
+      if (document.hidden || !h.seen || h.focus || (h.hover && rotation.pauseOnHover) || Date.now() - h.touchedAt < 5000) return;
       if (rotation.transition === "fade") {
         setFaded(true);
         swap = window.setTimeout(() => {
@@ -322,7 +375,8 @@ function Carousel({ ads, shape, rotation }: { ads: Ad[]; shape: AdShape; rotatio
       onFocus={() => (hold.current.focus = true)}
       onBlur={() => (hold.current.focus = false)}
     >
-      <div className="relative">
+      {/* the arrows stand beside the cards, not on their words */}
+      <div className="relative sm:px-11">
         <div
           ref={track}
           onPointerDown={touched}
@@ -332,16 +386,16 @@ function Carousel({ ads, shape, rotation }: { ads: Ad[]; shape: AdShape; rotatio
         >
           {[0, 1, 2].map((copy) =>
             ads.map((ad) => (
-              <div key={`${copy}-${ad.id}`} aria-hidden={copy !== 1} className={cn("shrink-0 snap-start", (count === 2 ? PAIR_WIDTH : CARD_WIDTH)[shape], SHAPE_HEIGHT[shape])}>
-                <AdLink ad={ad} shape={shape} hidden={copy !== 1} />
+              <div key={`${copy}-${ad.id}`} aria-hidden={copy !== 1} className={cn("shrink-0 snap-start", width, look.height)}>
+                <AdLink ad={ad} shape={look.shape} hidden={copy !== 1} />
               </div>
             )),
           )}
         </div>
-        <button type="button" aria-label="Previous advertisement" onClick={() => { touched(); move(-1); }} className={cn(arrow, "left-1 lg:-left-3")}>
+        <button type="button" aria-label="Previous advertisement" onClick={() => { touched(); move(-1); }} className={cn(arrow, "left-0")}>
           <ChevronLeft className="h-5 w-5" aria-hidden />
         </button>
-        <button type="button" aria-label="Next advertisement" onClick={() => { touched(); move(1); }} className={cn(arrow, "right-1 lg:-right-3")}>
+        <button type="button" aria-label="Next advertisement" onClick={() => { touched(); move(1); }} className={cn(arrow, "right-0")}>
           <ChevronRight className="h-5 w-5" aria-hidden />
         </button>
       </div>
@@ -362,15 +416,16 @@ function Carousel({ ads, shape, rotation }: { ads: Ad[]; shape: AdShape; rotatio
 }
 
 /**
- * Advertisement placement: one spot on a page, drawn in the shape that goes with its size, as a looping row of the ads this
- * spot has been given (see sharePageAds). The footer's spot shows only the ads booked for the footer.
+ * Advertisement placement: one spot on a page, as a looping row of ads, three in view (see sharePageAds). `format` fixes
+ * the kind of row; without it the page's own mix decides. The footer's spot shows only the ads booked for the footer.
  */
-export default function AdSlot({ size, area }: { size: AdSize; area?: "footer"; cta?: string }) {
+export default function AdSlot({ area, format }: { size?: AdSize; area?: "footer"; cta?: string; format?: AdFormat }) {
   const pathname = usePathname() ?? "/";
   const [ads, setAds] = useState<Ad[]>([]);
   const [rotation, setRotation] = useState<Rotation>(DEFAULT_ROTATION);
   const footer = area === "footer";
   const { ref, index, total } = useSpot(!footer);
+  const screen = useScreen();
 
   useEffect(() => {
     let cancelled = false;
@@ -388,28 +443,34 @@ export default function AdSlot({ size, area }: { size: AdSize; area?: "footer"; 
   // An empty spot still marks its place on the page, and takes no room.
   if (running.length === 0) return <div ref={ref} aria-hidden />;
 
-  const single = running.length === 1;
-  const shape: AdShape = footer ? "strip" : SHAPES[size];
+  const count = running.length;
+  const look = LOOKS[screen][footer ? "footer" : (format ?? formatFor(pathname, index))];
+  const width = cardWidth(screen, count);
+  // Up to three, they all fit at once and nothing needs to move.
+  const still = count === 1 || (screen !== "phone" && count < IN_VIEW);
   // Shyam Jagat's own appeals (made by the team) are not paid advertising, so they are not labelled as such. Anyone else's
   // ad keeps the "ADVERTISEMENT" label that readers and advertising rules expect.
   const own = running.every((a) => a.advertiser?.trim().toLowerCase().startsWith("shyam jagat"));
-  const width = single ? 640 : (running.length === 2 ? PAIR_MAX_WIDTH : MAX_WIDTH)[shape];
-
   return (
-    <aside ref={ref} className="w-full border-y border-[#e8dfce] bg-[#f8f4ec] px-4 py-7 sm:px-8">
+    <aside ref={ref} className="w-full border-y border-[#e8dfce] bg-[#f8f4ec] px-4 py-5 sm:px-8">
       <p className="mb-3 flex items-center justify-center gap-3 text-[10px] font-semibold tracking-[2px] text-[#9c8f7a]">
         <span aria-hidden className="h-px w-8 bg-[#d8ccb4]" />
         {own ? "SEVA APPEAL" : "ADVERTISEMENT"}
         <span aria-hidden className="h-px w-8 bg-[#d8ccb4]" />
       </p>
-      <div className="mx-auto" style={{ maxWidth: width }}>
-        {single ? (
-          <div className="aspect-[2/1]">
-            <AdLink ad={running[0]} shape={shape === "poster" ? "spotlight" : shape} />
+      {/* marked, so that the ads at the sides of the page stay clear of this row */}
+      <div data-ad-row className="mx-auto" style={{ maxWidth: count === 1 ? 640 : count === 2 ? 980 : 1368 }}>
+        {still ? (
+          <div className="flex justify-center gap-4">
+            {running.map((ad) => (
+              <div key={ad.id} className={cn(width, look.height)}>
+                <AdLink ad={ad} shape={look.shape} />
+              </div>
+            ))}
           </div>
         ) : (
-          // A different set of ads (another page) starts the row afresh.
-          <Carousel key={`${pathname}|${running.map((a) => a.id).join(",")}`} ads={running} shape={shape} rotation={rotation} />
+          // A different set of ads (another page, another size of screen) starts the row afresh.
+          <Carousel key={`${pathname}|${screen}|${running.map((a) => a.id).join(",")}`} ads={running} look={look} width={width} rotation={rotation} />
         )}
       </div>
     </aside>

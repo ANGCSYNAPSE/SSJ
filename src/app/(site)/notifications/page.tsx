@@ -8,6 +8,7 @@ import { NOTIFICATIONS_CHANGED } from "@/components/notifications/NotificationBe
 import { CATEGORY_META, FILTER_CATEGORIES, timeAgo } from "@/components/notifications/meta";
 import { notificationsApi, type NotificationCategory, type SiteNotification } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import AdSlot from "@/components/ui/AdSlot";
 
 type Filter = "all" | "unread" | NotificationCategory;
 
@@ -201,6 +202,7 @@ export default function Page() {
   return (
     <RequireAuth>
       <NotificationsPage />
+      <AdSlot format="slim" />
     </RequireAuth>
   );
 }

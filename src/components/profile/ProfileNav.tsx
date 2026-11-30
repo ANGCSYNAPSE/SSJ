@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { HandHeart, type LucideIcon } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
+import { useHindi, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
 export type NavTab<K extends string = string> = { key: K; label: string; short: string; icon: LucideIcon; badge?: number; dot?: boolean };
@@ -37,6 +38,7 @@ export function ProfileSidebar<K extends string>({
   percent: number;
   tag: string;
 }) {
+  const say = useHindiWords([name], useHindi());
   return (
     <aside aria-label="Profile sections" className="fixed bottom-0 left-0 top-16 z-30 hidden w-[264px] flex-col overflow-hidden border-r border-[#d4af37]/25 bg-gradient-to-b from-[#4d1313] via-[#3a0f0f] to-[#240707] text-white lg:flex">
       <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-[#f6dc8c]/10" />
@@ -53,14 +55,14 @@ export function ProfileSidebar<K extends string>({
             )}
           </span>
           <span className="min-w-0">
-            <span className="notranslate block truncate font-serif text-[17px] font-bold leading-tight" translate="no">{name}</span>
+            <span key={say(name)} className="notranslate block truncate font-serif text-[17px] font-bold leading-tight" translate="no">{say(name)}</span>
             <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffd66b]">{tag}</span>
           </span>
         </div>
         <div className="mt-4">
           <div className="flex items-center justify-between text-[11px] font-semibold text-white/70">
             <span>{"Profile filled"}</span>
-            <span className="text-[#ffd66b]">{percent}%</span>
+            <span className="notranslate text-[#ffd66b]" translate="no">{percent}%</span>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
             <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffd04f] transition-all duration-700" style={{ width: `${percent}%` }} />

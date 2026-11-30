@@ -4,6 +4,7 @@ import { BadgeCheck, CircleDashed, Link2, Mail, MapPin, Phone, Plus, ShieldCheck
 import Ornament from "@/components/ui/Ornament";
 import { PLATFORMS } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
+import { useHindi, useHindiWords } from "@/lib/hindi";
 
 /** One fact about the person, as a small tile: an icon, what it is, and the value (or an invitation to add it). */
 function Tile({ icon: Icon, label, value, onAdd, wide = false }: { icon: typeof Mail; label: string; value?: string | null; onAdd?: () => void; wide?: boolean }) {
@@ -15,7 +16,7 @@ function Tile({ icon: Icon, label, value, onAdd, wide = false }: { icon: typeof 
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#a08b76]">{label}</p>
         {value ? (
-          <p className="notranslate truncate text-[15px] font-semibold text-[#3e1815]" translate="no">{value}</p>
+          <p key={value} className="notranslate truncate text-[15px] font-semibold text-[#3e1815]" translate="no">{value}</p>
         ) : onAdd ? (
           <button type="button" onClick={onAdd} className="text-sm font-semibold text-[#e47105] hover:underline">{"+ Add"}</button>
         ) : (
@@ -64,11 +65,12 @@ function Check({ icon: Icon, ok, yes, no, action }: { icon: typeof Mail; ok: boo
 
 /** Name, email, phone and city as tiles, then three small marks that say how much of the account has been checked. */
 export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashboard["account"]; onEdit: () => void; onVerifyPhone: () => void }) {
+  const say = useHindiWords([account.fullName, account.location], useHindi());
   return (
     <CardShell title="Details" action={<EditButton onClick={onEdit} />}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Tile icon={UserRound} label="Full name" value={account.fullName} />
-        <Tile icon={MapPin} label="City" value={account.location} onAdd={onEdit} />
+        <Tile icon={UserRound} label="Full name" value={say(account.fullName)} />
+        <Tile icon={MapPin} label="City" value={account.location ? say(account.location) : account.location} onAdd={onEdit} />
         <Tile icon={Mail} label="Email" value={account.email} wide />
         <Tile icon={Phone} label="Mobile" value={account.mobile ? `+91 ${account.mobile}` : null} wide />
       </div>

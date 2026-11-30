@@ -6,6 +6,10 @@ import { AuthField } from "@/components/auth/AuthShell";
 import { TextField } from "@/components/auth/TextField";
 import { ApiError, referralApi } from "@/lib/api";
 import { referralStore, tidyCode } from "@/lib/referral";
+import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
+
+const EN = { invitedBy: "Invited by", bonus: (points: number) => `You will get ${points} points when your registration is complete.` };
+const HI: typeof EN = { invitedBy: "आपको बुलाने वाले", bonus: (points) => `पंजीकरण पूरा होने पर आपको ${points} अंक मिलेंगे।` };
 
 /**
  * "Referral code (optional)" on the signup forms. It starts with the code the person arrived with, and says whose code it is
@@ -13,7 +17,9 @@ import { referralStore, tidyCode } from "@/lib/referral";
  */
 export default function ReferralField({ error, onEdit }: { error?: string; onEdit?: () => void }) {
   const [code, setCode] = useState("");
-  const [owner, setOwner] = useState<string | null>(null);
+  const [owner, setOwner] = useState<{ name: string; points?: number } | null>(null);
+  const { t, hindi } = useCopy(EN, HI);
+  const say = useHindiWords([owner?.name], hindi);
   const [unknown, setUnknown] = useState(false);
 
   useEffect(() => setCode(referralStore.get()), []);
@@ -26,7 +32,7 @@ export default function ReferralField({ error, onEdit }: { error?: string; onEdi
     const timer = window.setTimeout(() => {
       referralApi
         .check(code)
-        .then((found) => !cancelled && setOwner(found.name))
+        .then((found) => !cancelled && setOwner(found))
         // Only a clear "no such code" is worth saying; any other trouble is left for the registration itself.
         .catch((err) => !cancelled && setUnknown(err instanceof ApiError && err.status === 404));
     }, 400);
@@ -58,11 +64,14 @@ export default function ReferralField({ error, onEdit }: { error?: string; onEdi
         />
       </AuthField>
       {owner && !error && (
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-green-700">
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-          {"Invited by: "}
-          <span className="notranslate" translate="no">{owner}</span>
-        </p>
+        <div key={`${hindi}-${say(owner.name)}`} {...asWritten(hindi, "flex items-start gap-1.5 text-xs font-semibold text-green-700")}>
+          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>
+            {`${t.invitedBy}: `}
+            <span className="notranslate" translate="no">{say(owner.name)}</span>
+            {owner.points ? <span className="block font-medium">{t.bonus(owner.points)}</span> : null}
+          </span>
+        </div>
       )}
     </div>
   );

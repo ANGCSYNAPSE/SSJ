@@ -23,6 +23,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { CATEGORIES, categoryByKey, type Field } from "@/components/auth/signup/categories";
 import { ApiError, meApi, uploadsApi, type Dashboard, type DashboardProfile } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import AdSlot from "@/components/ui/AdSlot";
 
 const STATUS_STYLE: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800",
@@ -90,14 +91,14 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="font-serif text-lg font-bold text-maroon">{category.label}</h3>
-          <div className="mt-1 flex items-center gap-3">
+          <div key={profile.completion} className="mt-1 flex items-center gap-3">
             <div className="w-40">
               <Bar percent={profile.completion} />
             </div>
             <span className="text-xs font-semibold text-[#595656]">{profile.completion}% complete</span>
           </div>
         </div>
-        <span className={cn("rounded-full px-3 py-1 text-xs font-bold capitalize", STATUS_STYLE[profile.status] ?? "bg-gray-100 text-gray-700")}>
+        <span key={profile.status} className={cn("rounded-full px-3 py-1 text-xs font-bold capitalize", STATUS_STYLE[profile.status] ?? "bg-gray-100 text-gray-700")}>
           {profile.status}
         </span>
         {!editing && (
@@ -127,7 +128,7 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
           <CheckCircle2 className="h-4 w-4" aria-hidden /> Everything required is filled in.
         </p>
       ) : (
-        <p className="flex items-center gap-2 bg-amber-50 px-5 py-2.5 text-xs font-semibold text-amber-800">
+        <p key={profile.missing.length} className="flex items-center gap-2 bg-amber-50 px-5 py-2.5 text-xs font-semibold text-amber-800">
           <CircleAlert className="h-4 w-4" aria-hidden /> {profile.missing.length} required detail
           {profile.missing.length === 1 ? "" : "s"} still missing.
         </p>
@@ -144,7 +145,7 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
           }}
         />
       ) : (
-      <div className="flex flex-col gap-6 px-5 py-5">
+      <div key={JSON.stringify(data)} className="flex flex-col gap-6 px-5 py-5">
         {category.steps.map((step) => {
           const fields = step.fields.filter((f) => !f.local && f.type !== "checkbox");
           if (fields.length === 0) return null;
@@ -291,6 +292,9 @@ function DashboardView() {
     { key: "messages", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
   ];
   const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
+  // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
+  // made afresh whenever that data changes, so a saved detail appears at once.
+  const stamp = JSON.stringify([account, data.completion, profiles.map((p) => [p.category, p.status, p.completion, p.missing.length]), data.volunteer, donations, notifications.unread]);
 
   return (
     <div className="bg-[#fffaf1] pb-32 lg:pb-12 lg:pl-[264px]">
@@ -315,30 +319,30 @@ function DashboardView() {
       )}
 
       {/* the way round the account: a panel down the left on a computer, a floating bar at the foot on a phone */}
-      <ProfileSidebar tabs={tabs} tab={tab} onChoose={choose} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
+      <ProfileSidebar key={stamp} tabs={tabs} tab={tab} onChoose={choose} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
 
       <div className="mx-auto max-w-[1080px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">
         <div key={tab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
           {tab === "profile" && (
             <>
               <div>
-                <ProfileHero data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} />
-                <StatCard data={data} onGo={choose} />
+                <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} />
+                <StatCard key={`stat-${stamp}`} data={data} onGo={choose} />
               </div>
 
-              <CompleteNudge data={data} onEdit={() => setEditing(true)} />
+              <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} />
 
               <ReferralStrip onOpen={() => choose("referrals")} />
 
               <div className="grid gap-6 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
-                  <ReportTiles data={data} onGo={choose} />
-                  <SevaChart monthly={donations.monthly ?? []} />
-                  <ActivityList data={data} onGo={choose} />
+                  <ReportTiles key={`tiles-${stamp}`} data={data} onGo={choose} />
+                  <SevaChart key={`chart-${stamp}`} monthly={donations.monthly ?? []} />
+                  <ActivityList key={`activity-${stamp}`} data={data} onGo={choose} />
                 </div>
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
-                  <DetailsCard account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
-                  <LinksCard account={account} onEdit={() => setEditing(true)} />
+                  <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+                  <LinksCard key={`links-${stamp}`} account={account} onEdit={() => setEditing(true)} />
                 </div>
               </div>
 
@@ -359,7 +363,7 @@ function DashboardView() {
                   </button>
                 ))}
               </div>
-              {data.volunteer && <VolunteerCard volunteer={data.volunteer} />}
+              {data.volunteer && <VolunteerCard key={`volunteer-${stamp}`} volunteer={data.volunteer} />}
             </>
           )}
 
@@ -477,6 +481,12 @@ function DashboardView() {
             </section>
           )}
         </div>
+        {/* one slim ad at the foot of the account's pages; the card and certificate are left clear */}
+        {tab !== "card" && (
+          <div key={`ad-${tab}`} className="mt-8 overflow-hidden rounded-2xl">
+            <AdSlot format="slim" />
+          </div>
+        )}
       </div>
 
       {/* the round "give seva" button, on a phone (on a computer it is in the panel at the left) */}

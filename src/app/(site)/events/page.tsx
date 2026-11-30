@@ -367,7 +367,7 @@ export default function EventsPage() {
             {"Host & Promote Your Spiritual Events"}
           </h2>
           <p className="text-base leading-relaxed text-cream max-w-[700px]">
-            {"Would you like your temple celebration, live darshan timings or bhajan gathering to reach devotees on Shree Shyam Jagat? Tell our team and we will help you."}
+            {"Would you like your temple celebration, live darshan timings or bhajan gathering to reach devotees on Shyam Jagat? Tell our team and we will help you."}
           </p>
           <Link
             href="/contact"

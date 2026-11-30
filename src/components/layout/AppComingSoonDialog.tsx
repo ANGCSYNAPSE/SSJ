@@ -100,7 +100,7 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
                 <span className="text-[#ff9b19]">सहयोग</span> सेवा <span className="text-[#ffd04f]">समर्पण</span>
               </span>
               <span className="text-[7.5px] font-semibold leading-snug text-white/90">
-                Shree Shyam Jagat is a platform dedicated to spreading devotion and serving humanity
+                Shyam Jagat is a platform dedicated to spreading devotion and serving humanity
               </span>
               <span className="rounded-lg bg-gradient-to-r from-[#f47700] to-[#ff9417] px-3.5 py-1.5 text-[8.5px] font-bold text-white">
                 Become a Member

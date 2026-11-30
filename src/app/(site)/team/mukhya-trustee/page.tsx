@@ -101,7 +101,7 @@ export default function MukhyaTrusteePage() {
                 {"Smt. Sunita Devi Ji"}
               </h1>
               <p className="text-lg font-semibold uppercase text-white/90">
-                {"Mukhya Trustee — Shree Shyam Jagat"}
+                {"Mukhya Trustee — Shyam Jagat"}
               </p>
             </div>
             <p className="max-w-2xl text-base leading-[26px] text-white/80">

@@ -103,7 +103,7 @@ export default function ContactPage() {
 
           {/* Description */}
           <p className="text-base sm:text-lg text-white/90 max-w-3xl mx-auto leading-relaxed">
-            Reach out to Shree Shyam Jagat for any queries regarding temple listings, darshan schedules, volunteer services, or donation support. We are here to serve.
+            Reach out to Shyam Jagat for any queries regarding temple listings, darshan schedules, volunteer services, or donation support. We are here to serve.
           </p>
         </div>
       </section>
@@ -350,7 +350,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-[#583939] text-base">
-                    Shree Shyam Jagat HQ
+                    Shyam Jagat HQ
                   </h3>
                   <p className="text-xs text-[#E07C2D] font-semibold uppercase">Gurugram</p>
                 </div>

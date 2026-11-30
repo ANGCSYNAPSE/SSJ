@@ -5,6 +5,7 @@ import NotificationWatcher from "@/components/notifications/NotificationWatcher"
 import { PolicyHost } from "@/components/legal/PolicyDialog";
 import { ToastProvider } from "@/components/ui/Toast";
 import GTranslateWidget from "@/components/i18n/GTranslateWidget";
+import ApplyLanguage from "@/components/i18n/ApplyLanguage";
 import HindiPolish from "@/components/i18n/HindiPolish";
 import TranslateGuard from "@/components/i18n/TranslateGuard";
 import { NavigationTracker } from "@/components/ui/BackButton";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s | Shyam Jagat",
   },
   description:
-    "Shree Shyam Jagat is a platform dedicated to spreading devotion and serving humanity.",
+    "Shyam Jagat is a platform dedicated to spreading devotion and serving humanity.",
   icons: { icon: "/favicon.ico" },
 };
 
@@ -45,6 +46,7 @@ export default function RootLayout({
       <body className="antialiased">
         <TranslateGuard />
         <GTranslateWidget />
+        <ApplyLanguage />
         <HindiPolish />
         <NavigationTracker />
         <ReferralCapture />

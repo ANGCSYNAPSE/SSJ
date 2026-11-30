@@ -114,7 +114,7 @@ export default function HeroParda() {
             <span className="text-[#ffd04f]">समर्पण</span>
           </h1>
           <p className="max-w-[520px] text-base font-medium leading-relaxed text-white/90 [text-shadow:0_2px_10px_rgba(0,0,0,0.8)] sm:text-lg">
-            {"Shree Shyam Jagat is a platform dedicated to spreading devotion and serving humanity"}
+            {"Shyam Jagat is a platform dedicated to spreading devotion and serving humanity"}
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <Link href="/signup" className="group inline-flex h-12 items-center gap-3 rounded-2xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 text-[15px] font-bold text-white shadow-[0_14px_34px_rgba(244,119,0,0.45)] transition-all hover:-translate-y-0.5 hover:brightness-110 sm:h-14 sm:px-8 sm:text-base">

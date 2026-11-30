@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, MapPin, Star, Upload, Users } from "lucide-react";
+import AdSlot from "@/components/ui/AdSlot";
 import {
   LoginDetailsCard,
   RegistrationErrors,
@@ -13,21 +14,6 @@ import {
   firstNumber,
   useRegistrationSubmit,
 } from "@/components/registration/RegistrationAccount";
-
-function AdPlaceholder() {
-  return (
-    <div className="mx-auto flex max-w-[1212px] flex-col items-center gap-3 rounded-2xl border border-[rgba(212,175,55,0.25)] bg-[#f3f4f6] p-6 text-center">
-      <span className="rounded-full bg-[#e5e7eb] px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-maroon">
-        Ad Placeholder
-      </span>
-      <p className="font-serif text-[28px] font-bold text-maroon">Premium Ad Space</p>
-      <p className="max-w-[640px] text-sm leading-[22px] text-[#595656]">
-        Reserve this high-visibility placement for sponsorships, pilgrim services, or
-        sacred travel offers.
-      </p>
-    </div>
-  );
-}
 
 function StepNumber({ n }: { n: number }) {
   return (
@@ -355,7 +341,7 @@ export default function DharamshalaRegistrationPage() {
       {/* Registration form section */}
       <section className="bg-cream px-6 py-16 lg:px-20 lg:py-24">
         <div className="mx-auto flex max-w-[1212px] flex-col gap-12">
-          <AdPlaceholder />
+          <AdSlot />
 
           <div className="flex flex-col items-center gap-4 text-center">
             <p className="text-sm font-semibold uppercase tracking-[1.12px] text-primary">

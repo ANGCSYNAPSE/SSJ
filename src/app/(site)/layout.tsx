@@ -4,6 +4,7 @@ import TopBar from "@/components/layout/TopBar";
 import FeeReminder from "@/components/payments/FeeReminder";
 import RegistrationGate from "@/components/payments/RegistrationGate";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import AdCompanions from "@/components/ui/AdCompanions";
 
 /**
  * Marketing and content pages: full chrome.
@@ -22,12 +23,14 @@ export default function SiteLayout({
     <div className="flex min-h-screen flex-col">
       <TopBar />
       <Header />
-      <main className="flex-1 pt-[112px]">
+      {/* a turning decoration that pokes past the edge must not widen the page on a phone */}
+      <main className="flex-1 overflow-x-clip pt-[112px]">
         <RegistrationGate>{children}</RegistrationGate>
       </main>
       <Footer />
       <FeeReminder />
       <ScrollReveal />
+      <AdCompanions />
     </div>
   );
 }

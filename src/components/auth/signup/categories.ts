@@ -511,7 +511,7 @@ export const CATEGORIES: Category[] = [
             accept: DOCUMENTS_WORD, hint: "PDF, Word or scanned image",
           },
           declaration(
-            "We solemnly declare that all details provided above are true to our knowledge. We promise to abide by the spiritual ethos, discipline, and Seva guidelines of Shree Shyam Jagat Organization.",
+            "We solemnly declare that all details provided above are true to our knowledge. We promise to abide by the spiritual ethos, discipline, and Seva guidelines of Shyam Jagat Organization.",
           ),
         ],
       },

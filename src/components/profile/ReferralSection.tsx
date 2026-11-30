@@ -2,72 +2,160 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, Copy, Gift, Loader2, MapPin, Share2, Star, UserPlus, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Copy, Gift, Loader2, MapPin, MessageCircle, RotateCw, Send, Share2, Star, UserPlus, Users } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import Ornament from "@/components/ui/Ornament";
-import { ApiError, referralApi, type ReferralSummary, type ReferredPerson } from "@/lib/api";
+import { referralApi, type ReferralSummary, type ReferredPerson } from "@/lib/api";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { siteOrigin } from "@/lib/constants";
+import { asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 
 const KIND: Record<string, string> = { artist: "Artist", dancer: "Dancer", musician: "Musician", temple: "Temple", dharamshala: "Dharamshala", mandal: "Mandal" };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+/** What each side earns, until the server says (it is the server's figures that count). */
+const REWARD = { owner: 50, joiner: 100 };
+
+const EN = {
+  title: "Refer & earn",
+  intro: (friend: number, you: number) => `Invite your family and friends. When someone registers with your code, they get ${friend} points and you get ${you} points.`,
+  friendGets: "Your friend gets",
+  youGet: "You get",
+  points: "points",
+  myCode: "My referral code",
+  copyCode: "Copy my referral code",
+  whatsapp: "Send on WhatsApp",
+  share: "Share",
+  copyLink: "Copy link",
+  copied: "Link copied",
+  message: (code: string, friend: number) => `Jai Shri Shyam! Join me on Shyam Jagat. Register with my referral code ${code} and get ${friend} points.`,
+  total: "Total points",
+  joined: "Joined with my code",
+  fromCode: "Earned from my code",
+  welcome: "Joining points",
+  invitedBy: "You were invited by",
+  how: "How it works",
+  steps: (friend: number, you: number) => [
+    { title: "Share your code", text: "Send your code or link to a friend or family member." },
+    { title: "They register", text: "They write your code while registering, or open your link." },
+    { title: "Both of you earn", text: `They get ${friend} points and you get ${you} points, once their registration is complete.` },
+  ],
+  who: "Who used my code",
+  none: "No one has joined with your code yet. Share your invite to earn your first points.",
+  joinedOn: "Joined",
+  seeCard: "See their card",
+  verified: "Verified",
+  loading: "Loading",
+  soon: "Your referral code is not ready yet",
+  soonText: "Refer and earn is being switched on. Please try again in a little while.",
+  retry: "Try again",
+  strip: "Referral points",
+  people: (n: number) => (n === 1 ? "1 person joined" : `${n} people joined`),
+  stripText: (friend: number, you: number) => `Share your code: your friend gets ${friend} points and you get ${you}.`,
+  invite: "Invite",
+  seeAll: "See who joined",
+};
+
+const HI: typeof EN = {
+  title: "रेफ़र करें और अंक पाएँ",
+  intro: (friend, you) => `अपने परिवार और मित्रों को बुलाएँ। जब कोई आपके कोड से पंजीकरण करता है, तो उन्हें ${friend} अंक और आपको ${you} अंक मिलते हैं।`,
+  friendGets: "आपके मित्र को मिलेंगे",
+  youGet: "आपको मिलेंगे",
+  points: "अंक",
+  myCode: "मेरा रेफ़रल कोड",
+  copyCode: "मेरा रेफ़रल कोड कॉपी करें",
+  whatsapp: "व्हाट्सऐप पर भेजें",
+  share: "साझा करें",
+  copyLink: "लिंक कॉपी करें",
+  copied: "लिंक कॉपी हो गया",
+  message: (code, friend) => `जय श्री श्याम! मेरे साथ श्याम जगत से जुड़ें। मेरे रेफ़रल कोड ${code} से पंजीकरण करें और ${friend} अंक पाएँ।`,
+  total: "कुल अंक",
+  joined: "मेरे कोड से जुड़े",
+  fromCode: "मेरे कोड से मिले",
+  welcome: "जुड़ने पर मिले",
+  invitedBy: "आपको बुलाने वाले",
+  how: "यह कैसे काम करता है",
+  steps: (friend, you) => [
+    { title: "अपना कोड साझा करें", text: "अपना कोड या लिंक किसी मित्र या परिवार के सदस्य को भेजें।" },
+    { title: "वे पंजीकरण करें", text: "पंजीकरण करते समय वे आपका कोड लिखें, या आपका लिंक खोलें।" },
+    { title: "दोनों को अंक मिलें", text: `पंजीकरण पूरा होते ही उन्हें ${friend} अंक और आपको ${you} अंक मिलते हैं।` },
+  ],
+  who: "मेरा कोड किसने उपयोग किया",
+  none: "अभी तक आपके कोड से कोई नहीं जुड़ा है। पहले अंक पाने के लिए अपना निमंत्रण साझा करें।",
+  joinedOn: "जुड़े",
+  seeCard: "उनका कार्ड देखें",
+  verified: "सत्यापित",
+  loading: "खुल रहा है",
+  soon: "आपका रेफ़रल कोड अभी तैयार नहीं है",
+  soonText: "रेफ़र करें और अंक पाएँ सुविधा चालू की जा रही है। कृपया थोड़ी देर बाद फिर प्रयास करें।",
+  retry: "फिर प्रयास करें",
+  strip: "रेफ़रल अंक",
+  people: (n) => `${n} लोग जुड़े`,
+  stripText: (friend, you) => `अपना कोड साझा करें: आपके मित्र को ${friend} अंक और आपको ${you} अंक मिलेंगे।`,
+  invite: "निमंत्रण भेजें",
+  seeAll: "देखें कौन जुड़ा",
+};
+
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+
+/** The two rewards, whatever an older server says: it knows only the owner's points. */
+const rewardsOf = (data: ReferralSummary | null) =>
+  data?.welcomePoints === undefined ? REWARD : { owner: data.pointsPerReferral, joiner: data.welcomePoints };
 
 /** My code, points and the people who joined with it; asked again when the account changes (a new referral sends a message). */
 export function useReferrals() {
   const [data, setData] = useState<ReferralSummary | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
   const load = useCallback(() => {
+    setLoading(true);
     referralApi
       .me()
       .then((next) => {
         setData(next);
-        setError(null);
+        setFailed(false);
       })
-      .catch((err) => setError(err instanceof ApiError && err.status !== 404 ? err.message : "Referrals are not available just now."));
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
   }, []);
   useEffect(() => {
     load();
     window.addEventListener(ACCOUNT_CHANGED, load);
     return () => window.removeEventListener(ACCOUNT_CHANGED, load);
   }, [load]);
-  return { data, error, retry: load };
+  return { data, failed, loading, retry: load };
 }
 
 /** The link is built from the address the person is on, so it always opens this site. */
 const linkFor = (code: string) => `${siteOrigin()}/signup?ref=${code}`;
 
-function useShare(code: string) {
+function useShare(code: string, message: string) {
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
-  const flash = (what: "code" | "link") => {
-    setCopied(what);
-    window.setTimeout(() => setCopied(null), 2000);
-  };
   const copy = async (what: "code" | "link") => {
     try {
       await navigator.clipboard.writeText(what === "code" ? code : linkFor(code));
-      flash(what);
+      setCopied(what);
+      window.setTimeout(() => setCopied(null), 2000);
     } catch {
       /* copying is not allowed here: the code is on the screen to type */
     }
   };
   const share = async () => {
-    const url = linkFor(code);
-    const text = `Jai Shri Shyam! Join me on Shyam Jagat with my referral code ${code}.`;
     if (!navigator.share) return copy("link");
     try {
-      await navigator.share({ title: "Shyam Jagat", text, url });
+      await navigator.share({ title: "Shyam Jagat", text: message, url: linkFor(code) });
     } catch {
       /* the person closed the share sheet */
     }
   };
-  return { copied, copy, share };
+  const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(`${message} ${linkFor(code)}`)}`, "_blank", "noopener,noreferrer");
+  return { copied, copy, share, whatsapp };
 }
 
 /** One person who joined with the code: a small card like their digital card, with nothing private on it. */
 function PersonCard({ person }: { person: ReferredPerson }) {
-  const kinds = [person.isMember && "Member", person.isVolunteer && "Volunteer", ...person.types.map((t) => KIND[t] ?? t)].filter(Boolean) as string[];
+  const { t, hindi } = useCopy(EN, HI);
+  const say = useHindiWords([person.name, person.location], hindi);
+  const kinds = [person.isMember && "Member", person.isVolunteer && "Volunteer", ...person.types.map((k) => KIND[k] ?? k)].filter(Boolean) as string[];
   return (
     <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#e0b94f]/50 bg-[#fffaf0] shadow-[0_10px_24px_rgba(107,31,31,0.1)] transition-transform hover:-translate-y-1">
       <div className="relative h-14 bg-gradient-to-br from-[#8a2222] to-[#4a0e0e]">
@@ -80,28 +168,28 @@ function PersonCard({ person }: { person: ReferredPerson }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={person.photoUrl} alt="" className="h-full w-full rounded-full object-cover" />
           ) : (
-            <span className="notranslate flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f]" translate="no">{initials(person.name)}</span>
+            <span className="notranslate flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f]" translate="no">{initials(say(person.name))}</span>
           )}
         </span>
         <p className="notranslate flex max-w-full items-center gap-1 font-serif text-[17px] font-bold text-[#4a0e0e]" translate="no">
-          <span className="truncate">{person.name}</span>
-          {person.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#b8860b]" aria-label="Verified" />}
+          <span key={say(person.name)} className="truncate">{say(person.name)}</span>
+          {person.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#b8860b]" aria-label={t.verified} />}
         </p>
         <div className="flex flex-wrap justify-center gap-1.5">
           {(kinds.length ? kinds : ["Devotee"]).slice(0, 3).map((k) => (
-            <span key={k} className="rounded-full bg-[#8a2222] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{k}</span>
+            <span key={k} className="rounded-full bg-[#8a2222] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{kindName(k, hindi)}</span>
           ))}
         </div>
         {person.location && (
           <p className="flex max-w-full items-center gap-1 text-xs text-[#6b4f4f]">
             <MapPin className="h-3 w-3 shrink-0 text-[#e47105]" aria-hidden />
-            <span className="notranslate truncate" translate="no">{person.location}</span>
+            <span key={say(person.location)} className="notranslate truncate" translate="no">{say(person.location)}</span>
           </p>
         )}
-        <p className="mt-auto pt-1 text-[11px] text-[#9a7a52]">{"Joined "}{day(person.joinedAt)}</p>
+        <p className="mt-auto pt-1 text-[11px] text-[#9a7a52]">{`${t.joinedOn}: ${shortDate(person.joinedAt, hindi)}`}</p>
         {person.cardCode && (
           <Link href={`/card/${person.cardCode}`} className="flex items-center gap-1 text-xs font-bold text-[#e47105] hover:underline">
-            {"See their card"}
+            {t.seeCard}
             <ArrowRight className="h-3 w-3" aria-hidden />
           </Link>
         )}
@@ -113,27 +201,29 @@ function PersonCard({ person }: { person: ReferredPerson }) {
 /** The small call on the Profile tab: points so far and the code, with a way to the full list. */
 export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
   const { data } = useReferrals();
-  const { copied, share } = useShare(data?.code ?? "");
+  const { t, hindi } = useCopy(EN, HI);
+  const reward = rewardsOf(data);
+  const { copied, share } = useShare(data?.code ?? "", t.message(data?.code ?? "", reward.joiner));
   if (!data) return null;
   return (
-    <section className="relative flex flex-wrap items-center gap-x-8 gap-y-4 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#6b1f1f] via-[#8a2a1a] to-[#b24a0c] p-5 text-white shadow-[0_16px_40px_rgba(107,31,31,0.25)] sm:px-8">
+    <section key={`${hindi}-${data.points}-${data.count}`} {...asWritten(hindi, "relative flex flex-wrap items-center gap-x-8 gap-y-4 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#6b1f1f] via-[#8a2a1a] to-[#b24a0c] p-5 text-white shadow-[0_16px_40px_rgba(107,31,31,0.25)] sm:px-8")}>
       <Mandala className="gs-spin-slow pointer-events-none absolute -right-16 -top-20 h-64 w-64 text-[#ffd66b]/15" />
       <div className="relative">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd66b]">{"Referral points"}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd66b]">{t.strip}</p>
         <p className="font-serif text-4xl font-bold leading-tight">{data.points}</p>
-        <p className="text-xs text-white/80">{data.count}{data.count === 1 ? " person joined" : " people joined"}</p>
+        <p className="text-xs text-white/80">{t.people(data.count)}</p>
       </div>
-      <div className="relative min-w-0 flex-1">
-        <p className="text-sm text-white/90">{`Share your code. You get ${data.pointsPerReferral} points for every person who joins with it.`}</p>
+      <div className="relative min-w-[200px] flex-1">
+        <p className="text-sm text-white/90">{t.stripText(reward.joiner, reward.owner)}</p>
         <p className="notranslate mt-1.5 text-2xl font-extrabold tracking-[0.28em] text-[#ffe08f]" translate="no">{data.code}</p>
       </div>
       <div className="relative flex flex-wrap gap-2.5">
         <button type="button" onClick={share} className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#6b1f1f] transition-transform hover:-translate-y-0.5">
           {copied === "link" ? <Check className="h-4 w-4" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
-          <span key={String(copied)}>{copied === "link" ? "Link copied" : "Invite"}</span>
+          <span key={String(copied)}>{copied === "link" ? t.copied : t.invite}</span>
         </button>
         <button type="button" onClick={onOpen} className="flex items-center gap-2 rounded-xl border border-white/50 px-4 py-2.5 text-sm font-bold transition-colors hover:bg-white/10">
-          {"See who joined"}
+          {t.seeAll}
           <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
       </div>
@@ -141,91 +231,161 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/** The Referrals tab: the code and link, the points, who invited me, and a card for each person who joined with my code. */
-export default function ReferralSection() {
-  const { data, error, retry } = useReferrals();
-  const { copied, copy, share } = useShare(data?.code ?? "");
+/** The three steps, with the rewards in them. */
+function HowItWorks({ joiner, owner }: { joiner: number; owner: number }) {
+  const { t } = useCopy(EN, HI);
+  const icons = [Send, UserPlus, Gift];
+  return (
+    <section className="rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7">
+      <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{t.how}</h3>
+      <Ornament className="mt-2" />
+      <ol className="mt-5 grid gap-4 sm:grid-cols-3">
+        {t.steps(joiner, owner).map((step, i) => {
+          const Icon = icons[i];
+          return (
+            <li key={step.title} className="relative flex gap-3 rounded-2xl bg-[#fff8ec] p-4 sm:flex-col sm:items-center sm:text-center">
+              <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9d2e] text-white shadow-[0_8px_18px_rgba(244,119,0,0.35)]">
+                <Icon className="h-5 w-5" aria-hidden />
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#6b1f1f] text-[11px] font-bold">{i + 1}</span>
+              </span>
+              <span className="min-w-0">
+                <span className="block font-serif text-base font-bold text-[#4a0e0e]">{step.title}</span>
+                <span className="mt-1 block text-[13px] leading-relaxed text-[#6b4f4f]">{step.text}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
 
-  if (!data) {
-    return error ? (
-      <div className="rounded-2xl border border-[#d4af37]/30 bg-white p-8 text-center">
-        <p className="text-sm text-[#595656]">{error}</p>
-        <button type="button" onClick={retry} className="mt-3 rounded-lg bg-[#e47105] px-5 py-2.5 text-sm font-bold text-white">{"Try again"}</button>
-      </div>
-    ) : (
-      <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-[#e47105]" aria-label="Loading" /></div>
-    );
+/** The Referrals tab: the rewards, my code and link, my points, and a card for each person who joined with my code. */
+export default function ReferralSection() {
+  const { data, failed, loading, retry } = useReferrals();
+  const { t, hindi } = useCopy(EN, HI);
+  const reward = rewardsOf(data);
+  const { copied, copy, share, whatsapp } = useShare(data?.code ?? "", t.message(data?.code ?? "", reward.joiner));
+  const say = useHindiWords([data?.invitedBy?.name], hindi);
+
+  if (!data && !failed) {
+    return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-[#e47105]" aria-label={t.loading} /></div>;
   }
 
-  const stats = [
-    { icon: Star, label: "Points earned", value: data.points },
-    { icon: Users, label: "Joined with my code", value: data.count },
-    { icon: Gift, label: "Points per person", value: data.pointsPerReferral },
-  ];
+  const stats = data
+    ? [
+        { icon: Star, label: t.total, value: data.points },
+        { icon: Users, label: t.joined, value: data.count },
+        { icon: Share2, label: t.fromCode, value: data.referralPoints ?? data.points },
+        { icon: Gift, label: t.welcome, value: data.welcomeEarned ?? 0 },
+      ]
+    : [];
 
+  // Made afresh when the language or a figure changes, so what is on the screen is never an older figure.
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="font-serif text-2xl font-bold text-maroon">{"Refer & earn"}</h2>
-        <p className="mt-1 text-sm text-[#595656]">{`Invite your family and friends. When someone finishes registering with your code, you get ${data.pointsPerReferral} points.`}</p>
-      </div>
+    <div key={`${hindi}-${data?.points}-${data?.count}-${failed}`} {...asWritten(hindi, "flex flex-col gap-6")}>
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#7a1f1f] via-[#6b1a14] to-[#3a0a0a] p-5 text-white shadow-[0_18px_44px_rgba(107,31,31,0.28)] sm:p-8">
+        <Mandala className="gs-spin-slow pointer-events-none absolute -left-24 -top-24 h-80 w-80 text-[#ffd66b]/10" />
+        <Mandala petals={12} className="hl-spin-rev pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 text-[#ffd66b]/10" />
 
-      <section className="relative overflow-hidden rounded-[28px] border border-[#e0b94f]/50 bg-gradient-to-br from-[#6b1f1f] via-[#7a2416] to-[#4a0e0e] p-6 text-center text-white shadow-[0_18px_44px_rgba(107,31,31,0.28)] sm:p-9">
-        <Mandala className="gs-spin-slow pointer-events-none absolute -left-24 -top-24 h-80 w-80 text-[#ffd66b]/12" />
-        <Mandala petals={12} className="hl-spin-rev pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 text-[#ffd66b]/12" />
-        <p className="relative text-[11px] font-bold uppercase tracking-[0.22em] text-[#ffd66b]">{"My referral code"}</p>
-        <button type="button" onClick={() => copy("code")} aria-label="Copy my referral code" className="relative mx-auto mt-3 flex items-center gap-3 rounded-2xl border-2 border-dashed border-[#ffd66b]/70 bg-white/10 px-5 py-3 transition-colors hover:bg-white/15 sm:px-8">
-          <span className="notranslate text-3xl font-extrabold tracking-[0.24em] text-[#ffe08f] sm:text-4xl" translate="no">{data.code}</span>
-          {copied === "code" ? <Check className="h-5 w-5 shrink-0 text-green-300" aria-hidden /> : <Copy className="h-5 w-5 shrink-0 text-white/70" aria-hidden />}
-        </button>
-        <p className="notranslate relative mt-3 break-all text-xs text-white/70" translate="no">{linkFor(data.code)}</p>
-        <div className="relative mt-5 flex flex-wrap justify-center gap-3">
-          <button type="button" onClick={share} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-3 text-sm font-bold shadow-[0_10px_24px_rgba(244,119,0,0.4)] transition-transform hover:-translate-y-0.5">
-            <Share2 className="h-4 w-4" aria-hidden />
-            {"Share my invite"}
-          </button>
-          <button type="button" onClick={() => copy("link")} className="flex items-center gap-2 rounded-xl border border-white/50 px-6 py-3 text-sm font-bold transition-colors hover:bg-white/10">
-            {copied === "link" ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-            <span key={String(copied)}>{copied === "link" ? "Link copied" : "Copy link"}</span>
-          </button>
+        <div className="relative text-center">
+          <h2 className="font-serif text-[26px] font-bold leading-tight text-[#ffe9b0] sm:text-3xl">{t.title}</h2>
+          <p className="mx-auto mt-2 max-w-[560px] text-sm leading-relaxed text-white/85">{t.intro(reward.joiner, reward.owner)}</p>
         </div>
+
+        {/* what each side earns */}
+        <div className="relative mx-auto mt-5 grid max-w-[520px] grid-cols-2 gap-3">
+          {[
+            { who: t.friendGets, value: reward.joiner, icon: UserPlus },
+            { who: t.youGet, value: reward.owner, icon: Gift },
+          ].map((side) => (
+            <div key={side.who} className="flex flex-col items-center gap-1 rounded-2xl border border-[#ffd66b]/40 bg-white/10 px-2 py-4 text-center backdrop-blur">
+              <side.icon className="h-5 w-5 text-[#ffd66b]" aria-hidden />
+              <span className="text-xs font-semibold text-white/80">{side.who}</span>
+              <span className="font-serif text-4xl font-bold leading-none text-[#ffe08f]">{side.value}</span>
+              <span className="text-xs font-bold text-[#ffd66b]">{t.points}</span>
+            </div>
+          ))}
+        </div>
+
+        {data ? (
+          <div className="relative mx-auto mt-6 flex max-w-[520px] flex-col items-center">
+            <p className="text-xs font-bold text-[#ffd66b]">{t.myCode}</p>
+            <button type="button" onClick={() => copy("code")} aria-label={t.copyCode} className="mt-2 flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-[#ffd66b] bg-[#fffaf0] px-4 py-3.5 text-[#6b1f1f] shadow-inner transition-transform hover:-translate-y-0.5">
+              <span className="notranslate text-[28px] font-extrabold tracking-[0.22em] sm:text-4xl" translate="no">{data.code}</span>
+              {copied === "code" ? <Check className="h-5 w-5 shrink-0 text-green-600" aria-hidden /> : <Copy className="h-5 w-5 shrink-0 text-[#b8860b]" aria-hidden />}
+            </button>
+            <p className="notranslate mt-2 max-w-full break-all text-center text-xs text-white/65" translate="no">{linkFor(data.code)}</p>
+            <div className="mt-4 grid w-full gap-2.5 sm:grid-cols-3">
+              <button type="button" onClick={whatsapp} className="flex items-center justify-center gap-2 rounded-xl bg-[#1faa53] px-3 py-3 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5">
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
+                {t.whatsapp}
+              </button>
+              <button type="button" onClick={share} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-3 py-3 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5">
+                <Share2 className="h-4 w-4 shrink-0" aria-hidden />
+                {t.share}
+              </button>
+              <button type="button" onClick={() => copy("link")} className="flex items-center justify-center gap-2 rounded-xl border border-white/50 px-3 py-3 text-sm font-bold transition-colors hover:bg-white/10">
+                {copied === "link" ? <Check className="h-4 w-4 shrink-0" aria-hidden /> : <Copy className="h-4 w-4 shrink-0" aria-hidden />}
+                <span key={String(copied)}>{copied === "link" ? t.copied : t.copyLink}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="relative mx-auto mt-6 flex max-w-[520px] flex-col items-center gap-2 rounded-2xl border border-dashed border-[#ffd66b]/60 bg-white/10 px-4 py-5 text-center">
+            <p className="font-serif text-lg font-bold text-[#ffe9b0]">{t.soon}</p>
+            <p className="text-sm text-white/80">{t.soonText}</p>
+            <button type="button" onClick={retry} disabled={loading} className="mt-1 flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#6b1f1f] disabled:opacity-70">
+              <RotateCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} aria-hidden />
+              {t.retry}
+            </button>
+          </div>
+        )}
       </section>
 
-      <div className="grid grid-cols-3 gap-3">
-        {stats.map((s) => (
-          <div key={s.label} className="flex flex-col items-center gap-1 rounded-2xl border border-[#d4af37]/30 bg-white px-2 py-4 text-center shadow-sm">
-            <s.icon className="h-5 w-5 text-[#e47105]" aria-hidden />
-            <p className="text-2xl font-extrabold leading-tight text-maroon">{s.value}</p>
-            <p className="text-[11px] leading-snug text-[#6b6b6b]">{s.label}</p>
-          </div>
-        ))}
-      </div>
+      {data && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-[#d4af37]/30 bg-white px-3.5 py-3.5 shadow-sm">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-[#e47105]">
+                <s.icon className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-2xl font-extrabold leading-tight text-maroon">{s.value}</span>
+                <span className="block text-[11px] leading-snug text-[#6b6b6b]">{s.label}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
-      {data.invitedBy && (
+      {data?.invitedBy && (
         <p className="flex items-center gap-2 rounded-2xl border border-[#d4af37]/30 bg-white px-4 py-3 text-sm text-[#3e1815]">
           <UserPlus className="h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
           <span>
-            {"Invited by: "}
-            <strong className="notranslate" translate="no">{data.invitedBy.name}</strong>
+            {`${t.invitedBy}: `}
+            <strong key={say(data.invitedBy.name)} className="notranslate" translate="no">{say(data.invitedBy.name)}</strong>
           </span>
         </p>
       )}
 
-      <section className="rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7">
-        <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{"Who used my code"}</h3>
-        <Ornament className="mt-2" />
-        {data.people.length === 0 ? (
-          <p className="mt-5 rounded-2xl border border-dashed border-[#d4af37]/50 px-4 py-8 text-center text-sm text-[#8a8580]">
-            {"No one has joined with your code yet. Share your invite to earn your first points."}
-          </p>
-        ) : (
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {data.people.map((person) => (
-              <PersonCard key={person.id} person={person} />
-            ))}
-          </div>
-        )}
-      </section>
+      <HowItWorks joiner={reward.joiner} owner={reward.owner} />
+
+      {data && (
+        <section className="rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7">
+          <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{t.who}</h3>
+          <Ornament className="mt-2" />
+          {data.people.length === 0 ? (
+            <p className="mt-5 rounded-2xl border border-dashed border-[#d4af37]/50 px-4 py-8 text-center text-sm text-[#8a8580]">{t.none}</p>
+          ) : (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {data.people.map((person) => (
+                <PersonCard key={person.id} person={person} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

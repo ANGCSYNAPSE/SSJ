@@ -1,4 +1,4 @@
-# SSJ — Shree Shyam Jagat
+# SSJ — Shyam Jagat
 
 Devotional platform built from the [Figma design file](https://www.figma.com/design/eqyeNqdl9Q5lo7Vouh2p73/SSJ).
 

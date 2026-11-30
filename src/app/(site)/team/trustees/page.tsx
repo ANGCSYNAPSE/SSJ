@@ -99,7 +99,7 @@ export default function TrusteesPage() {
             {"Our Trustees"}
           </h1>
           <p className="max-w-[700px] text-base text-white/80">
-            {"The Shree Shyam Jagat board of trustees comprises prominent leaders, spiritual reformists, and philanthropists governing our transparent social programs."}
+            {"The Shyam Jagat board of trustees comprises prominent leaders, spiritual reformists, and philanthropists governing our transparent social programs."}
           </p>
         </div>
       </section>

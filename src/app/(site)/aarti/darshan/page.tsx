@@ -23,6 +23,7 @@ export default function DarshanPage() {
       <section className="bg-maroon px-6 pb-16 text-white lg:px-[108px] lg:pb-24">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-6 lg:gap-8">
           <DarshanPair />
+      <AdSlot />
           <div className="rounded-xl border border-white/20 bg-white/5 p-5 text-sm leading-relaxed text-white/85">
             <p className="font-semibold text-white">{"Winter and summer timings"}</p>
             <ul className="mt-2 list-disc space-y-1 pl-5">

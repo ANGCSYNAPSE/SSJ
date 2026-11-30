@@ -10,7 +10,6 @@ import {
   switchLanguage,
   savedLocale,
   saveLocale,
-  applyInitialLanguage,
 } from "@/lib/gtranslate";
 import { cn } from "@/lib/utils";
 import { CONTACT, telHref } from "@/lib/constants";
@@ -41,12 +40,8 @@ export default function TopBar() {
   const langRef = useRef<HTMLDivElement>(null);
   const activeOption = LOCALES.find((option) => option.code === activeLang) ?? LOCALES[0];
 
-  // First visit: Hindi. Afterwards: whatever the visitor chose last.
-  useEffect(() => {
-    const code = savedLocale();
-    setActiveLang(code);
-    return applyInitialLanguage(code);
-  }, []);
+  // Highlights the visitor's language (the page itself is put into it by ApplyLanguage, on every page).
+  useEffect(() => setActiveLang(savedLocale()), []);
 
   useEffect(() => {
     if (!langOpen) return;

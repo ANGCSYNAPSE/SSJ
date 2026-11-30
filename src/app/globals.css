@@ -42,6 +42,11 @@ html[lang="hi"] .hindi-sub {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
 }
+/* a side or foot ad moving on to the next */
+@keyframes gs-ad-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes gs-slide {
   from { opacity: 0; transform: translateX(26px); }
   to { opacity: 1; transform: none; }
@@ -83,6 +88,7 @@ html[lang="hi"] .hindi-sub {
 }
 .gs-rise { animation: gs-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .gs-slide { animation: gs-slide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.gs-ad-in { animation: gs-ad-in 0.45s ease-out both; }
 .gs-pop { animation: gs-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .gs-float { animation: gs-float 5s ease-in-out infinite; }
 .gs-flame { transform-origin: 50% 90%; animation: gs-flame 1.6s ease-in-out infinite; }
@@ -101,7 +107,7 @@ html[lang="hi"] .hindi-sub {
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
-  .gs-rise, .gs-slide, .gs-pop, .gs-float, .gs-flame, .gs-glow, .gs-shimmer, .gs-petal { animation: none !important; }
+  .gs-rise, .gs-slide, .gs-ad-in, .gs-pop, .gs-float, .gs-flame, .gs-glow, .gs-shimmer, .gs-petal { animation: none !important; }
   .gs-petal { display: none; }
   .gs-draw { animation: none !important; stroke-dashoffset: 0; }
 }

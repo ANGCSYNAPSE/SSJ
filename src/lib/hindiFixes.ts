@@ -31,10 +31,6 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { from: ["गुरु"], to: "गुरुवार", exact: true },
 
   // Menus and headings
-  // The badge on the certificate design that is chosen to begin with, read as "failing to pay".
-  { english: "Default", from: ["गलती करना"], to: "डिफ़ॉल्ट", exact: true },
-  // "पत्र" is masculine.
-  { english: "My Certificate of Appreciation", from: ["मेरी प्रशंसा पत्र"], to: "मेरा प्रशंसा पत्र" },
   { english: "Home (menu)", from: ["घर"], to: "होम", exact: true },
   { english: "Get Involved (footer)", from: ["उलझना", "शामिल हो जाओ"], to: "जुड़ें" },
   { english: "Sign In (footer)", from: ["दाखिल करना"], to: "लॉग इन करें" },

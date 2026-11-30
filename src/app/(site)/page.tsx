@@ -140,7 +140,7 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-3 max-w-[560px] text-sm font-semibold leading-6 text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.9)] sm:text-base">
-                Shree Shyam Jagat is a platform dedicated to spreading devotion and serving humanity
+                Shyam Jagat is a platform dedicated to spreading devotion and serving humanity
               </p>
 
               <Link

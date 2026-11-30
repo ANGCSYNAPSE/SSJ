@@ -58,6 +58,8 @@ export default function OrganisationDirectoryPage() {
       <AdSlot size="leaderboard" />
 
       {/* CTA */}
+      <AdSlot />
+
       <section className="flex flex-col items-center gap-6 bg-maroon px-6 py-20 text-center lg:px-20">
         <p className="text-sm font-semibold uppercase text-[#f2c75c]">
           Join Our Spiritual Ecosystem

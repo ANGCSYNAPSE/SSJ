@@ -7,6 +7,7 @@ import NaamRings from "@/components/profile/NaamRings";
 import SevaPetals from "@/components/seva/SevaPetals";
 import { SocialIcons } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
+import { useHindi, useHindiWords } from "@/lib/hindi";
 
 const initialsOf = (name: string) =>
   name
@@ -41,6 +42,7 @@ export default function ProfileHero({
 }) {
   const { account } = data;
   const input = useRef<HTMLInputElement>(null);
+  const say = useHindiWords([account.fullName, account.location], useHindi());
   const joined = new Date(account.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
 
   return (
@@ -98,13 +100,13 @@ export default function ProfileHero({
         <div className="flex min-w-0 flex-col items-center lg:items-start">
           <p className="-mt-3 text-sm font-semibold tracking-wide text-[#ffd66b] lg:mt-0">{"|| Jai Shri Shyam ||"}</p>
           <h1 className="notranslate mt-1 break-words font-serif text-[34px] font-bold leading-[1.1] sm:text-5xl" translate="no">
-            {account.fullName}
+            {say(account.fullName)}
           </h1>
           <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/85 lg:justify-start">
             {account.location && (
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-[#ffd66b]" aria-hidden />
-                <span className="notranslate" translate="no">{account.location}</span>
+                <span className="notranslate" translate="no">{say(account.location)}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1.5">

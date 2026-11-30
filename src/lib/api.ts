@@ -511,6 +511,8 @@ export interface MemberCardData {
   links?: SocialLinks;
   verified: boolean;
   memberSince: string;
+  /** A paid membership runs for one year from the first payment; null for someone who has not paid. */
+  membership?: { validFrom: string; validUntil: string } | null;
   /** What the team has approved, or they have paid for: Member, Volunteer, Artist... ("Devotee" if none yet). */
   kinds: string[];
   listings?: CardListing[];
@@ -548,8 +550,14 @@ export interface ReferredPerson {
 export interface ReferralSummary {
   code: string;
   link: string;
+  /** What the owner of a code earns for each person who joins with it. */
   pointsPerReferral: number;
+  /** What a new person earns for joining with someone's code. */
+  welcomePoints?: number;
+  /** Everything earned: from their own code, and for joining with someone else's. */
   points: number;
+  referralPoints?: number;
+  welcomeEarned?: number;
   count: number;
   invitedBy: { id: string; name: string; joinedAt: string } | null;
   people: ReferredPerson[];
@@ -558,7 +566,7 @@ export interface ReferralSummary {
 export const referralApi = {
   me: () => request<ReferralSummary>("/me/referrals", { method: "GET", auth: true }),
   /** Whose code this is (first name), or a 404. */
-  check: (code: string) => request<{ code: string; name: string }>(`/referrals/${encodeURIComponent(code)}`, { method: "GET" }),
+  check: (code: string) => request<{ code: string; name: string; points?: number }>(`/referrals/${encodeURIComponent(code)}`, { method: "GET" }),
 };
 
 export const cardApi = {

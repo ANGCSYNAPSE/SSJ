@@ -2,9 +2,10 @@
  * The certificate of appreciation a member receives, in several designs, and the pictures made from it for sharing.
  *
  * It is drawn on a canvas, at the size of an A4 sheet lying on its side at 300 dots to the inch (3508 × 2480), so what is on
- * the screen is exactly what is printed and framed. Words, seal and QR stay well inside the sheet (more than 12 mm from each
+ * the screen is exactly what is printed and framed. Words and seal stay well inside the sheet (more than 12 mm from each
  * edge), because a frame covers the edges and a home printer cannot print right up to them. Being a drawing, it is never
- * touched by the page's automatic translation. The same drawing, made smaller, is used for previews.
+ * touched by the page's automatic translation. The same drawing, made smaller, is used for previews. A Hindi certificate has
+ * no English on it: the caller passes the name as it should be written.
  */
 export type CertificateLang = "hi" | "en";
 
@@ -16,8 +17,6 @@ export interface CertificateData {
   /** When they joined (ISO date). */
   since: string;
   city?: string | null;
-  /** Where the QR code leads: this certificate's own page. */
-  verifyUrl: string;
 }
 
 /** The logo without the empty space around it. */
@@ -35,17 +34,16 @@ const GOLD = "#b8860b";
 const LIGHT_GOLD = "#e8c46a";
 const SAFFRON = "#c2570c";
 
-const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: string; presented: string; body: string; couplet: string; id: string; date: string; verify: string; seal: [string, string] }> = {
+const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: string; presented: string; body: string; couplet: string; id: string; date: string; seal: [string, string] }> = {
   hi: {
     chant: "॥ जय श्री श्याम ॥",
     title: "सम्मान पत्र",
-    subtitle: "CERTIFICATE OF APPRECIATION",
+    subtitle: "प्रशंसा एवं आभार",
     presented: "सप्रेम एवं सादर प्रदान किया जाता है",
-    body: "श्री श्याम जगत परिवार से जुड़ने के लिए आपका हृदय से अभिनंदन एवं आभार। हारे के सहारे बाबा श्याम की भक्ति, सेवा और समर्पण के इस पावन पथ पर आपका साथ हमारे लिए सौभाग्य की बात है। बाबा श्याम की कृपा आप और आपके परिवार पर सदा बनी रहे, यही हमारी प्रार्थना है।",
+    body: "श्याम जगत परिवार से जुड़ने के लिए आपका हृदय से अभिनंदन एवं आभार। हारे के सहारे बाबा श्याम की भक्ति, सेवा और समर्पण के इस पावन पथ पर आपका साथ हमारे लिए सौभाग्य की बात है। बाबा श्याम की कृपा आप और आपके परिवार पर सदा बनी रहे, यही हमारी प्रार्थना है।",
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     id: "सदस्यता क्रमांक",
     date: "दिनांक",
-    verify: "सत्यापन हेतु स्कैन करें",
     seal: ["श्री", "श्याम"],
   },
   en: {
@@ -53,11 +51,10 @@ const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: s
     title: "CERTIFICATE",
     subtitle: "OF APPRECIATION",
     presented: "THIS CERTIFICATE IS PROUDLY PRESENTED TO",
-    body: "With a heartfelt welcome and sincere thanks for joining the Shree Shyam Jagat family. Your companionship on this sacred path of devotion, seva and surrender to Baba Shyam, the support of those who have none, is a blessing to us. May the grace of Baba Shyam remain with you and your family always.",
+    body: "With a heartfelt welcome and sincere thanks for joining the Shyam Jagat family. Your companionship on this sacred path of devotion, seva and surrender to Baba Shyam, the support of those who have none, is a blessing to us. May the grace of Baba Shyam remain with you and your family always.",
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     id: "Membership ID",
     date: "Date",
-    verify: "Scan to verify",
     seal: ["श्री", "श्याम"],
   },
 };
@@ -82,7 +79,7 @@ function loadImage(src: string) {
 
 /** The fonts must have arrived before anything is drawn with them. */
 async function loadFonts() {
-  const sample = "सम्मान पत्र श्री श्याम जगत";
+  const sample = "सम्मान पत्र श्याम जगत";
   await Promise.all([
     ...[400, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 80px "Noto Serif Devanagari"`, sample)),
     document.fonts.load('120px "Great Vibes"'),
@@ -281,6 +278,7 @@ function medal(ctx: CanvasRenderingContext2D, x: number, y: number, radius: numb
 
 interface Design {
   name: string;
+  nameHi: string;
   /** The sheet itself and its ornaments. */
   paint: (ctx: CanvasRenderingContext2D) => void;
   title: string | "gold";
@@ -289,7 +287,6 @@ interface Design {
   ink: string;
   ribbon: string;
   medal: { x: number; y: number; r: number };
-  qr: { x: number; y: number };
   /** Where the date and the membership number stand. */
   facts: [number, number];
   /** The two colours behind the certificate in the pictures made for posting. */
@@ -305,8 +302,9 @@ const white = (ctx: CanvasRenderingContext2D, edge = "#fdf8ec") => {
 };
 
 const BOTTOM_MEDAL = { x: CERT_W / 2, y: 2050, r: 165 };
-const BOTTOM_QR = { x: CERT_W / 2 - 115, y: 1925 };
-const SIDE_QR = { x: 2960, y: 1920 };
+/** The date and number where the medal stands between them, and where it stands elsewhere. */
+const AROUND_MEDAL: [number, number] = [1060, 2448];
+const TOGETHER: [number, number] = [1250, 2258];
 
 /** Diagonal bands across the top right and bottom left corners. */
 function bands(ctx: CanvasRenderingContext2D, dark: string, darker: string) {
@@ -321,6 +319,7 @@ function bands(ctx: CanvasRenderingContext2D, dark: string, darker: string) {
 export const DESIGNS: Record<CertificateDesign, Design> = {
   shyam: {
     name: "Shyam Classic",
+    nameHi: "श्याम क्लासिक",
     paint(ctx) {
       white(ctx);
       border(ctx, 120, gold(ctx, 0, 0, CERT_W, CERT_H), 14);
@@ -339,12 +338,12 @@ export const DESIGNS: Record<CertificateDesign, Design> = {
     ink: "#3a241c",
     ribbon: "#8e1b1b",
     medal: BOTTOM_MEDAL,
-    qr: { x: 2760, y: 1830 },
-    facts: [1010, 2440],
+    facts: AROUND_MEDAL,
     share: ["#8a2222", "#2e0609"],
   },
   royal: {
     name: "Black & Gold",
+    nameHi: "काला और सुनहरा",
     paint(ctx) {
       white(ctx, "#fbf7ee");
       border(ctx, 130, "#1c1a17", 6);
@@ -357,12 +356,12 @@ export const DESIGNS: Record<CertificateDesign, Design> = {
     ink: "#2a261f",
     ribbon: "#17140f",
     medal: { x: 3060, y: 560, r: 215 },
-    qr: BOTTOM_QR,
-    facts: [1130, 2378],
+    facts: TOGETHER,
     share: ["#34302a", "#0c0b0a"],
   },
   sapphire: {
     name: "Royal Blue",
+    nameHi: "शाही नीला",
     paint(ctx) {
       white(ctx, "#f4f8fd");
       border(ctx, 150, gold(ctx, 0, 0, CERT_W, CERT_H), 6);
@@ -383,12 +382,12 @@ export const DESIGNS: Record<CertificateDesign, Design> = {
     ink: "#27323f",
     ribbon: "#0b2a55",
     medal: { x: 560, y: 520, r: 190 },
-    qr: BOTTOM_QR,
-    facts: [1130, 2378],
+    facts: TOGETHER,
     share: ["#1c4f8c", "#071a38"],
   },
   emerald: {
     name: "Emerald",
+    nameHi: "पन्ना हरा",
     paint(ctx) {
       white(ctx, "#f6faf4");
       andOpposite(ctx, () => {
@@ -406,12 +405,12 @@ export const DESIGNS: Record<CertificateDesign, Design> = {
     ink: "#26332c",
     ribbon: "#14604a",
     medal: { x: 520, y: 540, r: 205 },
-    qr: BOTTOM_QR,
-    facts: [1130, 2378],
+    facts: TOGETHER,
     share: ["#1b7a5c", "#052a1c"],
   },
   golden: {
     name: "Golden Waves",
+    nameHi: "सुनहरी लहरें",
     paint(ctx) {
       white(ctx, "#fcf6e6");
       ctx.save();
@@ -430,12 +429,12 @@ export const DESIGNS: Record<CertificateDesign, Design> = {
     ink: "#3a332c",
     ribbon: "#b98d25",
     medal: BOTTOM_MEDAL,
-    qr: { x: 2900, y: 1880 },
-    facts: [1010, 2440],
+    facts: AROUND_MEDAL,
     share: ["#9a7018", "#3a2806"],
   },
   temple: {
     name: "Temple Toran",
+    nameHi: "मंदिर तोरण",
     paint(ctx) {
       white(ctx, "#fbf0d8");
       rosette(ctx, CERT_W / 2, CERT_H / 2 + 60, 760, GOLD, 0.09, 5);
@@ -465,8 +464,7 @@ export const DESIGNS: Record<CertificateDesign, Design> = {
     ink: "#3a241c",
     ribbon: MAROON,
     medal: { x: CERT_W / 2, y: 2030, r: 150 },
-    qr: SIDE_QR,
-    facts: [1010, 2440],
+    facts: AROUND_MEDAL,
     share: ["#8a2222", "#2e0609"],
   },
 };
@@ -480,6 +478,9 @@ function drawLogo(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, x: numb
   ctx.drawImage(logo, x - width / 2, y, width, height);
 }
 
+/** The membership number without its English letters, as a Hindi card or certificate writes it. */
+export const hindiNumber = (memberId: string) => memberId.replace(/^SJ-/i, "");
+
 const dateIn = (iso: string, lang: CertificateLang) => new Date(iso).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
 
 /**
@@ -488,14 +489,7 @@ const dateIn = (iso: string, lang: CertificateLang) => new Date(iso).toLocaleDat
 export async function drawCertificate(data: CertificateData, lang: CertificateLang, design: CertificateDesign = "shyam", scale = 1): Promise<HTMLCanvasElement> {
   await loadFonts();
   const look = DESIGNS[design];
-  const [logo, qr] = await Promise.all([
-    loadImage(LOGO).catch(() => null),
-    import("qrcode").then(async (QRCode) => {
-      const canvas = document.createElement("canvas");
-      await QRCode.toCanvas(canvas, data.verifyUrl, { margin: 1, width: 460, errorCorrectionLevel: "M", color: { dark: "#1c120c", light: "#ffffff" } });
-      return canvas;
-    }),
-  ]);
+  const logo = await loadImage(LOGO).catch(() => null);
 
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(CERT_W * scale);
@@ -517,7 +511,7 @@ export async function drawCertificate(data: CertificateData, lang: CertificateLa
     spaced(ctx, words.presented, mid, 1140, 46, look.ink, 600, 6);
   } else {
     text(ctx, words.title, mid, 898, 200, title, 800, 2300);
-    spaced(ctx, words.subtitle, mid, 1010, 60, look.accent, 700, 12);
+    text(ctx, words.subtitle, mid, 1012, 66, look.accent, 700, 1800);
     text(ctx, words.presented, mid, 1138, 56, look.ink);
   }
 
@@ -553,7 +547,7 @@ export async function drawCertificate(data: CertificateData, lang: CertificateLa
   const [left, right] = look.facts;
   const facts: [number, string, string][] = [
     [left, dateIn(data.since, lang), words.date],
-    [right, data.memberId, words.id],
+    [right, lang === "hi" ? hindiNumber(data.memberId) : data.memberId, words.id],
   ];
   facts.forEach(([x, value, label]) => {
     text(ctx, value, x, 2045, 54, look.ink, 700, 620);
@@ -563,16 +557,6 @@ export async function drawCertificate(data: CertificateData, lang: CertificateLa
   });
 
   medal(ctx, look.medal.x, look.medal.y, look.medal.r, look.ribbon, words.seal);
-
-  const size = 230;
-  const { x: qx, y: qy } = look.qr;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(qx - 12, qy - 12, size + 24, size + 66);
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 5;
-  ctx.strokeRect(qx - 12, qy - 12, size + 24, size + 66);
-  ctx.drawImage(qr, qx, qy, size, size);
-  text(ctx, words.verify, qx + size / 2, qy + size + 36, 28, "#1c120c", 600, size);
   return canvas;
 }
 
@@ -581,8 +565,8 @@ export type ShareShape = "square" | "story" | "wide";
 export const SHARE_SIZE: Record<ShareShape, [number, number]> = { square: [1080, 1080], story: [1080, 1920], wide: [1200, 630] };
 
 export const SHARE_LINE: Record<CertificateLang, string> = {
-  hi: "श्री श्याम जगत परिवार से जुड़कर धन्य हूँ",
-  en: "Blessed to be part of the Shree Shyam Jagat family",
+  hi: "श्याम जगत परिवार से जुड़कर धन्य हूँ",
+  en: "Blessed to be part of the Shyam Jagat family",
 };
 
 /** What goes with the picture when it is posted. */

@@ -4,6 +4,7 @@ import { CONTACT, SITE } from "@/lib/constants";
 import LegalSections from "@/components/legal/LegalSections";
 import { LEGAL_UPDATED } from "@/lib/legal";
 import type { LegalSection } from "@/lib/legal/types";
+import AdSlot from "@/components/ui/AdSlot";
 
 export type { LegalSection };
 
@@ -70,6 +71,7 @@ export default function LegalPage({
           </p>
         </article>
       </Container>
+      <AdSlot format="slim" />
     </div>
   );
 }
