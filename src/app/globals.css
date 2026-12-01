@@ -88,6 +88,12 @@ html[lang="hi"] .hindi-sub {
 }
 .gs-rise { animation: gs-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .gs-slide { animation: gs-slide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* A side ad card: its second line of words shows only where the card has the height for it. */
+.gs-tower { container-type: size; }
+.gs-tower-more { display: none; }
+@container (min-height: 150px) { .gs-tower-more { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; } }
+@container (min-height: 190px) { .gs-tower-more { -webkit-line-clamp: 2; } }
+@container (min-height: 215px) { .gs-tower-more { -webkit-line-clamp: 3; } }
 .gs-ad-in { animation: gs-ad-in 0.45s ease-out both; }
 .gs-pop { animation: gs-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .gs-float { animation: gs-float 5s ease-in-out infinite; }

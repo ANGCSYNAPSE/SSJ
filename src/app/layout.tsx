@@ -10,6 +10,8 @@ import HindiPolish from "@/components/i18n/HindiPolish";
 import TranslateGuard from "@/components/i18n/TranslateGuard";
 import { NavigationTracker } from "@/components/ui/BackButton";
 import ReferralCapture from "@/components/referral/ReferralCapture";
+import { SevaCatalogueProvider } from "@/components/seva/SevaCatalogue";
+import { loadSevaChanges } from "@/lib/sevaChanges";
 
 export const metadata: Metadata = {
   title: {
@@ -26,9 +28,11 @@ export const metadata: Metadata = {
  * section, so the header and footer are chosen by the route group layouts:
  * (site) gets both, (auth) drops the footer.
  */
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // the "Give Seva" cards as the team last saved them
+  const sevaChanges = await loadSevaChanges();
   return (
     <html lang="en">
       <head>
@@ -54,7 +58,7 @@ export default function RootLayout({
           <AuthProvider>
             <NotificationWatcher />
             <PolicyHost />
-            {children}
+            <SevaCatalogueProvider changes={sevaChanges}>{children}</SevaCatalogueProvider>
           </AuthProvider>
         </ToastProvider>
       </body>

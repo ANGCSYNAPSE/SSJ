@@ -213,17 +213,18 @@ interface Look {
 const LOOKS: Record<Screen, Record<AdFormat, Look>> = {
   desktop: {
     cards: { shape: "card", height: "h-[190px] xl:h-[210px]" },
-    boxes: { shape: "box", height: "h-[260px]" },
+    // "h-auto": the card is as tall as its picture (the whole width of it) and its words need, so nothing is left blank
+    boxes: { shape: "box", height: "h-auto" },
     slim: { shape: "leader", height: "h-[100px]" },
-    tall: { shape: "poster", height: "h-[350px]" },
+    tall: { shape: "poster", height: "h-auto" },
     footer: { shape: "leader", height: "h-[112px]" },
   },
   tablet: {
-    cards: { shape: "box", height: "h-[230px]" },
-    boxes: { shape: "box", height: "h-[250px]" },
-    slim: { shape: "box", height: "h-[210px]" },
-    tall: { shape: "box", height: "h-[270px]" },
-    footer: { shape: "box", height: "h-[200px]" },
+    cards: { shape: "box", height: "h-auto" },
+    boxes: { shape: "box", height: "h-auto" },
+    slim: { shape: "box", height: "h-auto" },
+    tall: { shape: "box", height: "h-auto" },
+    footer: { shape: "box", height: "h-auto" },
   },
   phone: {
     cards: { shape: "card", height: "h-[150px]" },

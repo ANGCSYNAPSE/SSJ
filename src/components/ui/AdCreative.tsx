@@ -152,42 +152,44 @@ export default function AdCreative({ ad, shape, src }: { ad: AdCreativeData; sha
   const haze = (className: string) =>
     // eslint-disable-next-line @next/next/no-img-element
     src && <img src={src} alt="" aria-hidden loading="lazy" className={`absolute scale-125 object-cover blur-2xl ${className}`} />;
+  /** The whole picture across the top of a card, edge to edge (ads are made twice as wide as they are tall). */
+  const banner = src && (
+    <span className="relative block aspect-[2/1] w-full shrink-0 overflow-hidden">
+      {haze("inset-0 h-full w-full opacity-60")}
+      {picture("absolute inset-0 h-full w-full")}
+    </span>
+  );
   // A thin inner frame, so a card reads as designed even without a picture.
   const frame = <span aria-hidden className="pointer-events-none absolute inset-1.5 rounded-xl border border-white/15" />;
 
   return (
     <div className="notranslate relative h-full w-full overflow-hidden text-left text-white" translate="no" style={{ background: `linear-gradient(125deg, ${from}, ${to})` }}>
       {shape === "tower" || shape === "slimTower" ? (
-        // a side column: the whole picture, then whose it is, then what it says
-        <>
-          {haze("inset-0 h-full w-full opacity-25")}
-          {frame}
-          <div className={`relative flex h-full flex-col items-center justify-center text-center ${shape === "tower" ? "gap-3.5 px-3" : "gap-2.5 px-2"}`} style={{ containerType: "inline-size" }}>
-            {small("max-h-[150px] w-full shrink-0")}
+        // a side card, filled from edge to edge: the picture across the top, and the words spread over all that is left
+        <div className="relative flex h-full flex-col" style={{ containerType: "inline-size" }}>
+          {src && <span className="relative block aspect-[2/1] w-full shrink-0 overflow-hidden bg-black/25">{small("absolute inset-0 h-full w-full")}</span>}
+          <div className={`gs-tower flex min-h-0 flex-1 flex-col items-center justify-evenly overflow-hidden text-center ${shape === "tower" ? "px-2.5 py-1.5" : "px-1.5 py-1"}`}>
             {name && (
-              <p className="max-w-full break-words font-extrabold uppercase leading-tight tracking-wide text-[#ffd879]" style={fitted(name, shape === "tower" ? 15 : 11.5, 0.76)}>
+              <p className="max-w-full shrink-0 break-words font-extrabold uppercase leading-tight tracking-wide text-[#ffd879]" style={fitted(name, shape === "tower" ? 16 : 11.5, 0.76)}>
                 {name}
               </p>
             )}
-            <span aria-hidden className="h-0.5 w-8 shrink-0 rounded-full" style={{ background: tone.bg }} />
-            <p className="max-w-full break-words font-serif font-bold leading-snug" style={{ ...clamp(shape === "tower" ? 4 : 5), ...fitted(ad.headline, shape === "tower" ? 18 : 13, 0.62) }}>
+            <p className="max-w-full shrink-0 break-words font-serif font-bold leading-snug" style={{ ...clamp(4), ...fitted(ad.headline, shape === "tower" ? 19 : 13, 0.62) }}>
               {ad.headline}
             </p>
-            {shape === "tower" && subline && <p className="max-w-full break-words text-[12.5px] leading-snug text-white/80" style={clamp(4)}>{subline}</p>}
+            {/* shown only where the card is tall enough to take it (see .gs-tower in the styles) */}
+            {shape === "tower" && subline && <p className="gs-tower-more max-w-full shrink-0 break-words text-[12px] leading-snug text-white/80">{subline}</p>}
             {cta && (
-              <span className={`max-w-full rounded-full text-center font-bold leading-tight shadow-md ${shape === "tower" ? "px-4 py-1.5 text-xs" : "px-2.5 py-1 text-[10px]"}`} style={{ background: tone.bg, color: tone.fg, ...clamp(2) }}>
+              <span className={`max-w-full shrink-0 rounded-full text-center font-bold leading-tight shadow-md ${shape === "tower" ? "px-4 py-1.5 text-xs" : "px-2.5 py-1 text-[10px]"}`} style={{ background: tone.bg, color: tone.fg, ...clamp(2) }}>
                 {cta}
               </span>
             )}
           </div>
-        </>
+        </div>
       ) : shape === "box" ? (
         <div className="flex h-full flex-col">
-          <div className="relative min-h-0 flex-1 overflow-hidden">
-            {haze("inset-0 h-full w-full opacity-40")}
-            {small("absolute inset-0 h-full w-full p-1.5")}
-          </div>
-          <div className="flex shrink-0 flex-col items-center gap-1 px-3 pb-3 pt-2 text-center">
+          {banner}
+          <div className="flex flex-1 flex-col items-center justify-center gap-1 px-3 py-3 text-center">
             {brand("truncate text-[11px] tracking-[0.1em]")}
             <p className="max-w-full font-serif text-[15px] font-bold leading-tight" style={clamp(src ? 2 : 4)}>{ad.headline}</p>
             <span className="mt-0.5 max-w-full">{button}</span>
@@ -213,15 +215,15 @@ export default function AdCreative({ ad, shape, src }: { ad: AdCreativeData; sha
           {small("aspect-[2/1] h-full shrink-0 py-1 pr-1")}
         </div>
       ) : shape === "poster" ? (
-        <>
-          {picture("absolute inset-x-0 top-0 aspect-[2/1] w-full", softEdges)}
-          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1.5 px-5 pb-4 text-center">
+        <div className="flex h-full flex-col">
+          {banner}
+          <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-5 py-3.5 text-center">
             {brand("truncate text-[12px] tracking-[0.12em]")}
             <p className="font-serif text-[19px] font-bold leading-tight" style={clamp(2)}>{ad.headline}</p>
             {subline && <p className="text-[12.5px] leading-snug text-white/80" style={clamp(src ? 1 : 5)}>{subline}</p>}
             <span className="mt-0.5 max-w-full">{button}</span>
           </div>
-        </>
+        </div>
       ) : (
         // a wide card: the words keep to the left, clear of a name or logo on the right of the picture
         <>

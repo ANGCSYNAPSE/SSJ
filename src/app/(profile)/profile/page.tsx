@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, Bell, Gift, Images, CheckCircle2, CircleAlert, ClipboardList, HandHeart, Heart, Pencil, UserRound, Wallet } from "lucide-react";
+import { ArrowRight, Award, Bell, Gift, Images, CheckCircle2, CircleAlert, ClipboardList, HandHeart, Pencil, UserRound, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
@@ -18,7 +18,7 @@ import VolunteerCard from "@/components/profile/VolunteerCard";
 import DigitalCardSection from "@/components/profile/DigitalCardSection";
 import CertificateSection from "@/components/profile/CertificateSection";
 import ReferralSection, { ReferralStrip } from "@/components/profile/ReferralSection";
-import PaymentDocuments from "@/components/payments/PaymentDocuments";
+import Transactions from "@/components/payments/Transactions";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { CATEGORIES, categoryByKey, type Field } from "@/components/auth/signup/categories";
 import { ApiError, meApi, uploadsApi, type Dashboard, type DashboardProfile } from "@/lib/api";
@@ -35,7 +35,6 @@ const STATUS_STYLE: Record<string, string> = {
 const isBlank = (v: unknown) =>
   v === undefined || v === null || (typeof v === "string" && v.trim() === "") || (Array.isArray(v) && v.length === 0);
 
-const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 /** One stored value as something readable. */
@@ -172,21 +171,6 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
       </div>
       )}
     </section>
-  );
-}
-
-function Stat({ icon: Icon, label, value, hint }: { icon: typeof Heart; label: string; value: string; hint?: string }) {
-  return (
-    <div className="group flex items-center gap-3 rounded-2xl border border-[#d4af37]/30 bg-white px-4 py-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-md">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-        <Icon className="h-5 w-5" aria-hidden />
-      </span>
-      <div className="min-w-0">
-        <p className="text-xl font-extrabold leading-tight text-maroon">{value}</p>
-        <p className="text-xs text-[#595656]">{label}</p>
-        {hint && <p className="text-[11px] text-[#8a8580]">{hint}</p>}
-      </div>
-    </div>
   );
 }
 
@@ -415,35 +399,14 @@ function DashboardView() {
               </div>
               {/* Registration fee: pending with the two plans, or paid. A volunteer sees an optional "become a member" version. */}
               <RegistrationFeeCard />
-              <PaymentDocuments />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Stat icon={Heart} label="Given in seva so far" value={rupees(donations.total)} hint={`${donations.count} offering${donations.count === 1 ? "" : "s"}`} />
-                <Link href="/seva#give-seva" className="group flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-4 text-white shadow-[0_12px_28px_rgba(244,119,0,0.3)] transition-transform hover:-translate-y-1">
-                  <span>
-                    <span className="block font-serif text-xl font-bold">Give seva</span>
-                    <span className="block text-xs text-white/90">Food, cows, children, water and more</span>
-                  </span>
-                  <HandHeart className="h-7 w-7 transition-transform group-hover:scale-110" aria-hidden />
-                </Link>
-              </div>
-              <section className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm">
-                <h2 className="font-serif text-lg font-bold text-maroon">My donations</h2>
-                {donations.recent.length === 0 ? (
-                  <p className="mt-3 text-sm text-[#8a8580]">You have not donated yet. Every seva counts.</p>
-                ) : (
-                  <ul className="mt-3 divide-y divide-[#d4af37]/20">
-                    {donations.recent.map((d) => (
-                      <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium text-[#3e1815]">{d.cause}</span>
-                          <span className="text-[11px] text-[#8a8580]">{date(d.createdAt)}</span>
-                        </span>
-                        <span className="font-bold text-maroon">{rupees(d.amount)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
+              <Link href="/seva#give-seva" className="group flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-4 text-white shadow-[0_12px_28px_rgba(244,119,0,0.3)] transition-transform hover:-translate-y-1">
+                <span>
+                  <span className="block font-serif text-xl font-bold">Give seva</span>
+                  <span className="block text-xs text-white/90">Food, cows, children, water and more</span>
+                </span>
+                <HandHeart className="h-7 w-7 transition-transform group-hover:scale-110" aria-hidden />
+              </Link>
+              <Transactions recent={donations.recent} sevaTotal={donations.total} />
             </>
           )}
 

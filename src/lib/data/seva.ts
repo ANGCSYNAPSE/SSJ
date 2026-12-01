@@ -196,10 +196,10 @@ export const findSeva = (slug: string | null | undefined) => SEVA_TYPES.find((se
  * so on) opens that seva; one that has none (dharamshala, shauchalay, swachh vahini) opens "Seva of Own Wish" with the service's
  * name already written in as the wish, so the offering still says what it is for.
  */
-export function sevaForInitiative(slug: string, title: string): { seva: SevaType; wish?: string } {
-  const own = findSeva(slug);
+export function sevaForInitiative(slug: string, title: string, sevas: SevaType[] = SEVA_TYPES): { seva: SevaType; wish?: string } {
+  const own = sevas.find((seva) => seva.slug === slug);
   if (own && !own.special) return { seva: own };
-  const choice = SEVA_TYPES.find((seva) => seva.special) as SevaType;
+  const choice = sevas.find((seva) => seva.special) as SevaType;
   return { seva: choice, wish: title };
 }
 

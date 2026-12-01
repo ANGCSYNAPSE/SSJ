@@ -6,7 +6,8 @@ import SevaArt from "@/components/seva/SevaArt";
 import { Diya } from "@/components/seva/SevaPetals";
 import { API_URL } from "@/lib/api";
 import { INITIATIVES } from "@/lib/data/initiatives";
-import { SEVA_TYPES, findSeva, type SevaType } from "@/lib/data/seva";
+import { useSevas } from "@/components/seva/SevaCatalogue";
+import type { SevaType } from "@/lib/data/seva";
 import { asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,8 @@ interface Offering {
   name: string;
   amount: number;
   cause: string | null;
+  /** The title the team chose for the website, if any. */
+  title?: string | null;
   sevaType: string | null;
   wish: string | null;
   time: string;
@@ -68,8 +71,6 @@ const HI: typeof EN = {
   next: "और सेवाएँ",
 };
 
-const OWN = SEVA_TYPES.find((s) => s.special) as SevaType;
-
 const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 /** Reads a public list; null if it cannot be had. */
@@ -99,6 +100,7 @@ const frame = "relative flex h-[132px] w-[286px] shrink-0 snap-start overflow-hi
 
 export default function DevoteeSevas() {
   const { t, hindi } = useCopy(EN, HI);
+  const { find: findSeva, own: OWN } = useSevas();
   const [cards, setCards] = useState<Card[] | null>(null);
   // Whether the offerings really were read: only then can the band say that none has been given.
   const [known, setKnown] = useState(false);
@@ -171,7 +173,7 @@ export default function DevoteeSevas() {
 
   const offerings = cards?.flatMap((c) => (c.kind === "offering" ? [c.offering] : [])) ?? [];
   const say = useHindiWords(
-    offerings.flatMap((o) => [o.name, o.wish, findSeva(o.sevaType) ? null : o.cause]).concat(cards?.flatMap((c) => (c.kind === "photo" ? [c.photo.caption] : [])) ?? []),
+    offerings.flatMap((o) => [o.name, o.wish, o.title ?? (findSeva(o.sevaType) ? null : o.cause)]).concat(cards?.flatMap((c) => (c.kind === "photo" ? [c.photo.caption] : [])) ?? []),
     hindi,
   );
 
@@ -220,7 +222,7 @@ export default function DevoteeSevas() {
             </span>
             <span className="shrink-0 rounded-full bg-[#fdf0d5] px-2 py-0.5 text-[12px] font-extrabold text-[#9a4b06]">{rupees(offering.amount)}</span>
           </div>
-          <p className="mt-2 truncate font-serif text-[14.5px] font-bold text-[#6b1f1f]">{findSeva(offering.sevaType) ? nameOfSeva(seva) : say(offering.cause ?? seva.title)}</p>
+          <p className="mt-2 truncate font-serif text-[14.5px] font-bold text-[#6b1f1f]">{offering.title ? say(offering.title) : findSeva(offering.sevaType) ? nameOfSeva(seva) : say(offering.cause ?? seva.title)}</p>
           <p className={cn("mt-0.5 line-clamp-2 text-xs leading-snug text-[#595656] [overflow-wrap:anywhere]", offering.wish && "italic")}>{offering.wish ? `“${say(offering.wish)}”` : t.offered}</p>
         </div>
       </article>

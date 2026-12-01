@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FolderOpen, ImagePlus, Lock, ShieldCheck, UserRound, UploadCloud } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { SEVA_TYPES } from "@/lib/data/seva";
+import { useSevas } from "@/components/seva/SevaCatalogue";
 
 const STEPS = [
   { icon: UserRound, title: "Give a seva", text: "Sharing is for members who have given that seva, signed in to their Shyam Jagat account." },
@@ -18,6 +18,7 @@ const STEPS = [
  */
 export default function SevaShare() {
   const { user, loading } = useAuth();
+  const { sevas } = useSevas();
 
   return (
     <div className="relative overflow-hidden rounded-[28px] border border-[#e0b94f]/50 bg-white shadow-[0_24px_60px_rgba(107,31,31,0.12)]">
@@ -29,7 +30,7 @@ export default function SevaShare() {
           <p className="text-sm text-[#6b6b6b]">{"JPG or PNG, up to 5 MB each"}</p>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="h-12 rounded-xl border border-[#e8ddd0] bg-white px-4 py-3 text-sm text-[#8a8580]">{SEVA_TYPES[0].title}</div>
+          <div className="h-12 rounded-xl border border-[#e8ddd0] bg-white px-4 py-3 text-sm text-[#8a8580]">{sevas[0].title}</div>
           <div className="h-12 rounded-xl border border-[#e8ddd0] bg-white px-4 py-3 text-sm text-[#8a8580]">{"A short caption"}</div>
           <div className="h-24 rounded-xl border border-[#e8ddd0] bg-white" />
           <div className="rounded-xl bg-[#e47105] px-6 py-3 text-center text-sm font-bold text-white">{"Share with the family"}</div>

@@ -8,11 +8,9 @@ import GalleryDialog from "@/components/gallery/GalleryDialog";
 import OwnWishFeed from "@/components/seva/OwnWishFeed";
 import SevaArt from "@/components/seva/SevaArt";
 import SevaDialog from "@/components/seva/SevaDialog";
+import { useSevas } from "@/components/seva/SevaCatalogue";
 import SevaPetals, { Diya } from "@/components/seva/SevaPetals";
 import { OWN_WISH_FOLDER } from "@/lib/data/gallery";
-import { SEVA_TYPES } from "@/lib/data/seva";
-
-const OWN = SEVA_TYPES.find((s) => s.special)!;
 
 const POINTS = [
   { icon: ScrollText, text: "Write what you would like your seva to go towards, in your own words." },
@@ -27,6 +25,7 @@ const POINTS = [
  * with the people whose wish it was.
  */
 export default function OwnWishSection({ showMore = true }: { showMore?: boolean }) {
+  const { own: OWN } = useSevas();
   const [giving, setGiving] = useState(false);
   const [gallery, setGallery] = useState(false);
 

@@ -80,6 +80,12 @@ function renewAccessToken(): Promise<boolean> {
   return renewing;
 }
 
+/**
+ * The signed-in person's pass, for the requests made outside this file (a seva given while signed in is then kept on their
+ * account). Empty for a visitor.
+ */
+export const authHeader = (): Record<string, string> => (accessToken ? { Authorization: `Bearer ${accessToken}` } : {});
+
 export const SESSION_EXPIRED_EVENT = "ssj:session-expired";
 
 async function request<T>(
@@ -468,7 +474,34 @@ export const contactApi = {
     request<{ id: string }>("/contact", { body: input }),
 };
 
+/** One payment of the signed-in person: a part of the registration fee, or a seva. */
+export interface Transaction {
+  id: string;
+  type: "fee" | "seva";
+  title: string;
+  sevaType: string | null;
+  dedicatedTo: string | null;
+  amount: number;
+  /** How much of it has gone back to the payer. */
+  refunded: number;
+  status: "paid" | "failed" | "refunded" | "part-refunded";
+  /** "online", or how the team received it: cash, upi, bank, cheque, team, other. */
+  method: string;
+  reference: string | null;
+  /** Present when there is a receipt to open. */
+  receiptNo: string | null;
+  date: string;
+}
+
+export interface Transactions {
+  items: Transaction[];
+  totals: { all: number; fee: number; seva: number; refunded: number };
+}
+
 export const meApi = {
+  /** All payments, newest first, with their totals. */
+  transactions: () => request<Transactions>("/me/transactions", { method: "GET", auth: true }),
+
   /** Everything the signed-in user's dashboard shows, in one call. */
   dashboard: () => request<Dashboard>("/me/dashboard", { method: "GET", auth: true }),
   update: (patch: { fullName?: string; location?: string | null; avatarUrl?: string | null; bio?: string | null; address?: string | null; socialLinks?: Partial<Record<LinkKey, string | null>> }) =>
@@ -637,6 +670,9 @@ async function fetchFile(path: string, retry = true): Promise<Blob> {
 
 export const paymentsApi = {
   me: () => request<{ fee: FeeStatus; history: PaymentHistoryItem[] }>("/payments/me", { method: "GET", auth: true }),
+
+  /** The receipt for a paid seva, as a PDF. */
+  sevaReceipt: (donationId: string) => fetchFile(`/payments/documents/seva/${donationId}`),
 
   /** The receipt for a paid payment, or the registration-fee invoice, as a PDF. */
   document: (paymentId: string, kind: "receipt" | "invoice" = "receipt") => fetchFile(`/payments/documents/${paymentId}?kind=${kind}`),

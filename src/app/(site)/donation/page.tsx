@@ -37,8 +37,9 @@ import AdSlot from "@/components/ui/AdSlot";
 import { useAuth } from "@/components/auth/AuthProvider";
 import StoriesSoon from "@/components/home/StoriesSoon";
 import RecentOfferings from "@/components/donation/RecentOfferings";
-import { API_URL } from "@/lib/api";
+import { API_URL, authHeader } from "@/lib/api";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
+import { useSevas } from "@/components/seva/SevaCatalogue";
 import { SEVA_TYPES } from "@/lib/data/seva";
 
 type Icon = ComponentType<{ className?: string }>;
@@ -59,8 +60,8 @@ const CAUSE_ICONS: Record<string, Icon> = {
   "rain-basera": Umbrella,
 };
 const NEEDED_MOST = { slug: "", label: "Where it is needed most", icon: Heart as Icon };
-const causes: { slug: string; label: string; icon: Icon }[] = [
-  ...SEVA_TYPES.filter((s) => !s.special).map((s) => ({ slug: s.slug, label: s.title.split(" (")[0], icon: CAUSE_ICONS[s.slug] ?? Heart })),
+const causesOf = (sevas: typeof SEVA_TYPES): { slug: string; label: string; icon: Icon }[] => [
+  ...sevas.filter((s) => !s.special).map((s) => ({ slug: s.slug, label: s.title.split(" (")[0], icon: CAUSE_ICONS[s.slug] ?? Heart })),
   NEEDED_MOST,
 ];
 
@@ -117,6 +118,8 @@ const inputClass = "h-[52px] rounded-[10px] border border-[#e5e7eb] bg-[#fdf6ec]
 
 export default function DonationPage() {
   const { user } = useAuth();
+  const { sevas } = useSevas();
+  const causes = causesOf(sevas);
   const [amount, setAmount] = useState("₹1,100");
   const [customAmount, setCustomAmount] = useState("");
   const [cause, setCause] = useState(NEEDED_MOST.slug);
@@ -134,7 +137,7 @@ export default function DonationPage() {
   // A link from another page can say what to give for: /donation?cause=education
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("cause");
-    if (wanted && causes.some((c) => c.slug === wanted)) setCause(wanted);
+    if (wanted && causesOf(SEVA_TYPES).some((c) => c.slug === wanted)) setCause(wanted);
   }, []);
 
   // Someone signed in gives from their own account: their details come in, and the email stays theirs, so it shows in their profile.
@@ -183,7 +186,7 @@ export default function DonationPage() {
     try {
       const orderRes = await fetch(`${API_URL}/api/v1/donations/create-order`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeader() },
         body: JSON.stringify({
           amount: amountInRupees,
           cause: chosen.label,

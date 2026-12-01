@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Bell, CheckCircle2, ClipboardList, Clock, HandHeart, MessageCircle } from "lucide-react";
 import SevaArt from "@/components/seva/SevaArt";
+import { useSevas } from "@/components/seva/SevaCatalogue";
 import { SEVA_TYPES } from "@/lib/data/seva";
 import type { Dashboard } from "@/lib/api";
 
@@ -62,6 +63,7 @@ type Activity = { id: string; at: string; title: string; sub: string; kind: "sev
 
 /** "My Activities": what the person has done lately (their seva) and what the team has told them, newest first. */
 export function ActivityList({ data, onGo }: { data: Dashboard; onGo: (tab: OverviewTab) => void }) {
+  const { sevas } = useSevas();
   const items = useMemo<Activity[]>(() => {
     const seva: Activity[] = data.donations.recent.map((d) => ({ id: `d-${d.id}`, at: d.createdAt, title: d.cause, sub: `An offering of ${rupees(d.amount)}`, kind: "seva", cause: d.cause }));
     const messages: Activity[] = data.notifications.recent.map((n) => ({ id: `n-${n.id}`, at: n.createdAt, title: n.title || "A message from the team", sub: n.message, kind: "message" }));
@@ -88,7 +90,8 @@ export function ActivityList({ data, onGo }: { data: Dashboard; onGo: (tab: Over
       ) : (
         <ul className="mt-5 flex flex-col gap-3">
           {items.map((a) => {
-            const seva = a.cause ? SEVA_TYPES.find((s) => s.title === a.cause || (s.slug === "your-choice" && a.cause === "Seva of My Choice")) : undefined;
+            // a seva given before a card was renamed still carries its earlier name
+            const seva = a.cause ? [...sevas, ...SEVA_TYPES].find((s) => s.title === a.cause || (s.slug === "your-choice" && a.cause === "Seva of My Choice")) : undefined;
             return (
               <li key={a.id} className="group flex items-center gap-4 rounded-2xl border border-[#f0e3cc] bg-[#fffdf8] p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#e0b94f] hover:shadow-[0_10px_24px_rgba(194,87,12,0.12)]">
                 {a.kind === "seva" ? (

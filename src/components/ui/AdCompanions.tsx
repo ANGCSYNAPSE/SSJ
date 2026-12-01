@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * The ads beside and below the page, as large reading sites show them:
- *  - on a computer, a column of ads in the empty space at either side of what is on the screen (from about 92 up to 300
- *    wide, whatever fits). Each side is looked at on its own as the page scrolls, and a column steps aside wherever the page
+ *  - on a computer, a column of ads (two, one above the other, where the window is tall enough) in the empty space at
+ *    either side of what is on the screen (from about 92 up to 300 wide, whatever fits). Each side is looked at on its own as the page scrolls, and a column steps aside wherever the page
  *    itself needs the room. A phone and a tablet get none;
  *  - on a phone, one small card at the foot of the screen.
  * Both move on to the next ad every few seconds. The cross takes away only the ad it sits on, only from that place (the
@@ -49,6 +49,16 @@ const columnFor = (space: number) => (space >= 332 ? 300 : space >= 180 ? 160 : 
 /** Where the columns begin, below the header, and how tall they may be. */
 const TOP = 140;
 const heightFor = (windowHeight: number) => Math.min(600, windowHeight - 190);
+
+/**
+ * A column holds two cards when each can be at least SHORTEST tall; they share the height. A card on its own is no taller
+ * than TALLEST, so that no ad is stretched over more room than it has things to show.
+ */
+const GAP = 10;
+const SHORTEST = 250;
+const TALLEST = 340;
+const cardsFor = (height: number) => (height >= SHORTEST * 2 + GAP ? 2 : 1);
+const cardHeight = (height: number, cards: number) => (cards === 1 ? Math.min(TALLEST, height) : Math.floor((height - GAP * (cards - 1)) / cards));
 
 /** Pages that open straight on their content, with no full-width picture to leave clear first. */
 const NO_PICTURE = /^\/(card|certificate|notifications|privacy-policy|terms|refund-policy)/;
@@ -191,24 +201,34 @@ export default function AdCompanions() {
     <>
       {room &&
         (["left", "right"] as const).map((side, i) => {
-          // each side has its own ads left to show
-          const mine = list.filter((ad) => !gone.includes(`${side}:${ad.id}`));
-          if (mine.length === 0) return null;
+          const count = Math.min(cardsFor(railHeight), list.length);
+          // Each card of a column has ads of its own to go through, so no ad is on show twice and closing one leaves the
+          // other card as it is. Each side has its own ads left to show.
+          const cards = Array.from({ length: count }, (_, card) => {
+            const all = list.filter((_, k) => k % count === card);
+            return { card, all, left: all.filter((ad) => !gone.includes(`${side}:${ad.id}`)) };
+          }).filter((c) => c.left.length > 0);
+          if (cards.length === 0) return null;
           return (
             <Column key={`${pathname}-${side}`} side={side} width={view.columns[side]} height={railHeight}>
               {(width) => (
                 <>
                   <p key={String(hindi)} {...asWritten(hindi, "mb-1 text-center text-[9px] font-semibold tracking-wider text-[#9c8f7a]")}>{t.ad}</p>
-                  <div style={{ height: railHeight }}>
-                    <Rotator
-                      ads={mine}
-                      shape={width < 150 ? "slimTower" : "tower"}
-                      start={i === 0 ? list.length - 1 : Math.floor(list.length / 2)}
-                      rotation={rotation}
-                      closeLabel={t.close}
-                      closeAt="-right-2 -top-2"
-                      onClose={(ad) => close(`${side}:${ad.id}`)}
-                    />
+                  <div className="flex flex-col" style={{ gap: GAP }}>
+                    {cards.map(({ card, all, left }) => (
+                      <div key={`${count}-${card}`} style={{ height: cardHeight(railHeight, count) }}>
+                        <Rotator
+                          ads={left}
+                          shape={width < 150 ? "slimTower" : "tower"}
+                          // the two sides start half a round apart
+                          start={i === 0 ? 0 : Math.floor(all.length / 2)}
+                          rotation={rotation}
+                          closeLabel={t.close}
+                          closeAt="-right-2 -top-2"
+                          onClose={(ad) => close(`${side}:${ad.id}`)}
+                        />
+                      </div>
+                    ))}
                   </div>
                 </>
               )}

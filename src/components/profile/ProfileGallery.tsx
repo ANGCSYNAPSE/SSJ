@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown, HandHeart, Upload } from "lucide-react";
 import GalleryUploadForm from "@/components/gallery/GalleryUploadForm";
 import { INITIATIVE_FOLDERS, OWN_WISH_FOLDER } from "@/lib/data/gallery";
-import { findSeva } from "@/lib/data/seva";
+import { useSevas } from "@/components/seva/SevaCatalogue";
 import { galleryApi } from "@/lib/api";
 
 type Given = { sevaType: string; offerings: number };
@@ -19,6 +19,7 @@ export default function ProfileGallery() {
   const [given, setGiven] = useState<Given[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const { find } = useSevas();
 
   useEffect(() => {
     galleryApi
@@ -57,7 +58,7 @@ export default function ProfileGallery() {
           {given.map((g) => {
             const own = g.sevaType === "your-choice";
             const folder = own ? OWN_WISH_FOLDER : INITIATIVE_FOLDERS.find((f) => f.slug === g.sevaType);
-            const title = findSeva(g.sevaType)?.title ?? folder?.title ?? g.sevaType;
+            const title = find(g.sevaType)?.title ?? folder?.title ?? g.sevaType;
             const isOpen = open === g.sevaType;
             // a seva with no folder in the initiatives gallery (none today) could not be shown anywhere, so it is not offered
             if (!folder) return null;

@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, HandHeart, X } from "lucide-react";
 import SevaDialog from "@/components/seva/SevaDialog";
+import { useSevas } from "@/components/seva/SevaCatalogue";
 import { INITIATIVE_NOTE, type Initiative } from "@/lib/data/initiatives";
 import { sevaForInitiative, type SevaType } from "@/lib/data/seva";
 
@@ -15,6 +16,7 @@ import { sevaForInitiative, type SevaType } from "@/lib/data/seva";
  */
 export default function InitiativeDialog({ item, onClose }: { item: Initiative | null; onClose: () => void }) {
   const [shown, setShown] = useState(0);
+  const { sevas } = useSevas();
   // the seva form, opened from this service ("Give this seva")
   const [giving, setGiving] = useState<{ seva: SevaType; wish?: string } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -73,7 +75,7 @@ export default function InitiativeDialog({ item, onClose }: { item: Initiative |
               <button
                 type="button"
                 onClick={() => {
-                  setGiving(sevaForInitiative(item.slug, item.title.split(" (")[0]));
+                  setGiving(sevaForInitiative(item.slug, item.title.split(" (")[0], sevas));
                   onClose();
                 }}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#f47700] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,0,0,0.4)] ring-1 ring-white/30 transition-all hover:-translate-y-0.5 hover:brightness-110 sm:text-[15px]"

@@ -7,7 +7,7 @@ import PolicyLink from "@/components/legal/PolicyDialog";
 import { useAuth } from "@/components/auth/AuthProvider";
 import OwnWishFeed from "@/components/seva/OwnWishFeed";
 import SevaArt from "@/components/seva/SevaArt";
-import { API_URL } from "@/lib/api";
+import { API_URL, authHeader } from "@/lib/api";
 import { siteOrigin } from "@/lib/constants";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
 import { ATTEND_OPTIONS, OCCASIONS, PAY_METHODS, UPDATE_OPTIONS, WITNESS_OPTIONS, WITNESS_TIMES, type PayMethodKey, type SevaType } from "@/lib/data/seva";
@@ -189,7 +189,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
       const reason = isChoice ? `Seva wish: ${wish.trim()}${details.message.trim() ? `\n${details.message.trim()}` : ""}` : details.message.trim();
       const orderRes = await fetch(`${API_URL}/api/v1/donations/create-order`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeader() },
         body: JSON.stringify({
           amount: finalAmount,
           cause: seva.title,
