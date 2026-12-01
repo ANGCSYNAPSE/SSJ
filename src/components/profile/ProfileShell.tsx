@@ -37,7 +37,7 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
               <ArrowLeft className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">{"Back to website"}</span>
             </Link>
-            {user && <NotificationBell />}
+            {user && user.access !== "volunteer" && <NotificationBell />}
             {user && (
               <button type="button" onClick={() => void logout()} className="flex items-center gap-1.5 rounded-full bg-[#fff1d8] px-3 py-2 text-xs font-bold text-maroon transition-colors hover:bg-[#fde0b0] sm:px-4">
                 <LogOut className="h-4 w-4 text-[#e87722]" aria-hidden />

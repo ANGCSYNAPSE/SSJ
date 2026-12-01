@@ -175,6 +175,8 @@ export interface AuthUser {
   paymentsPaused?: boolean;
   /** Present when this account is a volunteer. */
   volunteer?: VolunteerRecord;
+  /** "volunteer": free, and nothing else done yet. Such an account has no bell, no message pop-ups and a short profile. */
+  access?: "volunteer" | "full";
   createdAt: string;
 }
 
@@ -234,6 +236,10 @@ export interface SignupStart {
   otpMinutes: number;
   resendAfterSeconds: number;
   fee: SignupFee;
+  /** The profile photo chosen during signup; it becomes the account's photo. */
+  photoUrl?: string | null;
+  /** False until the server can keep a photo with an unfinished registration. */
+  photoSupported?: boolean;
 }
 
 export interface SignupFee {
@@ -272,6 +278,13 @@ export const authApi = {
   /** After the code is verified and the form is finished: saves the artist / temple / ... details. */
   signupSetProfile: (pendingId: string, profile: Record<string, unknown>) =>
     request<SignupStart>("/auth/signup/profile", { body: { pendingId, profile } }),
+  /** The profile photo, once the email is verified. */
+  signupPhoto: (pendingId: string, file: File) => {
+    const form = new FormData();
+    form.append("pendingId", pendingId);
+    form.append("file", file);
+    return request<SignupStart>("/auth/signup/photo", { body: form });
+  },
   signupVerifyOtp: (pendingId: string, code: string) => request<SignupStart>("/auth/signup/verify-otp", { body: { pendingId, code } }),
   signupPayOrder: (pendingId: string, amount: number) => request<SignupOrder>("/auth/signup/pay/order", { body: { pendingId, amount } }),
   signupPayVerify: (
@@ -440,6 +453,8 @@ export type LinkKey = "youtube" | "instagram" | "facebook" | "x" | "linkedin" | 
 export type SocialLinks = Partial<Record<LinkKey, string>>;
 
 export type Dashboard = {
+  /** "volunteer": a free volunteer account that has done nothing else yet, which sees a short profile. */
+  access?: "volunteer" | "full";
   account: {
     id: string;
     fullName: string;

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Camera, MapPin } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import PhotoPicker from "./PhotoPicker";
 import { AuthField } from "@/components/auth/AuthShell";
 import { SubmitButton } from "@/components/auth/TextField";
 import { STATES } from "./categories";
@@ -14,23 +15,35 @@ export interface MemberDetailsValue {
 }
 
 /**
- * Step 2 of a plain member's sign-up, after the email is verified: where they live, and an optional
- * photo. Submitting leads to the payment; the account is created when the payment succeeds.
+ * Step 2 of a plain member's sign-up, after the email is verified: their profile photo and where they live. Submitting
+ * leads to the payment; the account is created when the payment succeeds.
  */
 export default function MemberDetails({
   pending,
   error,
   onSubmit,
   onBack,
+  pendingId,
+  photoSupported = false,
+  photoUrl,
+  name,
+  onPhoto,
 }: {
   pending: boolean;
   error: string | null;
   onSubmit: (value: MemberDetailsValue) => void;
   onBack: () => void;
+  pendingId: string;
+  photoSupported?: boolean;
+  photoUrl?: string | null;
+  name?: string;
+  /** The photo has been saved on the registration. */
+  onPhoto: (url: string) => void;
 }) {
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
+  const [saved, setSaved] = useState<string | null>(photoUrl ?? null);
   const [errors, setErrors] = useState<{ city?: string; state?: string; photo?: string }>({});
 
   function submit(e: React.FormEvent) {
@@ -38,11 +51,11 @@ export default function MemberDetails({
     const found: typeof errors = {};
     if (!state) found.state = "Please choose your state.";
     if (state && !city.trim()) found.city = "Please choose your city.";
-    if (photo && !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) found.photo = "Please choose a JPG, PNG or WebP image.";
-    if (photo && photo.size > 4 * 1024 * 1024) found.photo = "The photo must be under 4 MB.";
+    if (!saved && !photo) found.photo = "Please add your profile photo.";
+    else if (!saved && photoSupported) found.photo = "Please wait for the photo to finish uploading.";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    onSubmit({ city: city.trim(), state, photo });
+    onSubmit({ city: city.trim(), state, photo: saved ? null : photo });
   }
 
   return (
@@ -56,6 +69,24 @@ export default function MemberDetails({
         <h1 className="font-serif text-2xl font-bold leading-tight text-maroon">Tell us about yourself</h1>
         <p className="max-w-[320px] text-sm text-muted-foreground">One more step, then the registration fee, and your account is ready.</p>
       </div>
+
+      <PhotoPicker
+        pendingId={pendingId}
+        supported={photoSupported}
+        url={saved}
+        file={photo}
+        name={name}
+        error={errors.photo}
+        onUploaded={(url) => {
+          setSaved(url);
+          setErrors((e) => ({ ...e, photo: undefined }));
+          onPhoto(url);
+        }}
+        onFile={(file) => {
+          setPhoto(file);
+          if (file) setErrors((e) => ({ ...e, photo: undefined }));
+        }}
+      />
 
       <AuthField label="State *" htmlFor="state" error={errors.state}>
         <select
@@ -79,14 +110,6 @@ export default function MemberDetails({
 
       <AuthField label="City *" htmlFor="city" error={errors.city}>
         <CityField id="city" state={state} value={city} onChange={setCity} />
-      </AuthField>
-
-      <AuthField label="Profile photo (optional)" htmlFor="photo" error={errors.photo}>
-        <label className="flex h-9 w-full cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-dashed border-border bg-cream-light px-4 text-sm text-muted-foreground hover:border-primary">
-          <Camera className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden />
-          <span className="truncate">{photo ? photo.name : "Choose a photo"}</span>
-          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
-        </label>
       </AuthField>
 
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

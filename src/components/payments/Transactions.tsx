@@ -155,7 +155,11 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
         if (err instanceof ApiError && err.status === 404) return fromOlderServer(recent, sevaTotal);
         throw err;
       })
-      .then(setData)
+      .then((d) => {
+        // An answer of another shape is shown as "could not load", never as a broken page.
+        if (!Array.isArray(d?.items) || !d.totals) throw new Error("Unexpected answer");
+        setData(d);
+      })
       .catch(() => setError(true));
     // the older figures are only a stand-in, read once
     // eslint-disable-next-line react-hooks/exhaustive-deps

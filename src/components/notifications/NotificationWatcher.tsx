@@ -105,6 +105,8 @@ export default function NotificationWatcher() {
         void refreshUser();
         window.dispatchEvent(new Event(ACCOUNT_CHANGED));
       }
+      // A volunteer-only account has no notifications: the check above still keeps the page up to date, but nothing pops up.
+      if (user?.access === "volunteer") return;
       for (const item of fresh.slice(0, MAX_TOASTS)) {
         const id = toast.show({
           tone: TONE[item.kind] ?? "info",

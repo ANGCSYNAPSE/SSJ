@@ -12,10 +12,12 @@ import { PasswordField, TextField } from "@/components/auth/TextField";
 import { useToast } from "@/components/ui/Toast";
 import VerifyAndPay from "./VerifyAndPay";
 import PendingPreview from "./PendingPreview";
+import PhotoPicker, { PhotoStep, needsPhoto } from "./PhotoPicker";
 import {
   ApiError,
   type SignupResume,
   authApi,
+  meApi,
   registrationsApi,
   uploadsApi,
   type AuthResult,
@@ -68,6 +70,13 @@ const buttonBase = "rounded-full text-sm font-semibold transition disabled:curso
 
 const cleanLabel = (field: Field) => field.label.replace(/\s*\(Optional\)/, "");
 
+/** The role's own "Profile Photo" field. While registering, the account's photo (asked on the first details step) fills it. */
+const PHOTO_FIELD = "profilePhoto";
+const withoutPhotoField = (category: Category): Category => ({
+  ...category,
+  steps: category.steps.map((step) => ({ ...step, fields: step.fields.filter((f) => f.key !== PHOTO_FIELD) })),
+});
+
 /**
  * A category's registration form, run as steps inside a card.
  *
@@ -81,7 +90,7 @@ const cleanLabel = (field: Field) => field.label.replace(/\s*\(Optional\)/, "");
  * what is missing; there is no login step and Save updates the profile.
  */
 export default function CategoryWizard({
-  category,
+  category: role,
   onBack,
   existing,
   resume,
@@ -98,6 +107,9 @@ export default function CategoryWizard({
   const { adopt, refreshUser } = useAuth();
   const toast = useToast();
   const complete = Boolean(existing);
+  // Registering: the photo is asked once, for the account, and not again in the role's own form.
+  const category = useMemo(() => (complete ? role : withoutPhotoField(role)), [complete, role]);
+  const rolePhoto = !complete && allFields(role).some((f) => f.key === PHOTO_FIELD);
   const noAccountStep = complete || Boolean(skipAccount && resume);
   const steps: (Step | "account")[] = noAccountStep ? [...category.steps] : ["account", ...category.steps];
   const firstProfileStep = noAccountStep ? 0 : 1;
@@ -126,6 +138,16 @@ export default function CategoryWizard({
   // The verified signup, so the rest of the form can attach to it; and which account details it was verified for.
   const [signup, setSignup] = useState<SignupStart | null>(resume ?? null);
   const verifiedFor = useRef<string | null>(null);
+  // The account's photo: saved on the registration (photoUrl), or held to send once the account exists (photoFile).
+  const [photoUrl, setPhotoUrl] = useState<string | null>(resume?.photoUrl ?? null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoSupported = Boolean(signup?.photoSupported);
+  /** Without a photo the registration cannot go on (a photo still going up counts as none yet). */
+  const photoMissing = () => {
+    if (photoUrl || (photoFile && !photoSupported)) return null;
+    return photoFile ? "Please wait for the photo to finish uploading." : "Please add your profile photo.";
+  };
   const profileRef = useRef<Record<string, unknown>>({});
   const top = useRef<HTMLDivElement>(null);
 
@@ -250,6 +272,22 @@ export default function CategoryWizard({
         if (urls.length > 0) filePatch[field.key] = field.type === "files" ? urls : urls[0];
       }
 
+      // The account's photo is the role's photo too; one held back (the server could not keep it yet) goes up now.
+      if (!complete) {
+        let photo = photoUrl;
+        if (!photo && photoFile) {
+          setPending("Uploading your photo…");
+          try {
+            photo = (await uploadsApi.upload(photoFile)).url;
+            await meApi.update({ avatarUrl: photo });
+          } catch {
+            failedUploads += 1;
+            photo = null;
+          }
+        }
+        if (photo && rolePhoto) filePatch[PHOTO_FIELD] = photo;
+      }
+
       if (complete) {
         await registrationsApi.updateMine(category.key, { ...profile, ...filePatch });
         await refreshUser();
@@ -285,6 +323,14 @@ export default function CategoryWizard({
   }
 
   async function submit() {
+    if (!complete) {
+      const noPhoto = photoMissing();
+      if (noPhoto) {
+        setPhotoError(noPhoto);
+        if (index !== firstProfileStep) go(firstProfileStep);
+        return;
+      }
+    }
     setPending("Saving…");
     setFormError([]);
     try {
@@ -414,7 +460,9 @@ export default function CategoryWizard({
     }
 
     const here = formatErrors(current.fields, values);
-    if (Object.keys(here).length > 0) {
+    const noPhoto = !complete && index === firstProfileStep ? photoMissing() : null;
+    setPhotoError(noPhoto);
+    if (Object.keys(here).length > 0 || noPhoto) {
       setErrors((prev) => ({ ...prev, ...here }));
       return;
     }
@@ -439,6 +487,23 @@ export default function CategoryWizard({
   async function submitEarly() {
     if (profileFormatProblems()) return;
     await submit();
+  }
+
+  // Reached the payment without a photo (begun before it was asked for): the photo first.
+  if (verify && verifyMode === "pay" && needsPhoto({ ...verify, photoUrl: photoUrl ?? verify.photoUrl })) {
+    return (
+      <div ref={top}>
+        <PhotoStep
+          start={verify}
+          name={account.fullName}
+          onBack={() => setVerify(null)}
+          onDone={(url) => {
+            setPhotoUrl(url);
+            setVerify({ ...verify, photoUrl: url });
+          }}
+        />
+      </div>
+    );
   }
 
   if (verify) {
@@ -616,7 +681,8 @@ export default function CategoryWizard({
                 onChange={(e) => setAccountField("confirmPassword", e.target.value)}
               />
             </AuthField>
-            <ReferralField error={accountErrors.referralCode} onEdit={() => setAccountErrors((e) => ({ ...e, referralCode: undefined }))} />
+            {/* a volunteer's account is free and has no Refer & Earn */}
+            {!category.free && <ReferralField error={accountErrors.referralCode} onEdit={() => setAccountErrors((e) => ({ ...e, referralCode: undefined }))} />}
             <div className="flex flex-col gap-1">
               <div className="flex items-start gap-2.5">
                 <button
@@ -651,6 +717,25 @@ export default function CategoryWizard({
           </div>
         ) : (
           <>
+            {!complete && index === firstProfileStep && (
+              <PhotoPicker
+                pendingId={signup?.pendingId}
+                supported={photoSupported}
+                url={photoUrl}
+                file={photoFile}
+                name={account.fullName}
+                error={photoError}
+                onUploaded={(url) => {
+                  setPhotoUrl(url);
+                  setPhotoError(null);
+                  setSignup((s) => (s ? { ...s, photoUrl: url } : s));
+                }}
+                onFile={(file) => {
+                  setPhotoFile(file);
+                  if (file) setPhotoError(null);
+                }}
+              />
+            )}
             <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
               <Info className="mt-px h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
               {"Fields marked * are needed for a complete profile. Skip any you like and add them later."}

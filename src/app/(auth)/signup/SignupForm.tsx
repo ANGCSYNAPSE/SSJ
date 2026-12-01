@@ -24,6 +24,7 @@ import { useToast } from "@/components/ui/Toast";
 import VerifyAndPay from "@/components/auth/signup/VerifyAndPay";
 import MemberDetails, { type MemberDetailsValue } from "@/components/auth/signup/MemberDetails";
 import ReferralField from "@/components/referral/ReferralField";
+import { PhotoStep, needsPhoto } from "@/components/auth/signup/PhotoPicker";
 import { authApi, meApi, uploadsApi, type SignupResume, type SignupStart } from "@/lib/api";
 import {
   AuthField,
@@ -475,6 +476,11 @@ export default function SignupForm() {
     );
   }
 
+  // Reached the payment without a photo (begun before it was asked for): the photo first.
+  if (verify && verifyMode === "pay" && needsPhoto(verify)) {
+    return <PhotoStep start={verify} name={googleAccount?.fullName ?? values.fullName} onBack={() => window.history.back()} onDone={(photoUrl) => setVerify({ ...verify, photoUrl })} />;
+  }
+
   if (verify) {
     return (
       <VerifyAndPay
@@ -508,6 +514,11 @@ export default function SignupForm() {
   if (details && signup) {
     return (
       <MemberDetails
+        pendingId={signup.pendingId}
+        photoSupported={signup.photoSupported}
+        photoUrl={signup.photoUrl}
+        name={googleAccount?.fullName ?? values.fullName}
+        onPhoto={(photoUrl) => setSignup((s) => (s ? { ...s, photoUrl } : s))}
         pending={savingDetails}
         error={detailsError}
         onBack={() => window.history.back()}

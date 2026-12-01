@@ -15,6 +15,7 @@ import ProfileGallery from "@/components/profile/ProfileGallery";
 import VerifyPhoneDialog from "@/components/profile/VerifyPhoneDialog";
 import RegistrationFeeCard from "@/components/payments/RegistrationFeeCard";
 import VolunteerCard from "@/components/profile/VolunteerCard";
+import VolunteerUpgrade from "@/components/profile/VolunteerUpgrade";
 import DigitalCardSection from "@/components/profile/DigitalCardSection";
 import CertificateSection from "@/components/profile/CertificateSection";
 import ReferralSection, { ReferralStrip } from "@/components/profile/ReferralSection";
@@ -178,6 +179,9 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
 type TabKey = "profile" | "card" | "registrations" | "referrals" | "payments" | "gallery" | "messages";
 const TAB_KEYS: TabKey[] = ["profile", "card", "registrations", "referrals", "payments", "gallery", "messages"];
 
+/** What a volunteer-only account (free, nothing else done yet) sees: its details, its card and its registration. */
+const SHORT_TABS: TabKey[] = ["profile", "card", "registrations"];
+
 /** Addresses that open the card tab at one of its two parts. */
 const PARTS: Record<string, string> = { "my-card": "my-card", certificate: "my-certificate" };
 
@@ -257,6 +261,9 @@ function DashboardView() {
   if (!data) return <p className="py-20 text-center text-sm text-[#595656]">Loading your dashboard…</p>;
 
   const { account, profiles, notifications, donations } = data;
+  // A volunteer who has not yet paid, given or registered for anything else: a short profile. Doing any of those opens all of it.
+  const short = data.access === "volunteer";
+  const shownTab: TabKey = short && !SHORT_TABS.includes(tab) ? "profile" : tab;
   const registered = new Set(profiles.map((p) => p.category));
   const others = CATEGORIES.filter((c) => !registered.has(c.key));
   const kinds = profiles.map((p) => categoryByKey(p.category)?.label).filter((k): k is string => Boolean(k));
@@ -266,15 +273,16 @@ function DashboardView() {
   // Whatever shows on the card changes this key, so the card is made again at once and always matches the page.
   const cardKey = JSON.stringify([account.fullName, account.avatarUrl, account.location, account.address, account.bio, account.socialLinks, account.isMember, account.isVerified, profiles.map((p) => [p.category, p.status]), data.volunteer?.status]);
 
-  const tabs: NavTab<TabKey>[] = [
+  const allTabs: NavTab<TabKey>[] = [
     { key: "profile", label: "Profile", short: "Profile", icon: UserRound },
-    { key: "card", label: "Card & certificate", short: "Card", icon: Award },
+    { key: "card", label: short ? "My card" : "Card & certificate", short: "Card", icon: Award },
     { key: "registrations", label: "Registrations", short: "Forms", icon: ClipboardList, badge: incomplete || undefined },
     { key: "referrals", label: "Refer & earn", short: "Refer", icon: Gift },
     { key: "payments", label: "Payments & seva", short: "Payments", icon: Wallet, dot: feeDue },
     { key: "gallery", label: "My gallery", short: "Gallery", icon: Images },
     { key: "messages", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
   ];
+  const tabs = short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs;
   const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
   // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
   // made afresh whenever that data changes, so a saved detail appears at once.
@@ -303,11 +311,36 @@ function DashboardView() {
       )}
 
       {/* the way round the account: a panel down the left on a computer, a floating bar at the foot on a phone */}
-      <ProfileSidebar key={stamp} tabs={tabs} tab={tab} onChoose={choose} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
+      <ProfileSidebar key={stamp} tabs={tabs} tab={shownTab} onChoose={choose} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
 
       <div className="mx-auto max-w-[1080px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">
-        <div key={tab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
-          {tab === "profile" && (
+        <div key={shownTab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
+          {shownTab === "profile" && short && (
+            <>
+              <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} />
+              <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} />
+              {data.volunteer && <VolunteerCard key={`volunteer-${stamp}`} volunteer={data.volunteer} />}
+              <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
+                <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+                <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
+                  <button type="button" onClick={() => openPart("my-card")} className="group flex items-center gap-4 rounded-2xl border border-[#e0b94f]/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white">
+                      <Award className="h-6 w-6" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-serif text-lg font-bold text-maroon">{"My volunteer card"}</span>
+                      <span className="block text-xs text-[#6b6b6b]">{"See, print and share your identity card."}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[#e47105] transition-transform group-hover:translate-x-1" aria-hidden />
+                  </button>
+                  <LinksCard key={`links-${stamp}`} account={account} onEdit={() => setEditing(true)} />
+                </div>
+              </div>
+              <VolunteerUpgrade onRegistrations={() => choose("registrations")} />
+            </>
+          )}
+
+          {shownTab === "profile" && !short && (
             <>
               <div>
                 <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} />
@@ -351,13 +384,15 @@ function DashboardView() {
             </>
           )}
 
-          {tab === "registrations" && (
+          {shownTab === "registrations" && (
             <div className="flex flex-col gap-6">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-maroon">My registrations</h2>
                 <p className="mt-1 text-sm text-[#595656]">Fill in the details right here, and save as you go.</p>
               </div>
-              {profiles.length === 0 ? (
+              {short && data.volunteer ? (
+                <VolunteerCard key={`volunteer-reg-${stamp}`} volunteer={data.volunteer} />
+              ) : profiles.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[#d4af37]/50 bg-white p-8 text-center">
                   <p className="text-sm text-[#595656]">
                     You have not registered as an artist, temple, dharamshala or mandal yet. Join the community and
@@ -371,7 +406,9 @@ function DashboardView() {
               {others.length > 0 && (
                 <section className="rounded-2xl border border-[#d4af37]/30 bg-gradient-to-br from-[#fff8ec] to-[#fde9c8] p-5">
                   <h3 className="font-serif text-lg font-bold text-maroon">Grow with Shyam Jagat</h3>
-                  <p className="mt-1 text-sm text-[#595656]">Register in another category from the same account.</p>
+                  <p className="mt-1 text-sm text-[#595656]">
+                    {short ? "Register as an artist, temple, dharamshala or mandal from the same login, and your full profile opens." : "Register in another category from the same account."}
+                  </p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {others.map((c) => (
                       <Link key={c.key} href="/register" className="group flex items-center gap-3 rounded-xl border border-[#d4af37]/30 bg-white px-3.5 py-3 transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md">
@@ -391,7 +428,7 @@ function DashboardView() {
             </div>
           )}
 
-          {tab === "payments" && (
+          {shownTab === "payments" && (
             <>
               <div>
                 <h2 className="font-serif text-2xl font-bold text-maroon">{"Payments & seva"}</h2>
@@ -410,22 +447,24 @@ function DashboardView() {
             </>
           )}
 
-          {tab === "card" && (
+          {shownTab === "card" && (
             <>
               <div id="my-card" className="scroll-mt-24">
                 <DigitalCardSection syncKey={cardKey} onEdit={() => setEditing(true)} />
               </div>
-              <div id="my-certificate" className="scroll-mt-24">
-                <CertificateSection syncKey={cardKey} />
-              </div>
+              {!short && (
+                <div id="my-certificate" className="scroll-mt-24">
+                  <CertificateSection syncKey={cardKey} />
+                </div>
+              )}
             </>
           )}
 
-          {tab === "referrals" && <ReferralSection />}
+          {shownTab === "referrals" && <ReferralSection />}
 
-          {tab === "gallery" && <ProfileGallery />}
+          {shownTab === "gallery" && <ProfileGallery />}
 
-          {tab === "messages" && (
+          {shownTab === "messages" && (
             <section className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="font-serif text-2xl font-bold text-maroon">Notifications</h2>
               {notifications.recent.length === 0 ? (
@@ -445,7 +484,7 @@ function DashboardView() {
           )}
         </div>
         {/* one slim ad at the foot of the account's pages; the card and certificate are left clear */}
-        {tab !== "card" && (
+        {shownTab !== "card" && (
           <div key={`ad-${tab}`} className="mt-8 overflow-hidden rounded-2xl">
             <AdSlot format="slim" />
           </div>
@@ -458,7 +497,7 @@ function DashboardView() {
       </Link>
 
       {/* On a phone the bell at the top already opens the messages, so the bar keeps to six places. */}
-      <ProfileBottomNav tabs={tabs.filter((t) => t.key !== "messages")} tab={tab} onChoose={choose} />
+      <ProfileBottomNav tabs={tabs.filter((t) => t.key !== "messages")} tab={shownTab} onChoose={choose} />
     </div>
   );
 }

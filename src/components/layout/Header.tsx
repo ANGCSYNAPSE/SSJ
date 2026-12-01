@@ -189,7 +189,7 @@ export default function Header() {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-4 lg:flex">
-          {!loading && user && <NotificationBell />}
+          {!loading && user && user.access !== "volunteer" && <NotificationBell />}
           {loading ? (
             <span className="h-[41px] w-[100px] animate-pulse rounded-md bg-maroon/10" />
           ) : user ? (
@@ -349,7 +349,7 @@ export default function Header() {
               <span className="hidden sm:inline">{"Sign Up"}</span>
             </Link>
           )}
-          {!loading && user && <NotificationBell />}
+          {!loading && user && user.access !== "volunteer" && <NotificationBell />}
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
