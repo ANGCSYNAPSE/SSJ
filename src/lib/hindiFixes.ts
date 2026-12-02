@@ -15,13 +15,17 @@ export interface HindiFix {
   exact?: boolean;
   /** What the English was, for whoever edits this list. */
   english?: string;
+  /** Also at the start of a longer word (खातूश्यामजी → खाटूश्यामजी). */
+  inside?: boolean;
 }
 
 export const HINDI_FIXES: readonly HindiFix[] = [
   // Events: "incidents / happenings" is wrong, these are programmes: satsang, jagran, bhandara, katha.
   { english: "Events", from: ["घटनाएँ", "घटनाएं"], to: "कार्यक्रम" },
   { from: ["घटनाओं"], to: "कार्यक्रमों" },
-  { english: "Event", from: ["घटना", "इवेंट", "इवेंट्स"], to: "कार्यक्रम" },
+  // Only as a label: inside a sentence "घटना" is often right ("the whole event of the war").
+  { english: "Event", from: ["घटना"], to: "कार्यक्रम", exact: true },
+  { from: ["इवेंट", "इवेंट्स"], to: "कार्यक्रम" },
   { english: "Join (button)", from: ["जोड़ना"], to: "जुड़ें", exact: true },
   { english: "Register (button)", from: ["पंजीकरण करवाना"], to: "पंजीकरण करें" },
   { english: "Retrospective Gallery", from: ["पूर्वव्यापी गैलरी"], to: "यादगार झलकियाँ" },
@@ -77,8 +81,11 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   // The British spelling "Organisations" is left half-translated (in English letters, with a stray dash).
   { english: "Organisations", from: ["organizations-", "Organizations-", "organisations-"], to: "संगठन", exact: true },
 
-  // Names and spellings
-  { from: ["खातु"], to: "खाटू" },
+  // Names and spellings. Khatu is written खाटू, also when it is joined to the next word (खाटूश्यामजी).
+  { english: "Khatu", from: ["खातू", "खातु", "खाटु"], to: "खाटू", inside: true },
+  { english: "Barbarik", from: ["बर्बरिका", "बर्बरीका", "बारबरिका", "बरबरीक", "बर्बरिक", "बारबरीक"], to: "बर्बरीक" },
+  { english: "Annadan", from: ["अन्नादान"], to: "अन्नदान" },
+  { english: "Kathavachak", from: ["कथवाचक"], to: "कथावाचक" },
   { from: ["श्यामा"], to: "श्याम" },
   { from: ["कन्हिया"], to: "कन्हैया" },
 
@@ -89,6 +96,67 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { english: "Invoice", from: ["चालान"], to: "इनवॉइस" },
   { english: "Volunteers", from: ["स्वयं सेवक", "स्वयं सेवकों"], to: "स्वयंसेवक" },
   { english: "Refer (profile bar)", from: ["संदर्भ देना", "देखें संदर्भ"], to: "रेफ़र करें", exact: true },
+
+  // ── Baba Shyam: the story must be told right ──
+  // "Krishna blessed him (Barbarik) to be worshipped by His own name": the translation names Bhima instead.
+  { from: ["भीम को उनके अपने नाम श्याम से पूजे जाने"], to: "बर्बरीक को अपने नाम श्याम से पूजे जाने" },
+  { english: "Support of the defeated (Haare ka Sahara)", from: ["हारे हुए की शक्ति", "खोए हुओं के सहारा", "हारे हुओं का सहारा"], to: "हारे का सहारा" },
+  { from: ["पराजितों के परम रक्षक"], to: "हारे के सहारे" },
+  { from: ["युद्ध की पूरी कार्यक्रम को"], to: "युद्ध की पूरी घटना को" },
+  { english: "Whoever remembers with a true heart, Baba Shyam listens", from: ["सत्य दिल से जो याद करे, बाबा श्याम की बातें हैं।"], to: "सच्चे दिल से जो याद करे, बाबा श्याम उसकी सुनते हैं।" },
+  { english: "As devotees gather", from: ["जैसे ही श्रद्धालु एकत्र होते हैं"], to: "जब भी श्रद्धालु एकत्र हों" },
+  { english: "Shri Shyam Chalisa: a prayer of forty verses", from: ["चालीस श्लोकों की"], to: "चालीस चौपाइयों की" },
+  { english: "August – September", from: ["अगस्त सितम्बर"], to: "अगस्त – सितंबर" },
+  { english: "Sacrifice (teaching)", from: ["त्याग करना"], to: "त्याग", exact: true },
+  { english: "Truth (teaching)", from: ["सच"], to: "सत्य", exact: true },
+  { english: "Sources", from: ["सूत्रों का कहना है"], to: "स्रोत", exact: true },
+  { english: "Location (plan your visit)", from: ["जगह"], to: "स्थान", exact: true },
+  { english: "Getting there", from: ["वहाँ पर होना", "वहां पर होना", "वहाँ पहुँचना"], to: "कैसे पहुँचें", exact: true },
+  { english: "Where to stay", from: ["कहाँ रहा जाए", "कहां रहा जाए", "कहाँ रहें"], to: "कहाँ ठहरें", exact: true },
+
+  // ── Words that mean something else in Hindi ──
+  { english: "Faith, Service, Humanity", from: ["आस्था, सेवा, आस्था"], to: "आस्था, सेवा, मानवता" },
+  { english: "on Shyam Jagat", from: ["श्याम जगत के दिन"], to: "श्याम जगत पर" },
+  { english: "Fair compensation", from: ["उचित मुआवजा", "उचित मुआवज़ा"], to: "उचित पारिश्रमिक" },
+  { english: "Fundraising", from: ["धन उगाही"], to: "धन संग्रह" },
+  { english: "Offerings (money)", from: ["दान की गई वस्तुओं का"], to: "दान का" },
+  { english: "Recent offerings", from: ["हाल ही में पेश की गई वस्तुएँ", "हाल ही में पेश की गई वस्तुएं"], to: "हाल की भेंटें" },
+  { english: "Choose your offering", from: ["अपना प्रस्ताव चुनें"], to: "अपनी भेंट चुनें" },
+  { english: "Together we can make a difference", from: ["हम सभी मिलकर कुछ अलग कर सकते हैं"], to: "मिलकर हम बदलाव ला सकते हैं" },
+  { english: "Write what you would like your seva to go towards", from: ["आप अपनी सेवा से क्या हासिल करना चाहते हैं, इसे अपने शब्दों में लिखें।"], to: "अपने शब्दों में लिखें कि आप अपनी सेवा किस कार्य के लिए देना चाहते हैं।" },
+  { english: "They appear by themselves", from: ["स्वयं-स्वरूप प्रदर्शित होती रहेंगी"], to: "अपने आप दिखाई देती रहेंगी" },
+  { english: "We check, then it appears", from: ["हम जाँच करते हैं, फिर यह प्रकट होता है", "हम जांच करते हैं, फिर यह प्रकट होता है"], to: "हम जाँचते हैं, फिर यह दिखाई देता है" },
+  { english: "How it works", from: ["यह काम किस प्रकार करता है"], to: "यह कैसे काम करता है" },
+  { english: "Four quiet steps", from: ["चार शांत कदम"], to: "चार सरल चरण" },
+  { english: "Here to help", from: ["मदद करने के लिए यहाँ हूँ", "मदद करने के लिए यहां हूं"], to: "मदद के लिए हम यहाँ हैं" },
+  { english: "Supporting devotion", from: ["भक्ति का समर्थन करना"], to: "भक्ति में सहयोग" },
+  { english: "Name (A to Z)", from: ["नाम (अ से जेड तक)"], to: "नाम (A से Z)" },
+  { english: "Is temple registration free?", from: ["क्या मंदिर में पंजीकरण निःशुल्क है?"], to: "क्या मंदिर का पंजीकरण निःशुल्क है?" },
+  { english: "Our first artists are on their way", from: ["हमारे पहले कलाकार रास्ते में हैं"], to: "हमारे पहले कलाकार जल्द ही यहाँ होंगे" },
+  { english: "Take the leap of faith", from: ["विश्वास की छलांग लगाइए।"], to: "आस्था के साथ पहला कदम बढ़ाइए।" },
+  { english: "Event organiser", from: ["ईवेंट व्यवस्थापक", "इवेंट व्यवस्थापक"], to: "कार्यक्रम आयोजक" },
+  { english: "Hub dashboard", from: ["केंद्र डैशबोर्ड"], to: "केंद्रीय डैशबोर्ड" },
+  { english: "10:00 PM", from: ["रात के 10 बजे"], to: "रात 10:00 बजे" },
+
+  // ── Labels: the plural form ("-ों") is used where Hindi wants the plain word ──
+  { english: "Frequently asked questions", from: ["अक्सर पूछे जाने वाले प्रश्नों"], to: "अक्सर पूछे जाने वाले प्रश्न", exact: true },
+  { english: "Temples (link)", from: ["मंदिरों"], to: "मंदिर", exact: true },
+  { english: "Trustees (tab)", from: ["न्यासियों"], to: "न्यासी", exact: true },
+  { english: "Devotees (tab)", from: ["भक्तों"], to: "भक्त", exact: true },
+  { english: "Organisers (tab)", from: ["आयोजकों"], to: "आयोजक", exact: true },
+  { english: "Administrators (tab)", from: ["व्यवस्थापकों"], to: "प्रशासक", exact: true },
+  { english: "Dancers (tab)", from: ["नर्तकों"], to: "नर्तक", exact: true },
+  { english: "Musicians (tab)", from: ["संगीतकारों"], to: "संगीतकार", exact: true },
+  { english: "Products", from: ["उत्पादों"], to: "उत्पाद", exact: true },
+  { english: "Everyone (tab)", from: ["सब लोग"], to: "सभी", exact: true },
+  { english: "Stay (tag)", from: ["रहना"], to: "आवास", exact: true },
+  { english: "Every day", from: ["रोज रोज", "रोज़ रोज़"], to: "प्रतिदिन", exact: true },
+  { english: "Open (button)", from: ["खुला"], to: "खोलें", exact: true },
+  { english: "Back to home", from: ["घर वापिस जा रहा हूँ", "घर वापस जा रहा हूँ"], to: "होम पेज पर लौटें", exact: true },
+  { english: "Step 1", from: ["स्टेप 1"], to: "चरण 1", exact: true },
+  { english: "Step 2", from: ["चरण दो", "स्टेप 2"], to: "चरण 2", exact: true },
+  { english: "Make your Sankalp", from: ["अपना संकल्प बनाओ", "अपना संकल्प बनाइए", "अपना संकल्प बनाएं"], to: "अपना संकल्प लें", exact: true },
+  { english: "Make your Arpan", from: ["अपना अर्पण बनाइए", "अपना अर्पण बनाओ", "अपना अर्पण बनाएं"], to: "अपना अर्पण करें", exact: true },
 ];
 
 const DEVANAGARI = "\\u0900-\\u097F";
@@ -101,7 +169,10 @@ export const COMPILED_FIXES = HINDI_FIXES.map((fix) => ({
   to: fix.to,
   pattern: fix.exact
     ? new RegExp(`^(\\s*)(?:${alternatives(fix.from)})(\\s*)$`, "u")
-    : new RegExp(`(?<![${DEVANAGARI}])(?:${alternatives(fix.from)})(?![${DEVANAGARI}])`, "gu"),
+    : fix.inside
+      ? // the start of a word, never "खातून"
+        new RegExp(`(?<![${DEVANAGARI}])(?:${alternatives(fix.from)})(?!न)`, "gu")
+      : new RegExp(`(?<![${DEVANAGARI}])(?:${alternatives(fix.from)})(?![${DEVANAGARI}])`, "gu"),
 }));
 
 /** The text with every known bad Hindi wording replaced. Returns the same string when nothing needed fixing. */

@@ -1,5 +1,6 @@
 "use client";
 import Ornament from "@/components/ui/Ornament";
+import Say from "@/components/i18n/Say";
 
 import { useState } from "react";
 import { CONTACT, telHref } from "@/lib/constants";
@@ -138,7 +139,7 @@ export default function TempleDirectoryPage() {
               TEMPLE DIRECTORY
             </p>
             <h1 className="font-serif text-4xl font-bold leading-[1.1] text-maroon sm:text-5xl lg:text-[56px] lg:leading-[62px]">
-              Find &amp; Register a <span className="text-primary">Temple</span>
+              <Say en={<>Find &amp; Register a <span className="text-primary">Temple</span></>} hi={<><span className="text-primary">{"मंदिर"}</span>{" खोजें और पंजीकृत करें"}</>} />
             </h1>
             <p className="text-base text-[#595656] sm:text-lg">
               Discover the perfect temple for darshan, book pujas, or register your

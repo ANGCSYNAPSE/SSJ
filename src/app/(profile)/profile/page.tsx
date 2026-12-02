@@ -265,7 +265,7 @@ function DashboardView() {
   const short = data.access === "volunteer";
   const shownTab: TabKey = short && !SHORT_TABS.includes(tab) ? "profile" : tab;
   const registered = new Set(profiles.map((p) => p.category));
-  const others = CATEGORIES.filter((c) => !registered.has(c.key));
+  const others = CATEGORIES.filter((c) => !registered.has(c.key) && !(c.key === "volunteer" && data.volunteer));
   const kinds = profiles.map((p) => categoryByKey(p.category)?.label).filter((k): k is string => Boolean(k));
   const feeDue = user?.registrationFee === "pending" || user?.registrationFee === "partial";
   const incomplete = profiles.filter((p) => !p.isComplete).length;

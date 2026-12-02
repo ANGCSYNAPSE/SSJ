@@ -61,7 +61,7 @@ export default function HeroParda() {
       {/* the darshan, behind the curtains */}
       <div className="hp-dar" aria-hidden>
         <div className="hp-darshan">
-          <Image ref={imgRef} onLoad={() => setState((s) => (s === "wait" ? "run" : s))} onError={() => setState((s) => (s === "wait" ? "run" : s))} src="/images/home/about-baba.png" alt="" fill priority sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" />
+          <Image ref={imgRef} onLoad={() => setState((s) => (s === "wait" ? "run" : s))} onError={() => setState((s) => (s === "wait" ? "run" : s))} src="/images/home/hero-darshan.webp" alt="" fill priority sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" />
         </div>
       </div>
       <div className="hp-late hp-shade-l" aria-hidden />
@@ -85,9 +85,9 @@ export default function HeroParda() {
       </div>
       {/* the greeting in the middle, in namaste, until the curtains open */}
       <div className="hp-greet notranslate" aria-hidden translate="no">
-        {/* the blessing hand, cut out of its background */}
-        <span className="hp-hand">
-          <Image src="/images/home/hero-hand.png" alt="" width={640} height={989} sizes="200px" priority />
+        {/* Baba Shyam's three arrows on the bow, with Om, cut out of its background */}
+        <span className="hp-emblem">
+          <Image src="/images/home/hero-emblem.png" alt="" width={1369} height={539} sizes="(min-width: 1024px) 560px, 86vw" priority />
         </span>
         <p>॥ जय श्री श्याम ॥</p>
       </div>

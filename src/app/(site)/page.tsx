@@ -1,5 +1,6 @@
 "use client";
 import Ornament from "@/components/ui/Ornament";
+import Say from "@/components/i18n/Say";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -30,7 +31,6 @@ import AdSlot from "@/components/ui/AdSlot";
 import OwnWishSection from "@/components/seva/OwnWishSection";
 import DevoteeSevas from "@/components/seva/DevoteeSevas";
 import InitiativesGalleryButton from "@/components/initiatives/InitiativesGalleryButton";
-import TickerBand from "@/components/ui/TickerBand";
 import { Mandala, SEVA_ICONS } from "@/components/seva/DharmaIcons";
 import { Eyebrow, HighlightWord, PhotoFrame } from "@/components/ui/Flourish";
 import { CONTACT, HOME_HERO, telHref } from "@/lib/constants";
@@ -216,7 +216,6 @@ export default function HomePage() {
       )}
 
       {/* A ribbon of our seva, strung across the foot of the hero */}
-      <TickerBand />
 
       {/* AD - LEADERBOARD */}
 
@@ -242,10 +241,10 @@ export default function HomePage() {
             <div className="order-1 lg:order-2">
               <Eyebrow className="mb-5">{"Who we are"}</Eyebrow>
               <h2 className="font-serif text-4xl font-semibold text-[#583939] lg:text-[52px] lg:leading-[1.1]">
-                {"About"} <HighlightWord>Shyam Jagat</HighlightWord>
+                <Say en={<>{"About "}<HighlightWord>Shyam Jagat</HighlightWord></>} hi={<><HighlightWord>श्याम जगत</HighlightWord>{" के बारे में"}</>} />
               </h2>
               <p className="mt-6 text-lg leading-[37px] text-[#8c8c8c]">
-                {"Shyam Jagat is a spiritual and social organization inspired by Baba Shyam, dedicated to serving humanity through faith and action. We uplift communities across areas: quality education for children, skill training for employment, free meals for food security, safe shelter for the homeless, free healthcare camps, and women empowerment programs. Together, we aim to build a compassionate and self-reliant society where everyone can thrive with dignity."}
+                {"Shyam Jagat is a spiritual and social organization inspired by the teachings and ideals of Baba Shyam, dedicated to serving humanity through faith, compassion, and selfless service. We work towards community upliftment by providing quality education for children, skill development and employment opportunities, free meals for those in need, safe shelter for the homeless, free healthcare camps, and women’s empowerment programs. Our mission is to build a compassionate, inclusive, and self-reliant society where every individual can live with dignity, hope, and equal opportunities."}
               </p>
               <Link
                 href="/about"
@@ -266,7 +265,7 @@ export default function HomePage() {
             <div>
               <Eyebrow className="mb-5">{"Our inspiration"}</Eyebrow>
               <h2 className="font-serif text-4xl font-semibold text-black lg:text-[52px] lg:leading-[1.1]">
-                {"About"} <HighlightWord>Baba Shyam</HighlightWord>
+                <Say en={<>{"About "}<HighlightWord>Baba Shyam</HighlightWord></>} hi={<><HighlightWord>बाबा श्याम</HighlightWord>{" के बारे में"}</>} />
               </h2>
               <p className="mt-6 max-w-[504px] text-lg leading-[37px] text-[#8c8c8c]">
                 {"\"Born as Barbarik, the legendary grandson of Bhima, he possessed unparalleled warrior strength. Yet, his greatest act was the supreme sacrifice of his own head for the victory of Dharma (truth). Pleased by his selfless devotion, Lord Krishna blessed him with his own name—Shyam—decreeing that he would be revered in Kalyug as the ultimate savior of the defeated.\""}
@@ -321,7 +320,7 @@ export default function HomePage() {
               {"WHAT WE DO"}
             </p>
             <h2 className="font-serif text-4xl font-semibold leading-[1.1] text-[#6b1f1f] lg:text-[52px]">
-              {"Our"} <span className="text-[#e87722]">{"Initiatives"}</span>
+              <Say en={<>{"Our "}<span className="text-[#e87722]">{"Initiatives"}</span></>} hi={<>{"हमारी "}<span className="text-[#e87722]">{"पहल"}</span></>} />
             </h2>
             <div className="h-0.5 w-[120px] bg-[#e87722] opacity-60" />
             <p className="text-base leading-relaxed text-[#6b4a4a] opacity-85">

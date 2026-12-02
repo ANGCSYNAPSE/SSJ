@@ -38,6 +38,9 @@ export default function HindiPolish() {
         pending.clear();
         return;
       }
+      // the browser tab's title is translated as well
+      const title = polishHindi(document.title);
+      if (title !== document.title) document.title = title;
       const nodes = [...pending];
       pending.clear();
       for (const node of nodes) {

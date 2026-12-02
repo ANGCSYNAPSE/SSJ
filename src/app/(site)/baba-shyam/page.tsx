@@ -155,15 +155,20 @@ export default function BabaShyamPage() {
     <>
       {/* HERO */}
       <section className="relative -mt-[112px] flex min-h-[678px] w-full items-center overflow-hidden pt-[112px]">
-        <Image
-          src="/images/baba-shyam/hero.png"
-          alt="Khatu Shyam temple gate decorated for celebration"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1a0505]/80 via-[#1a0505]/0 to-[#1a0505]/0" />
+        {/* On a computer the whole temple front is seen on the right, from "जय श्री श्याम" down to the sanctum door, fading into
+            deep maroon behind the words. On a phone it fills the section behind them. */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#2a0909] via-[#1a0505] to-[#2a0b06]" />
+        <div className="absolute inset-0 lg:inset-auto lg:bottom-0 lg:right-0 lg:top-[112px] lg:aspect-[1200/896] lg:[mask-image:linear-gradient(90deg,transparent,#000_30%)] lg:[-webkit-mask-image:linear-gradient(90deg,transparent,#000_30%)]">
+          <Image
+            src="/images/baba-shyam/hero-temple.webp"
+            alt="The silver front of the Khatu Shyam temple, with Jai Shri Shyam in flowers above the sanctum door"
+            fill
+            priority
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            className="object-cover object-[50%_30%] lg:object-contain"
+          />
+        </div>
+        <div className="absolute inset-0 bg-[#1a0505]/60 lg:hidden" />
         <div className="relative w-full max-w-[1440px] mx-auto flex flex-col gap-8 px-6 py-16 lg:px-[100px]">
           <h1 className="max-w-xl font-serif text-4xl text-balance font-bold leading-[1.05] text-white lg:text-[72px]">
             {"The Divine Legacy of Baba Shyam"}

@@ -16,7 +16,8 @@
 @keyframes hp-lit { to { filter: brightness(1) saturate(1); } }
 /* The picture sits a little lower than the top so the crown clears the valance; its top fades into the dark. */
 .hp-dar { -webkit-mask-image: linear-gradient(180deg, transparent 45px, #000 170px); mask-image: linear-gradient(180deg, transparent 45px, #000 170px); }
-.hp-darshan { position: absolute; top: 56px; bottom: -56px; right: -4%; aspect-ratio: 2286 / 1620; }
+/* Kept clear of the right-hand curtain (and of the slow zoom), so Baba Shyam is seen whole. */
+.hp-darshan { position: absolute; top: 56px; bottom: -56px; right: 7%; aspect-ratio: 1672 / 941; }
 .hp-run .hp-darshan, .hp-done .hp-darshan { animation: hp-kb 22s ease-in-out 5s infinite alternate; }
 @keyframes hp-kb { from { transform: scale(1.02); } to { transform: scale(1.08) translate3d(-1%, -0.8%, 0); } }
 
@@ -76,8 +77,9 @@
 .hp-greet { position: absolute; left: 50%; top: 50%; z-index: 27; display: flex; flex-direction: column; align-items: center; gap: 18px; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
 /* a soft dark glow behind the greeting, so it reads clearly across the gold seam of the curtains */
 .hp-greet::before { content: ""; position: absolute; inset: -60px -110px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(38, 4, 8, 0.82), rgba(38, 4, 8, 0.55) 55%, transparent); }
-.hp-hand { display: block; height: clamp(210px, 27vh, 300px); aspect-ratio: 640 / 989; filter: drop-shadow(0 0 24px rgba(255, 150, 40, 0.5)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45)); }
-.hp-hand img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the emblem: wide, so it is sized by the width of the screen (and kept short enough on a low one) */
+.hp-emblem { display: block; width: min(86vw, clamp(280px, 40vw, 560px), 52vh * 1369 / 539); aspect-ratio: 1369 / 539; filter: drop-shadow(0 0 22px rgba(255, 170, 60, 0.55)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5)); }
+.hp-emblem img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hp-greet p { margin: 0; font: 800 clamp(1.25rem, 2.4vw, 2.3rem) "EB Garamond", "Noto Sans Devanagari", serif; letter-spacing: 0.08em; color: rgba(246, 220, 140, 0.95); text-shadow: 0 0 26px rgba(255, 190, 80, 0.7); white-space: nowrap; }
 /* it shows while the curtains are closed (and while the picture is still coming), and fades as they begin to open */
 .hp-wait .hp-greet { animation: hp-greet-in 0.9s ease both; }

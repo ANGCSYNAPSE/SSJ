@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Say from "@/components/i18n/Say";
 import Image from "next/image";
 import { Facebook, Instagram, Mail, Phone, ShieldCheck, Twitter, Youtube } from "lucide-react";
 import Container from "@/components/ui/Container";
@@ -154,15 +155,22 @@ export default function Footer() {
               ))}
             </ul>
             <p>
-              {"Design by "}
-              <a
+              {/* Hindi puts the name first: "ANGC Synapse द्वारा डिज़ाइन" */}
+              <Say en={<>{"Design by "}<a
                 href="https://angcsynapse.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[#e47105] transition-colors hover:text-white"
               >
                 {"ANGC Synapse"}
-              </a>
+              </a></>} hi={<><a
+                href="https://angcsynapse.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#e47105] transition-colors hover:text-white"
+              >
+                {"ANGC Synapse"}
+              </a>{" द्वारा डिज़ाइन"}</>} />
             </p>
           </div>
         </Container>
