@@ -12,7 +12,7 @@ import { PasswordField, TextField } from "@/components/auth/TextField";
 import { useToast } from "@/components/ui/Toast";
 import VerifyAndPay from "./VerifyAndPay";
 import PendingPreview from "./PendingPreview";
-import PhotoPicker, { PhotoStep, needsPhoto } from "./PhotoPicker";
+import PhotoPicker from "./PhotoPicker";
 import {
   ApiError,
   type SignupResume,
@@ -143,11 +143,8 @@ export default function CategoryWizard({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const photoSupported = Boolean(signup?.photoSupported);
-  /** Without a photo the registration cannot go on (a photo still going up counts as none yet). */
-  const photoMissing = () => {
-    if (photoUrl || (photoFile && !photoSupported)) return null;
-    return photoFile ? "Please wait for the photo to finish uploading." : "Please add your profile photo.";
-  };
+  /** The photo is not needed; only one still going up holds the form back for a moment. */
+  const photoMissing = () => (photoFile && photoSupported && !photoUrl ? "Please wait for the photo to finish uploading." : null);
   const profileRef = useRef<Record<string, unknown>>({});
   const top = useRef<HTMLDivElement>(null);
 
@@ -487,23 +484,6 @@ export default function CategoryWizard({
   async function submitEarly() {
     if (profileFormatProblems()) return;
     await submit();
-  }
-
-  // Reached the payment without a photo (begun before it was asked for): the photo first.
-  if (verify && verifyMode === "pay" && needsPhoto({ ...verify, photoUrl: photoUrl ?? verify.photoUrl })) {
-    return (
-      <div ref={top}>
-        <PhotoStep
-          start={verify}
-          name={account.fullName}
-          onBack={() => setVerify(null)}
-          onDone={(url) => {
-            setPhotoUrl(url);
-            setVerify({ ...verify, photoUrl: url });
-          }}
-        />
-      </div>
-    );
   }
 
   if (verify) {

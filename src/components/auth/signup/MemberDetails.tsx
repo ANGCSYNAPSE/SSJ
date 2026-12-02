@@ -51,8 +51,8 @@ export default function MemberDetails({
     const found: typeof errors = {};
     if (!state) found.state = "Please choose your state.";
     if (state && !city.trim()) found.city = "Please choose your city.";
-    if (!saved && !photo) found.photo = "Please add your profile photo.";
-    else if (!saved && photoSupported) found.photo = "Please wait for the photo to finish uploading.";
+    // the photo is not needed, but one still going up is waited for
+    if (!saved && photo && photoSupported) found.photo = "Please wait for the photo to finish uploading.";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     onSubmit({ city: city.trim(), state, photo: saved ? null : photo });

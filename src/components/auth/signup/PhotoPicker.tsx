@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, CheckCircle2, ImagePlus, Loader2, UserRound } from "lucide-react";
-import { ApiError, authApi, type SignupStart } from "@/lib/api";
+import { Camera, CheckCircle2, ImagePlus, Loader2, UserRound } from "lucide-react";
+import { ApiError, authApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const LARGEST = 4 * 1024 * 1024;
-
-/** True when a registration should still be asked for its photo before it is paid for and made into an account. */
-export const needsPhoto = (s: Pick<SignupStart, "photoSupported" | "photoUrl"> | null | undefined) => Boolean(s?.photoSupported && !s.photoUrl);
 
 /** What is wrong with a chosen file, or null when it can be used. */
 export function photoProblem(file: File): string | null {
@@ -19,7 +16,7 @@ export function photoProblem(file: File): string | null {
 }
 
 /**
- * The profile photo, asked for while the account is made. Where it can, it goes straight up and waits on the unfinished
+ * The profile photo, which a person may add while the account is made (it can also be added later from the profile). Where it can, it goes straight up and waits on the unfinished
  * registration (so it is not lost if the page is closed); the account takes it when it is created. Before the server can
  * keep it (`supported` false), the chosen file is handed back to be sent once the account exists.
  */
@@ -130,7 +127,7 @@ export default function PhotoPicker({
           </span>
         </button>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <p className="text-[13px] font-bold text-maroon">{"Profile photo *"}</p>
+          <p className="text-[13px] font-bold text-maroon">{"Profile photo"}</p>
           <p className="text-[11.5px] leading-snug text-muted-foreground">{"A clear photo of your face. It goes on your profile and membership card. JPG, PNG or WebP, up to 4 MB."}</p>
           <button
             type="button"
@@ -155,55 +152,5 @@ export default function PhotoPicker({
         </p>
       )}
     </div>
-  );
-}
-
-/**
- * A step of its own, for a registration that reached payment without a photo (one begun before the photo was asked for).
- */
-export function PhotoStep({ start, name, onDone, onBack }: { start: SignupStart; name?: string; onDone: (url: string) => void; onBack: () => void }) {
-  const [url, setUrl] = useState<string | null>(start.photoUrl ?? null);
-  const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  return (
-    <form
-      noValidate
-      className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (url) onDone(url);
-        else setError(file ? "Please wait for the photo to finish uploading." : "Please add your profile photo.");
-      }}
-    >
-      <button type="button" onClick={onBack} className="flex w-fit items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-maroon">
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {"Back"}
-      </button>
-      <div className="flex flex-col items-center gap-1 text-center">
-        <p className="text-xs font-bold uppercase tracking-wide text-primary">{"One more thing"}</p>
-        <h1 className="font-serif text-2xl font-bold leading-tight text-maroon">{"Add your profile photo"}</h1>
-        <p className="max-w-[320px] text-sm text-muted-foreground">{"Every account has a photo, for your profile and your membership card."}</p>
-      </div>
-      <PhotoPicker
-        pendingId={start.pendingId}
-        supported
-        url={url}
-        file={file}
-        name={name}
-        error={error}
-        onUploaded={(next) => {
-          setUrl(next);
-          setError(null);
-        }}
-        onFile={setFile}
-      />
-      <button
-        type="submit"
-        disabled={!url}
-        className="w-full rounded-[14px] bg-gradient-to-r from-primary to-primary-dark py-2 text-base font-semibold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {"Continue →"}
-      </button>
-    </form>
   );
 }
