@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Wallet } from "lucide-react";
-import { ProfileBottomNav, ProfileSidebar, type NavTab } from "@/components/profile/ProfileNav";
+import { ProfileBottomNav, ProfileSidebar, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import EditProfileDialog from "@/components/profile/EditProfileDialog";
@@ -329,6 +329,16 @@ function DashboardView() {
     { key: "settings", label: "Account settings", short: "Settings", icon: Settings },
   ];
   const tabs = short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs;
+  // the sections under a few headings, so the list stays short; a heading left with nothing in it is not shown
+  const of = (...keys: TabKey[]) => keys.map((k) => tabs.find((t) => t.key === k)).filter((t): t is NavTab<TabKey> => Boolean(t));
+  const groups: NavGroup<TabKey>[] = [
+    { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard, items: of("overview") },
+    { key: "details", label: "My details", short: "Details", icon: UserRound, items: of("personal", "settings") },
+    { key: "activities", label: "My activities", short: "Activities", icon: CalendarCheck, items: of("events", "seva", "reviews") },
+    { key: "membership", label: "Membership & team", short: "Membership", icon: CreditCard, items: of("membership", "team", "certificates") },
+    { key: "rewards", label: "Rewards & payments", short: "Rewards", icon: Gift, items: of("referrals", "points", "payments") },
+    { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, items: of("notifications") },
+  ].filter((g) => g.items.length > 0);
   const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
   // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
   // made afresh whenever that data changes, so a saved detail appears at once.
@@ -357,7 +367,7 @@ function DashboardView() {
       )}
 
       {/* the way round the account: a panel down the left on a computer, a floating bar at the foot on a phone */}
-      <ProfileSidebar key={stamp} tabs={tabs} tab={shownTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
+      <ProfileSidebar key={stamp} groups={groups} tab={shownTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
 
       <div className="mx-auto max-w-[1080px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">
         <div key={shownTab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
@@ -603,8 +613,8 @@ function DashboardView() {
         <HandHeart className="h-6 w-6" aria-hidden />
       </Link>
 
-      {/* On a phone the bell at the top already opens the messages, so the bar keeps to six places. */}
-      <ProfileBottomNav tabs={tabs.filter((t) => t.key !== "notifications")} tab={shownTab} onChoose={(t) => choose(t)} />
+      {/* On a phone the bell at the top already opens the messages, so the bar keeps to five headings. */}
+      <ProfileBottomNav groups={groups.filter((g) => g.key !== "notifications")} tab={shownTab} onChoose={(t) => choose(t)} />
     </div>
   );
 }

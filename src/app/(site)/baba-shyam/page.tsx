@@ -219,11 +219,11 @@ export default function BabaShyamPage() {
               <Ornament />
             </div>
             <div className="flex flex-col gap-5 text-base leading-[1.8] text-[#6b4f4f]">
-              <p>{"Khatu Shyam Ji, revered as Baba Shyam, is Barbarik, the grandson of the mighty Bhima, whom Lord Krishna blessed to be worshipped in Kalyug by his own name, Shyam. Known as Haare Ka Sahara, the strength of the one who has lost, he is the deity of the poor, the wronged and the hopeless."}</p>
-              <p>{"His temple in Khatu, Rajasthan, draws millions of devotees each year who come seeking his blessings, believing that he hears every sincere prayer, especially those made from a place of true devotion and surrender."}</p>
-              <p>{"Baba Shyam's story is one of ultimate sacrifice, unwavering faith, and boundless compassion — a story that continues to inspire generations of devotees across the world."}</p>
+              <p>{"Khatu Shyam Ji, reverently worshipped as Baba Shyam, is the divine form of Barbarik, the grandson of Bhima, the great warrior of the Mahabharata, and the son of Ghatotkacha. Pleased by Barbarik’s unparalleled sacrifice and selflessness, Lord Krishna blessed him to be worshipped in his own name, ‘Shyam’, in Kaliyuga. Revered as ‘Haare Ka Sahara’ (the support of the defeated), Baba Shyam is a symbol of hope and faith for those who are suffering, helpless, and disheartened."}</p>
+              <p>{"His sacred temple, located in Khatu Dham in the Sikar district of Rajasthan, becomes a centre of faith for millions of devotees every year. Devotees visit with deep faith and devotion to seek the divine darshan and blessings of Baba Shyam. It is believed that Baba Shyam listens to every sincere prayer and provides strength and support to his devotees during difficult times."}</p>
+              <p>{"The divine story of Baba Shyam is a symbol of supreme selflessness, unparalleled sacrifice, unwavering faith, and boundless compassion. It continues to inspire generations of devotees across the world to follow the path of devotion, love, and humanity"}</p>
             </div>
-            <div className="grid w-full grid-cols-3 gap-2 text-center text-white sm:gap-6">
+            {/* <div className="grid w-full grid-cols-3 gap-2 text-center text-white sm:gap-6">
               {[
                 { value: "Millions", label: "Devotees every year" },
                 { value: `${KHATU.history.firstTempleYear} CE`, label: "First temple, by tradition" },
@@ -234,7 +234,7 @@ export default function BabaShyamPage() {
                   <p className="break-words text-[11px] font-medium uppercase sm:text-xs">{stat.label}</p>
                 </div>
               ))}
-            </div>
+            </div> */}
             <SourceNote />
           </div>
         </div>

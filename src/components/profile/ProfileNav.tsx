@@ -1,12 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { HandHeart, type LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronDown, HandHeart, type LucideIcon } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { useHindi, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
 export type NavTab<K extends string = string> = { key: K; label: string; short: string; icon: LucideIcon; badge?: number; dot?: boolean };
+
+/** Sections grouped under one heading. A group of one section is shown as that section itself. */
+export type NavGroup<K extends string = string> = { key: string; label: string; short: string; icon: LucideIcon; items: NavTab<K>[] };
+
+/** What a closed group still has to say: the messages waiting in it, and whether something is due. */
+const badgeOf = <K extends string>(g: NavGroup<K>) => g.items.reduce((n, t) => n + (t.badge ?? 0), 0);
+const dotOf = <K extends string>(g: NavGroup<K>) => g.items.some((t) => t.dot);
 
 const initialsOf = (name: string) =>
   name
@@ -22,7 +30,7 @@ const initialsOf = (name: string) =>
  * phone it is replaced by ProfileBottomNav.
  */
 export function ProfileSidebar<K extends string>({
-  tabs,
+  groups,
   tab,
   onChoose,
   name,
@@ -30,7 +38,7 @@ export function ProfileSidebar<K extends string>({
   percent,
   tag,
 }: {
-  tabs: NavTab<K>[];
+  groups: NavGroup<K>[];
   tab: K;
   onChoose: (key: K) => void;
   name: string;
@@ -39,6 +47,10 @@ export function ProfileSidebar<K extends string>({
   tag: string;
 }) {
   const say = useHindiWords([name], useHindi());
+  // one group open at a time; the group of the section on screen opens by itself
+  const current = groups.find((g) => g.items.some((t) => t.key === tab))?.key ?? null;
+  const [state, setState] = useState<{ at: string | null; open: string | null }>({ at: current, open: current });
+  const open = state.at === current ? state.open : current;
   return (
     <aside aria-label="Profile sections" className="fixed bottom-0 left-0 top-16 z-30 hidden w-[264px] flex-col overflow-hidden border-r border-[#d4af37]/25 bg-gradient-to-b from-[#4d1313] via-[#3a0f0f] to-[#240707] text-white lg:flex">
       <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-[#f6dc8c]/10" />
@@ -75,26 +87,33 @@ export function ProfileSidebar<K extends string>({
       {/* the places of the account */}
       <nav className="relative flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-5">
         <p className="px-3 pb-1 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#e0b94f]/80">{"My account"}</p>
-        {tabs.map((t) => {
-          const on = tab === t.key;
+        {groups.map((g) => {
+          // a group of one section is that section
+          if (g.items.length === 1) return <SideItem key={g.key} item={g.items[0]} on={tab === g.items[0].key} onChoose={onChoose} />;
+          const expanded = open === g.key;
+          const here = current === g.key;
+          const waiting = badgeOf(g);
           return (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => onChoose(t.key)}
-              aria-current={on ? "page" : undefined}
-              className={cn(
-                "group relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-all duration-300",
-                on ? "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white shadow-[0_10px_22px_rgba(244,119,0,0.35)]" : "text-[#f3dfc0] hover:translate-x-0.5 hover:bg-white/10",
-              )}
-            >
-              <t.icon className={cn("h-[18px] w-[18px] transition-transform duration-300", !on && "group-hover:scale-110")} aria-hidden />
-              <span className="flex-1">{t.label}</span>
-              {t.badge ? (
-                <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-white text-[#e47105]" : "bg-red-500 text-white")}>{t.badge}</span>
-              ) : null}
-              {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full border-2 border-[#3a0f0f] bg-red-500" />}
-            </button>
+            <div key={g.key}>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setState({ at: current, open: expanded ? null : g.key })}
+                className={cn("group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-all duration-300 hover:bg-white/10", here ? "text-white" : "text-[#f3dfc0]")}
+              >
+                <g.icon className={cn("h-[18px] w-[18px]", here && "text-[#ffd66b]")} aria-hidden />
+                <span className="flex-1">{g.label}</span>
+                {!expanded && waiting ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{waiting}</span> : null}
+                {!expanded && dotOf(g) && <span aria-label="Something is due" className="h-2.5 w-2.5 rounded-full border-2 border-[#3a0f0f] bg-red-500" />}
+                <ChevronDown className={cn("h-4 w-4 text-[#e0b94f]/80 transition-transform duration-300", expanded && "rotate-180")} aria-hidden />
+              </button>
+              {/* always on the page (only hidden), so the page translation reaches it too */}
+              <div hidden={!expanded} className="ml-5 mt-1 flex-col gap-1 border-l border-[#e0b94f]/25 pl-3 [&:not([hidden])]:flex">
+                {g.items.map((t) => (
+                  <SideItem key={t.key} item={t} on={tab === t.key} onChoose={onChoose} small />
+                ))}
+              </div>
+            </div>
           );
         })}
       </nav>
@@ -115,38 +134,100 @@ export function ProfileSidebar<K extends string>({
   );
 }
 
+function SideItem<K extends string>({ item: t, on, onChoose, small = false }: { item: NavTab<K>; on: boolean; onChoose: (key: K) => void; small?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChoose(t.key)}
+      aria-current={on ? "page" : undefined}
+      className={cn(
+        "group relative flex items-center gap-3 rounded-xl text-left font-semibold transition-all duration-300",
+        small ? "px-3 py-2.5 text-[13px]" : "px-3.5 py-3 text-sm",
+        on ? "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white shadow-[0_10px_22px_rgba(244,119,0,0.35)]" : "text-[#f3dfc0] hover:translate-x-0.5 hover:bg-white/10",
+      )}
+    >
+      <t.icon className={cn(small ? "h-4 w-4" : "h-[18px] w-[18px]", "transition-transform duration-300", !on && "group-hover:scale-110")} aria-hidden />
+      <span className="flex-1">{t.label}</span>
+      {t.badge ? (
+        <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-white text-[#e47105]" : "bg-red-500 text-white")}>{t.badge}</span>
+      ) : null}
+      {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full border-2 border-[#3a0f0f] bg-red-500" />}
+    </button>
+  );
+}
+
 /**
  * The navigation of the profile on a phone: a floating bar near the foot of the screen, rounded and frosted, with a saffron
  * pill that slides to the place you choose.
  */
-export function ProfileBottomNav<K extends string>({ tabs, tab, onChoose }: { tabs: NavTab<K>[]; tab: K; onChoose: (key: K) => void }) {
-  // A place that is not on the bar (the messages) leaves no pill showing.
-  const index = tabs.findIndex((t) => t.key === tab);
+export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { groups: NavGroup<K>[]; tab: K; onChoose: (key: K) => void }) {
+  // one button per group; a group of several sections opens a small list above the bar
+  const index = groups.findIndex((g) => g.items.some((t) => t.key === tab));
+  const [menu, setMenu] = useState<string | null>(null);
+  const opened = groups.find((g) => g.key === menu);
+  useEffect(() => setMenu(null), [tab]);
   return (
     <nav aria-label="Profile sections" className="fixed inset-x-3 bottom-3 z-40 lg:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
-      {/* more places than fit a phone: the bar scrolls sideways */}
-      <div className="mx-auto max-w-[440px] overflow-x-auto rounded-[26px] border border-[#e0b94f]/50 bg-white/90 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl [scrollbar-width:none]">
-      <div className="relative grid p-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, minWidth: `${tabs.length * 58}px` }}>
-        <span
-          aria-hidden
-          hidden={index < 0}
-          className="absolute bottom-1.5 left-1.5 top-1.5 rounded-[20px] bg-gradient-to-br from-[#f47700] to-[#ff9d2e] shadow-[0_8px_18px_rgba(244,119,0,0.4)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
-          style={{ width: `calc((100% - 0.75rem) / ${tabs.length})`, transform: `translateX(${index * 100}%)` }}
-        />
-        {tabs.map((t) => {
-          const on = tab === t.key;
-          return (
-            <button key={t.key} type="button" onClick={() => onChoose(t.key)} aria-current={on ? "page" : undefined} className="relative z-10 flex flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 active:scale-95 transition-transform">
-              <span className="relative">
-                <t.icon className={cn("h-[22px] w-[22px] transition-all duration-300", on ? "scale-110 text-white" : "text-[#8a7a6a]")} aria-hidden />
-                {t.badge ? <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">{t.badge}</span> : null}
-                {t.dot && <span aria-label="Fee balance due" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />}
-              </span>
-              <span className={cn("text-[10.5px] font-bold transition-colors duration-300", on ? "text-white" : "text-[#8a7a6a]")}>{t.short}</span>
-            </button>
-          );
-        })}
-      </div>
+      {opened && <button type="button" aria-label="Close" onClick={() => setMenu(null)} className="fixed inset-0 -z-10 cursor-default bg-black/10" />}
+      {/* every group's list is on the page (only hidden), so the page translation reaches it too */}
+      {groups
+        .filter((g) => g.items.length > 1)
+        .map((g) => (
+          <div key={g.key} hidden={menu !== g.key} className="mx-auto mb-2 max-w-[440px] flex-col gap-1 rounded-[22px] border border-[#e0b94f]/50 bg-white/95 p-2 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl [&:not([hidden])]:flex">
+            <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b8860b]">{g.label}</p>
+            {g.items.map((t) => {
+              const on = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => {
+                    setMenu(null);
+                    onChoose(t.key);
+                  }}
+                  aria-current={on ? "page" : undefined}
+                  className={cn("flex items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-bold", on ? "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white" : "text-[#3e1815] active:bg-[#fff1d8]")}
+                >
+                  <t.icon className="h-5 w-5 shrink-0" aria-hidden />
+                  <span className="flex-1">{t.label}</span>
+                  {t.badge ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{t.badge}</span> : null}
+                  {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full bg-red-500" />}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      <div className="mx-auto max-w-[440px] rounded-[26px] border border-[#e0b94f]/50 bg-white/90 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl">
+        <div className="relative grid p-1.5" style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}>
+          <span
+            aria-hidden
+            hidden={index < 0}
+            className="absolute bottom-1.5 left-1.5 top-1.5 rounded-[20px] bg-gradient-to-br from-[#f47700] to-[#ff9d2e] shadow-[0_8px_18px_rgba(244,119,0,0.4)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+            style={{ width: `calc((100% - 0.75rem) / ${groups.length})`, transform: `translateX(${index * 100}%)` }}
+          />
+          {groups.map((g, i) => {
+            const on = i === index;
+            const single = g.items.length === 1;
+            const waiting = badgeOf(g);
+            return (
+              <button
+                key={g.key}
+                type="button"
+                onClick={() => (single ? onChoose(g.items[0].key) : setMenu(menu === g.key ? null : g.key))}
+                aria-current={on ? "page" : undefined}
+                aria-expanded={single ? undefined : menu === g.key}
+                className="relative z-10 flex flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 transition-transform active:scale-95"
+              >
+                <span className="relative">
+                  <g.icon className={cn("h-[22px] w-[22px] transition-all duration-300", on ? "scale-110 text-white" : "text-[#8a7a6a]")} aria-hidden />
+                  {waiting ? <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">{waiting}</span> : null}
+                  {dotOf(g) && <span aria-label="Something is due" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />}
+                </span>
+                <span className={cn("text-[10.5px] font-bold transition-colors duration-300", on ? "text-white" : "text-[#8a7a6a]")}>{single ? g.items[0].short : g.short}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );

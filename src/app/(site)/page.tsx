@@ -270,7 +270,7 @@ export default function HomePage() {
                 <Say en={<>{"About "}<HighlightWord>Baba Shyam</HighlightWord></>} hi={<><HighlightWord>बाबा श्याम</HighlightWord>{" के बारे में"}</>} />
               </h2>
               <p className="mt-6 max-w-[504px] text-lg leading-[37px] text-[#8c8c8c]">
-                {"\"Born as Barbarik, the legendary grandson of Bhima, he possessed unparalleled warrior strength. Yet, his greatest act was the supreme sacrifice of his own head for the victory of Dharma (truth). Pleased by his selfless devotion, Lord Krishna blessed him with his own name—Shyam—decreeing that he would be revered in Kalyug as the ultimate savior of the defeated.\""}
+                {"Barbarika, the grandson of the great Mahabharata warrior Bhima and the son of Ghatotkacha, was blessed with extraordinary bravery and unparalleled warrior skills. To ensure the victory of Dharma and truth, he made the supreme sacrifice of offering his head. Deeply moved by his selfless devotion, sacrifice, and dedication, Lord Krishna bestowed upon him His own name, ‘Shyam,’ and blessed him to be worshipped as ‘Khatu Shyam’ in Kaliyuga, becoming the ultimate source of hope and support for the defeated and despairing. Since then, he has been revered as “Haare Ka Sahara, Baba Shyam Hamara” — the protector and support of those who have lost hope."}
               </p>
               <Link
                 href="/baba-shyam"
