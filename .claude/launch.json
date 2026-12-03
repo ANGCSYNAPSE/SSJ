@@ -4,29 +4,9 @@
     {
       "name": "ssj-web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "dev"
-      ],
+      "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": true
-    },
-    {
-      "name": "mock-api",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "/private/tmp/claude-501/-Users-angc-Documents-rohit-SSJ/54d5f2d1-fc1b-4524-8472-3e81cbcbdbe0/scratchpad/mock.mjs"
-      ],
-      "port": 5055
-    },
-    {
-      "name": "scratch-site",
-      "runtimeExecutable": "bash",
-      "runtimeArgs": [
-        "-c",
-        "cd /private/tmp/claude-501/-Users-angc-Documents-rohit-SSJ/54d5f2d1-fc1b-4524-8472-3e81cbcbdbe0/scratchpad/site && source ~/.nvm/nvm.sh && NEXT_PUBLIC_API_URL=http://localhost:5055 npx next dev -p 3100"
-      ],
-      "port": 3100
     }
   ]
 }
