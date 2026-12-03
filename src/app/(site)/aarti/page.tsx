@@ -47,7 +47,7 @@ export default function AartiHubPage() {
             <LiveDarshanCard className="border border-[#d4af37]/30 shadow-[0_12px_30px_rgba(139,0,0,0.06)]" />
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {DEVOTION_ITEMS.map((item) => {
               const needsText = item.verses !== undefined && item.verses.length === 0;
               return (

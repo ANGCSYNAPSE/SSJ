@@ -141,7 +141,7 @@ export default function StateDetailClient({ detail }: { detail: StateDetail }) {
               <h2 className="font-serif text-3xl font-bold text-maroon">{team.title}</h2>
               <div className="mt-3 h-1 w-20 rounded-full bg-primary" />
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {team.members.map((person) => (
                 <PersonCard key={person.name} person={person} />
               ))}

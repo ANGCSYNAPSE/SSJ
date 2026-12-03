@@ -137,8 +137,8 @@ export default function DonationPage() {
   // A link from another page can say what to give for: /donation?cause=education
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("cause");
-    if (wanted && causesOf(SEVA_TYPES).some((c) => c.slug === wanted)) setCause(wanted);
-  }, []);
+    if (wanted && causesOf(sevas).some((c) => c.slug === wanted)) setCause(wanted);
+  }, [sevas]);
 
   // Someone signed in gives from their own account: their details come in, and the email stays theirs, so it shows in their profile.
   useEffect(() => {
@@ -275,9 +275,9 @@ export default function DonationPage() {
       <AdSlot size="leaderboard" />
 
       {/* DONATION SECTION */}
-      <section id="donate" className="scroll-mt-28 bg-white px-6 py-16 lg:p-[100px]">
+      <section id="donate" className="scroll-mt-28 bg-white px-4 py-16 sm:px-6 lg:p-[100px]">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-16 xl:flex-row">
-          <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-10 rounded-[28px] bg-white p-6 shadow-[0_20px_30px_rgba(107,31,31,0.1)] lg:p-12">
+          <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-7 rounded-[28px] bg-white p-4 sm:gap-10 sm:p-6 shadow-[0_20px_30px_rgba(107,31,31,0.1)] lg:p-12">
             <div className="flex flex-col gap-4">
               <p className="text-[13px] font-bold uppercase text-[#e87722]">Make a Donation</p>
               <h2 className="font-serif text-[36px] font-semibold text-[#6b1f1f]">Choose Your Offering</h2>
@@ -286,13 +286,13 @@ export default function DonationPage() {
 
             <div className="flex flex-col gap-4">
               <p className="text-sm font-semibold text-[#444]">Donation Amount</p>
-              <div className="flex flex-wrap gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
                 {amountTiers.map((tier) => (
                   <button
                     key={tier}
                     type="button"
                     onClick={() => setAmount(tier)}
-                    className={amount === tier ? "w-[155px] rounded-xl bg-[#e87722] px-6 py-3 text-[15px] font-semibold text-white" : "w-[155px] rounded-xl border-[1.5px] border-[#6b1f1f] bg-[#fdf6ec] px-6 py-3 text-[15px] font-semibold text-[#6b1f1f]"}
+                    className={amount === tier ? "w-full rounded-xl sm:w-[155px] bg-[#e87722] px-6 py-3 text-[15px] font-semibold text-white" : "w-full rounded-xl sm:w-[155px] border-[1.5px] border-[#6b1f1f] bg-[#fdf6ec] px-6 py-3 text-[15px] font-semibold text-[#6b1f1f]"}
                   >
                     {tier}
                   </button>
@@ -308,7 +308,7 @@ export default function DonationPage() {
 
             <div className="flex flex-col gap-4">
               <p className="text-sm font-semibold text-[#444]">Donate For</p>
-              <div className="flex flex-wrap gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                 {causes.map((c) => (
                   <button
                     key={c.label}
@@ -317,8 +317,8 @@ export default function DonationPage() {
                     aria-pressed={cause === c.slug}
                     className={
                       cause === c.slug
-                        ? "flex w-[116px] flex-col items-center gap-2.5 rounded-t-[58px] rounded-b-2xl border-2 border-[#e87722] bg-gradient-to-b from-[#ffd9a0] to-[#fff3e0] px-3 pb-3.5 pt-5 shadow-[0_10px_22px_rgba(232,119,34,0.25)] transition-all"
-                        : "flex w-[116px] flex-col items-center gap-2.5 rounded-t-[58px] rounded-b-2xl border-2 border-[#e8ddd0] bg-[#fffaf3] px-3 pb-3.5 pt-5 transition-all hover:-translate-y-1 hover:border-[#e0b94f]"
+                        ? "flex w-full flex-col items-center gap-2 rounded-t-[58px] sm:w-[116px] sm:gap-2.5 rounded-b-2xl border-2 border-[#e87722] bg-gradient-to-b from-[#ffd9a0] to-[#fff3e0] px-1.5 pb-3 pt-4 sm:px-3 sm:pb-3.5 sm:pt-5 shadow-[0_10px_22px_rgba(232,119,34,0.25)] transition-all"
+                        : "flex w-full flex-col items-center gap-2 rounded-t-[58px] sm:w-[116px] sm:gap-2.5 rounded-b-2xl border-2 border-[#e8ddd0] bg-[#fffaf3] px-1.5 pb-3 pt-4 sm:px-3 sm:pb-3.5 sm:pt-5 transition-all hover:-translate-y-1 hover:border-[#e0b94f]"
                     }
                   >
                     <span className={cause === c.slug ? "flex h-11 w-11 items-center justify-center rounded-full bg-[#e87722] text-white shadow-md" : "flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#9b5a12] shadow-sm"}>
@@ -474,7 +474,7 @@ export default function DonationPage() {
             <Ornament />
             <p className="text-lg leading-relaxed text-[#fdf6ec]">You choose the seva, and we aim to share openly how it is used.</p>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {goes.map((g) => (
               <div key={g.title} className="flex flex-col items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.07] p-7 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e87722]/90 text-white">

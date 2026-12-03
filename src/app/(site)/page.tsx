@@ -146,13 +146,7 @@ export default function HomePage() {
                 Shyam Jagat is a platform dedicated to spreading devotion and serving humanity
               </p>
 
-              <Link
-                href="/signup"
-                className="group mt-5 inline-flex h-11 items-center justify-center gap-3 rounded-[13px] bg-gradient-to-r from-[#f47700] to-[#ff9417] px-7 text-sm font-bold text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-all hover:-translate-y-0.5 hover:brightness-105 sm:text-base"
-              >
-                Become a Member
-                <CtaArrow src="/images/home/arrow-member.svg" className="h-3 w-6" />
-              </Link>
+              
             </div>
 
             {/* Stats row */}
@@ -227,12 +221,12 @@ export default function HomePage() {
       {/* ABOUT SHYAM JAGAT SECTION */}
       <section className="bg-white py-16 lg:py-20">
         <div className="mx-auto max-w-[1440px] px-6 lg:px-[88px]">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
             {/* The picture keeps its own proportions (1024 x 880), so nothing is cropped at any screen width. */}
-            <PhotoFrame className="order-2 lg:order-1" side="left">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[35px] shadow-[-16px_18px_50px_rgba(0,0,0,0.25)]">
+            <PhotoFrame className="order-2 lg:sticky lg:top-32 lg:order-1" side="left">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] sm:rounded-[35px] shadow-[-16px_18px_50px_rgba(0,0,0,0.25)]">
               <Image
-                src="/images/home/about-seva.jpg"
+                src="/images/home/about-seva.png"
                 alt="Volunteers in a temple courtyard teaching children, checking an elder's health, serving food and practising crafts"
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
@@ -261,9 +255,9 @@ export default function HomePage() {
       </section>
 
       {/* ABOUT BABA SHYAM SECTION */}
-      <section className="relative overflow-hidden bg-[#fdf6ec] py-16 lg:py-20">
+      <section className="relative overflow-clip bg-[#fdf6ec] py-16 lg:py-20">
         <div className="mx-auto max-w-[1440px] px-6 lg:px-[87px]">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
             <div>
               <Eyebrow className="mb-5">{"Our inspiration"}</Eyebrow>
               <h2 className="font-serif text-4xl font-semibold text-black lg:text-[52px] lg:leading-[1.1]">
@@ -280,8 +274,8 @@ export default function HomePage() {
                 <CtaArrow src="/images/home/arrow-about.svg" className="h-3 w-6" />
               </Link>
             </div>
-            <PhotoFrame side="right">
-            <div className="relative h-96 overflow-hidden rounded-[35px] lg:h-[550px] shadow-[16px_18px_50px_rgba(0,0,0,0.25)] ">
+            <PhotoFrame side="right" className="lg:sticky lg:top-32">
+            <div className="relative h-60 overflow-hidden rounded-[24px] sm:h-96 sm:rounded-[35px] lg:h-[550px] shadow-[16px_18px_50px_rgba(0,0,0,0.25)] ">
               <Image
                 src="/images/home/about-diyas.jpg"
                 alt="An open prayer book between two brass lamps, with marigold petals and a saffron flag"
@@ -393,30 +387,30 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards-2 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
             {whyChoose.map((f, i) => {
               const Icon = f.icon as React.ComponentType<{ className?: string; strokeWidth?: number }>;
               const wide = i === 5;
               return (
                 <div
                   key={f.title}
-                  className={`group relative isolate overflow-hidden rounded-[28px] border border-[#f6dc8c]/25 p-7 text-white shadow-[0_18px_40px_rgba(0,0,0,0.35)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#f6dc8c]/60 hover:shadow-[0_26px_50px_rgba(0,0,0,0.45)] sm:p-8 ${i === 0 ? "lg:col-span-2" : ""} ${wide ? "sm:col-span-2 lg:col-span-3" : ""}`}
+                  className={`group relative isolate overflow-hidden rounded-[20px] border border-[#f6dc8c]/25 p-4 text-white shadow-[0_18px_40px_rgba(0,0,0,0.35)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#f6dc8c]/60 hover:shadow-[0_26px_50px_rgba(0,0,0,0.45)] sm:rounded-[28px] sm:p-8 ${i === 0 ? "lg:col-span-2" : ""} ${wide ? "lg:col-span-3" : ""}`}
                   style={{ background: `radial-gradient(120% 120% at 0% 0%, ${f.colour}, color-mix(in srgb, ${f.colour} 45%, #1a0505))` }}
                 >
                   {/* a mandala turning slowly behind, and a big faded number */}
-                  <Mandala className="gs-spin-slow pointer-events-none absolute -right-20 -top-20 -z-10 h-72 w-72 text-[#f6dc8c]/25" />
-                  <span aria-hidden className="pointer-events-none absolute -bottom-6 right-5 -z-10 select-none font-serif text-[130px] font-bold leading-none text-white/[0.08]">
+                  <Mandala className="gs-spin-slow pointer-events-none absolute -right-12 -top-12 -z-10 h-40 w-40 text-[#f6dc8c]/25 sm:-right-20 sm:-top-20 sm:h-72 sm:w-72" />
+                  <span aria-hidden className="pointer-events-none absolute -bottom-3 right-3 -z-10 select-none font-serif text-[64px] font-bold leading-none text-white/[0.08] sm:-bottom-6 sm:right-5 sm:text-[130px]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <div className={`flex h-full flex-col gap-6 ${wide ? "lg:flex-row lg:items-center lg:gap-10" : ""}`}>
+                  <div className={`flex h-full flex-col gap-3 sm:gap-6 ${wide ? "lg:flex-row lg:items-center lg:gap-10" : ""}`}>
                     {/* the symbol, inside a small temple arch */}
-                    <span className="flex h-[88px] w-[68px] shrink-0 items-center justify-center rounded-t-[34px] rounded-b-md border border-[#f6dc8c]/60 bg-white/10 shadow-[inset_0_0_18px_rgba(246,220,140,0.15)] transition-transform duration-300 group-hover:scale-105">
-                      <Icon className="h-9 w-9 text-[#f6dc8c] drop-shadow-[0_0_6px_rgba(255,214,120,0.5)]" strokeWidth={1.4} />
+                    <span className="flex h-[52px] w-[40px] shrink-0 items-center justify-center rounded-t-[20px] rounded-b-md border border-[#f6dc8c]/60 bg-white/10 shadow-[inset_0_0_18px_rgba(246,220,140,0.15)] transition-transform duration-300 group-hover:scale-105 sm:h-[88px] sm:w-[68px] sm:rounded-t-[34px]">
+                      <Icon className="h-5 w-5 text-[#f6dc8c] drop-shadow-[0_0_6px_rgba(255,214,120,0.5)] sm:h-9 sm:w-9" strokeWidth={1.4} />
                     </span>
-                    <div className="flex flex-col gap-3">
-                      <p className="font-serif text-[28px] font-bold leading-tight">{f.title}</p>
-                      <Ornament className="text-[#f6dc8c]" />
-                      <p className="max-w-[460px] text-[15px] leading-[24px] text-white/90">{f.desc}</p>
+                    <div className="flex flex-col gap-1.5 sm:gap-3">
+                      <p className="font-serif text-[17px] font-bold leading-tight sm:text-[28px]">{f.title}</p>
+                      <Ornament className="hidden text-[#f6dc8c] sm:block" />
+                      <p className="max-w-[460px] text-[12px] leading-[18px] text-white/90 sm:text-[15px] sm:leading-[24px]">{f.desc}</p>
                     </div>
                   </div>
                 </div>
@@ -433,32 +427,32 @@ export default function HomePage() {
       <AdSlot size="rectangle" />
 
       {/* TEMPLE REGISTRATION CTA */}
-      <section className="bg-white px-6 py-6 lg:px-[108px] lg:py-8">
-        <div className="mx-auto max-w-[1440px] overflow-hidden rounded-2xl border border-[#d4af37]/25 shadow-[0_12px_30px_rgba(139,0,0,0.07)]">
+      <section className="bg-white px-6 py-4 lg:px-[108px] lg:py-5">
+        <div className="mx-auto max-w-[1180px] overflow-hidden rounded-2xl border border-[#d4af37]/25 shadow-[0_12px_30px_rgba(139,0,0,0.07)]">
           <div className="grid lg:grid-cols-2">
-          <div className="relative order-2 min-h-[360px] lg:order-1 lg:min-h-[520px]">
+          <div className="relative order-2 min-h-[170px] sm:min-h-[220px] lg:order-1 lg:min-h-[340px]">
             <Image
               src="/images/home/temple-cta.png"
               alt="A temple at sunset"
               fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
+              sizes="(min-width: 1024px) 590px, 100vw"
               className="object-cover"
             />
             <div className="absolute inset-0 bg-black/10" />
           </div>
-          <div className="order-1 flex flex-col gap-6 bg-[#fdf6ec] px-6 py-14 lg:order-2 lg:justify-center lg:px-20 lg:py-20">
-            <div className="flex flex-col gap-4">
+          <div className="order-1 flex flex-col gap-4 bg-[#fdf6ec] px-5 py-6 sm:px-6 sm:py-8 lg:order-2 lg:justify-center lg:px-12 lg:py-10">
+            <div className="flex flex-col gap-2.5">
               <p className="text-xs font-bold uppercase tracking-[0.96px] text-[#e87722]">
                 {"FOR TEMPLES"}
               </p>
-              <h2 className="font-serif text-[32px] font-semibold leading-[1.1] text-[#3e1815] lg:text-[44px]">
+              <h2 className="font-serif text-[26px] font-semibold leading-[1.15] text-[#3e1815] lg:text-[34px]">
                 {"Register Your Temple"}
               </h2>
-              <p className="max-w-[560px] text-base leading-[26px] text-[#595656]">
+              <p className="max-w-[520px] text-[15px] leading-6 text-[#595656]">
                 {"List your temple on Shyam Jagat and connect with millions of devotees. Help pilgrims discover your sacred space, darshan timings, and upcoming events."}
               </p>
             </div>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
               {["Reach millions of devotees online", "Manage events & donations digitally", "Free listing with premium options"].map((b) => (
                 <div key={b} className="flex items-center gap-3">
                   <Check className="h-[18px] w-[18px] shrink-0 text-[#e87722]" aria-hidden />
@@ -468,7 +462,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/signup?register=temple"
-              className="inline-flex h-14 w-fit min-w-[196px] items-center justify-center whitespace-nowrap rounded-lg bg-[#e87722] px-6 text-base font-bold text-white transition-opacity hover:opacity-90"
+              className="mt-1 inline-flex h-11 w-fit min-w-[180px] items-center justify-center whitespace-nowrap rounded-lg bg-[#e87722] px-6 text-[15px] font-bold text-white transition-opacity hover:opacity-90"
             >
               {"Register as Temple →"}
             </Link>
@@ -478,22 +472,22 @@ export default function HomePage() {
       </section>
 
       {/* ARTIST REGISTRATION CTA */}
-      <section className="bg-white px-6 py-6 lg:px-[108px] lg:py-8">
-        <div className="mx-auto max-w-[1440px] overflow-hidden rounded-2xl border border-[#d4af37]/25 shadow-[0_12px_30px_rgba(139,0,0,0.07)]">
+      <section className="bg-white px-6 py-4 lg:px-[108px] lg:py-5">
+        <div className="mx-auto max-w-[1180px] overflow-hidden rounded-2xl border border-[#d4af37]/25 shadow-[0_12px_30px_rgba(139,0,0,0.07)]">
           <div className="grid lg:grid-cols-2">
-          <div className="flex flex-col gap-6 bg-[#fdf6ec] px-6 py-14 lg:justify-center lg:px-20 lg:py-20">
-            <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 bg-[#fdf6ec] px-5 py-6 sm:px-6 sm:py-8 lg:justify-center lg:px-12 lg:py-10">
+            <div className="flex flex-col gap-2.5">
               <p className="text-xs font-bold uppercase tracking-[0.96px] text-[#e87722]">
                 {"FOR ARTISTS"}
               </p>
-              <h2 className="font-serif text-[32px] font-semibold leading-[1.1] text-[#3e1815] lg:text-[44px]">
+              <h2 className="font-serif text-[26px] font-semibold leading-[1.15] text-[#3e1815] lg:text-[34px]">
                 {"Share Your Art with the World"}
               </h2>
-              <p className="max-w-[560px] text-base leading-[26px] text-[#595656]">
+              <p className="max-w-[520px] text-[15px] leading-6 text-[#595656]">
                 {"Join Shyam Jagat as a devotional artist. Showcase your talent at spiritual events, cultural programs, and sacred gatherings across India."}
               </p>
             </div>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
               {["Get discovered by event organizers", "Perform at prestigious temples & festivals", "Fair compensation & timely payments"].map((b) => (
                 <div key={b} className="flex items-center gap-3">
                   <Check className="h-[18px] w-[18px] shrink-0 text-[#e87722]" aria-hidden />
@@ -503,17 +497,17 @@ export default function HomePage() {
             </div>
             <Link
               href="/signup?register=artist"
-              className="inline-flex h-14 w-fit min-w-[196px] items-center justify-center whitespace-nowrap rounded-lg bg-[#e87722] px-6 text-base font-bold text-white transition-opacity hover:opacity-90"
+              className="mt-1 inline-flex h-11 w-fit min-w-[180px] items-center justify-center whitespace-nowrap rounded-lg bg-[#e87722] px-6 text-[15px] font-bold text-white transition-opacity hover:opacity-90"
             >
               {"Register as Artist →"}
             </Link>
           </div>
-          <div className="relative min-h-[360px] lg:min-h-[520px]">
+          <div className="relative min-h-[170px] sm:min-h-[220px] lg:min-h-[340px]">
             <Image
               src="/images/home/artist-cta.png"
               alt="Devotional dancers performing at an evening event"
               fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
+              sizes="(min-width: 1024px) 590px, 100vw"
               className="object-cover"
             />
             <div className="absolute inset-0 bg-black/10" />
@@ -523,16 +517,16 @@ export default function HomePage() {
       </section>
 
       {/* STATS BAR */}
-      <section className="bg-white px-6 py-10">
-        <div className="mx-auto grid max-w-[1224px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="bg-white px-4 py-6 sm:px-6 sm:py-10">
+        <div className="mx-auto grid max-w-[1224px] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.title} className="group flex items-center gap-4 rounded-2xl border border-[#e0b94f]/50 bg-gradient-to-br from-[#fffdf8] to-[#fdf3dc] px-5 py-4 shadow-[0_6px_16px_rgba(107,31,31,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#e0b94f] hover:shadow-[0_14px_28px_rgba(194,87,12,0.15)]">
-              <span className="flex h-[58px] w-[44px] shrink-0 items-center justify-center rounded-t-[22px] rounded-b-md border border-[#e0b94f] bg-[#fff4d6] text-[#b45309] transition-colors group-hover:bg-[#e47105] group-hover:text-white">
+            <div key={s.title} className="group flex items-center gap-2.5 rounded-2xl border border-[#e0b94f]/50 bg-gradient-to-br from-[#fffdf8] to-[#fdf3dc] px-3 py-3 sm:gap-4 sm:px-5 sm:py-4 shadow-[0_6px_16px_rgba(107,31,31,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#e0b94f] hover:shadow-[0_14px_28px_rgba(194,87,12,0.15)]">
+              <span className="flex h-[44px] w-[34px] shrink-0 items-center justify-center rounded-t-[17px] rounded-b-md sm:h-[58px] sm:w-[44px] sm:rounded-t-[22px] border border-[#e0b94f] bg-[#fff4d6] text-[#b45309] transition-colors group-hover:bg-[#e47105] group-hover:text-white">
                 <s.icon className="h-5 w-5" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-bold leading-snug text-[#4a0e0e]">{s.title}</span>
-                <span className="mt-0.5 block text-xs text-[#8a6a4a]">{s.sub}</span>
+                <span className="block text-[12.5px] font-bold leading-snug text-[#4a0e0e] sm:text-sm">{s.title}</span>
+                <span className="mt-0.5 block text-[11px] text-[#8a6a4a] sm:text-xs">{s.sub}</span>
               </span>
             </div>
           ))}
@@ -540,26 +534,26 @@ export default function HomePage() {
       </section>
 
       {/* JOIN THE SHYAM FAMILY */}
-      <section className="bg-white px-6 py-8 lg:px-[90px]">
-        <div className="relative isolate mx-auto flex max-w-[1224px] flex-col items-center justify-between gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-[#ef851f] via-[#e58330] to-[#c2570c] px-8 py-9 text-white shadow-[0_20px_44px_rgba(194,87,12,0.3)] sm:flex-row sm:gap-8">
+      <section className="bg-white px-4 py-6 sm:px-6 sm:py-8 lg:px-[90px]">
+        <div className="relative isolate mx-auto flex max-w-[1224px] flex-col items-center justify-between gap-5 overflow-hidden rounded-3xl bg-gradient-to-r from-[#ef851f] via-[#e58330] to-[#c2570c] px-5 py-6 text-center text-white sm:px-8 sm:py-9 sm:text-left shadow-[0_20px_44px_rgba(194,87,12,0.3)] sm:flex-row sm:gap-8">
           <Mandala className="gs-spin-slow pointer-events-none absolute -right-16 -top-24 -z-10 h-[360px] w-[360px] text-white/20" />
           <span aria-hidden className="pointer-events-none absolute inset-2.5 -z-10 rounded-[20px] border border-white/35" />
-          <div className="flex items-center gap-6">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-white">
-              <CtaArrow src="/images/home/family-icon.svg" className="h-12 w-12" />
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white sm:h-24 sm:w-24">
+              <CtaArrow src="/images/home/family-icon.svg" className="h-8 w-8 sm:h-12 sm:w-12" />
             </div>
             <div>
-              <p className="font-serif text-2xl font-semibold sm:text-[33px]">
+              <p className="font-serif text-[22px] font-semibold leading-tight sm:text-[33px]">
                 {"Join the Shyam Family"}
               </p>
-              <p className="mt-1 max-w-[420px] font-light text-white/95 sm:text-lg">
+              <p className="mt-1 max-w-[420px] text-[13.5px] font-light text-white/95 sm:text-lg">
                 {"Be a part of our mission and help us create a better society."}
               </p>
             </div>
           </div>
           <Link
             href="/signup"
-            className="flex shrink-0 items-center gap-2 rounded-2xl bg-white px-7 py-3.5 text-lg font-semibold text-[#e47105] shadow-lg transition-opacity hover:opacity-90"
+            className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-[15px] font-bold text-[#e47105] shadow-lg transition-opacity hover:opacity-90 sm:w-auto sm:rounded-2xl sm:px-7 sm:py-3.5 sm:text-lg"
           >
             {"Become a Member"}
             <CtaArrow src="/images/home/arrow-join.svg" className="h-3 w-4" />
@@ -603,7 +597,7 @@ export default function HomePage() {
       <section className="bg-white px-6 py-6 lg:px-[108px] lg:py-8">
         <div className="mx-auto max-w-[1440px] overflow-hidden rounded-2xl border border-[#d4af37]/25 shadow-[0_12px_30px_rgba(139,0,0,0.07)]">
           <div className="grid lg:grid-cols-2">
-          <div className="relative flex flex-col gap-8 overflow-hidden bg-[#fdf6ec] px-6 py-14 lg:px-24 lg:py-24">
+          <div className="relative flex flex-col gap-8 overflow-hidden bg-[#fdf6ec] px-5 py-8 sm:px-6 sm:py-14 lg:px-24 lg:py-24">
             <div className="absolute inset-0 opacity-20">
               <Image
                 src="/images/home/contact-bg.png"
@@ -646,7 +640,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 bg-white px-6 py-14 lg:px-12 lg:py-16">
+          <div className="flex flex-col gap-4 bg-white px-5 py-8 sm:px-6 sm:py-14 lg:px-12 lg:py-16">
             <p className="text-xs font-bold uppercase tracking-[0.96px] text-[#e87722]">
               {"GET IN TOUCH"}
             </p>
@@ -726,7 +720,7 @@ export default function HomePage() {
               </div>
               <button
                 type="submit"
-                className="mt-2 flex h-14 items-center justify-center rounded-lg bg-[#e87722] text-base font-bold text-white transition-opacity hover:opacity-90"
+                className="mt-2 flex h-12 items-center justify-center rounded-lg bg-[#e87722] text-base font-bold sm:h-14 text-white transition-opacity hover:opacity-90"
               >
                 {"Send Message →"}
               </button>
@@ -755,13 +749,13 @@ function FaqItem({
   onToggle: () => void;
 }) {
   return (
-    <div className="rounded-xl border border-[#d4af37]/25 bg-white p-5">
+    <div className="rounded-xl border border-[#d4af37]/25 bg-white p-4 sm:p-5">
       <button
         type="button"
         onClick={onToggle}
         className="flex w-full items-center justify-between gap-4 text-left"
       >
-        <span className="font-bold text-[#3e1815]">{q}</span>
+        <span className="text-[14px] font-bold text-[#3e1815] sm:text-base">{q}</span>
         {open ? (
           <ChevronUp className="h-5 w-5 shrink-0 text-[#7b2d2d]" aria-hidden />
         ) : (

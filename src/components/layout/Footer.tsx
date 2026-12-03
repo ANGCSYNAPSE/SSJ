@@ -104,7 +104,7 @@ export default function Footer() {
                 <ul className="mt-4 flex flex-col gap-3 text-sm text-white/80">
                   <li className="flex items-start gap-2.5">
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
-                    <a href={`mailto:${CONTACT.email}`} className="break-words transition-colors hover:text-white">
+                    <a href={`mailto:${CONTACT.email}`} className="min-w-0 [overflow-wrap:anywhere] transition-colors hover:text-white">
                       {CONTACT.email}
                     </a>
                   </li>

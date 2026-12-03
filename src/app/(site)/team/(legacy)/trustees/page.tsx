@@ -109,7 +109,7 @@ export default function TrusteesPage() {
       {/* Trustees grid */}
       <section className="bg-white px-6 py-16 lg:px-20 lg:py-[60px]">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {TRUSTEES.map((trustee) => (
               <div
                 key={trustee.name}

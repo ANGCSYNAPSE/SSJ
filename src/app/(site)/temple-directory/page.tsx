@@ -179,7 +179,7 @@ export default function TempleDirectoryPage() {
             </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {services.map((service) => (
               <div
                 key={service.title}
@@ -265,7 +265,7 @@ export default function TempleDirectoryPage() {
             </Link>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {blogPosts.map((post) => (
               <div
                 key={post.title}
@@ -310,7 +310,7 @@ export default function TempleDirectoryPage() {
             <Ornament />
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {testimonials.map((t) => (
               <div key={t.name} className="flex flex-col gap-4 rounded-[20px] bg-cream p-8">
                 <p className="font-serif text-5xl font-bold leading-5 text-primary/30">&ldquo;</p>

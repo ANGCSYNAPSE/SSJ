@@ -171,7 +171,7 @@ export default function AboutPage() {
             ))}
           </div>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature, i) => (
               <NumberTile key={feature.title} n={i + 1} icon={feature.icon} title={feature.title}>
                 {feature.desc}

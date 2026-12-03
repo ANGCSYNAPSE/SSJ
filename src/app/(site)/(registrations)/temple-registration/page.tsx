@@ -578,7 +578,7 @@ export default function TempleRegistrationPage() {
             </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {whyFeatures.map((feature, index) => (
               <div
                 key={index}

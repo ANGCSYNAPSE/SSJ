@@ -12,6 +12,47 @@ export type NavTab<K extends string = string> = { key: K; label: string; short: 
 /** Sections grouped under one heading. A group of one section is shown as that section itself. */
 export type NavGroup<K extends string = string> = { key: string; label: string; short: string; icon: LucideIcon; items: NavTab<K>[] };
 
+/**
+ * The menu's own Hindi words. Lists that open later are hidden when the page is translated, so the translation would miss
+ * them: the menu says its words itself, and the translation leaves them alone (notranslate).
+ */
+const HI: Record<string, string> = {
+  Overview: "अवलोकन",
+  "Personal information": "व्यक्तिगत जानकारी",
+  "Account settings": "खाता सेटिंग",
+  "My events": "मेरे कार्यक्रम",
+  "My seva activities": "मेरी सेवा गतिविधियाँ",
+  "Reviews & feedback": "समीक्षाएँ और प्रतिक्रिया",
+  "My membership": "मेरी सदस्यता",
+  "My card": "मेरा कार्ड",
+  "My team & designation": "मेरी टीम और पदनाम",
+  "My certificates": "मेरे प्रमाणपत्र",
+  "My referrals": "मेरे रेफ़रल",
+  "Points & rewards": "अंक और पुरस्कार",
+  "Payment history": "भुगतान इतिहास",
+  Notifications: "सूचनाएँ",
+  "My details": "मेरे विवरण",
+  "My activities": "मेरी गतिविधियाँ",
+  "Membership & team": "सदस्यता और टीम",
+  "Rewards & payments": "पुरस्कार और भुगतान",
+  Details: "विवरण",
+  Activities: "गतिविधियाँ",
+  Membership: "सदस्यता",
+  Rewards: "पुरस्कार",
+  Alerts: "सूचनाएँ",
+  Card: "कार्ड",
+};
+function useWord() {
+  const hindi = useHindi();
+  return (english: string) => (hindi ? (HI[english] ?? english) : english);
+}
+/** A label in the reader's language, kept out of the page translation. */
+const Label = ({ text, className }: { text: string; className?: string }) => (
+  <span translate="no" className={cn("notranslate", className)}>
+    {text}
+  </span>
+);
+
 /** What a closed group still has to say: the messages waiting in it, and whether something is due. */
 const badgeOf = <K extends string>(g: NavGroup<K>) => g.items.reduce((n, t) => n + (t.badge ?? 0), 0);
 const dotOf = <K extends string>(g: NavGroup<K>) => g.items.some((t) => t.dot);
@@ -47,6 +88,7 @@ export function ProfileSidebar<K extends string>({
   tag: string;
 }) {
   const say = useHindiWords([name], useHindi());
+  const word = useWord();
   // one group open at a time; the group of the section on screen opens by itself
   const current = groups.find((g) => g.items.some((t) => t.key === tab))?.key ?? null;
   const [state, setState] = useState<{ at: string | null; open: string | null }>({ at: current, open: current });
@@ -89,7 +131,7 @@ export function ProfileSidebar<K extends string>({
         <p className="px-3 pb-1 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#e0b94f]/80">{"My account"}</p>
         {groups.map((g) => {
           // a group of one section is that section
-          if (g.items.length === 1) return <SideItem key={g.key} item={g.items[0]} on={tab === g.items[0].key} onChoose={onChoose} />;
+          if (g.items.length === 1) return <SideItem key={g.key} item={g.items[0]} on={tab === g.items[0].key} onChoose={onChoose} word={word} />;
           const expanded = open === g.key;
           const here = current === g.key;
           const waiting = badgeOf(g);
@@ -102,7 +144,7 @@ export function ProfileSidebar<K extends string>({
                 className={cn("group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-all duration-300 hover:bg-white/10", here ? "text-white" : "text-[#f3dfc0]")}
               >
                 <g.icon className={cn("h-[18px] w-[18px]", here && "text-[#ffd66b]")} aria-hidden />
-                <span className="flex-1">{g.label}</span>
+                <Label text={word(g.label)} className="flex-1" />
                 {!expanded && waiting ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{waiting}</span> : null}
                 {!expanded && dotOf(g) && <span aria-label="Something is due" className="h-2.5 w-2.5 rounded-full border-2 border-[#3a0f0f] bg-red-500" />}
                 <ChevronDown className={cn("h-4 w-4 text-[#e0b94f]/80 transition-transform duration-300", expanded && "rotate-180")} aria-hidden />
@@ -110,7 +152,7 @@ export function ProfileSidebar<K extends string>({
               {/* always on the page (only hidden), so the page translation reaches it too */}
               <div hidden={!expanded} className="ml-5 mt-1 flex-col gap-1 border-l border-[#e0b94f]/25 pl-3 [&:not([hidden])]:flex">
                 {g.items.map((t) => (
-                  <SideItem key={t.key} item={t} on={tab === t.key} onChoose={onChoose} small />
+                  <SideItem key={t.key} item={t} on={tab === t.key} onChoose={onChoose} word={word} small />
                 ))}
               </div>
             </div>
@@ -134,7 +176,7 @@ export function ProfileSidebar<K extends string>({
   );
 }
 
-function SideItem<K extends string>({ item: t, on, onChoose, small = false }: { item: NavTab<K>; on: boolean; onChoose: (key: K) => void; small?: boolean }) {
+function SideItem<K extends string>({ item: t, on, onChoose, word, small = false }: { item: NavTab<K>; on: boolean; onChoose: (key: K) => void; word: (s: string) => string; small?: boolean }) {
   return (
     <button
       type="button"
@@ -147,7 +189,7 @@ function SideItem<K extends string>({ item: t, on, onChoose, small = false }: { 
       )}
     >
       <t.icon className={cn(small ? "h-4 w-4" : "h-[18px] w-[18px]", "transition-transform duration-300", !on && "group-hover:scale-110")} aria-hidden />
-      <span className="flex-1">{t.label}</span>
+      <Label text={word(t.label)} className="flex-1" />
       {t.badge ? (
         <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-white text-[#e47105]" : "bg-red-500 text-white")}>{t.badge}</span>
       ) : null}
@@ -165,6 +207,7 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
   const index = groups.findIndex((g) => g.items.some((t) => t.key === tab));
   const [menu, setMenu] = useState<string | null>(null);
   const opened = groups.find((g) => g.key === menu);
+  const word = useWord();
   useEffect(() => setMenu(null), [tab]);
   return (
     <nav aria-label="Profile sections" className="fixed inset-x-3 bottom-3 z-40 lg:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
@@ -174,7 +217,9 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
         .filter((g) => g.items.length > 1)
         .map((g) => (
           <div key={g.key} hidden={menu !== g.key} className="mx-auto mb-2 max-w-[440px] flex-col gap-1 rounded-[22px] border border-[#e0b94f]/50 bg-white/95 p-2 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl [&:not([hidden])]:flex">
-            <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b8860b]">{g.label}</p>
+            <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b8860b]">
+              <Label text={word(g.label)} />
+            </p>
             {g.items.map((t) => {
               const on = tab === t.key;
               return (
@@ -189,7 +234,7 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
                   className={cn("flex items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-bold", on ? "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white" : "text-[#3e1815] active:bg-[#fff1d8]")}
                 >
                   <t.icon className="h-5 w-5 shrink-0" aria-hidden />
-                  <span className="flex-1">{t.label}</span>
+                  <Label text={word(t.label)} className="flex-1" />
                   {t.badge ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{t.badge}</span> : null}
                   {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full bg-red-500" />}
                 </button>
@@ -223,7 +268,7 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
                   {waiting ? <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">{waiting}</span> : null}
                   {dotOf(g) && <span aria-label="Something is due" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />}
                 </span>
-                <span className={cn("text-[10.5px] font-bold transition-colors duration-300", on ? "text-white" : "text-[#8a7a6a]")}>{single ? g.items[0].short : g.short}</span>
+                <Label text={word(single ? g.items[0].short : g.short)} className={cn("text-[10.5px] font-bold transition-colors duration-300", on ? "text-white" : "text-[#8a7a6a]")} />
               </button>
             );
           })}

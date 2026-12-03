@@ -79,7 +79,7 @@ export default function StateTeamPage() {
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="cards-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {STATE_CHAPTERS.map((state) => (
                 <Link
                   key={state.slug}

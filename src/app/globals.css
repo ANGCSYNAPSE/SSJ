@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
 
 :root {
   --background: #FDF6EC;
@@ -175,5 +175,106 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   select,
   textarea {
     font-size: 16px !important;
+  }
+}
+
+/*
+  ---- Phones: one calm scale for every page ----
+  On a phone the text, the headings and the space between sections were sized for a computer. These rules bring them down
+  for every page at once, without touching how anything looks on a tablet or a computer. They are written with an extra
+  element or class (main h2.font-serif rather than .text-4xl) so they win over the page's own phone sizes.
+  The plain text is set in Open Sans, which reads more easily at small sizes; headings keep their serif.
+*/
+@media (max-width: 639px) {
+  body,
+  .font-sans {
+    font-family: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* headings */
+  main h1.font-serif,
+  main h1 {
+    font-size: clamp(1.9rem, 8.4vw, 2.35rem);
+    line-height: 1.15;
+  }
+  main h2.font-serif {
+    font-size: 1.6rem;
+    line-height: 1.2;
+  }
+  main h3.font-serif {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  /* body text */
+  main p.text-lg,
+  main p.text-xl,
+  main p.md\:text-xl {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  main p.text-base {
+    font-size: 0.9375rem;
+  }
+  main p[class*="leading-[3"],
+  main p[class*="leading-[2"] {
+    line-height: 1.65;
+  }
+
+  /* the space around and between sections */
+  main section.py-16,
+  main section.py-20,
+  main section.py-24 {
+    padding-top: 2.75rem;
+    padding-bottom: 2.75rem;
+  }
+  main .gap-16 {
+    gap: 2rem;
+  }
+  main .gap-12 {
+    gap: 1.75rem;
+  }
+  main .mt-16,
+  main .mt-14 {
+    margin-top: 2rem;
+  }
+
+  /* card grids marked "cards-2": two small cards in a row instead of one large one */
+  main .cards-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  main .cards-2 > :is(.p-5, .p-6, .p-7, .p-8),
+  main .cards-2 > * > :is(.p-5, .p-6, .p-7, .p-8) {
+    padding: 0.9rem;
+  }
+  main .cards-2 :is(.gap-4, .gap-5) {
+    gap: 0.6rem;
+  }
+  main .cards-2 h3,
+  main .cards-2 h3.font-serif,
+  main .cards-2 p.font-serif {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  main .cards-2 p:not(.font-serif),
+  main .cards-2 li > p {
+    font-size: 0.78rem;
+    line-height: 1.55;
+  }
+  main .cards-2 :is(.size-14, .size-\[72px\], .h-14.w-14, .h-12.w-12) {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1.15rem;
+  }
+  main .cards-2 :is(.size-14, .size-\[72px\], .h-14.w-14) svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  main .cards-2 :is(.h-40, .h-\[200px\], .h-\[220px\]) {
+    height: 7.5rem;
+  }
+  main .cards-2 .h-\[200px\].w-full.overflow-hidden {
+    height: 9.5rem;
   }
 }

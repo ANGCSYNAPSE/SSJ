@@ -29,14 +29,6 @@ export default function EventExtras({ event, reviews }: { event: SiteEvent; revi
         </Block>
       )}
 
-      {event.eligibility && (
-        <Block title="Who can join">
-          <p className={`${asWritten(event.eligibility).className} whitespace-pre-line text-[15px] leading-[1.7] text-[#595656]`} translate={asWritten(event.eligibility).translate}>
-            {event.eligibility}
-          </p>
-        </Block>
-      )}
-
       {fields.length > 0 && (
         <Block title="Details">
           <dl className="grid gap-3 sm:grid-cols-2">

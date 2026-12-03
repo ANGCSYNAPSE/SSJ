@@ -12,8 +12,9 @@ import { ACCOUNT_CHANGED, NOTIFICATIONS_CHANGED } from "./NotificationBell";
 const POLL_MS = 15_000;
 /** Only something sent in the last day pops up; older unread ones wait quietly in the bell. */
 const FRESH_MS = 24 * 60 * 60 * 1000;
-/** A pile of unread messages never becomes a wall of toasts. */
+/** A pile of unread messages never becomes a wall of toasts: three on a computer, one on a phone (the rest are in the bell). */
 const MAX_TOASTS = 3;
+const maxToasts = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? 1 : MAX_TOASTS);
 
 const TONE: Record<SiteNotification["kind"], ToastTone> = {
   info: "info",
@@ -208,7 +209,7 @@ export default function NotificationWatcher() {
       }
       // A volunteer-only account has no notifications: the check above still keeps the page up to date, but nothing pops up.
       if (user?.access === "volunteer") return;
-      for (const item of fresh.slice(0, MAX_TOASTS)) {
+      for (const item of fresh.slice(0, maxToasts())) {
         const id = toast.show({
           tone: TONE[item.kind] ?? "info",
           title: item.title ?? undefined,

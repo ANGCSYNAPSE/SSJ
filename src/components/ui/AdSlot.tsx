@@ -226,12 +226,13 @@ const LOOKS: Record<Screen, Record<AdFormat, Look>> = {
     tall: { shape: "box", height: "h-auto" },
     footer: { shape: "box", height: "h-auto" },
   },
+  // small on a phone: an ad should not take a whole screen
   phone: {
-    cards: { shape: "card", height: "h-[150px]" },
-    boxes: { shape: "card", height: "h-[160px]" },
-    slim: { shape: "leader", height: "h-[100px]" },
-    tall: { shape: "card", height: "h-[160px]" },
-    footer: { shape: "leader", height: "h-[96px]" },
+    cards: { shape: "card", height: "h-[118px]" },
+    boxes: { shape: "card", height: "h-[124px]" },
+    slim: { shape: "leader", height: "h-[84px]" },
+    tall: { shape: "card", height: "h-[124px]" },
+    footer: { shape: "leader", height: "h-[80px]" },
   },
 };
 
@@ -453,8 +454,8 @@ export default function AdSlot({ area, format }: { size?: AdSize; area?: "footer
   // ad keeps the "ADVERTISEMENT" label that readers and advertising rules expect.
   const own = running.every((a) => a.advertiser?.trim().toLowerCase().startsWith("shyam jagat"));
   return (
-    <aside ref={ref} className="w-full border-y border-[#e8dfce] bg-[#f8f4ec] px-4 py-5 sm:px-8">
-      <p className="mb-3 flex items-center justify-center gap-3 text-[10px] font-semibold tracking-[2px] text-[#9c8f7a]">
+    <aside ref={ref} className="w-full border-y border-[#e8dfce] bg-[#f8f4ec] px-4 py-3 sm:px-8 sm:py-5">
+      <p className="mb-2 flex sm:mb-3 items-center justify-center gap-3 text-[10px] font-semibold tracking-[2px] text-[#9c8f7a]">
         <span aria-hidden className="h-px w-8 bg-[#d8ccb4]" />
         {own ? "SEVA APPEAL" : "ADVERTISEMENT"}
         <span aria-hidden className="h-px w-8 bg-[#d8ccb4]" />

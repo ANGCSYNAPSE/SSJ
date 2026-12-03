@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarDays, HandHeart, Heart, HeartHandshake, Landmark, Map, Users } from "lucide-react";
+import { Building2, CalendarDays, HandHeart, Heart, HeartHandshake, Landmark, Map, Users } from "lucide-react";
 import SevaPetals, { Diya } from "@/components/seva/SevaPetals";
 import "@/components/home/heroParda.css";
 
@@ -119,17 +119,13 @@ export default function HeroParda() {
             {"Shyam Jagat is a platform dedicated to spreading devotion and serving humanity"}
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <Link href="/signup" className="group inline-flex h-12 items-center gap-3 rounded-2xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 text-[15px] font-bold text-white shadow-[0_14px_34px_rgba(244,119,0,0.45)] transition-all hover:-translate-y-0.5 hover:brightness-110 sm:h-14 sm:px-8 sm:text-base">
-              {"Become a Member"}
-              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden />
-            </Link>
-            <Link href="/#give-seva" className="group inline-flex h-12 items-center gap-3 rounded-2xl border-2 border-[#ffd04f] bg-white/10 px-5 text-[15px] font-bold text-[#ffe08a] backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-[#ffd04f] hover:text-[#4a0e0e] sm:h-14 sm:px-7 sm:text-base">
+            <Link href="/#give-seva" className="group inline-flex h-12 items-center gap-3 rounded-2xl border-2 border-[#ffd04f] bg-white/10 px-6 text-[15px] font-bold text-[#ffe08a] backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-[#ffd04f] hover:text-[#4a0e0e] sm:h-14 sm:px-7 sm:text-base">
               <HandHeart className="h-5 w-5" aria-hidden />
               {"Give Seva"}
             </Link>
           </div>
 
-          <Link href="/about#mission" className="flex w-full max-w-[460px] items-center gap-4 rounded-[17px] border border-[#e0b94f]/60 bg-gradient-to-r from-[#fff1d8] to-[#ffe2ad] px-4 py-3 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.55)] sm:px-5 sm:py-3.5">
+          <Link href="/about#mission" className="hidden w-full sm:flex max-w-[460px] items-center gap-4 rounded-[17px] border border-[#e0b94f]/60 bg-gradient-to-r from-[#fff1d8] to-[#ffe2ad] px-4 py-3 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.55)] sm:px-5 sm:py-3.5">
             <div className="h-9 w-1 shrink-0 rounded-full bg-[#e47105]" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-extrabold text-[#21170b]">{"Our Mission"}</p>

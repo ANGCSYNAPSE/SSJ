@@ -311,7 +311,7 @@ export default function EventsPage() {
             desc={"Filter events based on your devotional path. Connect with programs tailored to specific areas of worship, community support, and spiritual learning."}
           />
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => (
               <button
                 key={category.title}

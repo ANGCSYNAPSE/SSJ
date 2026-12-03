@@ -21,7 +21,7 @@ export default function EventCard({ event }: { event: SiteEvent }) {
       className="flex min-w-0 flex-col justify-between overflow-hidden rounded-[20px] border border-[rgba(212,175,55,0.25)] bg-cream-light shadow-[0px_12px_32px_rgba(139,0,0,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(107,31,31,0.12)]"
     >
       <div>
-        <div className="relative h-[220px] w-full">
+        <div className="relative h-44 w-full sm:h-[220px]">
           <Image
             src={eventImage(event)}
             alt={event.title}
@@ -37,7 +37,7 @@ export default function EventCard({ event }: { event: SiteEvent }) {
             {event.type}
           </span>
         </div>
-        <div className="flex flex-col gap-4 p-6">
+        <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:p-6">
           <h3 translate={asWritten(event.title).translate} className={`${asWritten(event.title).className} line-clamp-2 break-words font-serif text-2xl font-bold leading-[1.25] text-[#3e1815]`}>{event.title}</h3>
           <div className="flex flex-col gap-2.5">
             {event.organizerName && (
@@ -57,7 +57,7 @@ export default function EventCard({ event }: { event: SiteEvent }) {
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-[#e5e7eb] p-5">
+      <div className="flex items-center justify-between gap-3 border-t border-[#e5e7eb] p-4 sm:p-5">
         <p className="text-sm font-semibold text-primary">{EVENT_STATUS_LABEL[eventStatus(event)]}</p>
         <span className="rounded-md bg-primary px-4 py-2 text-[13px] font-bold text-white">{"Know more"}</span>
       </div>

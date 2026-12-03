@@ -57,7 +57,7 @@ export default function RecentOfferings() {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="cards-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {items.map((d, i) => (
         <div key={`${d.time}-${i}`} className="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-[0_8px_12px_rgba(0,0,0,0.03)]">
           <div className="flex items-center gap-3">

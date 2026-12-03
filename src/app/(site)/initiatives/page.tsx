@@ -115,8 +115,8 @@ export default function InitiativesPage() {
             <Ornament />
             <p className="text-lg leading-7 text-[#595656]">{"We are working on these. They will become active soon, and we will share it here when they begin."}</p>
           </div>
-          <UpcomingSeva />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <UpcomingSeva more={COMING_SOON} />
+          <div className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
             {COMING_SOON.map((item) => (
               <div key={item.title} className="flex flex-col gap-2 rounded-2xl border border-dashed border-[#d4af37]/60 bg-[#fffbf3] p-6">
                 <div className="flex items-center justify-between gap-3">
@@ -206,7 +206,7 @@ export default function InitiativesPage() {
             <p className="text-lg leading-7 text-[#666]">{"Every act of giving, big or small, helps."}</p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {contributions.map((item) => (
               <DharmaCard
                 key={item.title}

@@ -66,7 +66,7 @@ export default function SevaPage() {
             <Ornament />
             <p className="text-lg leading-7 text-[#595656]">{"Make your sankalp first, and your arpan only when you are ready."}</p>
           </div>
-          <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.title}>
                 <DharmaCard icon={s.icon} title={s.title} tone={s.tone} pattern={s.pattern} eyebrow={`Step ${i + 1}`}>

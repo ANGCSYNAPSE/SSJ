@@ -220,7 +220,7 @@ export default function BlogPage() {
           </p>
         </div>
 
-        <div className="grid w-full max-w-[1280px] gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="cards-2 grid w-full max-w-[1280px] gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {categories.map((category) => (
             <div
               key={category.title}
@@ -329,7 +329,7 @@ export default function BlogPage() {
         </div>
 
         {recentPosts.length > 0 && (
-          <div className="grid w-full max-w-[1280px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards-2 grid w-full max-w-[1280px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {recentPosts.map((post) => (
               <Link
                 key={post.id}
@@ -393,7 +393,7 @@ export default function BlogPage() {
 
       {/* Write a Blog CTA */}
       <section className="bg-cream px-6 py-16 lg:px-[108px] lg:py-24">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-12 lg:flex-row lg:gap-16">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-12 lg:flex-row lg:items-start lg:gap-16">
           <div className="flex flex-1 flex-col items-start gap-6">
             <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold uppercase text-primary">
               Share Your Light
@@ -421,7 +421,7 @@ export default function BlogPage() {
               </Link>
             </div>
           </div>
-          <div className="relative h-[280px] w-full overflow-hidden rounded-[24px] shadow-[0px_16px_16px_rgba(62,24,21,0.1)] lg:h-[400px] lg:flex-1">
+          <div className="relative h-[280px] w-full overflow-hidden rounded-[24px] shadow-[0px_16px_16px_rgba(62,24,21,0.1)] lg:sticky lg:top-32 lg:h-[400px] lg:flex-1">
             <Image
               src="/images/blog/write-blog-cta.png"
               alt=""

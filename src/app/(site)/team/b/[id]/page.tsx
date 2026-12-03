@@ -211,7 +211,7 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
                 </div>
               ) : (
                 <>
-                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="cards-2 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {members.map((m) => (
                       <MemberCard key={m.id} member={m} place={place(m)} onOpen={() => setProfile(m)} />
                     ))}

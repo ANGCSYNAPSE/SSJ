@@ -197,6 +197,8 @@ export default function SignupForm() {
   const [becomeMember, setBecomeMember] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
+  /** Signed in here with Google (an account that already existed), as against arriving already signed in. */
+  const justSignedIn = useRef(false);
   const [done, setDone] = useState(false);
 
   // Carries a registration on from the step it had reached: after the login screen, or after Google proved the email.
@@ -281,8 +283,10 @@ export default function SignupForm() {
           setViaGoogle(true);
           await carryOn(earlier, "Email verified", "Google confirmed your email. Let's finish your registration.");
         }
+      } else {
+        // "signedIn": the redirect below takes them home.
+        justSignedIn.current = true;
       }
-      // "signedIn": the redirect below takes them home.
     } catch (err) {
       toast.show({ tone: "error", title: "Google sign-in did not work", message: err instanceof ApiError ? err.message : "Please try again, or use your email and password." });
     }
@@ -364,10 +368,11 @@ export default function SignupForm() {
     }
   }, [stepKey]);
 
-  // Someone already signed in has no business on this page — except mid-registration:
-  // the category wizard signs the person in, then uploads files and shows its own confirmation.
+  // Someone already signed in has no business on this page — except mid-registration. They came from a "Become a
+  // Member" button, so they are taken to their membership instead of back to the home page.
+  // The category wizard signs the person in, then uploads files and shows its own confirmation.
   useEffect(() => {
-    if (!loading && user && !pending && !done && stage !== "wizard") router.replace("/");
+    if (!loading && user && !pending && !done && stage !== "wizard") router.replace(justSignedIn.current ? "/" : "/profile#membership");
   }, [loading, user, pending, done, stage, router]);
 
   const update =

@@ -60,8 +60,8 @@ export default function RegularCalendar() {
   useEffect(() => setSeason(currentSeason()), []);
 
   return (
-    <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
-      <div className="flex w-full flex-col gap-5 rounded-2xl border border-[rgba(212,175,55,0.35)] bg-white p-7 shadow-[0px_12px_16px_rgba(139,0,0,0.05)] sm:p-8 lg:w-[460px] lg:shrink-0">
+    <div className="flex flex-col gap-5 sm:gap-10 lg:flex-row lg:items-start">
+      <div className="flex w-full flex-col gap-3 rounded-2xl border border-[rgba(212,175,55,0.35)] bg-white p-4 shadow-[0px_12px_16px_rgba(139,0,0,0.05)] sm:p-8 lg:w-[460px] lg:shrink-0">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white">
             <Sunrise className="h-5 w-5" aria-hidden />
@@ -74,36 +74,36 @@ export default function RegularCalendar() {
 
         <ul className="flex flex-col divide-y divide-[#f0e3cc]">
           {AARTI_TIMES.map((a) => (
-            <li key={a.key} className="flex items-center justify-between gap-3 py-3">
+            <li key={a.key} className="flex items-center justify-between gap-3 py-2 sm:py-3">
               <span className="flex items-center gap-3">
                 <Clock className="h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
                 <span>
-                  <span className="block text-[15px] font-semibold text-[#3e1815]">{a.name}</span>
+                  <span className="block text-[14px] sm:text-[15px] font-semibold text-[#3e1815]">{a.name}</span>
                   <span className="notranslate hindi-sub block text-xs text-[#8a6b6b]" translate="no">{a.hindi}</span>
                 </span>
               </span>
-              <span className="rounded-full bg-[#fff1d8] px-3.5 py-1.5 text-sm font-bold text-[#9a4b06]">{a[season]}</span>
+              <span className="rounded-full bg-[#fff1d8] px-2.5 py-1 text-xs sm:px-3.5 sm:py-1.5 sm:text-sm font-bold text-[#9a4b06]">{a[season]}</span>
             </li>
           ))}
         </ul>
         <SourceNote />
       </div>
 
-      <ul className="flex flex-1 flex-col gap-4">
+      <ul className="flex flex-1 flex-col gap-2.5 sm:gap-4">
         {ROWS.map((row) => (
           <li key={row.title}>
             <Link
               href={row.href}
-              className="group relative flex items-center gap-5 overflow-hidden rounded-2xl border border-[rgba(212,175,55,0.35)] bg-white p-5 shadow-[0px_8px_8px_rgba(139,0,0,0.02)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(107,31,31,0.12)]"
+              className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[rgba(212,175,55,0.35)] bg-white p-3 sm:gap-5 sm:p-5 shadow-[0px_8px_8px_rgba(139,0,0,0.02)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(107,31,31,0.12)]"
             >
               <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: row.tone }} />
-              <span className="ml-1 flex w-[84px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl p-3 text-white" style={{ background: `linear-gradient(150deg, ${row.tone}, color-mix(in srgb, ${row.tone} 55%, #1a0505))` }}>
-                <row.icon className="h-6 w-6" strokeWidth={1.6} aria-hidden />
-                <span className="text-center text-[10.5px] font-bold uppercase leading-tight tracking-wide">{row.cadence}</span>
+              <span className="ml-1 flex w-[64px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl p-2 sm:w-[84px] sm:gap-1.5 sm:p-3 text-white" style={{ background: `linear-gradient(150deg, ${row.tone}, color-mix(in srgb, ${row.tone} 55%, #1a0505))` }}>
+                <row.icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.6} aria-hidden />
+                <span className="text-center text-[9px] sm:text-[10.5px] font-bold uppercase leading-tight tracking-wide">{row.cadence}</span>
               </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <span className="text-lg font-bold leading-snug text-[#3e1815]">{row.title}</span>
-                <span className="text-[13px] leading-relaxed text-[#595656]">{row.when}</span>
+              <span className="flex min-w-0 flex-1 flex-col gap-1 sm:gap-1.5">
+                <span className="text-[15px] font-bold sm:text-lg leading-snug text-[#3e1815]">{row.title}</span>
+                <span className="text-[12px] leading-snug sm:text-[13px] sm:leading-relaxed text-[#595656]">{row.when}</span>
                 <span className="flex items-center gap-1.5 text-[12.5px] text-[#8a6b6b]">
                   <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   {row.where}
