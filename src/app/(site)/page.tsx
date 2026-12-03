@@ -135,8 +135,10 @@ export default function HomePage() {
             <div className="flex w-full max-w-[760px] flex-col items-center">
 
               <h1 className="flex flex-wrap items-center justify-center gap-x-3 font-serif text-[clamp(2rem,4.2vw,4.25rem)] font-extrabold leading-[1.12] drop-shadow-[0_3px_8px_rgba(0,0,0,0.7)]">
-                <span className="text-[#ff9b19]">सहयोग</span>
-                <span className="text-white">सेवा</span>
+                {/* real spaces between the words, so text readers (and screen readers) read "सहयोग, सेवा और समर्पण" */}
+                <span className="text-[#ff9b19]">सहयोग,</span>{" "}
+                <span className="text-white">सेवा</span>{" "}
+                <span className="text-white/90">और</span>{" "}
                 <span className="text-[#ffd04f]">समर्पण</span>
               </h1>
 

@@ -1,0 +1,333 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles } from "lucide-react";
+import Ornament from "@/components/ui/Ornament";
+import { referralApi, type NetworkPerson, type PointsEntry, type ReferralSummary } from "@/lib/api";
+import { asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
+import { cn } from "@/lib/utils";
+
+const EN = {
+  network: "My network",
+  networkText: "Everyone who joined through you: the people you invited, the people they invited, and so on.",
+  level: (n: number) => (n === 1 ? "Invited by me" : `Level ${n}`),
+  levelHint: (n: number) => (n === 1 ? "" : `${n - 1} ${n === 2 ? "step" : "steps"} below`),
+  earns: (p: number) => `${p} points each`,
+  empty: "Your network is empty. When someone joins with your code, they appear here.",
+  direct: (n: number) => (n === 1 ? "1 invited" : `${n} invited`),
+  inNetwork: (n: number) => `${n} in their network`,
+  open: "Show who they invited",
+  close: "Hide",
+  loading: "Loading",
+  failed: "Could not load this. Please try again.",
+  milestones: "Milestones",
+  milestonesText: (basis: "network" | "direct"): string =>
+    basis === "direct" ? "Reached as more people join with your own code." : "Reached as your whole network grows.",
+  reached: "Reached",
+  of: (n: number, t: number) => `${n} of ${t}`,
+  people: "people",
+  bonus: (p: number) => `+${p} points`,
+  history: "Points history",
+  historyEmpty: "No points yet.",
+  more: "Show more",
+  kind: { welcome: "Joining bonus", referral: "Referral", milestone: "Milestone", adjustment: "From the team", seva: "Seva" } as Record<PointsEntry["kind"], string>,
+  reversed: "Taken back",
+  notCounted: "No longer counted: the person left",
+  levelTag: (n: number) => `Level ${n}`,
+};
+
+const HI: typeof EN = {
+  network: "मेरा नेटवर्क",
+  networkText: "आपके द्वारा जुड़े सभी लोग: जिन्हें आपने बुलाया, जिन्हें उन्होंने बुलाया, और आगे भी।",
+  level: (n) => (n === 1 ? "मेरे बुलाए हुए" : `स्तर ${n}`),
+  levelHint: (n) => (n === 1 ? "" : `${n - 1} स्तर नीचे`),
+  earns: (p) => `प्रत्येक पर ${p} अंक`,
+  empty: "आपका नेटवर्क अभी खाली है। जब कोई आपके कोड से जुड़ेगा, वह यहाँ दिखेगा।",
+  direct: (n) => `${n} को बुलाया`,
+  inNetwork: (n) => `उनके नेटवर्क में ${n}`,
+  open: "देखें उन्होंने किसे बुलाया",
+  close: "छिपाएँ",
+  loading: "खुल रहा है",
+  failed: "यह खुल नहीं सका। कृपया फिर प्रयास करें।",
+  milestones: "उपलब्धियाँ",
+  milestonesText: (basis) => (basis === "direct" ? "आपके अपने कोड से अधिक लोगों के जुड़ने पर मिलती हैं।" : "आपका पूरा नेटवर्क बढ़ने पर मिलती हैं।"),
+  reached: "प्राप्त",
+  of: (n, t) => `${t} में से ${n}`,
+  people: "लोग",
+  bonus: (p) => `+${p} अंक`,
+  history: "अंकों का विवरण",
+  historyEmpty: "अभी कोई अंक नहीं।",
+  more: "और देखें",
+  kind: { welcome: "जुड़ने का बोनस", referral: "रेफ़रल", milestone: "उपलब्धि", adjustment: "टीम द्वारा", seva: "सेवा" },
+  reversed: "वापस लिए गए",
+  notCounted: "अब नहीं गिने जाते: व्यक्ति ने खाता छोड़ दिया",
+  levelTag: (n) => `स्तर ${n}`,
+};
+
+/** The milestone names the system starts with ("Level 3") read in Hindi too; names the team writes stay as written. */
+const milestoneName = (name: string, hindi: boolean) => (hindi ? name.replace(/^Level (\d+)$/, "स्तर $1") : name);
+
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+
+/** How many are at each level below me, and what each level pays. */
+export function NetworkLevels({ data }: { data: ReferralSummary }) {
+  const { t, hindi } = useCopy(EN, HI);
+  const levels = data.levels ?? [];
+  const pays = (level: number) => {
+    const rules = data.rules;
+    if (!rules) return null;
+    return level <= rules.levelPoints.length ? rules.levelPoints[level - 1] : rules.deeperPoints;
+  };
+  return (
+    <section {...asWritten(hindi, "rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7")}>
+      <h3 className="flex items-center gap-2 font-serif text-xl font-bold text-[#6b1f1f]">
+        <Network className="h-5 w-5 text-[#e47105]" aria-hidden />
+        {t.network}
+        <span className="ml-auto rounded-full bg-[#fff1d8] px-3 py-0.5 font-sans text-sm font-extrabold text-[#e47105]">{data.network ?? 0}</span>
+      </h3>
+      <p className="mt-1 text-sm text-[#6b6b6b]">{t.networkText}</p>
+      <Ornament className="mt-2" />
+      {levels.length > 0 && (
+        <div className="mt-5 flex gap-3 overflow-x-auto pb-1">
+          {levels.map((n, i) => {
+            const p = pays(i + 1);
+            return (
+              <div key={i} className="flex min-w-[118px] flex-col gap-0.5 rounded-2xl border border-[#d4af37]/30 bg-[#fffaf0] px-4 py-3">
+                <span className="text-[11px] font-bold text-[#9a7a52]">{t.level(i + 1)}</span>
+                <span className="text-2xl font-extrabold text-maroon">{n}</span>
+                {p ? <span className="text-[10px] text-[#9a7a52]">{t.earns(p)}</span> : <span className="text-[10px] text-[#c9b48f]">{t.levelHint(i + 1)}</span>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="mt-5">
+        <Branch depth={0} />
+      </div>
+    </section>
+  );
+}
+
+/** One level of my tree, opened a person at a time. Only my own network: the server refuses anyone else's. */
+function Branch({ parent, depth }: { parent?: string; depth: number }) {
+  const { t } = useCopy(EN, HI);
+  const [people, setPeople] = useState<NetworkPerson[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    referralApi
+      .tree(parent)
+      .then((rows) => !cancelled && setPeople(rows))
+      .catch(() => !cancelled && setFailed(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [parent]);
+
+  if (failed) return <p className="py-2 text-sm text-[#8b1d12]">{t.failed}</p>;
+  if (!people)
+    return (
+      <p className="flex items-center gap-2 py-2 text-sm text-[#8a8580]">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        {t.loading}
+      </p>
+    );
+  if (!people.length)
+    return depth === 0 ? <p className="rounded-2xl border border-dashed border-[#d4af37]/50 px-4 py-6 text-center text-sm text-[#8a8580]">{t.empty}</p> : null;
+
+  return (
+    <ul className={cn("flex flex-col gap-2", depth > 0 && "ml-4 mt-2 border-l-2 border-[#f0dcae] pl-3 sm:ml-6")}>
+      {people.map((person) => (
+        <Person key={person.id} person={person} depth={depth} />
+      ))}
+    </ul>
+  );
+}
+
+function Person({ person, depth }: { person: NetworkPerson; depth: number }) {
+  const { t, hindi } = useCopy(EN, HI);
+  const say = useHindiWords([person.name, person.location], hindi);
+  const [open, setOpen] = useState(false);
+  return (
+    <li>
+      <div className="flex items-center gap-3 rounded-2xl border border-[#e0b94f]/30 bg-[#fffdf8] px-3 py-2.5">
+        {person.photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={person.photoUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="notranslate flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdf0d5] font-serif font-bold text-[#7a1f1f]" translate="no">
+            {initials(say(person.name))}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p key={say(person.name)} className="notranslate truncate text-[15px] font-bold text-[#4a0e0e]" translate="no">
+            {say(person.name)}
+          </p>
+          <p className="flex flex-wrap items-center gap-x-3 text-xs text-[#6b4f4f]">
+            {person.location && (
+              <span className="flex min-w-0 items-center gap-1">
+                <MapPin className="h-3 w-3 shrink-0 text-[#e47105]" aria-hidden />
+                <span key={say(person.location)} className="notranslate truncate" translate="no">{say(person.location)}</span>
+              </span>
+            )}
+            <span>{shortDate(person.joinedAt, hindi)}</span>
+          </p>
+        </div>
+        <div className="hidden shrink-0 text-right text-[11px] text-[#9a7a52] sm:block">
+          <p>{t.direct(person.direct)}</p>
+          {person.network > person.direct && <p>{t.inNetwork(person.network)}</p>}
+        </div>
+        {person.direct > 0 && (
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label={open ? t.close : t.open}
+            title={open ? t.close : t.open}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-[#e47105]"
+          >
+            <ChevronRight className={cn("h-4 w-4 transition-transform", open && "rotate-90")} aria-hidden />
+          </button>
+        )}
+      </div>
+      {open && <Branch parent={person.id} depth={depth + 1} />}
+    </li>
+  );
+}
+
+/** The milestones and how close I am to each. */
+export function Milestones({ data }: { data: ReferralSummary }) {
+  const { t, hindi } = useCopy(EN, HI);
+  const list = data.milestones ?? [];
+  if (!list.length) return null;
+  const size = data.rules?.milestoneBasis === "direct" ? data.count : data.network ?? 0;
+  // the reached ones, then the next three
+  const next = list.filter((m) => !m.achievedAt).slice(0, 3);
+  const shown = [...list.filter((m) => m.achievedAt), ...next];
+  return (
+    <section {...asWritten(hindi, "rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7")}>
+      <h3 className="flex items-center gap-2 font-serif text-xl font-bold text-[#6b1f1f]">
+        <Award className="h-5 w-5 text-[#e47105]" aria-hidden />
+        {t.milestones}
+      </h3>
+      <p className="mt-1 text-sm text-[#6b6b6b]">{t.milestonesText(data.rules?.milestoneBasis ?? "network")}</p>
+      <Ornament className="mt-2" />
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        {shown.map((m) => (
+          <li
+            key={m.id}
+            className={cn(
+              "flex flex-col gap-2 rounded-2xl border px-4 py-3",
+              m.achievedAt ? "border-[#e0b94f] bg-gradient-to-br from-[#fff6dc] to-[#ffe9b0]" : "border-[#d4af37]/30 bg-[#fffdf8]",
+            )}
+          >
+            <div className="flex items-center gap-2">
+              {m.achievedAt ? <Sparkles className="h-4 w-4 text-[#b8860b]" aria-hidden /> : <Award className="h-4 w-4 text-[#c9b48f]" aria-hidden />}
+              <span className="font-bold text-[#4a0e0e]">{milestoneName(m.name, hindi)}</span>
+              <span className="ml-auto text-xs font-semibold text-[#9a7a52]">{`${m.target} ${t.people}`}</span>
+            </div>
+            {m.achievedAt ? (
+              <p className="text-xs text-[#6b4f4f]">{`${t.reached} · ${shortDate(m.achievedAt, hindi)}`}{m.points > 0 ? ` · ${t.bonus(m.points)}` : ""}</p>
+            ) : (
+              <>
+                <div className="h-2 overflow-hidden rounded-full bg-[#f3e6c9]" role="progressbar" aria-valuemin={0} aria-valuemax={m.target} aria-valuenow={Math.min(size, m.target)}>
+                  <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffb347]" style={{ width: `${Math.round(m.progress * 100)}%` }} />
+                </div>
+                <p className="text-xs text-[#6b4f4f]">
+                  {t.of(Math.min(size, m.target), m.target)}
+                  {m.points > 0 ? ` · ${t.bonus(m.points)}` : ""}
+                </p>
+              </>
+            )}
+            {m.benefits && <p className="text-xs text-[#6b4f4f]">{m.benefits}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Every point I was given or that was taken back, newest first. */
+export function PointsHistory() {
+  const { t, hindi } = useCopy(EN, HI);
+  const [rows, setRows] = useState<PointsEntry[] | null>(null);
+  const [more, setMore] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const say = useHindiWords(rows?.map((r) => r.relatedName) ?? [], hindi);
+
+  const load = useCallback((before?: string) => {
+    setBusy(true);
+    referralApi
+      .ledger(before)
+      .then((next) => {
+        setRows((prev) => (before && prev ? [...prev, ...next] : next));
+        setMore(next.length === 50);
+      })
+      .catch(() => setFailed(true))
+      .finally(() => setBusy(false));
+  }, []);
+
+  useEffect(() => load(), [load]);
+
+  if (failed) return null;
+
+  return (
+    <section {...asWritten(hindi, "rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7")}>
+      <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{t.history}</h3>
+      <Ornament className="mt-2" />
+      {!rows ? (
+        <p className="mt-4 flex items-center gap-2 text-sm text-[#8a8580]">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          {t.loading}
+        </p>
+      ) : rows.length === 0 ? (
+        <p className="mt-4 text-sm text-[#8a8580]">{t.historyEmpty}</p>
+      ) : (
+        <ul className="mt-4 flex flex-col divide-y divide-[#f0dcae]">
+          {rows.map((r) => (
+            <li key={r.id} className={cn("flex items-center gap-3 py-3", !r.counts && "opacity-60")}>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-[#3e1815]">
+                  {t.kind[r.kind]}
+                  {r.kind === "referral" && r.level ? <span className="ml-2 rounded-full bg-[#fff1d8] px-2 py-0.5 text-[10px] text-[#e47105]">{t.levelTag(r.level)}</span> : null}
+                </p>
+                <p className="truncate text-xs text-[#6b4f4f]">
+                  {r.kind === "referral" && r.relatedName ? (
+                    <span key={say(r.relatedName)} className="notranslate" translate="no">{say(r.relatedName)}</span>
+                  ) : r.kind === "milestone" && r.milestone ? (
+                    milestoneName(r.milestone, hindi)
+                  ) : (
+                    r.reason
+                  )}
+                  {" · "}
+                  {shortDate(r.createdAt, hindi)}
+                </p>
+                {r.status === "reversed" ? (
+                  <p className="text-[11px] text-[#8b1d12]">{t.reversed}</p>
+                ) : !r.counts ? (
+                  <p className="text-[11px] text-[#8a8580]">{t.notCounted}</p>
+                ) : null}
+              </div>
+              <span className={cn("shrink-0 text-lg font-extrabold", r.points < 0 ? "text-[#8b1d12]" : "text-[#1e7b3a]", !r.counts && "line-through")}>
+                {r.points > 0 ? "+" : ""}
+                {r.points}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {more && rows && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => load(rows[rows.length - 1].createdAt)}
+          className="mt-3 rounded-xl border border-[#e47105] px-4 py-2 text-sm font-bold text-[#e47105] disabled:opacity-60"
+        >
+          {t.more}
+        </button>
+      )}
+    </section>
+  );
+}

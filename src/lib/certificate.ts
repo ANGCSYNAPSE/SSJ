@@ -65,6 +65,8 @@ function loadImage(src: string) {
   if (!wanted) {
     wanted = new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();
+      // an uploaded background, logo or signature comes from another site: asked for openly, so the drawing can still be saved
+      if (/^https?:\/\//.test(src)) image.crossOrigin = "anonymous";
       image.onload = () => resolve(image);
       image.onerror = (error) => {
         images.delete(src);
@@ -483,31 +485,120 @@ export const hindiNumber = (memberId: string) => memberId.replace(/^SJ-/i, "");
 
 const dateIn = (iso: string, lang: CertificateLang) => new Date(iso).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
 
+/** Someone who signs a certificate: their name above the line, their title below it, and their signature, if uploaded. */
+export interface Signatory {
+  name: string;
+  title: string;
+  signatureUrl?: string | null;
+}
+
+/**
+ * Everything written on a certificate, already in its language. The membership certificate and every numbered certificate
+ * (events, teams, seva...) are drawn from this, so they share one layout.
+ */
+export interface SheetContent {
+  chant: string;
+  title: string;
+  subtitle: string;
+  presented: string;
+  name: string;
+  body: string;
+  couplet: string;
+  /** The date and a number, as [value, label]; signatories take their places when there are any. */
+  date: [string, string];
+  number: [string, string];
+  seal: [string, string];
+  signatories?: Signatory[];
+  /** The address a QR code in the corner opens (the certificate's own page), when it carries one. */
+  qr?: string | null;
+  /** An uploaded design used instead of the drawn one, and another logo; `null` logo hides it. */
+  backgroundUrl?: string | null;
+  logoUrl?: string | null;
+  showLogo?: boolean;
+  showSeal?: boolean;
+}
+
+/** Where the QR code stands in each design: a corner its ornaments leave free. */
+const QR_AT: Record<CertificateDesign, [number, number]> = {
+  shyam: [3000, 1960],
+  royal: [3060, 1990],
+  sapphire: [700, 1980],
+  emerald: [3060, 1990],
+  golden: [520, 1980],
+  temple: [3000, 1950],
+};
+const QR_SIZE = 250;
+
+/** Letters of a script written without capitals (Devanagari and others) are not spaced out and are set larger. */
+const isLatin = (value: string) => !/[^\u0000-\u024F\u2000-\u206F]/.test(value);
+
 /**
  * Draws the certificate in the chosen design. At `scale` 1 it is the full printing size; previews ask for it smaller.
  */
 export async function drawCertificate(data: CertificateData, lang: CertificateLang, design: CertificateDesign = "shyam", scale = 1): Promise<HTMLCanvasElement> {
+  const words = WORDS[lang];
+  return drawSheet(
+    {
+      ...words,
+      name: data.name,
+      date: [dateIn(data.since, lang), words.date],
+      number: [lang === "hi" ? hindiNumber(data.memberId) : data.memberId, words.id],
+    },
+    design,
+    scale,
+  );
+}
+
+async function drawQr(ctx: CanvasRenderingContext2D, url: string, x: number, y: number, ink: string) {
+  const QRCode = (await import("qrcode")).default;
+  const code = document.createElement("canvas");
+  await QRCode.toCanvas(code, url, { margin: 0, width: QR_SIZE, errorCorrectionLevel: "M", color: { dark: ink, light: "#ffffff" } });
+  ctx.save();
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(0,0,0,0.12)";
+  ctx.shadowBlur = 10;
+  const pad = 22;
+  ctx.beginPath();
+  ctx.roundRect(x - QR_SIZE / 2 - pad, y - QR_SIZE / 2 - pad, QR_SIZE + pad * 2, QR_SIZE + pad * 2, 18);
+  ctx.fill();
+  ctx.restore();
+  ctx.drawImage(code, x - QR_SIZE / 2, y - QR_SIZE / 2, QR_SIZE, QR_SIZE);
+}
+
+/** Draws any certificate from what it says (see SheetContent), in a design. */
+export async function drawSheet(content: SheetContent, design: CertificateDesign = "shyam", scale = 1): Promise<HTMLCanvasElement> {
   await loadFonts();
   const look = DESIGNS[design];
-  const logo = await loadImage(LOGO).catch(() => null);
+  const showLogo = content.showLogo !== false;
+  const [logo, background, ...signatures] = await Promise.all([
+    showLogo ? loadImage(content.logoUrl || LOGO).catch(() => (content.logoUrl ? loadImage(LOGO).catch(() => null) : null)) : null,
+    content.backgroundUrl ? loadImage(content.backgroundUrl).catch(() => null) : null,
+    ...(content.signatories ?? []).map((s) => (s.signatureUrl ? loadImage(s.signatureUrl).catch(() => null) : null)),
+  ]);
 
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(CERT_W * scale);
   canvas.height = Math.round(CERT_H * scale);
   const ctx = canvas.getContext("2d")!;
   ctx.scale(scale, scale);
-  const words = WORDS[lang];
+  const words = content;
   const mid = CERT_W / 2;
   // A gold title is kept deep enough to read clearly on white paper.
   const title = look.title === "gold" ? blend(ctx, "#a87c17", "#6f500c", 0, 760, 0, 910) : look.title;
 
-  look.paint(ctx);
+  if (background) {
+    // an uploaded design fills the sheet, cut to its shape rather than stretched
+    const ratio = Math.max(CERT_W / background.naturalWidth, CERT_H / background.naturalHeight);
+    const w = background.naturalWidth * ratio;
+    const h = background.naturalHeight * ratio;
+    ctx.drawImage(background, (CERT_W - w) / 2, (CERT_H - h) / 2, w, h);
+  } else look.paint(ctx);
   text(ctx, words.chant, mid, 352, 56, look.accent, 700);
   if (logo) drawLogo(ctx, logo, mid, 388, 330);
 
-  if (lang === "en") {
-    spaced(ctx, words.title, mid, 905, 196, title, 800, 16);
-    spaced(ctx, words.subtitle, mid, 1015, 76, look.accent, 600, 14);
+  if (isLatin(words.title)) {
+    spaced(ctx, words.title, mid, 905, words.title.length > 12 ? 150 : 196, title, 800, 16);
+    spaced(ctx, words.subtitle, mid, 1015, words.subtitle.length > 24 ? 60 : 76, look.accent, 600, 14);
     spaced(ctx, words.presented, mid, 1140, 46, look.ink, 600, 6);
   } else {
     text(ctx, words.title, mid, 898, 200, title, 800, 2300);
@@ -515,8 +606,8 @@ export async function drawCertificate(data: CertificateData, lang: CertificateLa
     text(ctx, words.presented, mid, 1138, 56, look.ink);
   }
 
-  if (/[\u0900-\u097F]/.test(data.name)) text(ctx, data.name, mid, 1355, 156, look.nameColor, 700, 2100);
-  else text(ctx, data.name, mid, 1355, 230, look.nameColor, 400, 2100, SCRIPT);
+  if (!isLatin(content.name)) text(ctx, content.name, mid, 1355, 156, look.nameColor, 700, 2100);
+  else text(ctx, content.name, mid, 1355, 230, look.nameColor, 400, 2100, SCRIPT);
 
   // a fine line under the name, with a diamond at its middle
   const line = ctx.createLinearGradient(mid - 940, 0, mid + 940, 0);
@@ -532,31 +623,59 @@ export async function drawCertificate(data: CertificateData, lang: CertificateLa
   ctx.fillRect(-15, -15, 30, 30);
   ctx.restore();
 
-  // The words are set a little smaller where needed, so they always sit in three lines above the couplet.
+  // The words are set a little smaller where needed, so they always fit in the room above the couplet (three lines, or
+  // four at the smallest size).
   const room = 2420;
   let bodySize = 56;
   ctx.font = font(bodySize);
-  while (bodySize > 42 && wrap(ctx, words.body, room).length > 3) {
+  while (bodySize > 38 && wrap(ctx, words.body, room).length * bodySize * 1.65 > 300) {
     bodySize -= 2;
     ctx.font = font(bodySize);
   }
   paragraph(ctx, words.body, mid, 1535, room, bodySize, Math.round(bodySize * 1.65), look.ink);
   text(ctx, words.couplet, mid, 1830, 64, look.accent, 700);
 
-  // the date on one side and the membership number on the other
+  // Along the foot: the date and the number, or the signatories in their place (the date first while there is room).
+  const signatories = (content.signatories ?? []).slice(0, 3);
+  type Slot = { kind: "fact"; value: string; label: string } | { kind: "sign"; who: Signatory; picture: HTMLImageElement | null };
+  const signs: Slot[] = signatories.map((who, i) => ({ kind: "sign", who, picture: signatures[i] ?? null }));
+  const date: Slot = { kind: "fact", value: words.date[0], label: words.date[1] };
+  const number: Slot = { kind: "fact", value: words.number[0], label: words.number[1] };
+  const slots: Slot[] = signs.length === 0 ? [date, number] : signs.length === 1 ? [date, signs[0]] : signs;
   const [left, right] = look.facts;
-  const facts: [number, string, string][] = [
-    [left, dateIn(data.since, lang), words.date],
-    [right, lang === "hi" ? hindiNumber(data.memberId) : data.memberId, words.id],
-  ];
-  facts.forEach(([x, value, label]) => {
-    text(ctx, value, x, 2045, 54, look.ink, 700, 620);
+  const bottomMedal = look.medal.y > CERT_H / 2 && Math.abs(look.medal.x - mid) < 10;
+  const xs = slots.length === 3 ? [left - 120, mid, right + 120] : [left, right];
+  // the number and date not shown along the foot go under the QR code
+  const shown = new Set(slots);
+  const left_out = [number, date].filter((s) => !shown.has(s)) as { value: string; label: string }[];
+
+  slots.forEach((slot, i) => {
+    const x = xs[i];
     ctx.fillStyle = GOLD;
     ctx.fillRect(x - 270, 2074, 540, 4);
-    text(ctx, label, x, 2134, 42, look.accent, 600, 540);
+    if (slot.kind === "fact") {
+      text(ctx, slot.value, x, 2045, 54, look.ink, 700, 620);
+      text(ctx, slot.label, x, 2134, 42, look.accent, 600, 540);
+      return;
+    }
+    if (slot.picture) {
+      const h = Math.min(150, (480 * slot.picture.naturalHeight) / slot.picture.naturalWidth);
+      const w = (h * slot.picture.naturalWidth) / slot.picture.naturalHeight;
+      ctx.drawImage(slot.picture, x - w / 2, 2066 - h, w, h);
+      text(ctx, slot.who.name, x, 2130, 46, look.ink, 700, 560);
+      text(ctx, slot.who.title, x, 2186, 38, look.accent, 600, 560);
+    } else {
+      text(ctx, slot.who.name, x, 2045, 50, look.ink, 700, 600);
+      text(ctx, slot.who.title, x, 2134, 40, look.accent, 600, 560);
+    }
   });
 
-  medal(ctx, look.medal.x, look.medal.y, look.medal.r, look.ribbon, words.seal);
+  if (content.showSeal !== false && !(slots.length === 3 && bottomMedal)) medal(ctx, look.medal.x, look.medal.y, look.medal.r, look.ribbon, words.seal);
+  if (content.qr) {
+    const [qx, qy] = QR_AT[design];
+    await drawQr(ctx, content.qr, qx, qy - 40, look.title === "gold" ? "#3d0a0a" : (look.title as string));
+    if (left_out.length) text(ctx, left_out.map((s) => s.value).join("  ·  "), qx, qy + QR_SIZE / 2 + 40, 30, look.ink, 700, 620);
+  }
   return canvas;
 }
 

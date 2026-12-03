@@ -97,7 +97,7 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
             {/* The hero content under the gate, same as the real mobile hero */}
             <div className="app-dim flex flex-col items-center gap-2 px-3 pt-1 text-center">
               <span className="font-serif text-[18px] font-extrabold leading-tight text-white">
-                <span className="text-[#ff9b19]">सहयोग</span> सेवा <span className="text-[#ffd04f]">समर्पण</span>
+                <span className="text-[#ff9b19]">सहयोग,</span> सेवा और <span className="text-[#ffd04f]">समर्पण</span>
               </span>
               <span className="text-[7.5px] font-semibold leading-snug text-white/90">
                 Shyam Jagat is a platform dedicated to spreading devotion and serving humanity

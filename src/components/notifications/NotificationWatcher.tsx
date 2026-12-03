@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { categoryByKey } from "@/components/auth/signup/categories";
-import { useToast, type ToastTone } from "@/components/ui/Toast";
-import { notificationsApi, type SiteNotification } from "@/lib/api";
+import { useToast, type ToastOptions, type ToastTone } from "@/components/ui/Toast";
+import { eventsApi, notificationsApi, sevaActivitiesApi, teamApi, type EventRole, type SiteNotification } from "@/lib/api";
 import { ACCOUNT_CHANGED, NOTIFICATIONS_CHANGED } from "./NotificationBell";
 
 // A refund or payment message should show up within seconds, not minutes; the check is one small request.
@@ -31,6 +31,107 @@ function actionLabel(href: string): string {
   if (href.startsWith("/donation")) return "Donate";
   if (href.startsWith("/profile")) return "Open my profile";
   return "Open";
+}
+
+const JOIN_LABEL: Record<string, string> = { attendee: "Join", volunteer: "Join as volunteer", artist: "Join as artist" };
+
+/** When it was sent, as a short line under the message. */
+const sentAt = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+/**
+ * The buttons a message offers. Each one calls the real API (join, cancel, accept, decline, withdraw); `done` tells the
+ * person it worked and refreshes the page's numbers. Anything else just opens the message's page.
+ */
+function actionsFor(item: SiteNotification, done: (message: string) => void): ToastOptions["actions"] {
+  const d = item.data ?? {};
+  const link = item.link ?? undefined;
+  const view = (label = "View details") => (link ? [{ label, href: link, plain: true }] : []);
+  const event = d.slug ?? d.eventId;
+  switch (d.type) {
+    case "event_invite":
+      if (!event) break;
+      return [
+        {
+          label: JOIN_LABEL[d.role ?? "attendee"] ?? "Join",
+          run: async () => {
+            await eventsApi.join(event, { role: (d.role ?? "attendee") as EventRole });
+            done("You have joined. Jai Shri Shyam!");
+          },
+        },
+        ...view(),
+      ];
+    case "event_registration":
+      if (!event || d.status === "rejected" || d.status === "cancelled") break;
+      return [
+        ...(link ? [{ label: "View details", href: link }] : []),
+        {
+          label: "Cancel my place",
+          plain: true,
+          run: async () => {
+            if (!window.confirm("Cancel your place at this event?")) throw new Error("Nothing was cancelled.");
+            await eventsApi.cancel(event);
+            done("Your place is cancelled.");
+          },
+        },
+      ];
+    case "change_offer":
+      if (!d.changeId) break;
+      return [
+        {
+          label: "Accept",
+          run: async () => {
+            await teamApi.acceptChange(d.changeId!);
+            done("Accepted. Your profile shows what is left to do.");
+          },
+        },
+        {
+          label: "Decline",
+          plain: true,
+          run: async () => {
+            if (!window.confirm("Decline this offer? Your designation stays as it is.")) throw new Error("Nothing was changed.");
+            await teamApi.declineChange(d.changeId!);
+            done("Declined. Your designation stays as it is.");
+          },
+        },
+        ...view("View the offer"),
+      ];
+    case "payment_request":
+      return [
+        { label: "Pay now", href: "/profile#team" },
+        { label: "View breakdown", href: "/profile#team", plain: true },
+        ...(d.changeId || d.appointmentId
+          ? [
+              {
+                label: "Decline",
+                plain: true,
+                run: async () => {
+                  if (!window.confirm("Withdraw this application? Nothing more is owed for it.")) throw new Error("Nothing was changed.");
+                  if (d.changeId) await teamApi.declineChange(d.changeId);
+                  else await teamApi.withdraw(d.appointmentId!);
+                  done("Withdrawn.");
+                },
+              },
+            ]
+          : []),
+      ];
+    case "payment_failed":
+      return link ? [{ label: "Try again", href: link }] : undefined;
+    case "seva_invite":
+      if (!d.activityId) break;
+      return [
+        {
+          label: "Join",
+          run: async () => {
+            await sevaActivitiesApi.join(d.activityId!);
+            done("You have joined the seva. Jai Shri Shyam!");
+          },
+        },
+        { label: "View", href: "/profile#seva", plain: true },
+      ];
+    case "certificate":
+      return link ? [{ label: "View certificate", href: link }] : undefined;
+  }
+  return link ? [{ label: actionLabel(link), href: link }] : undefined;
 }
 
 /**
@@ -112,7 +213,12 @@ export default function NotificationWatcher() {
           tone: TONE[item.kind] ?? "info",
           title: item.title ?? undefined,
           message: item.message,
-          action: item.link ? { label: actionLabel(item.link), href: item.link } : undefined,
+          meta: sentAt(item.createdAt),
+          actions: actionsFor(item, (message) => {
+            toast.show({ tone: "success", message });
+            void refreshUser();
+            window.dispatchEvent(new Event(ACCOUNT_CHANGED));
+          }),
           duration: 0,
           onClose: (reason) => {
             if (reason !== "timeout") {

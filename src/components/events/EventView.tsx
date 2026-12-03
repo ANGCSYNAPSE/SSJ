@@ -5,6 +5,9 @@ import Image from "next/image";
 import { Calendar, MapPin, Share2, ShieldCheck, Tag } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
 import EventCard from "@/components/events/EventCard";
+import EventExtras from "@/components/events/EventExtras";
+import EventJoinCard from "@/components/events/EventJoinCard";
+import { useEventDetail } from "@/lib/eventDetail";
 import BackButton from "@/components/ui/BackButton";
 import { CONTACT, telHref } from "@/lib/constants";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
@@ -49,7 +52,11 @@ const phoneNumbers = (value?: string | null) =>
     .filter(Boolean);
 
 /** The page of an event published from the admin panel. */
-export default function EventView({ event, others }: { event: SiteEvent; others: SiteEvent[] }) {
+export default function EventView({ event: listed, others }: { event: SiteEvent; others: SiteEvent[] }) {
+  const slug = listed.slug || listed.id;
+  const { detail, reload, signedIn } = useEventDetail(slug);
+  // the event as its own page knows it (newest), else as the list had it
+  const event = detail?.event ?? listed;
   // Cleaned after the page is in the browser, where the HTML can be parsed.
   const [html, setHtml] = useState("");
   const [copied, setCopied] = useState(false);
@@ -103,16 +110,26 @@ export default function EventView({ event, others }: { event: SiteEvent; others:
       <section className="px-6 py-12 lg:px-20 lg:py-16">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-12 lg:flex-row lg:items-start">
           <div className="flex min-w-0 flex-1 flex-col gap-6">
+            {event.status === "cancelled" && (
+              <div className="rounded-2xl border border-[#f2c4bf] bg-[#fdf0ef] p-5 text-[15px] text-[#8b1d12]">
+                <p className="font-bold">{"This event has been cancelled."}</p>
+                {event.cancelReason && <p translate={asWritten(event.cancelReason).translate} className={asWritten(event.cancelReason).className}>{event.cancelReason}</p>}
+              </div>
+            )}
             {/* The whole poster, uncropped. */}
             {event.image && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={eventImage(event)} alt={event.title} className="h-auto w-full rounded-2xl border border-[rgba(212,175,55,0.25)]" />
             )}
             <div translate={asWritten(event.description).translate} className={`${asWritten(event.description).className} ${descriptionClass}`} dangerouslySetInnerHTML={{ __html: html }} />
+            <EventExtras event={event} reviews={detail?.reviews ?? []} />
           </div>
 
+          <div className="flex w-full shrink-0 flex-col gap-6 lg:sticky lg:top-32 lg:w-[400px]">
+          {detail && <EventJoinCard key={`${detail.mine?.status ?? "none"}:${signedIn}`} slug={slug} detail={detail} signedIn={signedIn} onChange={reload} />}
+
           {/* Plan your visit */}
-          <div className="w-full shrink-0 rounded-[20px] border border-[rgba(212,175,55,0.35)] bg-white p-6 shadow-[0px_12px_16px_rgba(139,0,0,0.08)] sm:p-8 lg:sticky lg:top-32 lg:w-[400px]">
+          <div className="w-full shrink-0 rounded-[20px] border border-[rgba(212,175,55,0.35)] bg-white p-6 shadow-[0px_12px_16px_rgba(139,0,0,0.08)] sm:p-8">
             <div className="flex flex-col gap-5">
               <h2 className="font-serif text-[28px] font-bold text-[#3e1815]">{"Plan your visit"}</h2>
               <div className="flex flex-col gap-1">
@@ -152,6 +169,7 @@ export default function EventView({ event, others }: { event: SiteEvent; others:
                 {"."}
               </p>
             </div>
+          </div>
           </div>
         </div>
       </section>

@@ -35,9 +35,10 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { from: ["गुरु"], to: "गुरुवार", exact: true },
 
   // Menus and headings
-  { english: "Home (menu)", from: ["घर"], to: "होम", exact: true },
+  { english: "Home (menu)", from: ["घर", "होम"], to: "मुख्य पृष्ठ", exact: true },
   { english: "Get Involved (footer)", from: ["उलझना", "शामिल हो जाओ"], to: "जुड़ें" },
-  { english: "Sign In (footer)", from: ["दाखिल करना"], to: "लॉग इन करें" },
+  { english: "Sign In (footer)", from: ["दाखिल करना"], to: "लॉगिन करें" },
+  { english: "Sign In", from: ["लॉग इन करें", "साइन इन करें", "लॉग इन", "साइन इन"], to: "लॉगिन करें", exact: true },
   { english: "Get in touch", from: ["संपर्क में रहो", "संपर्क में रहें"], to: "संपर्क करें" },
   { english: "Get started", from: ["शुरू हो जाओ"], to: "शुरू करें" },
   { english: "Our Mission", from: ["हमारा विशेष कार्य"], to: "हमारा संकल्प" },
@@ -60,8 +61,6 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { english: "Remember me", from: ["मुझे याद करो"], to: "मुझे याद रखें" },
   { english: "Sign Up", from: ["साइन अप करें", "साइन अप", "साइनअप"], to: "पंजीकरण करें" },
   { english: "Donate", from: ["दान करना", "दान करो"], to: "दान करें" },
-  { english: "Terms of Service", from: ["सेवा की शर्तों"], to: "नियम और शर्तों" },
-  { from: ["सेवा की शर्तें"], to: "नियम और शर्तें" },
   { english: "Book Artists", from: ["पुस्तक कलाकार"], to: "कलाकार बुक करें" },
   { english: "Go Live", from: ["रहने जाओ"], to: "लाइव करें", exact: true },
 
@@ -79,7 +78,7 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { english: "Monthly Prasadam", from: ["मंदिर का प्रसाद मासिक"], to: "हर महीने मंदिर का प्रसाद" },
 
   // The British spelling "Organisations" is left half-translated (in English letters, with a stray dash).
-  { english: "Organisations", from: ["organizations-", "Organizations-", "organisations-"], to: "संगठन", exact: true },
+  { english: "Organisations", from: ["organizations-", "Organizations-", "organisations-"], to: "संस्थाएँ", exact: true },
 
   // Names and spellings. Khatu is written खाटू, also when it is joined to the next word (खाटूश्यामजी).
   { english: "Khatu", from: ["खातू", "खातु", "खाटु"], to: "खाटू", inside: true },
@@ -88,6 +87,53 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { english: "Kathavachak", from: ["कथवाचक"], to: "कथावाचक" },
   { from: ["श्यामा"], to: "श्याम" },
   { from: ["कन्हिया"], to: "कन्हैया" },
+  // One spelling everywhere (after the Khatu rule above has fixed "खातू"): खाटू श्याम जी, श्याम जगत.
+  { english: "Khatu Shyam Ji", from: ["खाटूश्यामजी", "खाटू श्यामजी", "खाटूश्याम जी"], to: "खाटू श्याम जी" },
+  { english: "Shyam Jagat", from: ["श्यामजगत"], to: "श्याम जगत" },
+  { english: "Shringar (aarti)", from: ["श्रृंगार"], to: "शृंगार" },
+  { english: "Gajab (bhajan)", from: ["गजब"], to: "ग़ज़ब" },
+  { english: "Ambulance", from: ["एम्बुलेंस"], to: "एंबुलेंस" },
+  { english: "Empowerment", from: ["सशक्तिकरण"], to: "सशक्तीकरण" },
+  { english: "Employment", from: ["रोज़गार", "रोज़गार"], to: "रोजगार" },
+
+  // ── Seva names, as the team writes them ──
+  { english: "Pani Ki Pyau", from: ["पानी की प्याऊ"], to: "पेयजल सेवा", exact: true },
+  { english: "Juta Seva Sankalp Kendra", from: ["जूता सेवा संकल्प केंद्र"], to: "चरण पादुका सेवा संकल्प केंद्र" },
+  { english: "Vriddhashram (Elders' Care)", from: ["वृद्धाश्रम (बुजुर्गों की देखभाल)", "वृद्धाश्रम (बुज़ुर्गों की देखभाल)"], to: "वृद्धजन सेवा", exact: true },
+  { english: "Education Support", from: ["शिक्षा सहयोग"], to: "शिक्षा सहायता" },
+  { english: "Seva of your choice", from: ["अपनी इच्छा की सेवा", "आपकी पसंद की सेवा"], to: "अपनी इच्छानुसार सेवा" },
+  { english: "Offered with love by the Shyam family", from: ["श्याम परिवार द्वारा प्रेम से अर्पित"], to: "श्याम परिवार की ओर से सप्रेम समर्पित" },
+
+  // ── The site's standard words (menus, footer, buttons) ──
+  { english: "Our Initiatives", from: ["हमारी पहल", "हमारी पहलें"], to: "हमारी सेवा पहल", exact: true },
+  { english: "About Shyam Jagat", from: ["श्याम जगत के बारे में"], to: "श्याम जगत का परिचय", exact: true },
+  { english: "About Baba Shyam", from: ["बाबा श्याम के बारे में"], to: "बाबा श्याम का परिचय", exact: true },
+  { english: "Dharamshalas", from: ["धर्मशालाएं"], to: "धर्मशालाएँ" },
+  { from: ["धर्मशालाओं"], to: "धर्मशालाएँ", exact: true },
+  { english: "Organisations (footer)", from: ["संगठन", "संगठनों"], to: "संस्थाएँ", exact: true },
+  { english: "Artists (link)", from: ["कलाकारों"], to: "कलाकार", exact: true },
+  { english: "Become a Member", from: ["सदस्य बनो", "सदस्य बनिए"], to: "सदस्य बनें", exact: true },
+  { english: "Join the Community", from: ["समुदाय में शामिल हों", "समुदाय से जुड़ें", "समुदाय में शामिल होइए"], to: "श्याम परिवार से जुड़ें", exact: true },
+  { english: "Give Seva", from: ["सेवा प्रदान करें", "सेवा दें", "सेवा दीजिए"], to: "सेवा में योगदान दें", exact: true },
+  { english: "Live Aarti", from: ["लाइव आरती"], to: "आरती का सीधा प्रसारण", exact: true },
+  { english: "Success Stories", from: ["सफलता की कहानियाँ", "सफलता की कहानियां"], to: "प्रेरणादायक कहानियाँ" },
+  { english: "Coming Soon", from: ["जल्द आ रहा है", "जल्द आ रही है", "जल्द आ रहे हैं", "जल्द ही आ रहा है", "शीघ्र आ रहा है"], to: "शीघ्र प्रारंभ", exact: true },
+  { english: "Register Your Temple", from: ["अपना मंदिर पंजीकृत करें", "अपने मंदिर को पंजीकृत करें"], to: "अपने मंदिर का पंजीकरण करें" },
+  { english: "Refund Policy", from: ["भुगतान वापसी की नीति", "धनवापसी की नीति", "रिफंड नीति", "वापसी नीति"], to: "धनवापसी नीति", exact: true },
+  // My events lists (profile)
+  { english: "Live now (list)", from: ["अब सीधा प्रसारण हो रहा है", "अब लाइव"], to: "अभी चल रहे", exact: true },
+  { english: "Registered (list)", from: ["दर्ज कराई", "दर्ज"], to: "पंजीकृत", exact: true },
+  { english: "Awaiting approval (list)", from: ["मंजूरी का इंतजार", "मंज़ूरी का इंतज़ार", "अनुमोदन की प्रतीक्षा में"], to: "स्वीकृति की प्रतीक्षा", exact: true },
+  { english: "Approved (list)", from: ["अनुमत", "मंजूर"], to: "स्वीकृत", exact: true },
+  { english: "Cancelled (list)", from: ["रद्द कर दिया गया"], to: "रद्द", exact: true },
+  { english: "Completed (list)", from: ["पुरा होना।", "पूरा होना।", "पुरा होना", "पूरा होना", "पूरा हुआ"], to: "पूर्ण", exact: true },
+  { english: "Expired (list)", from: ["खत्म हो चुका", "ख़त्म हो चुका", "समय सीमा समाप्त"], to: "समाप्त", exact: true },
+  { english: "My referrals", from: ["मेरे संदर्भ", "मेरे रेफरल"], to: "मेरे रेफ़रल", exact: true },
+  // Pop-up buttons: "Decline" came out as "a fall in value", and a team's President as the country's.
+  { english: "Accept (button)", from: ["स्वीकार करना"], to: "स्वीकार करें", exact: true },
+  { english: "Decline (button)", from: ["गिरावट", "पतन"], to: "अस्वीकार करें", exact: true },
+  { english: "View (button)", from: ["देखना"], to: "देखें", exact: true },
+  { english: "President (designation)", from: ["राष्ट्रपति"], to: "अध्यक्ष" },
 
   { english: "Seva Appeal (ad label)", from: ["सेवा अपील"], to: "सेवा आह्वान" },
   { english: "Rain Basera (night shelter)", from: ["वर्षा आश्रय", "रेन बसेरा", "बारिश आश्रय", "वर्षा बसेरा"], to: "रैन बसेरा" },
@@ -103,7 +149,7 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { english: "Support of the defeated (Haare ka Sahara)", from: ["हारे हुए की शक्ति", "खोए हुओं के सहारा", "हारे हुओं का सहारा"], to: "हारे का सहारा" },
   { from: ["पराजितों के परम रक्षक"], to: "हारे के सहारे" },
   { from: ["युद्ध की पूरी कार्यक्रम को"], to: "युद्ध की पूरी घटना को" },
-  { english: "Whoever remembers with a true heart, Baba Shyam listens", from: ["सत्य दिल से जो याद करे, बाबा श्याम की बातें हैं।"], to: "सच्चे दिल से जो याद करे, बाबा श्याम उसकी सुनते हैं।" },
+  { english: "Whoever remembers with a true heart, Baba Shyam listens", from: ["सत्य दिल से जो याद करे, बाबा श्याम की बातें हैं।", "सच्चे दिल से जो याद करे, बाबा श्याम उसकी सुनते हैं।"], to: "जो सच्चे मन से बाबा श्याम को याद करता है, बाबा उसकी पुकार सुनते हैं।" },
   { english: "As devotees gather", from: ["जैसे ही श्रद्धालु एकत्र होते हैं"], to: "जब भी श्रद्धालु एकत्र हों" },
   { english: "Shri Shyam Chalisa: a prayer of forty verses", from: ["चालीस श्लोकों की"], to: "चालीस चौपाइयों की" },
   { english: "August – September", from: ["अगस्त सितम्बर"], to: "अगस्त – सितंबर" },
@@ -152,7 +198,7 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { english: "Stay (tag)", from: ["रहना"], to: "आवास", exact: true },
   { english: "Every day", from: ["रोज रोज", "रोज़ रोज़"], to: "प्रतिदिन", exact: true },
   { english: "Open (button)", from: ["खुला"], to: "खोलें", exact: true },
-  { english: "Back to home", from: ["घर वापिस जा रहा हूँ", "घर वापस जा रहा हूँ"], to: "होम पेज पर लौटें", exact: true },
+  { english: "Back to home", from: ["घर वापिस जा रहा हूँ", "घर वापस जा रहा हूँ", "होम पेज पर लौटें"], to: "मुख्य पृष्ठ पर लौटें", exact: true },
   { english: "Step 1", from: ["स्टेप 1"], to: "चरण 1", exact: true },
   { english: "Step 2", from: ["चरण दो", "स्टेप 2"], to: "चरण 2", exact: true },
   { english: "Make your Sankalp", from: ["अपना संकल्प बनाओ", "अपना संकल्प बनाइए", "अपना संकल्प बनाएं"], to: "अपना संकल्प लें", exact: true },
@@ -175,6 +221,15 @@ export const COMPILED_FIXES = HINDI_FIXES.map((fix) => ({
       : new RegExp(`(?<![${DEVANAGARI}])(?:${alternatives(fix.from)})(?![${DEVANAGARI}])`, "gu"),
 }));
 
+/** Short forms that keep their dot: डॉ. (Dr.), प्रो. (Prof.), सं. (No.), मो. (Mob.), क्र. (Sr.), ई. (A.D.). */
+const SHORT_FORMS = ["डॉ", "प्रो", "सं", "मो", "क्र", "ई"];
+const SENTENCE_END = new RegExp(`(?<![${DEVANAGARI}])([${DEVANAGARI}]+)\\.(?=\\s|$|["”’)])`, "gu");
+
+/** A Hindi sentence ends with a purna viram (।), not a full stop: "भोजन सेवा." becomes "भोजन सेवा।". */
+export function fullStops(text: string): string {
+  return text.replace(SENTENCE_END, (whole, word: string) => (SHORT_FORMS.includes(word) ? whole : `${word}।`));
+}
+
 /** The text with every known bad Hindi wording replaced. Returns the same string when nothing needed fixing. */
 export function polishHindi(text: string): string {
   // Almost every rule is about Hindi words; the one exception is a leftover English word.
@@ -183,5 +238,5 @@ export function polishHindi(text: string): string {
   for (const { pattern, to, exact } of COMPILED_FIXES) {
     out = exact ? out.replace(pattern, (_m, pre: string, post: string) => `${pre}${to}${post}`) : out.replace(pattern, to);
   }
-  return out;
+  return fullStops(out);
 }

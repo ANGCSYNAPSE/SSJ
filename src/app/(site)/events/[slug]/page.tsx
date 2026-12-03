@@ -1,21 +1,37 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import EventView from "@/components/events/EventView";
 import ObservanceView from "@/components/events/ObservanceView";
-import { useEvents } from "@/lib/events";
+import { useEvents, type SiteEvent } from "@/lib/events";
+import { eventsApi } from "@/lib/api";
 import { getObservanceBySlug } from "@/lib/data/observances";
 
 /** An event published from the admin panel, or one of the year-round observances. */
 export default function EventDetailPage({ params }: { params: { slug: string } }) {
   const { events, state, retry } = useEvents();
-  const event = events.find((e) => e.slug === params.slug || e.id === params.slug);
+  const listed = events.find((e) => e.slug === params.slug || e.id === params.slug);
+  // not in the list: a cancelled event keeps its page for those who joined it
+  const [direct, setDirect] = useState<SiteEvent | null | undefined>(undefined);
+  useEffect(() => {
+    if (state !== "ready" || listed || getObservanceBySlug(params.slug)) return;
+    let cancelled = false;
+    eventsApi
+      .detail<SiteEvent>(params.slug)
+      .then((found) => !cancelled && setDirect(found.event))
+      .catch(() => !cancelled && setDirect(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [state, listed, params.slug]);
+  const event = listed ?? direct;
   if (event) return <EventView event={event} others={events.filter((e) => e.id !== event.id)} />;
 
   const observance = getObservanceBySlug(params.slug);
   if (observance && state !== "loading") return <ObservanceView event={observance} />;
 
-  if (state === "loading") {
+  if (state === "loading" || (state === "ready" && direct === undefined && !observance)) {
     return (
       <div role="status" className="flex h-[400px] items-center justify-center text-[#8c8c8c]">
         Loading event…

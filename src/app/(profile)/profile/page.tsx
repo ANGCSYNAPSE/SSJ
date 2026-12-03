@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, Bell, Gift, Images, CheckCircle2, CircleAlert, ClipboardList, HandHeart, Pencil, UserRound, Wallet } from "lucide-react";
+import { ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
@@ -20,6 +20,11 @@ import DigitalCardSection from "@/components/profile/DigitalCardSection";
 import CertificateSection from "@/components/profile/CertificateSection";
 import ReferralSection, { ReferralStrip } from "@/components/profile/ReferralSection";
 import Transactions from "@/components/payments/Transactions";
+import MyCertificates from "@/components/profile/MyCertificates";
+import MyEvents from "@/components/profile/MyEvents";
+import MySeva from "@/components/profile/MySeva";
+import { AccountSettings, MyReviews, OverviewFacts, PointsRewards } from "@/components/profile/ProfileSections";
+import MyTeam from "@/components/profile/MyTeam";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { CATEGORIES, categoryByKey, type Field } from "@/components/auth/signup/categories";
 import { ApiError, meApi, uploadsApi, type Dashboard, type DashboardProfile } from "@/lib/api";
@@ -175,25 +180,57 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
   );
 }
 
-/** The places of the account. "Profile" holds everything about the person (the numbers, the chart, the details, the links and the digital card). */
-type TabKey = "profile" | "card" | "registrations" | "referrals" | "payments" | "gallery" | "messages";
-const TAB_KEYS: TabKey[] = ["profile", "card", "registrations", "referrals", "payments", "gallery", "messages"];
+/** The thirteen sections of the account, in the order they are listed. */
+type TabKey =
+  | "overview"
+  | "personal"
+  | "events"
+  | "seva"
+  | "certificates"
+  | "team"
+  | "membership"
+  | "referrals"
+  | "points"
+  | "payments"
+  | "notifications"
+  | "reviews"
+  | "settings";
+const TAB_KEYS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "referrals", "points", "payments", "notifications", "reviews", "settings"];
 
-/** What a volunteer-only account (free, nothing else done yet) sees: its details, its card and its registration. */
-const SHORT_TABS: TabKey[] = ["profile", "card", "registrations"];
+/** What a volunteer-only account (free, nothing else done yet) sees. */
+const SHORT_TABS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "notifications", "settings"];
 
-/** Addresses that open the card tab at one of its two parts. */
-const PARTS: Record<string, string> = { "my-card": "my-card", certificate: "my-certificate" };
+/** The parts of "Personal information". */
+type Part = "details" | "registrations" | "gallery";
+
+/**
+ * Older addresses (and links in messages already sent) still open the right place: the section, a part of it, and an
+ * element to bring into view.
+ */
+const LEGACY: Record<string, { tab: TabKey; part?: Part; scroll?: string }> = {
+  profile: { tab: "overview" },
+  card: { tab: "membership" },
+  "my-card": { tab: "membership", scroll: "my-card" },
+  registrations: { tab: "personal", part: "registrations" },
+  gallery: { tab: "personal", part: "gallery" },
+  messages: { tab: "notifications" },
+  certificate: { tab: "certificates", scroll: "my-certificate" },
+  "my-certificates": { tab: "certificates" },
+};
+
+/** Where the overview's own links (written for the older sections) now go. */
+const FROM_OVERVIEW: Record<string, TabKey> = { profile: "personal", registrations: "personal", payments: "payments", messages: "notifications" };
 
 function DashboardView() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, logout } = useAuth();
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [verifyingPhone, setVerifyingPhone] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabKey>("profile");
+  const [tab, setTab] = useState<TabKey>("overview");
+  const [part, setPart] = useState<Part>("details");
 
   const load = () =>
     meApi
@@ -211,22 +248,23 @@ function DashboardView() {
 
   /** Opens the membership card or the certificate, and brings it into view. */
   const openPart = (hash: "my-card" | "certificate") => {
-    setTab("card");
+    const to = LEGACY[hash];
+    setTab(to.tab);
     window.history.replaceState(null, "", `#${hash}`);
-    window.setTimeout(() => document.getElementById(PARTS[hash])?.scrollIntoView({ behavior: "smooth", block: "start" }), 160);
+    window.setTimeout(() => document.getElementById(to.scroll ?? "")?.scrollIntoView({ behavior: "smooth", block: "start" }), 160);
   };
   const openCard = () => openPart("my-card");
 
-  // The address can name a tab (#registrations), or the card or certificate (#my-card, #certificate).
+  // The address names a section (#seva), or an older place (#registrations, #my-card, #certificate) that still works.
   useEffect(() => {
     const read = () => {
       const hash = window.location.hash.replace("#", "");
-      // the old names still work: "overview" is now part of Profile, and "notifications" is the messages
-      const named = hash === "overview" ? "profile" : hash === "notifications" ? "messages" : hash;
-      if ((TAB_KEYS as string[]).includes(named)) setTab(named as TabKey);
-      else if (PARTS[hash]) {
-        setTab("card");
-        window.setTimeout(() => document.getElementById(PARTS[hash])?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+      if ((TAB_KEYS as string[]).includes(hash)) setTab(hash as TabKey);
+      else if (LEGACY[hash]) {
+        const to = LEGACY[hash];
+        setTab(to.tab);
+        if (to.part) setPart(to.part);
+        if (to.scroll) window.setTimeout(() => document.getElementById(to.scroll!)?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
       }
     };
     read();
@@ -234,8 +272,9 @@ function DashboardView() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
 
-  const choose = (next: TabKey) => {
+  const choose = (next: TabKey, nextPart?: Part) => {
     setTab(next);
+    if (nextPart) setPart(nextPart);
     window.history.replaceState(null, "", `#${next}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -263,7 +302,8 @@ function DashboardView() {
   const { account, profiles, notifications, donations } = data;
   // A volunteer who has not yet paid, given or registered for anything else: a short profile. Doing any of those opens all of it.
   const short = data.access === "volunteer";
-  const shownTab: TabKey = short && !SHORT_TABS.includes(tab) ? "profile" : tab;
+  const shownTab: TabKey = short && !SHORT_TABS.includes(tab) ? "overview" : tab;
+  const goOverview = (t: string) => choose(FROM_OVERVIEW[t] ?? "overview", t === "registrations" ? "registrations" : t === "profile" ? "details" : undefined);
   const registered = new Set(profiles.map((p) => p.category));
   const others = CATEGORIES.filter((c) => !registered.has(c.key) && !(c.key === "volunteer" && data.volunteer));
   const kinds = profiles.map((p) => categoryByKey(p.category)?.label).filter((k): k is string => Boolean(k));
@@ -274,13 +314,19 @@ function DashboardView() {
   const cardKey = JSON.stringify([account.fullName, account.avatarUrl, account.location, account.address, account.bio, account.socialLinks, account.isMember, account.isVerified, profiles.map((p) => [p.category, p.status]), data.volunteer?.status]);
 
   const allTabs: NavTab<TabKey>[] = [
-    { key: "profile", label: "Profile", short: "Profile", icon: UserRound },
-    { key: "card", label: short ? "My card" : "Card & certificate", short: "Card", icon: Award },
-    { key: "registrations", label: "Registrations", short: "Forms", icon: ClipboardList, badge: incomplete || undefined },
-    { key: "referrals", label: "Refer & earn", short: "Refer", icon: Gift },
-    { key: "payments", label: "Payments & seva", short: "Payments", icon: Wallet, dot: feeDue },
-    { key: "gallery", label: "My gallery", short: "Gallery", icon: Images },
-    { key: "messages", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
+    { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
+    { key: "personal", label: "Personal information", short: "Details", icon: UserRound, badge: incomplete || undefined },
+    { key: "events", label: "My events", short: "Events", icon: CalendarCheck },
+    { key: "seva", label: "My seva activities", short: "Seva", icon: HandHeart },
+    { key: "certificates", label: "My certificates", short: "Certificates", icon: Award },
+    { key: "team", label: "My team & designation", short: "Team", icon: Network },
+    { key: "membership", label: short ? "My card" : "My membership", short: "Card", icon: CreditCard, dot: feeDue },
+    { key: "referrals", label: "My referrals", short: "Refer", icon: Gift },
+    { key: "points", label: "Points & rewards", short: "Points", icon: Star },
+    { key: "payments", label: "Payment history", short: "Payments", icon: Wallet },
+    { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
+    { key: "reviews", label: "Reviews & feedback", short: "Reviews", icon: MessageSquareText },
+    { key: "settings", label: "Account settings", short: "Settings", icon: Settings },
   ];
   const tabs = short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs;
   const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
@@ -311,11 +357,11 @@ function DashboardView() {
       )}
 
       {/* the way round the account: a panel down the left on a computer, a floating bar at the foot on a phone */}
-      <ProfileSidebar key={stamp} tabs={tabs} tab={shownTab} onChoose={choose} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
+      <ProfileSidebar key={stamp} tabs={tabs} tab={shownTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
 
       <div className="mx-auto max-w-[1080px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">
         <div key={shownTab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
-          {shownTab === "profile" && short && (
+          {shownTab === "overview" && short && (
             <>
               <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} />
               <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} />
@@ -336,26 +382,29 @@ function DashboardView() {
                   <LinksCard key={`links-${stamp}`} account={account} onEdit={() => setEditing(true)} />
                 </div>
               </div>
-              <VolunteerUpgrade onRegistrations={() => choose("registrations")} />
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} />
+              <VolunteerUpgrade onRegistrations={() => choose("personal", "registrations")} />
             </>
           )}
 
-          {shownTab === "profile" && !short && (
+          {shownTab === "overview" && !short && (
             <>
               <div>
                 <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} />
-                <StatCard key={`stat-${stamp}`} data={data} onGo={choose} />
+                <StatCard key={`stat-${stamp}`} data={data} onGo={goOverview} />
               </div>
 
               <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} />
+
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} />
 
               <ReferralStrip onOpen={() => choose("referrals")} />
 
               <div className="grid gap-6 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
-                  <ReportTiles key={`tiles-${stamp}`} data={data} onGo={choose} />
+                  <ReportTiles key={`tiles-${stamp}`} data={data} onGo={goOverview} />
                   <SevaChart key={`chart-${stamp}`} monthly={donations.monthly ?? []} />
-                  <ActivityList key={`activity-${stamp}`} data={data} onGo={choose} />
+                  <ActivityList key={`activity-${stamp}`} data={data} onGo={goOverview} />
                 </div>
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
                   <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
@@ -384,12 +433,45 @@ function DashboardView() {
             </>
           )}
 
-          {shownTab === "registrations" && (
-            <div className="flex flex-col gap-6">
+          {shownTab === "personal" && (
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="font-serif text-2xl font-bold text-maroon">My registrations</h2>
-                <p className="mt-1 text-sm text-[#595656]">Fill in the details right here, and save as you go.</p>
+                <h2 className="font-serif text-2xl font-bold text-maroon">{"Personal information"}</h2>
+                <p className="mt-1 text-sm text-[#595656]">{"Your details, your registrations and the photos you shared."}</p>
               </div>
+              <div className="flex rounded-full bg-[#fff1d8] p-1" role="group" aria-label="Part of personal information">
+                {(
+                  [
+                    ["details", "My details"],
+                    ["registrations", "Registrations"],
+                    ["gallery", "My gallery"],
+                  ] as const
+                ).map(([key, text]) => (
+                  <button key={key} type="button" onClick={() => setPart(key)} aria-pressed={part === key} className={cn("rounded-full px-4 py-1.5 text-sm font-bold", part === key ? "bg-[#e47105] text-white shadow" : "text-[#6b1f1f]")}>
+                    {text}
+                    {key === "registrations" && incomplete ? <span className="ml-1.5 rounded-full bg-white/80 px-1.5 text-[10px] text-[#8b1d12]">{incomplete}</span> : null}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {shownTab === "personal" && part === "details" && (
+            <>
+              <CompleteNudge key={`nudge-p-${stamp}`} data={data} onEdit={() => setEditing(true)} />
+              <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
+                <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+                <LinksCard key={`links-p-${stamp}`} account={account} onEdit={() => setEditing(true)} />
+              </div>
+              {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
+            </>
+          )}
+
+          {shownTab === "personal" && part === "gallery" && <ProfileGallery />}
+
+          {shownTab === "personal" && part === "registrations" && (
+            <div className="flex flex-col gap-6">
+              <p className="text-sm text-[#595656]">{"Fill in the details right here, and save as you go."}</p>
               {short && data.volunteer ? (
                 <VolunteerCard key={`volunteer-reg-${stamp}`} volunteer={data.volunteer} />
               ) : profiles.length === 0 ? (
@@ -431,11 +513,9 @@ function DashboardView() {
           {shownTab === "payments" && (
             <>
               <div>
-                <h2 className="font-serif text-2xl font-bold text-maroon">{"Payments & seva"}</h2>
-                <p className="mt-1 text-sm text-[#595656]">{"Your registration fee, receipts and every offering you have made."}</p>
+                <h2 className="font-serif text-2xl font-bold text-maroon">{"Payment history"}</h2>
+                <p className="mt-1 text-sm text-[#595656]">{"Your receipts and every offering you have made. Team fees are under My team & designation."}</p>
               </div>
-              {/* Registration fee: pending with the two plans, or paid. A volunteer sees an optional "become a member" version. */}
-              <RegistrationFeeCard />
               <Link href="/seva#give-seva" className="group flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-4 text-white shadow-[0_12px_28px_rgba(244,119,0,0.3)] transition-transform hover:-translate-y-1">
                 <span>
                   <span className="block font-serif text-xl font-bold">Give seva</span>
@@ -447,11 +527,19 @@ function DashboardView() {
             </>
           )}
 
-          {shownTab === "card" && (
+          {shownTab === "membership" && (
             <>
+              {/* Registration fee: pending with the two plans, or paid. A volunteer sees an optional "become a member" version. */}
+              <RegistrationFeeCard />
               <div id="my-card" className="scroll-mt-24">
                 <DigitalCardSection syncKey={cardKey} onEdit={() => setEditing(true)} />
               </div>
+            </>
+          )}
+
+          {shownTab === "certificates" && (
+            <>
+              <MyCertificates />
               {!short && (
                 <div id="my-certificate" className="scroll-mt-24">
                   <CertificateSection syncKey={cardKey} />
@@ -460,11 +548,30 @@ function DashboardView() {
             </>
           )}
 
+          {shownTab === "seva" && <MySeva />}
+
+          {shownTab === "points" && <PointsRewards onReferrals={() => choose("referrals")} onSeva={() => choose("seva")} />}
+
+          {shownTab === "reviews" && <MyReviews onEvents={() => choose("events")} />}
+
+          {shownTab === "settings" && (
+            <AccountSettings
+              onEdit={() => setEditing(true)}
+              onVerifyPhone={() => setVerifyingPhone(true)}
+              phoneVerified={Boolean(account.mobileVerified)}
+              onSignOut={() => {
+                void logout().then(() => window.location.assign("/"));
+              }}
+            />
+          )}
+
+          {shownTab === "team" && <MyTeam />}
+
+          {shownTab === "events" && <MyEvents />}
+
           {shownTab === "referrals" && <ReferralSection />}
 
-          {shownTab === "gallery" && <ProfileGallery />}
-
-          {shownTab === "messages" && (
+          {shownTab === "notifications" && (
             <section className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="font-serif text-2xl font-bold text-maroon">Notifications</h2>
               {notifications.recent.length === 0 ? (
@@ -484,7 +591,7 @@ function DashboardView() {
           )}
         </div>
         {/* one slim ad at the foot of the account's pages; the card and certificate are left clear */}
-        {shownTab !== "card" && (
+        {shownTab !== "membership" && shownTab !== "certificates" && (
           <div key={`ad-${tab}`} className="mt-8 overflow-hidden rounded-2xl">
             <AdSlot format="slim" />
           </div>
@@ -497,7 +604,7 @@ function DashboardView() {
       </Link>
 
       {/* On a phone the bell at the top already opens the messages, so the bar keeps to six places. */}
-      <ProfileBottomNav tabs={tabs.filter((t) => t.key !== "messages")} tab={shownTab} onChoose={choose} />
+      <ProfileBottomNav tabs={tabs.filter((t) => t.key !== "notifications")} tab={shownTab} onChoose={(t) => choose(t)} />
     </div>
   );
 }

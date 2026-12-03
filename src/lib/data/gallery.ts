@@ -55,7 +55,7 @@ export const INITIATIVE_FOLDERS: GalleryFolder[] = INITIATIVES.map((item, i) => 
 export const OWN_WISH_FOLDER: GalleryFolder = {
   slug: "own-wish",
   title: "Seva of Own Wish",
-  hindi: "अपनी इच्छा की सेवा",
+  hindi: "अपनी इच्छानुसार सेवा",
   tone: ["#f2b53f", "#9a5b00"],
   photos: [],
   videos: [],

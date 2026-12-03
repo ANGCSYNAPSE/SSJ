@@ -36,7 +36,7 @@ export interface AartiTime {
 
 export const AARTI_TIMES: readonly AartiTime[] = [
   { key: "mangala", name: "Mangala Aarti", hindi: "मंगला आरती", winter: "05:30 AM", summer: "04:30 AM" },
-  { key: "shringar", name: "Shringar Aarti", hindi: "श्रृंगार आरती", winter: "08:00 AM", summer: "07:00 AM" },
+  { key: "shringar", name: "Shringar Aarti", hindi: "शृंगार आरती", winter: "08:00 AM", summer: "07:00 AM" },
   { key: "bhog", name: "Bhog Aarti", hindi: "भोग आरती", winter: "12:30 PM", summer: "12:30 PM" },
   { key: "sandhya", name: "Sandhya Aarti", hindi: "संध्या आरती", winter: "06:30 PM", summer: "07:30 PM" },
   { key: "shayan", name: "Shayan Aarti", hindi: "शयन आरती", winter: "09:00 PM", summer: "10:00 PM" },

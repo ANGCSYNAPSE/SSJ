@@ -65,7 +65,7 @@ export const INITIATIVES: Initiative[] = [
     slug: "pani-ki-pyau",
     tag: "WATER SEVA",
     title: "Pani Ki Pyau",
-    hindi: "पानी की प्याऊ",
+    hindi: "पेयजल सेवा",
     desc: "Clean drinking water for travellers and neighbourhoods.",
     intro: "Offering water to a thirsty person is among the oldest forms of seva. We aim to help set up and look after water points for everyone.",
     aims: [
@@ -80,7 +80,7 @@ export const INITIATIVES: Initiative[] = [
     slug: "ambulance",
     tag: "EMERGENCY",
     title: "Ambulance Seva",
-    hindi: "एम्बुलेंस सेवा",
+    hindi: "एंबुलेंस सेवा",
     desc: "Help in reaching care quickly when it matters most.",
     intro: "In an emergency, minutes matter, and not every family can arrange transport. We aim to help people reach care without delay.",
     aims: [
@@ -94,7 +94,7 @@ export const INITIATIVES: Initiative[] = [
     slug: "gaushala",
     tag: "GAUSHALA",
     title: "Gaushala Seva",
-    hindi: "गौशाला",
+    hindi: "गौशाला सेवा",
     desc: "Care for abandoned and injured cows.",
     intro: "Caring for cows is part of our tradition of seva. We aim to support their shelter, food and basic care.",
     aims: [
@@ -108,7 +108,7 @@ export const INITIATIVES: Initiative[] = [
     slug: "education",
     tag: "EDUCATION",
     title: "Education Support",
-    hindi: "शिक्षा सहयोग",
+    hindi: "शिक्षा सहायता",
     desc: "Helping children stay in school and enjoy learning.",
     intro: "Every child deserves a chance to learn. We aim to help children with what stands between them and the classroom.",
     aims: [
@@ -150,7 +150,7 @@ export const INITIATIVES: Initiative[] = [
     slug: "vriddhashram",
     tag: "CARE",
     title: "Vriddhashram (Elders' Care)",
-    hindi: "वृद्धाश्रम",
+    hindi: "वृद्धजन सेवा",
     desc: "Care, company and respect for our elders.",
     intro: "Elders deserve comfort, company and respect. We aim to support their care and make sure they feel they belong.",
     aims: [
@@ -164,7 +164,7 @@ export const INITIATIVES: Initiative[] = [
     slug: "juta-seva",
     tag: "SEVA",
     title: "Juta Seva Sankalp Kendra",
-    hindi: "जूता सेवा संकल्प केंद्र",
+    hindi: "चरण पादुका सेवा संकल्प केंद्र",
     desc: "Footwear and simple repair for those who need it.",
     intro: "A pair of footwear is a small thing that can mean a lot, especially for people who walk long distances. We aim to offer this seva with respect.",
     aims: [
@@ -213,12 +213,12 @@ export const INITIATIVES: Initiative[] = [
  * as something already available.
  */
 export const COMING_SOON: { title: string; hindi: string; desc: string }[] = [
-  { title: "Marriage Bureau", hindi: "विवाह सेवा", desc: "A trusted, values-based way for families to find a match." },
-  { title: "Employment Portal", hindi: "रोज़गार सहायता", desc: "Guidance and openings for people looking for work." },
-  { title: "Women Empowerment", hindi: "महिला सशक्तिकरण", desc: "Skill-building and support for women's independence." },
+  { title: "Marriage Bureau", hindi: "वैवाहिक परिचय सेवा", desc: "A trusted, values-based way for families to find a match." },
+  { title: "Employment Portal", hindi: "रोजगार सहायता", desc: "Guidance and openings for people looking for work." },
+  { title: "Women Empowerment", hindi: "महिला सशक्तीकरण", desc: "Skill-building and support for women's independence." },
   { title: "Disaster Relief", hindi: "आपदा राहत", desc: "Help for families affected by floods, fires and other disasters." },
-  { title: "Temple Support", hindi: "मंदिर सहयोग", desc: "Helping temples with volunteers and everyday needs." },
-  { title: "Spiritual Learning", hindi: "आध्यात्मिक शिक्षा", desc: "Satsang and learning that keep our culture alive." },
+  { title: "Temple Support", hindi: "मंदिर सेवा एवं सहयोग", desc: "Helping temples with volunteers and everyday needs." },
+  { title: "Spiritual Learning", hindi: "धार्मिक एवं सांस्कृतिक शिक्षा", desc: "Satsang and learning that keep our culture alive." },
 ];
 
 /** Shown in every dialog: what these descriptions are, and are not. */

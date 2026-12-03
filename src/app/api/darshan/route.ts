@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const CHANNEL_ID = "UCT-3fEwrrxlwMrWgMvoqt-w";
 const FALLBACK = {
   videoId: "6n5ag4iptcY",
-  title: "Live प्रातः श्रृंगार आरती - श्री श्याम दर्शन",
+  title: "Live प्रातः शृंगार आरती - श्री श्याम दर्शन",
 };
 
 const HEADERS = {

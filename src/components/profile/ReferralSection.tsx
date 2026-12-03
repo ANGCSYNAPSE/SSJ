@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, Copy, Gift, Loader2, MapPin, MessageCircle, RotateCw, Send, Share2, Star, UserPlus, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Copy, Gift, Loader2, MapPin, MessageCircle, Network, QrCode, RotateCw, Send, Share2, Star, UserPlus, Users } from "lucide-react";
+import { useQr } from "@/components/card/MemberCard";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import Ornament from "@/components/ui/Ornament";
 import { referralApi, type ReferralSummary, type ReferredPerson } from "@/lib/api";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { siteOrigin } from "@/lib/constants";
 import { asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
+import { Milestones, NetworkLevels, PointsHistory } from "@/components/profile/ReferralNetwork";
 
 const KIND: Record<string, string> = { artist: "Artist", dancer: "Dancer", musician: "Musician", temple: "Temple", dharamshala: "Dharamshala", mandal: "Mandal" };
 
@@ -27,12 +29,20 @@ const EN = {
   share: "Share",
   copyLink: "Copy link",
   copied: "Link copied",
+  qr: "My referral QR code",
+  qrText: "Anyone who scans it opens the sign-up page with your code already filled in.",
+  qrSave: "Download QR code",
   message: (code: string, friend: number) => `Jai Shri Shyam! Join me on Shyam Jagat. Register with my referral code ${code} and get ${friend} points.`,
   total: "Total points",
   joined: "Joined with my code",
   fromCode: "Earned from my code",
   welcome: "Joining points",
   invitedBy: "You were invited by",
+  invitedCode: "You joined with a referral code",
+  myNetwork: "My whole network",
+  fromNetwork: "Earned from referrals",
+  chain: (p: number) => `And when the people you invite bring others, you earn ${p} more points for each.`,
+  team: (n: number) => (n === 1 ? "+1 in their network" : `+${n} in their network`),
   how: "How it works",
   steps: (friend: number, you: number) => [
     { title: "Share your code", text: "Send your code or link to a friend or family member." },
@@ -67,12 +77,20 @@ const HI: typeof EN = {
   share: "साझा करें",
   copyLink: "लिंक कॉपी करें",
   copied: "लिंक कॉपी हो गया",
+  qr: "मेरा रेफ़रल QR कोड",
+  qrText: "इसे स्कैन करने वाले के लिए पंजीकरण पेज आपके कोड के साथ खुलता है।",
+  qrSave: "QR कोड डाउनलोड करें",
   message: (code, friend) => `जय श्री श्याम! मेरे साथ श्याम जगत से जुड़ें। मेरे रेफ़रल कोड ${code} से पंजीकरण करें और ${friend} अंक पाएँ।`,
   total: "कुल अंक",
   joined: "मेरे कोड से जुड़े",
   fromCode: "मेरे कोड से मिले",
   welcome: "जुड़ने पर मिले",
   invitedBy: "आपको बुलाने वाले",
+  invitedCode: "आप एक रेफ़रल कोड से जुड़े",
+  myNetwork: "मेरा पूरा नेटवर्क",
+  fromNetwork: "रेफ़रल से मिले",
+  chain: (p) => `और जब आपके बुलाए लोग दूसरों को जोड़ते हैं, तो हर एक पर आपको ${p} अंक और मिलते हैं।`,
+  team: (n) => `उनके नेटवर्क में +${n}`,
   how: "यह कैसे काम करता है",
   steps: (friend, you) => [
     { title: "अपना कोड साझा करें", text: "अपना कोड या लिंक किसी मित्र या परिवार के सदस्य को भेजें।" },
@@ -186,6 +204,7 @@ function PersonCard({ person }: { person: ReferredPerson }) {
             <span key={say(person.location)} className="notranslate truncate" translate="no">{say(person.location)}</span>
           </p>
         )}
+        {person.team ? <p className="text-[11px] font-bold text-[#e47105]">{t.team(person.team)}</p> : null}
         <p className="mt-auto pt-1 text-[11px] text-[#9a7a52]">{`${t.joinedOn}: ${shortDate(person.joinedAt, hindi)}`}</p>
         {person.cardCode && (
           <Link href={`/card/${person.cardCode}`} className="flex items-center gap-1 text-xs font-bold text-[#e47105] hover:underline">
@@ -266,20 +285,31 @@ export default function ReferralSection() {
   const { t, hindi } = useCopy(EN, HI);
   const reward = rewardsOf(data);
   const { copied, copy, share, whatsapp } = useShare(data?.code ?? "", t.message(data?.code ?? "", reward.joiner));
-  const say = useHindiWords([data?.invitedBy?.name], hindi);
+  const say = useHindiWords([data?.invitedBy?.name ?? null], hindi);
+  // the referral link as a QR code (with the logo in its centre), to print or show on a phone
+  const qr = useQr(data?.code ? linkFor(data.code) : null);
 
   if (!data && !failed) {
     return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-[#e47105]" aria-label={t.loading} /></div>;
   }
 
   const stats = data
-    ? [
-        { icon: Star, label: t.total, value: data.points },
-        { icon: Users, label: t.joined, value: data.count },
-        { icon: Share2, label: t.fromCode, value: data.referralPoints ?? data.points },
-        { icon: Gift, label: t.welcome, value: data.welcomeEarned ?? 0 },
-      ]
+    ? data.ledger
+      ? [
+          { icon: Star, label: t.total, value: data.points },
+          { icon: Users, label: t.joined, value: data.count },
+          { icon: Network, label: t.myNetwork, value: data.network ?? data.count },
+          { icon: Share2, label: t.fromNetwork, value: data.referralPoints ?? 0 },
+        ]
+      : [
+          { icon: Star, label: t.total, value: data.points },
+          { icon: Users, label: t.joined, value: data.count },
+          { icon: Share2, label: t.fromCode, value: data.referralPoints ?? data.points },
+          { icon: Gift, label: t.welcome, value: data.welcomeEarned ?? 0 },
+        ]
     : [];
+  // what one more level up earns, when the rules pay it
+  const level2 = data?.ledger && data.rules ? (data.rules.levelPoints[1] ?? data.rules.deeperPoints) : 0;
 
   // Made afresh when the language or a figure changes, so what is on the screen is never an older figure.
   return (
@@ -307,6 +337,7 @@ export default function ReferralSection() {
             </div>
           ))}
         </div>
+        {level2 > 0 && <p className="relative mx-auto mt-3 max-w-[520px] text-center text-xs text-[#ffe9b0]">{t.chain(level2)}</p>}
 
         {data ? (
           <div className="relative mx-auto mt-6 flex max-w-[520px] flex-col items-center">
@@ -330,6 +361,20 @@ export default function ReferralSection() {
                 <span key={String(copied)}>{copied === "link" ? t.copied : t.copyLink}</span>
               </button>
             </div>
+            {qr && (
+              <div className="mt-5 flex w-full flex-col items-center gap-3 rounded-2xl border border-[#ffd66b]/40 bg-white/10 p-4 sm:flex-row sm:text-left">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={qr} alt={t.qr} className="h-32 w-32 shrink-0 rounded-xl bg-white p-1.5 shadow" />
+                <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
+                  <p className="text-sm font-bold text-[#ffe9b0]">{t.qr}</p>
+                  <p className="text-xs text-white/80">{t.qrText}</p>
+                  <a href={qr} download={`shyam-jagat-referral-${data.code}.png`} className="flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#6b1f1f] transition-transform hover:-translate-y-0.5">
+                    <QrCode className="h-4 w-4" aria-hidden />
+                    {t.qrSave}
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="relative mx-auto mt-6 flex max-w-[520px] flex-col items-center gap-2 rounded-2xl border border-dashed border-[#ffd66b]/60 bg-white/10 px-4 py-5 text-center">
@@ -362,12 +407,19 @@ export default function ReferralSection() {
       {data?.invitedBy && (
         <p className="flex items-center gap-2 rounded-2xl border border-[#d4af37]/30 bg-white px-4 py-3 text-sm text-[#3e1815]">
           <UserPlus className="h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
-          <span>
-            {`${t.invitedBy}: `}
-            <strong key={say(data.invitedBy.name)} className="notranslate" translate="no">{say(data.invitedBy.name)}</strong>
-          </span>
+          {data.invitedBy.name ? (
+            <span>
+              {`${t.invitedBy}: `}
+              <strong key={say(data.invitedBy.name)} className="notranslate" translate="no">{say(data.invitedBy.name)}</strong>
+            </span>
+          ) : (
+            <span>{t.invitedCode}</span>
+          )}
         </p>
       )}
+
+      {data?.ledger && <NetworkLevels data={data} />}
+      {data?.ledger && <Milestones data={data} />}
 
       <HowItWorks joiner={reward.joiner} owner={reward.owner} />
 
@@ -386,6 +438,7 @@ export default function ReferralSection() {
           )}
         </section>
       )}
+      {data?.ledger && <PointsHistory />}
     </div>
   );
 }

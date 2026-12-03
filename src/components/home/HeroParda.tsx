@@ -109,8 +109,10 @@ export default function HeroParda() {
             {"Jai Shree Shyam"}
           </span>
           <h1 className="flex flex-wrap items-baseline gap-x-[0.28em] font-serif font-extrabold leading-[1.08] drop-shadow-[0_4px_14px_rgba(0,0,0,0.55)] text-[clamp(3rem,6.4vw,6.2rem)]">
-            <span className="text-[#ff9b19]">सहयोग</span>
-            <span className="text-white">सेवा</span>
+            {/* real spaces between the words, so text readers (and screen readers) read "सहयोग, सेवा और समर्पण" */}
+            <span className="text-[#ff9b19]">सहयोग,</span>{" "}
+            <span className="text-white">सेवा</span>{" "}
+            <span className="text-white/90">और</span>{" "}
             <span className="text-[#ffd04f]">समर्पण</span>
           </h1>
           <p className="max-w-[520px] text-base font-medium leading-relaxed text-white/90 [text-shadow:0_2px_10px_rgba(0,0,0,0.8)] sm:text-lg">

@@ -19,14 +19,14 @@ import RitualsTimeline from "@/components/baba-shyam/RitualsTimeline";
 import { KHATU } from "@/lib/data/khatuReference";
 
 const wisdomQuotes = [
-  "सच्चे दिल से जो याद करे, बाबा श्याम उसकी सुनते हैं।",
+  "जो सच्चे मन से बाबा श्याम को याद करता है, बाबा उसकी पुकार सुनते हैं।",
   "जो शरण में आया, उसे मेरा आसरा मिला।",
 ];
 
 /** The sayings that turn by themselves in "Words of Divine Wisdom". */
 const WISDOM: Wisdom[] = [
   { text: "Where devotion resides, blessings follow.", by: "Devotional saying" },
-  { text: "सच्चे दिल से जो याद करे, बाबा श्याम उसकी सुनते हैं।", by: "Devotional saying", hindi: true },
+  { text: "जो सच्चे मन से बाबा श्याम को याद करता है, बाबा उसकी पुकार सुनते हैं।", by: "Devotional saying", hindi: true },
   { text: "हारे का सहारा, बाबा श्याम हमारा।", by: "The devotees' cry", hindi: true },
   { text: "जो शरण में आया, उसे मेरा आसरा मिला।", by: "Devotional saying", hindi: true },
   { text: "True devotion is shown in selfless service.", by: "Teaching of Baba Shyam" },
@@ -34,7 +34,7 @@ const WISDOM: Wisdom[] = [
 
 /** Each bhajan plays from the artist's own (or the label's) channel on YouTube. */
 const BHAJANS: Bhajan[] = [
-  { title: "Gajab Mere Khatu Wale", hindi: "गजब मेरे खाटू वाले", artist: "Kanhiya Mittal", youtubeId: "2RgwkOoG3R8", channel: "Kanhiya Mittal Entertainments" },
+  { title: "Gajab Mere Khatu Wale", hindi: "ग़ज़ब मेरे खाटू वाले", artist: "Kanhiya Mittal", youtubeId: "2RgwkOoG3R8", channel: "Kanhiya Mittal Entertainments" },
   { title: "Kuch To Hai Sarkar Teri", hindi: "कुछ तो है सरकार तेरी सरकारी में", artist: "Sanjay Mittal", youtubeId: "mnxbQAym4G8", channel: "Saawariya" },
   { title: "Shyam Charno Mein De Do Thikana", hindi: "श्याम चरणों में दे दो ठिकाना", artist: "Lakhbir Singh Lakkha", youtubeId: "hYQ1kM9LJbg", channel: "JMD Bhakti Sagar" },
 ];

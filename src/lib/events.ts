@@ -18,14 +18,35 @@ export type SiteEvent = {
   type: string;
   organizerName?: string | null;
   contactNumber?: string | null;
+  // the events upgrade (absent until the backend's database has it)
+  status?: "draft" | "published" | "cancelled";
+  phase?: "draft" | "scheduled" | "upcoming" | "live" | "ended" | "cancelled";
+  state?: string | null;
+  city?: string | null;
+  area?: string | null;
+  registrationOpensAt?: string | null;
+  registrationClosesAt?: string | null;
+  registrationLimit?: number | null;
+  instructions?: string | null;
+  eligibility?: string | null;
+  volunteersNeeded?: number;
+  artistsNeeded?: number;
+  allowAttendees?: boolean;
+  approvalMode?: "manual" | "auto";
+  gallery?: string[];
+  customFields?: { label: string; value: string }[];
+  certificateRule?: "none" | "enrolled" | "participated" | "attended" | "completed";
+  reviewsEnabled?: boolean;
+  cancelReason?: string | null;
 };
 
-export type EventStatus = "upcoming" | "live" | "completed";
+export type EventStatus = "upcoming" | "live" | "completed" | "cancelled";
 
 export const EVENT_STATUS_LABEL: Record<EventStatus, string> = {
   upcoming: "Upcoming",
   live: "Happening now",
   completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 /** Event times are shown in Indian time, whatever the visitor's own clock says. */
@@ -47,17 +68,24 @@ export function eventDateRange(event: SiteEvent): string {
   return `${start} to ${eventDate(event.endDate)}, ${eventTime(event.endDate)}`;
 }
 
+/** An event with no end time lasts a day. */
+const DAY = 24 * 60 * 60 * 1000;
+
 export function eventStatus(event: SiteEvent, now = Date.now()): EventStatus {
+  if (event.status === "cancelled") return "cancelled";
   if (now < new Date(event.startDate).getTime()) return "upcoming";
-  if (event.endDate && now > new Date(event.endDate).getTime()) return "completed";
+  const end = event.endDate ? new Date(event.endDate).getTime() : new Date(event.startDate).getTime() + DAY;
+  if (now > end) return "completed";
   return "live";
 }
 
 export const eventHref = (event: SiteEvent) => `/events/${event.slug || event.id}`;
 
+/** A picture's address: uploads may be stored as a path on the backend. */
+export const mediaUrl = (path: string) => (path.startsWith("http") ? path : `${API_URL}${path}`);
+
 export function eventImage(event: SiteEvent): string {
-  if (!event.image) return FALLBACK_IMAGE;
-  return event.image.startsWith("http") ? event.image : `${API_URL}${event.image}`;
+  return event.image ? mediaUrl(event.image) : FALLBACK_IMAGE;
 }
 
 /**
@@ -75,7 +103,7 @@ export const eventCity = (event: SiteEvent) => event.location.split(",")[0].trim
 export function splitEvents(events: SiteEvent[]) {
   const time = (e: SiteEvent) => new Date(e.startDate).getTime();
   return {
-    upcoming: events.filter((e) => eventStatus(e) !== "completed").sort((a, b) => time(a) - time(b)),
+    upcoming: events.filter((e) => eventStatus(e) === "upcoming" || eventStatus(e) === "live").sort((a, b) => time(a) - time(b)),
     past: events.filter((e) => eventStatus(e) === "completed").sort((a, b) => time(b) - time(a)),
   };
 }

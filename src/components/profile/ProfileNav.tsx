@@ -124,7 +124,9 @@ export function ProfileBottomNav<K extends string>({ tabs, tab, onChoose }: { ta
   const index = tabs.findIndex((t) => t.key === tab);
   return (
     <nav aria-label="Profile sections" className="fixed inset-x-3 bottom-3 z-40 lg:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
-      <div className="relative mx-auto grid max-w-[440px] rounded-[26px] border border-[#e0b94f]/50 bg-white/90 p-1.5 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+      {/* more places than fit a phone: the bar scrolls sideways */}
+      <div className="mx-auto max-w-[440px] overflow-x-auto rounded-[26px] border border-[#e0b94f]/50 bg-white/90 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl [scrollbar-width:none]">
+      <div className="relative grid p-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, minWidth: `${tabs.length * 58}px` }}>
         <span
           aria-hidden
           hidden={index < 0}
@@ -144,6 +146,7 @@ export function ProfileBottomNav<K extends string>({ tabs, tab, onChoose }: { ta
             </button>
           );
         })}
+      </div>
       </div>
     </nav>
   );

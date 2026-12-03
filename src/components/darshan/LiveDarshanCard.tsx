@@ -12,7 +12,7 @@ interface Darshan {
 }
 
 /** Shown straight away, until the temple's channel has been asked: the latest aarti we know of. */
-const FIRST: Darshan = { live: false, videoId: "6n5ag4iptcY", title: "Live प्रातः श्रृंगार आरती - श्री श्याम दर्शन", embeddable: true };
+const FIRST: Darshan = { live: false, videoId: "6n5ag4iptcY", title: "Live प्रातः शृंगार आरती - श्री श्याम दर्शन", embeddable: true };
 
 /**
  * The darshan player. While the temple is streaming an aarti live on its YouTube channel, that live stream is shown (with a

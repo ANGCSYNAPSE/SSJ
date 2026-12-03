@@ -45,7 +45,7 @@ export const tokenStore = {
 };
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "PUT";
   /** A plain object is sent as JSON; a FormData body is sent as-is (file uploads). */
   body?: unknown;
   auth?: boolean;
@@ -365,6 +365,19 @@ export interface SiteNotification {
   link: string | null;
   createdAt: string;
   readAt: string | null;
+  /** What its buttons act on, e.g. { type: "event_invite", eventId, slug, role }. */
+  data?: {
+    type?: string;
+    slug?: string | null;
+    role?: string;
+    eventId?: string;
+    status?: string;
+    changeId?: string;
+    appointmentId?: string;
+    activityId?: string;
+    number?: string;
+    amount?: number;
+  } | null;
 }
 
 export interface NotificationFeed {
@@ -599,6 +612,46 @@ export interface ReferredPerson {
   cardCode: string | null;
   points: number;
   joinedAt: string;
+  /** Everyone below them (after the network update). */
+  team?: number;
+}
+
+/** A network milestone and how far the person is towards it. */
+export interface ReferralMilestone {
+  id: string;
+  level: number;
+  name: string;
+  target: number;
+  points: number;
+  benefits: string | null;
+  achievedAt: string | null;
+  progress: number;
+}
+
+/** Someone in my network, for the tree (no contact details). */
+export interface NetworkPerson {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  location: string | null;
+  isMember: boolean;
+  verified: boolean;
+  joinedAt: string;
+  direct: number;
+  network: number;
+}
+
+export interface PointsEntry {
+  id: string;
+  kind: "welcome" | "referral" | "milestone" | "adjustment" | "seva";
+  level: number | null;
+  points: number;
+  reason: string;
+  status: "credited" | "reversed";
+  counts: boolean;
+  createdAt: string;
+  relatedName: string | null;
+  milestone: string | null;
 }
 
 export interface ReferralSummary {
@@ -613,12 +666,25 @@ export interface ReferralSummary {
   referralPoints?: number;
   welcomeEarned?: number;
   count: number;
-  invitedBy: { id: string; name: string; joinedAt: string } | null;
+  /** Whether they joined with a code (the name of who invited them is never shown, as nobody sees above themselves). */
+  invitedBy: { id?: string; name?: string; joinedAt: string } | null;
   people: ReferredPerson[];
+  /** After the network update: points come from a ledger, and the network has levels and milestones. */
+  ledger?: boolean;
+  network?: number;
+  /** How many at each level below me: [my own referrals, theirs, ...]. */
+  levels?: number[];
+  milestonePoints?: number;
+  adjustments?: number;
+  milestones?: ReferralMilestone[];
+  rules?: { joinerPoints: number; levelPoints: number[]; deeperPoints: number; milestoneBasis: "network" | "direct" };
 }
 
 export const referralApi = {
   me: () => request<ReferralSummary>("/me/referrals", { method: "GET", auth: true }),
+  /** The people one person in my network referred (none = mine). Only my own network. */
+  tree: (parent?: string) => request<NetworkPerson[]>(`/me/referrals/tree${parent ? `?parent=${encodeURIComponent(parent)}` : ""}`, { method: "GET", auth: true }),
+  ledger: (before?: string) => request<PointsEntry[]>(`/me/referrals/ledger${before ? `?before=${encodeURIComponent(before)}` : ""}`, { method: "GET", auth: true }),
   /** Whose code this is (first name), or a 404. */
   check: (code: string) => request<{ code: string; name: string; points?: number }>(`/referrals/${encodeURIComponent(code)}`, { method: "GET" }),
 };
@@ -696,4 +762,367 @@ export const paymentsApi = {
   verify: (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
     // confirming: Razorpay has not confirmed the money yet; it will show up on the profile shortly.
     request<{ fee: FeeStatus; confirming?: boolean }>("/payments/registration/verify", { body: payload, auth: true }),
+};
+
+/* ───────── Events: joining, reviews and certificates ───────── */
+
+export type EventRole = "attendee" | "volunteer" | "artist";
+export type EventRegistrationStatus = "pending" | "approved" | "rejected" | "cancelled";
+
+export interface MyEventRegistration {
+  id: string;
+  role: EventRole;
+  status: EventRegistrationStatus;
+  attendance: "unknown" | "present" | "absent";
+  note: string | null;
+  performanceType: string | null;
+  createdAt: string;
+  cancelledBy: "user" | "admin" | null;
+}
+
+/** Whether the event can be joined now, and why not. */
+export interface EventRegistrationState {
+  open: boolean;
+  reason: "cancelled" | "not_published" | "ended" | "not_open_yet" | "closed" | null;
+  full?: boolean;
+  seatsLeft: number | null;
+}
+
+export interface PublishedReview {
+  id: string;
+  rating: number;
+  body: string | null;
+  images: string[];
+  createdAt: string;
+  name: string;
+  avatarUrl: string | null;
+}
+
+export interface EventDetail<E> {
+  event: E;
+  registration: EventRegistrationState;
+  reviews: PublishedReview[];
+  mine: MyEventRegistration | null;
+}
+
+/** An event the signed-in person joined, with how it went for them. */
+export interface MyEvent {
+  id: string;
+  slug: string | null;
+  title: string;
+  image: string | null;
+  location: string;
+  startDate: string;
+  endDate: string | null;
+  phase: string;
+  status?: string;
+  reviewsEnabled?: boolean;
+  registrationId: string;
+  role: EventRole;
+  registrationStatus: EventRegistrationStatus;
+  attendance: "unknown" | "present" | "absent";
+  joinedAt: string;
+  cancelledBy: "user" | "admin" | null;
+  certificateNumber: string | null;
+  reviewStatus: "pending" | "published" | "hidden" | null;
+}
+
+export type CertificateStatus = "issued" | "pending" | "revoked" | "replaced" | "ended";
+
+/** A certificate in the holder's own list. */
+export interface MyCertificate {
+  id: string;
+  number: string;
+  kind: string;
+  typeName: string;
+  typeNames: Record<string, string>;
+  title: string;
+  status: CertificateStatus;
+  issuedAt: string;
+  eventSlug: string | null;
+  eventDate: string | null;
+  holder: string;
+}
+
+/** The words of a certificate type in one language. Words may hold {title}, {date}, {designation}, {place}, {team}, {count}. */
+export interface CertificateWords {
+  title: string;
+  subtitle: string;
+  presented: string;
+  body: string;
+}
+
+export interface CertificateLook {
+  design: string;
+  backgroundUrl: string | null;
+  logoUrl: string | null;
+  showLogo: boolean;
+  showSeal: boolean;
+  showQr: boolean;
+  signatories: { name: Record<string, string>; title: Record<string, string>; signatureUrl?: string | null }[];
+}
+
+/** Everything needed to check a certificate and draw it, in any of its languages. */
+export interface VerifiedCertificate {
+  number: string;
+  kind: string;
+  typeName: string;
+  typeNames: Record<string, string>;
+  title: string;
+  status: CertificateStatus;
+  lang: string;
+  issuedAt: string;
+  endedAt: string | null;
+  endedBecause: string | null;
+  replacedBy: string | null;
+  holder: string;
+  /** The holder's name as they saved it in other languages ({"hi": "..."}). */
+  holderNames: Record<string, string>;
+  detail: {
+    date: string | null;
+    place: string | null;
+    designation: string | null;
+    team: string | null;
+    count: number | null;
+    titles: Record<string, string> | null;
+    eventPlace: string | null;
+  };
+  eventSlug: string | null;
+  texts: Record<string, CertificateWords>;
+  template: CertificateLook;
+  languages: { code: string; name: string }[];
+  verifyUrl: string;
+}
+
+const eventPath = (idOrSlug: string) => `/events/${encodeURIComponent(idOrSlug)}`;
+
+export const eventsApi = {
+  /** Signed in or not: a visitor's token, when there is one, adds their own registration. */
+  detail: <E>(idOrSlug: string) => request<EventDetail<E>>(eventPath(idOrSlug), { method: "GET", auth: true }),
+  join: (idOrSlug: string, input: { role: EventRole; note?: string; performanceType?: string }) =>
+    request<MyEventRegistration>(`${eventPath(idOrSlug)}/join`, { body: input, auth: true }),
+  cancel: (idOrSlug: string) => request<MyEventRegistration>(`${eventPath(idOrSlug)}/cancel`, { auth: true }),
+  review: (idOrSlug: string, input: { rating: number; body?: string }) => request<{ id: string }>(`${eventPath(idOrSlug)}/reviews`, { body: input, auth: true }),
+  mine: () => request<MyEvent[]>("/me/events", { method: "GET", auth: true }),
+  certificates: () => request<MyCertificate[]>("/me/certificates", { method: "GET", auth: true }),
+  verify: (number: string) => request<VerifiedCertificate>(`/certificates/verify/${encodeURIComponent(number)}`, { method: "GET" }),
+};
+
+export const certificatesApi = {
+  mine: () => request<MyCertificate[]>("/me/certificates", { method: "GET", auth: true }),
+  verify: (number: string) => request<VerifiedCertificate>(`/certificates/verify/${encodeURIComponent(number)}`, { method: "GET" }),
+  /** How the holder's name is written in other languages on their certificates. */
+  names: () => request<{ name: string; names: Record<string, string> }>("/me/certificates/names", { method: "GET", auth: true }),
+  saveNames: (names: Record<string, string>) => request<{ name: string; names: Record<string, string> }>("/me/certificates/names", { method: "PUT", body: { names }, auth: true }),
+};
+
+/* ───────── Teams: applying, and my own team ───────── */
+
+export interface TeamFeeQuote {
+  lines: { key: string; label: string; amount: number; note?: string | null }[];
+  total: number;
+  paid: number;
+  due: number;
+}
+
+export interface TeamApplication {
+  bodyId: string;
+  designationId: string;
+  planId?: string | null;
+  bio?: string | null;
+  tags?: string[];
+  note?: string | null;
+  documents?: { label: string; url: string }[];
+  referralCode?: string;
+  consent: true;
+}
+
+export type AppointmentStatus = "pending_payment" | "pending_approval" | "approved" | "rejected" | "withdrawn" | "ended";
+
+export interface TeamColleague {
+  userId: string;
+  name: string;
+  photoUrl: string | null;
+  designation: string;
+}
+
+export interface MyAppointment {
+  id: string;
+  status: AppointmentStatus;
+  team: "management" | "national" | "international";
+  teamName: string;
+  designation: string;
+  responsibilities: string | null;
+  benefits: string[];
+  certificateEligible: boolean;
+  planName: string | null;
+  bodyId: string;
+  path: { id: string; name: string; type: string }[];
+  planFee: number;
+  designationFee: number;
+  amountDue: number;
+  complimentary: boolean;
+  isPublic: boolean;
+  validUntil: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+  colleagues: TeamColleague[];
+  reportsTo: TeamColleague[];
+}
+
+export interface TeamChange {
+  id: string;
+  appointmentId: string;
+  status: "offered" | "awaiting_payment" | "awaiting_approval" | "completed" | "declined" | "cancelled";
+  initiatedBy: "user" | "admin";
+  reason: string | null;
+  fromDesignation: string;
+  fromBody: string;
+  toDesignation: string;
+  toBody: string;
+  toPlan: string | null;
+  oldFee: number;
+  newFee: number;
+  waived: number;
+  requiresApproval: boolean;
+  createdAt: string;
+  quote: (TeamFeeQuote & { spare?: number }) | null;
+}
+
+export interface TeamStatement {
+  balance: TeamFeeQuote & { spare: number };
+  payments: { id: string; source: "joining" | "team"; label: string; amount: number; refunded: number; method: string; status: string; at: string; reference: string | null; manual?: boolean }[];
+  allocations: { paymentId: string; source: string; charge: "membership" | "designation" | "credit"; label: string; amount: number }[];
+  changes: TeamChange[];
+  onlinePayment: boolean;
+}
+
+export interface TeamCheckout {
+  keyId: string;
+  orderId: string;
+  amount: number;
+  currency: string;
+  label: string;
+  prefill: { name: string; email: string; contact: string };
+}
+
+export interface MyTeam {
+  statement?: TeamStatement | null;
+  membership: { id: string; name: string; fee: number; benefits: string[] } | null;
+  appointments: MyAppointment[];
+  payments: { id: string; amount: number; method: string; reference: string | null; status: string; receivedAt: string }[];
+  paid: { joining: number; recorded: number; total: number };
+  owed: number;
+}
+
+export const teamApi = {
+  /** Signed in, it counts what the person already holds and has paid. */
+  quote: (choice: { bodyId: string; designationId: string; planId?: string | null }) => request<TeamFeeQuote>("/teams/quote", { body: choice, auth: true }),
+  apply: (input: TeamApplication) => request<{ appointment: { id: string; status: AppointmentStatus }; quote: TeamFeeQuote }>("/teams/apply", { body: input, auth: true }),
+  mine: () => request<MyTeam>("/me/team", { method: "GET", auth: true }),
+  withdraw: (id: string) => request<{ id: string }>(`/me/team/${id}/withdraw`, { auth: true }),
+  /** Ask to change one of my designations (same body unless another is chosen). */
+  requestChange: (appointmentId: string, input: { toDesignationId: string; toBodyId?: string; toPlanId?: string | null; reason?: string }) =>
+    request<TeamChange>(`/me/team/${appointmentId}/change`, { body: input, auth: true }),
+  acceptChange: (id: string) => request<TeamChange>(`/me/team/changes/${id}/accept`, { auth: true }),
+  declineChange: (id: string) => request<TeamChange>(`/me/team/changes/${id}/decline`, { auth: true }),
+  /** Starts an online payment for what is due; the amount is the server's. */
+  pay: (what: { appointmentId: string } | { changeId: string }) => request<TeamCheckout>("/me/team/pay", { body: what, auth: true }),
+  verify: (r: { orderId: string; paymentId: string; signature: string }) => request<{ status: "verified" | "pending" }>("/me/team/pay/verify", { body: r, auth: true }),
+};
+
+/* ───────── Seva activities (time given) and the profile overview ───────── */
+
+export interface SevaActivity {
+  id: string;
+  title: string;
+  category: string;
+  description: string | null;
+  location: string | null;
+  city: string | null;
+  startsAt: string;
+  endsAt: string | null;
+  capacity: number | null;
+  points: number;
+  givesCertificate: boolean;
+  imageUrl: string | null;
+  contact: string | null;
+  phase: "upcoming" | "live" | "ended" | "cancelled";
+  taken: number;
+  full: boolean;
+}
+
+export type SevaStatus = "joined" | "reported" | "verified" | "not_verified" | "cancelled";
+
+export interface MySeva {
+  id: string;
+  activityId: string | null;
+  title: string;
+  category: string;
+  location: string | null;
+  sevaDate: string;
+  hours: number | string | null;
+  description: string | null;
+  photos: string[];
+  status: SevaStatus;
+  points: number;
+  certificateNumber: string | null;
+  certificateStatus: string | null;
+  adminNote: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+}
+
+export interface SevaReport {
+  title: string;
+  category: string;
+  location?: string | null;
+  sevaDate: string;
+  hours?: number | null;
+  description: string;
+  photos: string[];
+}
+
+export const sevaActivitiesApi = {
+  open: () => request<SevaActivity[]>("/seva-activities", { method: "GET" }),
+  mine: () => request<{ items: MySeva[]; totals: { verified: number; waiting: number; hours: number; points: number } }>("/me/seva", { method: "GET", auth: true }),
+  join: (activityId: string, note?: string) => request<MySeva>(`/me/seva/${activityId}/join`, { body: note ? { note } : {}, auth: true }),
+  report: (input: SevaReport) => request<MySeva>("/me/seva/report", { body: input, auth: true }),
+  cancel: (id: string) => request<MySeva>(`/me/seva/${id}/cancel`, { auth: true }),
+};
+
+export interface ProfileOverview {
+  userId: string;
+  memberId: string | null;
+  fullName: string;
+  email: string | null;
+  mobile: string | null;
+  location: string | null;
+  avatarUrl: string | null;
+  joinedAt: string;
+  verification: { account: boolean; email: boolean; mobile: boolean };
+  membership: { validFrom: string; validUntil: string; active: boolean } | null;
+  category: { name: string; slug: string } | null;
+  team: { id: string; status: string; validUntil: string | null; designation: string; body: string; team: "management" | "national" | "international" }[];
+  points: number | null;
+  referrals: number;
+  seva: { verified: number; waiting: number; hours: number } | null;
+  events: { joined: number; upcoming: number } | null;
+  certificates: { issued: number; pending: number } | null;
+}
+
+export interface MyReview {
+  id: string;
+  rating: number;
+  body: string | null;
+  status: "pending" | "published" | "hidden";
+  createdAt: string;
+  eventTitle: string;
+  eventSlug: string;
+  eventDate: string;
+}
+
+export const overviewApi = {
+  get: () => request<ProfileOverview>("/me/overview", { method: "GET", auth: true }),
+  reviews: () => request<MyReview[]>("/me/reviews", { method: "GET", auth: true }),
 };
