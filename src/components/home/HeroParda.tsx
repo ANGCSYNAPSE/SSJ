@@ -61,7 +61,7 @@ export default function HeroParda() {
       {/* the darshan, behind the curtains */}
       <div className="hp-dar" aria-hidden>
         <div className="hp-darshan">
-          <Image ref={imgRef} onLoad={() => setState((s) => (s === "wait" ? "run" : s))} onError={() => setState((s) => (s === "wait" ? "run" : s))} src="/images/home/hero-darshan.webp" alt="" fill priority sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" />
+          <Image ref={imgRef} onLoad={() => setState((s) => (s === "wait" ? "run" : s))} onError={() => setState((s) => (s === "wait" ? "run" : s))} src="/images/home/hero-darshan-2.webp" alt="" fill priority sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" />
         </div>
       </div>
       <div className="hp-late hp-shade-l" aria-hidden />
