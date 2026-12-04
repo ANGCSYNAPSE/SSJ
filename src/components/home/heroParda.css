@@ -16,10 +16,8 @@
 @keyframes hp-lit { to { filter: brightness(1) saturate(1); } }
 /* The picture sits a little lower than the top so the crown clears the valance; its top fades into the dark. */
 .hp-dar { -webkit-mask-image: linear-gradient(180deg, transparent 45px, #000 170px); mask-image: linear-gradient(180deg, transparent 45px, #000 170px); }
-/* Kept clear of the right-hand curtain (and of the slow zoom), so Baba Shyam is seen whole. */
+/* Kept clear of the right-hand curtain, so Baba Shyam is seen whole. The picture stays still (no zoom). */
 .hp-darshan { position: absolute; top: 56px; bottom: -56px; right: 7%; aspect-ratio: 1672 / 941; }
-.hp-run .hp-darshan, .hp-done .hp-darshan { animation: hp-kb 22s ease-in-out 5s infinite alternate; }
-@keyframes hp-kb { from { transform: scale(1.02); } to { transform: scale(1.08) translate3d(-1%, -0.8%, 0); } }
 
 .hp-late { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .hp-run .hp-late { animation: hp-fade 1.8s ease calc(var(--tw) + 1.6s) both; }
