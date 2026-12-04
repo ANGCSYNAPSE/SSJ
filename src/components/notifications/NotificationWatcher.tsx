@@ -8,8 +8,8 @@ import { useToast, type ToastOptions, type ToastTone } from "@/components/ui/Toa
 import { eventsApi, notificationsApi, sevaActivitiesApi, teamApi, type EventRole, type SiteNotification } from "@/lib/api";
 import { ACCOUNT_CHANGED, NOTIFICATIONS_CHANGED } from "./NotificationBell";
 
-// A refund or payment message should show up within seconds, not minutes; the check is one small request.
-const POLL_MS = 15_000;
+// A refund or payment message shows up within a minute while the tab is open, and at once when the person comes back to it.
+const POLL_MS = 60_000;
 /** Only something sent in the last day pops up; older unread ones wait quietly in the bell. */
 const FRESH_MS = 24 * 60 * 60 * 1000;
 /** A pile of unread messages never becomes a wall of toasts: three on a computer, one on a phone (the rest are in the bell). */

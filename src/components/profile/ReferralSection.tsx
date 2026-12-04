@@ -11,6 +11,7 @@ import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { siteOrigin } from "@/lib/constants";
 import { asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { Milestones, NetworkLevels, PointsHistory } from "@/components/profile/ReferralNetwork";
+import ReferralCodeEditor from "@/components/profile/ReferralCodeEditor";
 
 const KIND: Record<string, string> = { artist: "Artist", dancer: "Dancer", musician: "Musician", temple: "Temple", dharamshala: "Dharamshala", mandal: "Mandal" };
 
@@ -347,6 +348,7 @@ export default function ReferralSection() {
               {copied === "code" ? <Check className="h-5 w-5 shrink-0 text-green-600" aria-hidden /> : <Copy className="h-5 w-5 shrink-0 text-[#b8860b]" aria-hidden />}
             </button>
             <p className="notranslate mt-2 max-w-full break-all text-center text-xs text-white/65" translate="no">{linkFor(data.code)}</p>
+            <ReferralCodeEditor current={data.code} onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))} />
             <div className="mt-4 grid w-full gap-2.5 sm:grid-cols-3">
               <button type="button" onClick={whatsapp} className="flex items-center justify-center gap-2 rounded-xl bg-[#1faa53] px-3 py-3 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5">
                 <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />

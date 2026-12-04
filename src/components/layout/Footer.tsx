@@ -7,13 +7,15 @@ import { Facebook, Instagram, Mail, Phone, ShieldCheck, Twitter, Youtube } from 
 import Container from "@/components/ui/Container";
 import AdSlot from "@/components/ui/AdSlot";
 import { CONTACT, SITE } from "@/lib/constants";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 
+/** The footer's social icons; each shows once the admin has given its link in Settings → Social media. */
 const SOCIAL_LINKS = [
-  { href: "#", label: "Facebook", icon: Facebook },
-  { href: "#", label: "Instagram", icon: Instagram },
-  { href: "#", label: "YouTube", icon: Youtube },
-  { href: "#", label: "Twitter", icon: Twitter },
-];
+  { key: "facebook", label: "Facebook", icon: Facebook },
+  { key: "instagram", label: "Instagram", icon: Instagram },
+  { key: "youtube", label: "YouTube", icon: Youtube },
+  { key: "twitter", label: "X (Twitter)", icon: Twitter },
+] as const;
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
@@ -56,6 +58,11 @@ const LEGAL_LINKS = [
 const linkClass = "text-sm text-white/80 transition-colors hover:text-white";
 
 export default function Footer() {
+  // the admin's Settings, with the built-in details until they arrive
+  const settings = useSiteSettings();
+  const email = settings?.organisation.contactEmail || CONTACT.email;
+  const phone = settings?.organisation.phone || CONTACT.phone;
+  const social = SOCIAL_LINKS.map((s) => ({ ...s, href: settings?.social[s.key] ?? "" })).filter((s) => s.href);
   return (
     <>
       <AdSlot size="leaderboard" area="footer" />
@@ -68,18 +75,22 @@ export default function Footer() {
               <p className="text-sm leading-relaxed text-white/80">
                 {"Preserving our timeless traditions while serving the contemporary needs of our global devotee community."}
               </p>
-              <div className="flex items-center gap-3">
-                {SOCIAL_LINKS.map(({ href, label, icon: Icon }) => (
-                  <Link
-                    key={label}
-                    href={href}
-                    aria-label={label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e47105] text-white transition-colors hover:bg-white hover:text-[#e47105]"
-                  >
-                    <Icon className="h-[18px] w-[18px]" aria-hidden />
-                  </Link>
-                ))}
-              </div>
+              {social.length > 0 && (
+                <div className="flex items-center gap-3">
+                  {social.map(({ href, label, icon: Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={label}
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e47105] text-white transition-colors hover:bg-white hover:text-[#e47105]"
+                    >
+                      <Icon className="h-[18px] w-[18px]" aria-hidden />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Links and contact */}
@@ -104,14 +115,14 @@ export default function Footer() {
                 <ul className="mt-4 flex flex-col gap-3 text-sm text-white/80">
                   <li className="flex items-start gap-2.5">
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
-                    <a href={`mailto:${CONTACT.email}`} className="min-w-0 [overflow-wrap:anywhere] transition-colors hover:text-white">
-                      {CONTACT.email}
+                    <a href={`mailto:${email}`} className="min-w-0 [overflow-wrap:anywhere] transition-colors hover:text-white">
+                      {email}
                     </a>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
-                    <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="transition-colors hover:text-white">
-                      {CONTACT.phone}
+                    <a href={`tel:${phone.replace(/\s/g, "")}`} className="transition-colors hover:text-white">
+                      {phone}
                     </a>
                   </li>
                 </ul>

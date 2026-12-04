@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Wallet } from "lucide-react";
+import { ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
@@ -19,6 +19,7 @@ import VolunteerUpgrade from "@/components/profile/VolunteerUpgrade";
 import DigitalCardSection from "@/components/profile/DigitalCardSection";
 import CertificateSection from "@/components/profile/CertificateSection";
 import ReferralSection, { ReferralStrip } from "@/components/profile/ReferralSection";
+import MyMembers from "@/components/profile/MyMembers";
 import Transactions from "@/components/payments/Transactions";
 import MyCertificates from "@/components/profile/MyCertificates";
 import MyEvents from "@/components/profile/MyEvents";
@@ -190,12 +191,13 @@ type TabKey =
   | "team"
   | "membership"
   | "referrals"
+  | "members"
   | "points"
   | "payments"
   | "notifications"
   | "reviews"
   | "settings";
-const TAB_KEYS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "referrals", "points", "payments", "notifications", "reviews", "settings"];
+const TAB_KEYS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "referrals", "members", "points", "payments", "notifications", "reviews", "settings"];
 
 /** What a volunteer-only account (free, nothing else done yet) sees. */
 const SHORT_TABS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "notifications", "settings"];
@@ -322,6 +324,7 @@ function DashboardView() {
     { key: "team", label: "My team & designation", short: "Team", icon: Network },
     { key: "membership", label: short ? "My card" : "My membership", short: "Card", icon: CreditCard, dot: feeDue },
     { key: "referrals", label: "My referrals", short: "Refer", icon: Gift },
+    { key: "members", label: "My members", short: "Members", icon: Users },
     { key: "points", label: "Points & rewards", short: "Points", icon: Star },
     { key: "payments", label: "Payment history", short: "Payments", icon: Wallet },
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
@@ -336,7 +339,7 @@ function DashboardView() {
     { key: "details", label: "My details", short: "Details", icon: UserRound, items: of("personal", "settings") },
     { key: "activities", label: "My activities", short: "Activities", icon: CalendarCheck, items: of("events", "seva", "reviews") },
     { key: "membership", label: "Membership & team", short: "Membership", icon: CreditCard, items: of("membership", "team", "certificates") },
-    { key: "rewards", label: "Rewards & payments", short: "Rewards", icon: Gift, items: of("referrals", "points", "payments") },
+    { key: "rewards", label: "Rewards & payments", short: "Rewards", icon: Gift, items: of("referrals", "members", "points", "payments") },
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, items: of("notifications") },
   ].filter((g) => g.items.length > 0);
   const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
@@ -580,6 +583,8 @@ function DashboardView() {
           {shownTab === "events" && <MyEvents />}
 
           {shownTab === "referrals" && <ReferralSection />}
+
+          {shownTab === "members" && <MyMembers onShare={() => choose("referrals")} />}
 
           {shownTab === "notifications" && (
             <section className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">

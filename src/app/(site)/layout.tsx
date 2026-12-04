@@ -5,6 +5,7 @@ import FeeReminder from "@/components/payments/FeeReminder";
 import RegistrationGate from "@/components/payments/RegistrationGate";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import AdCompanions from "@/components/ui/AdCompanions";
+import SiteNotice from "@/components/layout/SiteNotice";
 
 /**
  * Marketing and content pages: full chrome.
@@ -25,6 +26,7 @@ export default function SiteLayout({
       <Header />
       {/* a turning decoration that pokes past the edge must not widen the page on a phone */}
       <main className="flex-1 overflow-x-clip pt-[112px]">
+        <SiteNotice />
         <RegistrationGate>{children}</RegistrationGate>
       </main>
       <Footer />

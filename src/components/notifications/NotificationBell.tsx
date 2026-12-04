@@ -9,7 +9,7 @@ import { notificationsApi, type SiteNotification } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { CATEGORY_META, timeAgo } from "./meta";
 
-const POLL_MS = 20_000;
+const POLL_MS = 60_000;
 const PREVIEW = 6;
 
 /** Fired by anything that changes what is read, so the bell and the notifications page stay in step. */

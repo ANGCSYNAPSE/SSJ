@@ -116,6 +116,14 @@ async function request<T>(
     if (renewed) return request<T>(path, { method, body, auth, retryOnUnauthorized: false });
   }
 
+  // "Too many requests" on a read: wait as long as the server asks (at most 5 seconds) and try once more, so a
+  // short burst does not show an error on the page.
+  if (res.status === 429 && method === "GET" && retryOnUnauthorized) {
+    const asked = Number(res.headers.get("retry-after"));
+    await new Promise((resolve) => setTimeout(resolve, Math.min(asked > 0 ? asked * 1000 : 2000, 5000)));
+    return request<T>(path, { method, body, auth, retryOnUnauthorized: false });
+  }
+
   const payload = await res.json().catch(() => null);
 
   if (!res.ok) {
@@ -639,11 +647,21 @@ export interface NetworkPerson {
   joinedAt: string;
   direct: number;
   network: number;
+  /** Their points (after the backend update). */
+  points?: number;
+  /** false = joined without a code (only under the main account). */
+  viaCode?: boolean;
+}
+
+/** Where my points came from: each source with how many entries and points. */
+export interface PointsBreakdown {
+  total: number;
+  parts: Record<"welcome" | "direct" | "chain" | "main" | "milestone" | "seva" | "adjustment", { points: number; count: number }>;
 }
 
 export interface PointsEntry {
   id: string;
-  kind: "welcome" | "referral" | "milestone" | "adjustment" | "seva";
+  kind: "welcome" | "referral" | "milestone" | "adjustment" | "seva" | "network";
   level: number | null;
   points: number;
   reason: string;
@@ -677,7 +695,17 @@ export interface ReferralSummary {
   milestonePoints?: number;
   adjustments?: number;
   milestones?: ReferralMilestone[];
-  rules?: { joinerPoints: number; levelPoints: number[]; deeperPoints: number; milestoneBasis: "network" | "direct" };
+  rules?: { joinerPoints: number; levelPoints: number[]; deeperPoints: number; milestoneBasis: "network" | "direct"; rootPoints?: number };
+  breakdown?: PointsBreakdown;
+  /** This account is the main account at the top of the whole tree. */
+  isMain?: boolean;
+}
+
+/** Whether a code I want is free. */
+export interface CodeCheck {
+  code: string;
+  available: boolean;
+  message: string;
 }
 
 export const referralApi = {
@@ -685,8 +713,24 @@ export const referralApi = {
   /** The people one person in my network referred (none = mine). Only my own network. */
   tree: (parent?: string) => request<NetworkPerson[]>(`/me/referrals/tree${parent ? `?parent=${encodeURIComponent(parent)}` : ""}`, { method: "GET", auth: true }),
   ledger: (before?: string) => request<PointsEntry[]>(`/me/referrals/ledger${before ? `?before=${encodeURIComponent(before)}` : ""}`, { method: "GET", auth: true }),
+  /** Whether I may take this code. */
+  checkMine: (code: string) => request<CodeCheck>(`/me/referrals/code-check?code=${encodeURIComponent(code)}`, { method: "GET", auth: true }),
+  /** Choose my own code; the old one keeps working for me. */
+  changeCode: (code: string) => request<{ code: string; previous: string | null; link: string }>("/me/referrals/code", { method: "PATCH", body: { code }, auth: true }),
   /** Whose code this is (first name), or a 404. */
   check: (code: string) => request<{ code: string; name: string; points?: number }>(`/referrals/${encodeURIComponent(code)}`, { method: "GET" }),
+};
+
+/** What the admin set on the Settings page: contact details, social links, a notice for every page, the live darshan. */
+export interface PublicSettings {
+  organisation: { name: string; tagline: string; contactEmail: string; phone: string; whatsapp: string; office: string };
+  social: { facebook: string; instagram: string; youtube: string; twitter: string };
+  announcement: { enabled: boolean; text: string; link: string; tone: "info" | "festival" | "alert" } | null;
+  darshan: { liveUrl: string; channelUrl: string };
+}
+
+export const settingsApi = {
+  get: () => request<PublicSettings>("/settings", { method: "GET" }),
 };
 
 export const cardApi = {

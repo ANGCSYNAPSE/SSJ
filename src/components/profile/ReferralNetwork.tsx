@@ -30,7 +30,7 @@ const EN = {
   history: "Points history",
   historyEmpty: "No points yet.",
   more: "Show more",
-  kind: { welcome: "Joining bonus", referral: "Referral", milestone: "Milestone", adjustment: "From the team", seva: "Seva" } as Record<PointsEntry["kind"], string>,
+  kind: { welcome: "Joining bonus", referral: "Referral", milestone: "Milestone", adjustment: "From the team", seva: "Seva", network: "Main account share" } as Record<PointsEntry["kind"], string>,
   reversed: "Taken back",
   notCounted: "No longer counted: the person left",
   levelTag: (n: number) => `Level ${n}`,
@@ -58,7 +58,7 @@ const HI: typeof EN = {
   history: "अंकों का विवरण",
   historyEmpty: "अभी कोई अंक नहीं।",
   more: "और देखें",
-  kind: { welcome: "जुड़ने का बोनस", referral: "रेफ़रल", milestone: "उपलब्धि", adjustment: "टीम द्वारा", seva: "सेवा" },
+  kind: { welcome: "जुड़ने का बोनस", referral: "रेफ़रल", milestone: "उपलब्धि", adjustment: "टीम द्वारा", seva: "सेवा", network: "मुख्य खाते का हिस्सा" },
   reversed: "वापस लिए गए",
   notCounted: "अब नहीं गिने जाते: व्यक्ति ने खाता छोड़ दिया",
   levelTag: (n) => `स्तर ${n}`,
@@ -294,7 +294,7 @@ export function PointsHistory() {
                   {r.kind === "referral" && r.level ? <span className="ml-2 rounded-full bg-[#fff1d8] px-2 py-0.5 text-[10px] text-[#e47105]">{t.levelTag(r.level)}</span> : null}
                 </p>
                 <p className="truncate text-xs text-[#6b4f4f]">
-                  {r.kind === "referral" && r.relatedName ? (
+                  {(r.kind === "referral" || r.kind === "network") && r.relatedName ? (
                     <span key={say(r.relatedName)} className="notranslate" translate="no">{say(r.relatedName)}</span>
                   ) : r.kind === "milestone" && r.milestone ? (
                     milestoneName(r.milestone, hindi)

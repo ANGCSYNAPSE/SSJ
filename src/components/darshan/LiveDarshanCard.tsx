@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { LIVE_DARSHAN_URL } from "@/lib/data/darshan";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 
 interface Darshan {
   live: boolean;
@@ -22,6 +23,7 @@ const FIRST: Darshan = { live: false, videoId: "6n5ag4iptcY", title: "Live प�
 export default function LiveDarshanCard({ className = "" }: { className?: string }) {
   const [darshan, setDarshan] = useState<Darshan>(FIRST);
   const [playing, setPlaying] = useState(false);
+  const settings = useSiteSettings();
 
   useEffect(() => {
     let cancelled = false;
@@ -44,7 +46,9 @@ export default function LiveDarshanCard({ className = "" }: { className?: string
     };
   }, [playing]);
 
-  const watchUrl = darshan.live ? LIVE_DARSHAN_URL : `https://www.youtube.com/watch?v=${darshan.videoId}`;
+  // the live address can be changed in the admin's Settings → Live darshan
+  const liveUrl = settings?.darshan.liveUrl || LIVE_DARSHAN_URL;
+  const watchUrl = darshan.live ? liveUrl : `https://www.youtube.com/watch?v=${darshan.videoId}`;
 
   return (
     <div className={`flex w-full flex-col overflow-hidden rounded-2xl bg-white text-[#3e1815] ${className}`}>
