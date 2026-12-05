@@ -12,9 +12,9 @@ import { ACCOUNT_CHANGED, NOTIFICATIONS_CHANGED } from "./NotificationBell";
 const POLL_MS = 60_000;
 /** Only something sent in the last day pops up; older unread ones wait quietly in the bell. */
 const FRESH_MS = 24 * 60 * 60 * 1000;
-/** A pile of unread messages never becomes a wall of toasts: three on a computer, one on a phone (the rest are in the bell). */
+/** A pile of unread messages never becomes a wall of toasts: at most three, shown one at a time as tabs (the rest are in the bell). */
 const MAX_TOASTS = 3;
-const maxToasts = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? 1 : MAX_TOASTS);
+const maxToasts = () => MAX_TOASTS;
 
 const TONE: Record<SiteNotification["kind"], ToastTone> = {
   info: "info",

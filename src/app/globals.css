@@ -349,3 +349,27 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .org-tree > ul > li::after {
   display: none;
 }
+
+/* ── Profile: glass panels ──────────────────────────────────────────────────────────────────────────────────────────────
+   The profile's cards are frosted glass over the soft saffron/maroon/gold light behind the page. Only the page's own
+   panels change (not form fields, and not dialogs, which are drawn outside the tab panel). */
+.profile-glass [role="tabpanel"] .bg-white:not(input):not(textarea):not(select) {
+  background-color: rgb(255 255 255 / 0.6);
+}
+.profile-glass [role="tabpanel"] :is(.rounded-2xl, .rounded-3xl, [class*="rounded-[2"]).bg-white:not(input):not(textarea):not(select) {
+  border-color: rgb(255 255 255 / 0.75);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 44px rgb(107 31 31 / 0.08);
+}
+.profile-glass [role="tabpanel"] :is(.rounded-2xl, .rounded-3xl, [class*="rounded-[2"]).bg-white:not(input):not(textarea):not(select):hover {
+  background-color: rgb(255 255 255 / 0.72);
+}
+
+/* A toast slides in softly (it is shown one at a time, so each new one gets the same short entrance). */
+@keyframes gs-toast-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.gs-toast-in { animation: gs-toast-in 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .gs-toast-in { animation: none; } }

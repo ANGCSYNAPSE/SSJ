@@ -92,8 +92,40 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
           </Link>
           <span className="shrink-0 text-[10px] text-[#9a7a52]">{b.type}</span>
         </div>
-        {isOpen && children.length > 0 && <ul>{children.map((k) => node(k, depth + 1))}</ul>}
+        {isOpen && children.length > 0 && kidsOf(children, depth, b.id)}
       </li>
+    );
+  };
+
+  // places of more than one kind (States and Union Territories, Towns and Villages ...) each get their own folder
+  const kidsOf = (children: TeamBody[], depth: number, parentId: string): React.ReactNode => {
+    const kinds = byType(children);
+    if (kinds.length < 2) return <ul>{children.map((k) => node(k, depth + 1))}</ul>;
+    return (
+      <ul>
+        {kinds.map(([type, list]) => {
+          const id = `${parentId}:${type}`;
+          const isOpen = open[id] ?? list.some((k) => dir.path(body.id).some((p) => p.id === k.id));
+          return (
+            <li key={type}>
+              <button
+                type="button"
+                onClick={() => setOpen((o) => ({ ...o, [id]: !isOpen }))}
+                aria-expanded={isOpen}
+                className="flex w-full items-center gap-1 rounded-lg pr-2 text-left hover:bg-cream"
+                style={{ paddingLeft: (depth + 1) * 12 }}
+              >
+                <span className="flex h-8 w-7 shrink-0 items-center justify-center text-[#9a7a52]">
+                  <ChevronRight className={cn("h-4 w-4 transition-transform", isOpen && "rotate-90")} aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1 py-1.5 text-sm font-bold text-maroon">{plural(type)}</span>
+                <span className="shrink-0 rounded-full bg-[#f6ecdd] px-2 text-[10.5px] font-bold text-[#8a6a4a]">{list.length}</span>
+              </button>
+              {isOpen && <ul>{list.map((k) => node(k, depth + 2))}</ul>}
+            </li>
+          );
+        })}
+      </ul>
     );
   };
 
@@ -138,8 +170,15 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
             {kids.length > 0 && (
               <div className="flex flex-col gap-3">
                 <h2 className="font-serif text-2xl font-bold text-[#3e1815]">{isManagement && body.id === root.id ? "Departments" : "Bodies"}</h2>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {kids.map((b) => (
+                {byType(kids).map(([type, list], _, all) => (
+                  <div key={type} className="flex flex-col gap-2">
+                    {all.length > 1 && (
+                      <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#9a7a52]">
+                        {plural(type)} <span className="rounded-full bg-[#f6ecdd] px-2 text-[11px] text-[#8a6a4a]">{list.length}</span>
+                      </h3>
+                    )}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                  {list.map((b) => (
                     <Link
                       key={b.id}
                       href={`/team/b/${b.id}`}
@@ -158,7 +197,9 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
                       <ChevronRight className="h-4 w-4 shrink-0 text-[#9a7a52]" aria-hidden />
                     </Link>
                   ))}
-                </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
 
@@ -240,6 +281,15 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
     </>
   );
 }
+
+/** Bodies grouped by their kind, the kinds in the order they first appear (States before Union Territories). */
+function byType(list: TeamBody[]): [string, TeamBody[]][] {
+  const out = new Map<string, TeamBody[]>();
+  for (const b of list) out.set(b.type, [...(out.get(b.type) ?? []), b]);
+  return Array.from(out.entries()).sort(([a], [b]) => (a === "State" ? -1 : b === "State" ? 1 : 0));
+}
+
+const plural = (type: string) => (/y$/i.test(type) ? `${type.slice(0, -1)}ies` : /s$/i.test(type) ? type : `${type}s`);
 
 /** A body and every body below it. */
 function collect(id: string, children: (id: string) => TeamBody[]): TeamBody[] {

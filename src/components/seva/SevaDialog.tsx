@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Building2, Check, CreditCard, Lock, Share2, Smar
 import PolicyLink from "@/components/legal/PolicyDialog";
 import { useAuth } from "@/components/auth/AuthProvider";
 import OwnWishFeed from "@/components/seva/OwnWishFeed";
+import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
 import SevaArt from "@/components/seva/SevaArt";
 import { API_URL, authHeader } from "@/lib/api";
 import { siteOrigin } from "@/lib/constants";
@@ -106,6 +107,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
   const [wantReceipt, setWantReceipt] = useState(true);
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
+  const [pointsChoice, setPointsChoice] = useState<PointsChoice>(null);
   const [done, setDone] = useState<{ amount: number; email: string; receipt: boolean; witness: string } | null>(null);
   const firstField = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -192,6 +194,8 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
         headers: { "Content-Type": "application/json", ...authHeader() },
         body: JSON.stringify({
           amount: finalAmount,
+          // the server works the discount out again from the real balance; this only says how many to use
+          points: pointsChoice?.points || undefined,
           cause: seva.title,
           sevaType: seva.slug,
           donorName: details.name.trim(),
@@ -454,6 +458,8 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                       </div>
                     </div>
 
+                    <PointsRedeemer service="seva" price={finalAmount !== null && finalAmount >= MIN_AMOUNT ? finalAmount : null} onChange={setPointsChoice} disabled={paying} />
+
                     <dl className="flex flex-col gap-2 rounded-2xl border border-[#f0e6d9] bg-[#fffaf3] p-4 text-sm">
                       <div className="flex justify-between gap-3"><dt className="text-[#8c8c8c]">{"Seva"}</dt><dd className="text-right font-medium text-[#3e1815]">{seva.title}</dd></div>
                       <div className="flex justify-between gap-3"><dt className="text-[#8c8c8c]">{"From"}</dt><dd className="text-right font-medium text-[#3e1815]">{anonymous ? `${details.name.trim()} (private)` : details.name.trim()}</dd></div>
@@ -491,7 +497,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                         ) : (
                           <>
                             <Lock className="h-4 w-4" aria-hidden />
-                            {finalAmount !== null && finalAmount > 0 ? `Arpan Karein · ${inr(finalAmount)}` : "Arpan Karein"}
+                            {finalAmount !== null && finalAmount > 0 ? `Arpan Karein · ${inr(pointsChoice ? pointsChoice.payable : finalAmount)}` : "Arpan Karein"}
                           </>
                         )}
                       </button>

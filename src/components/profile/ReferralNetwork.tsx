@@ -30,8 +30,21 @@ const EN = {
   history: "Points history",
   historyEmpty: "No points yet.",
   more: "Show more",
-  kind: { welcome: "Joining bonus", referral: "Referral", milestone: "Milestone", adjustment: "From the team", seva: "Seva", network: "Main account share" } as Record<PointsEntry["kind"], string>,
+  kind: {
+    welcome: "Welcome bonus",
+    bonus: "Referral bonus",
+    referral: "Referral reward",
+    milestone: "Milestone",
+    adjustment: "From the team",
+    seva: "Seva",
+    network: "Platform reward",
+    promotion: "Promotional reward",
+    redemption: "Used for a discount",
+    refund: "Points given back",
+  } as Record<PointsEntry["kind"], string>,
   reversed: "Taken back",
+  reserved: "Held for a payment in progress",
+  released: "Payment did not go through: the points stayed yours",
   notCounted: "No longer counted: the person left",
   levelTag: (n: number) => `Level ${n}`,
 };
@@ -58,8 +71,21 @@ const HI: typeof EN = {
   history: "अंकों का विवरण",
   historyEmpty: "अभी कोई अंक नहीं।",
   more: "और देखें",
-  kind: { welcome: "जुड़ने का बोनस", referral: "रेफ़रल", milestone: "उपलब्धि", adjustment: "टीम द्वारा", seva: "सेवा", network: "मुख्य खाते का हिस्सा" },
+  kind: {
+    welcome: "स्वागत बोनस",
+    bonus: "रेफ़रल बोनस",
+    referral: "रेफ़रल इनाम",
+    milestone: "उपलब्धि",
+    adjustment: "टीम द्वारा",
+    seva: "सेवा",
+    network: "प्लेटफ़ॉर्म इनाम",
+    promotion: "प्रमोशनल इनाम",
+    redemption: "छूट में उपयोग",
+    refund: "पॉइंट्स वापस",
+  },
   reversed: "वापस लिए गए",
+  reserved: "चल रहे भुगतान के लिए रोके गए",
+  released: "भुगतान नहीं हुआ: पॉइंट्स आपके ही रहे",
   notCounted: "अब नहीं गिने जाते: व्यक्ति ने खाता छोड़ दिया",
   levelTag: (n) => `स्तर ${n}`,
 };
@@ -306,6 +332,10 @@ export function PointsHistory() {
                 </p>
                 {r.status === "reversed" ? (
                   <p className="text-[11px] text-[#8b1d12]">{t.reversed}</p>
+                ) : r.status === "reserved" ? (
+                  <p className="text-[11px] text-[#9a5a12]">{t.reserved}</p>
+                ) : r.status === "released" ? (
+                  <p className="text-[11px] text-[#8a8580]">{t.released}</p>
                 ) : !r.counts ? (
                   <p className="text-[11px] text-[#8a8580]">{t.notCounted}</p>
                 ) : null}

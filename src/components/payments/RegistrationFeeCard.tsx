@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import PolicyLink from "@/components/legal/PolicyDialog";
 import PaymentPausedDialog from "@/components/payments/PaymentPausedDialog";
+import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { BadgeCheck, CircleAlert, Loader2, ShieldCheck } from "lucide-react";
 import { ApiError, paymentsApi, type FeeStatus } from "@/lib/api";
@@ -23,6 +24,7 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(false);
+  const [pointsChoice, setPointsChoice] = useState<PointsChoice>(null);
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
 
   const apply = (next: FeeStatus) => {
@@ -68,7 +70,8 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
     }
     setBusy(true);
     try {
-      const order = await paymentsApi.createOrder(value);
+      // the server works the discount out again from the real balance; this only says how many points to use
+      const order = await paymentsApi.createOrder(value, pointsChoice?.points);
       const response = await openRazorpayCheckout(order);
       const result = await paymentsApi.verify(response);
       apply(result.fee);
@@ -185,6 +188,8 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
         </p>
       )}
 
+      {!fee.paused && <PointsRedeemer service="registration" price={valid ? value : null} onChange={setPointsChoice} disabled={busy} className="mt-4" />}
+
       {message && <p className={cn("mt-3 text-sm", message.kind === "error" ? "text-red-600" : "text-green-700")}>{message.text}</p>}
       {fee.paused && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">{"Online payment is not working just now. Please pay later."}</p>}
       <PaymentPausedDialog
@@ -204,7 +209,7 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
           className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          Pay {valid ? rupees(value) : ""}
+          Pay {valid ? rupees(pointsChoice ? pointsChoice.payable : value) : ""}
         </button>
         <span className="flex items-center gap-1.5 text-xs text-[#8a8580]">
           <ShieldCheck className="h-4 w-4" aria-hidden /> Payments are processed securely by Razorpay.

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
+import { ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, Crown, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
@@ -13,6 +13,7 @@ import RegistrationEditor from "@/components/profile/RegistrationEditor";
 import { DetailsCard, LinksCard } from "@/components/profile/ProfileDetails";
 import ProfileGallery from "@/components/profile/ProfileGallery";
 import VerifyPhoneDialog from "@/components/profile/VerifyPhoneDialog";
+import MemberUpgrade from "@/components/profile/MemberUpgrade";
 import RegistrationFeeCard from "@/components/payments/RegistrationFeeCard";
 import VolunteerCard from "@/components/profile/VolunteerCard";
 import VolunteerUpgrade from "@/components/profile/VolunteerUpgrade";
@@ -190,6 +191,7 @@ type TabKey =
   | "certificates"
   | "team"
   | "membership"
+  | "upgrade"
   | "referrals"
   | "members"
   | "points"
@@ -197,10 +199,10 @@ type TabKey =
   | "notifications"
   | "reviews"
   | "settings";
-const TAB_KEYS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "referrals", "members", "points", "payments", "notifications", "reviews", "settings"];
+const TAB_KEYS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "points", "payments", "notifications", "reviews", "settings"];
 
 /** What a volunteer-only account (free, nothing else done yet) sees. */
-const SHORT_TABS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "notifications", "settings"];
+const SHORT_TABS: TabKey[] = ["overview", "personal", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
 
 /** The parts of "Personal information". */
 type Part = "details" | "registrations" | "gallery";
@@ -218,6 +220,8 @@ const LEGACY: Record<string, { tab: TabKey; part?: Part; scroll?: string }> = {
   messages: { tab: "notifications" },
   certificate: { tab: "certificates", scroll: "my-certificate" },
   "my-certificates": { tab: "certificates" },
+  upgrades: { tab: "upgrade" },
+  "member-upgrade": { tab: "upgrade" },
 };
 
 /** Where the overview's own links (written for the older sections) now go. */
@@ -323,6 +327,7 @@ function DashboardView() {
     { key: "certificates", label: "My certificates", short: "Certificates", icon: Award },
     { key: "team", label: "My team & designation", short: "Team", icon: Network },
     { key: "membership", label: short ? "My card" : "My membership", short: "Card", icon: CreditCard, dot: feeDue },
+    { key: "upgrade", label: "Upgrade membership", short: "Upgrade", icon: Crown },
     { key: "referrals", label: "My referrals", short: "Refer", icon: Gift },
     { key: "members", label: "My members", short: "Members", icon: Users },
     { key: "points", label: "Points & rewards", short: "Points", icon: Star },
@@ -338,8 +343,8 @@ function DashboardView() {
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard, items: of("overview") },
     { key: "details", label: "My details", short: "Details", icon: UserRound, items: of("personal", "settings") },
     { key: "activities", label: "My activities", short: "Activities", icon: CalendarCheck, items: of("events", "seva", "reviews") },
-    { key: "membership", label: "Membership & team", short: "Membership", icon: CreditCard, items: of("membership", "team", "certificates") },
-    { key: "rewards", label: "Rewards & payments", short: "Rewards", icon: Gift, items: of("referrals", "members", "points", "payments") },
+    { key: "membership", label: "Membership & team", short: "Membership", icon: CreditCard, items: of("membership", "upgrade", "team", "members", "certificates") },
+    { key: "rewards", label: "Rewards & payments", short: "Rewards", icon: Gift, items: of("referrals", "points", "payments") },
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, items: of("notifications") },
   ].filter((g) => g.items.length > 0);
   const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
@@ -348,7 +353,7 @@ function DashboardView() {
   const stamp = JSON.stringify([account, data.completion, profiles.map((p) => [p.category, p.status, p.completion, p.missing.length]), data.volunteer, donations, notifications.unread]);
 
   return (
-    <div className="bg-[#fffaf1] pb-32 lg:pb-12 lg:pl-[264px]">
+    <div className="profile-glass pb-32 lg:pb-12 lg:pl-[280px]">
       {verifyingPhone && (
         <VerifyPhoneDialog
           onClose={() => setVerifyingPhone(false)}
@@ -370,7 +375,7 @@ function DashboardView() {
       )}
 
       {/* the way round the account: a panel down the left on a computer, a floating bar at the foot on a phone */}
-      <ProfileSidebar key={stamp} groups={groups} tab={shownTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} />
+      <ProfileSidebar key={stamp} groups={groups} tab={shownTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} upgrade={tabs.some((t) => t.key === "upgrade") ? { key: "upgrade" } : undefined} />
 
       <div className="mx-auto max-w-[1080px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">
         <div key={shownTab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
@@ -402,10 +407,17 @@ function DashboardView() {
 
           {shownTab === "overview" && !short && (
             <>
-              <div>
-                <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} />
-                <StatCard key={`stat-${stamp}`} data={data} onGo={goOverview} />
-              </div>
+              <ProfileHero
+                key={`hero-${stamp}`}
+                data={data}
+                kinds={kinds}
+                onEdit={() => setEditing(true)}
+                onCard={openCard}
+                onPhoto={changePhoto}
+                uploading={uploading}
+                photoError={photoError}
+                aside={<StatCard data={data} onGo={goOverview} />}
+              />
 
               <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} />
 
@@ -549,6 +561,8 @@ function DashboardView() {
               </div>
             </>
           )}
+
+          {shownTab === "upgrade" && <MemberUpgrade />}
 
           {shownTab === "certificates" && (
             <>

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, BadgeCheck, CalendarCheck, CircleAlert, Gift, HandHeart, KeyRound, Loader2, LogOut, Pencil, Phone, Star } from "lucide-react";
-import { overviewApi, type MyReview, type ProfileOverview } from "@/lib/api";
+import { Award, BadgeCheck, CalendarCheck, CalendarDays, ChevronRight, CircleAlert, CreditCard, Crown, Gift, HandHeart, Hash, KeyRound, Loader2, LogOut, Mail, MapPin, Network, Pencil, Phone, ShieldCheck, Star, UserRound } from "lucide-react";
+import { overviewApi, walletApi, type MyReview, type ProfileOverview, type Wallet } from "@/lib/api";
 import { eventDate } from "@/lib/events";
 import { PointsHistory } from "@/components/profile/ReferralNetwork";
 import NameOnCertificates from "@/components/profile/NameOnCertificates";
@@ -31,7 +31,7 @@ function useOverview(syncKey?: string) {
  * The profile overview's facts, each from its own records: who they are (IDs, membership, team), what they have done (points,
  * referrals, seva, events, certificates) and how far the account is verified. Each tile opens its section.
  */
-export function OverviewFacts({ syncKey, onGo }: { syncKey?: string; onGo: (tab: "membership" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings") => void }) {
+export function OverviewFacts({ syncKey, onGo }: { syncKey?: string; onGo: (tab: "membership" | "upgrade" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings") => void }) {
   const { data, failed } = useOverview(syncKey);
   if (failed) return null;
   if (!data)
@@ -63,58 +63,161 @@ export function OverviewFacts({ syncKey, onGo }: { syncKey?: string; onGo: (tab:
         ))}
       </div>
 
-      <dl className="grid gap-x-6 gap-y-3 rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-3">
-        {[
-          ["Membership ID", data.memberId ?? "–", true],
-          ["User ID", data.userId.slice(0, 8).toUpperCase(), true],
-          ["Membership category", data.category?.name ?? "Not chosen yet", false],
-          [
-            "Membership validity",
-            data.membership ? `${data.membership.active ? "Valid until" : "Ended on"} ${eventDate(data.membership.validUntil)}` : "No paid membership yet",
-            false,
-          ],
-          ["Team and designation", live.length ? live.map((t) => `${t.designation}, ${t.body} (${TEAM[t.team] ?? t.team})`).join(" · ") : data.team.length ? "Application in progress" : "Not in a team yet", false],
-          ["Location", data.location || "–", false],
-          ["Mobile", data.mobile || "–", true],
-          ["Email", data.email || "–", true],
-          ["Member since", eventDate(data.joinedAt), false],
-        ].map(([label, value, raw]) => (
-          <div key={label as string} className="min-w-0">
-            <dt className="text-[11px] font-bold uppercase tracking-wide text-[#8a8580]">{label}</dt>
-            <dd translate={raw ? "no" : undefined} className={cn("mt-0.5 break-words text-sm font-semibold text-[#3e1815]", raw && "notranslate")}>
-              {value}
-            </dd>
+      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        {/* membership, as a card: the ID large, category and validity, and the way to a bigger level */}
+        <div className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br md:col-span-2 2xl:col-span-1 from-[#6b1f1f] via-[#7e2617] to-[#a8410d] p-5 text-white shadow-[0_16px_36px_rgba(107,31,31,0.25)]">
+          <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border-[18px] border-[#ffd66b]/10" />
+          <span aria-hidden className="pointer-events-none absolute -bottom-14 -left-8 h-32 w-32 rounded-full bg-[#ffd66b]/10 blur-2xl" />
+          <div className="relative flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd66b]">
+            <CreditCard className="h-4 w-4" aria-hidden />
+            {"Membership"}
           </div>
-        ))}
-        <div className="min-w-0">
-          <dt className="text-[11px] font-bold uppercase tracking-wide text-[#8a8580]">{"Verification"}</dt>
-          <dd className={cn("mt-0.5 flex items-center gap-1.5 text-sm font-semibold", verified ? "text-[#1e7b3a]" : "text-[#8a5a00]")}>
-            {verified ? <BadgeCheck className="h-4 w-4" aria-hidden /> : <CircleAlert className="h-4 w-4" aria-hidden />}
-            {verified ? "Verified" : `Email ${data.verification.email ? "verified" : "not verified"}, mobile ${data.verification.mobile ? "verified" : "not verified"}`}
-          </dd>
+          <p className="relative mt-3 text-[11px] font-semibold text-white/60">{"Membership ID"}</p>
+          <p translate="no" className="notranslate relative whitespace-nowrap font-mono text-2xl font-extrabold tracking-wider text-[#ffe08f]">{data.memberId ?? "–"}</p>
+          <div className="relative mt-4 flex flex-wrap gap-2">
+            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{data.category?.name ?? "No category yet"}</span>
+            <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", data.membership?.active ? "bg-[#1e7b3a]/80" : "bg-white/15")}>
+              {data.membership ? `${data.membership.active ? "Valid until" : "Ended on"} ${eventDate(data.membership.validUntil)}` : "No paid membership yet"}
+            </span>
+          </div>
+          <div className="relative mt-auto flex flex-wrap gap-2 pt-5">
+            <button type="button" onClick={() => onGo("upgrade")} className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] px-3.5 py-2 text-xs font-bold text-[#6b1f1f] shadow transition-transform hover:-translate-y-0.5">
+              <Crown className="h-4 w-4" aria-hidden />
+              {"Upgrade membership"}
+            </button>
+            <button type="button" onClick={() => onGo("membership")} className="flex items-center gap-1 rounded-xl border border-white/40 px-3.5 py-2 text-xs font-bold transition-colors hover:bg-white/10">
+              {"My card"}
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </div>
         </div>
-      </dl>
+
+        {/* who they are and how to reach them */}
+        <FactCard title="Account & contact" icon={UserRound}>
+          <Fact icon={Hash} label="User ID" value={data.userId.slice(0, 8).toUpperCase()} raw />
+          <Fact icon={Phone} label="Mobile" value={data.mobile || "–"} raw />
+          <Fact icon={Mail} label="Email" value={data.email || "–"} raw />
+          <Fact icon={MapPin} label="Location" value={data.location || "–"} />
+          <Fact icon={CalendarDays} label="Member since" value={eventDate(data.joinedAt)} />
+        </FactCard>
+
+        {/* their team, and how far the account is verified */}
+        <FactCard title="Team & verification" icon={ShieldCheck}>
+          <button type="button" onClick={() => onGo("team")} className="group flex items-start gap-3 rounded-2xl text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fdf1dc] text-[#b45309]">
+              <Network className="h-4 w-4" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11px] font-semibold text-[#8a8580]">{"Team and designation"}</span>
+              <span className="block break-words text-sm font-bold text-[#3e1815] group-hover:text-primary">
+                {live.length ? live.map((t) => `${t.designation}, ${t.body} (${TEAM[t.team] ?? t.team})`).join(" · ") : data.team.length ? "Application in progress" : "Not in a team yet"}
+              </span>
+            </span>
+          </button>
+          <div className="flex flex-col gap-2 rounded-2xl bg-[#fbf6ee] p-3">
+            {verified ? (
+              <span className="flex items-center gap-2 text-sm font-bold text-[#1e7b3a]">
+                <BadgeCheck className="h-5 w-5" aria-hidden />
+                {"Account verified"}
+              </span>
+            ) : (
+              [
+                { label: "Email", ok: data.verification.email },
+                { label: "Mobile", ok: data.verification.mobile },
+              ].map((v) => (
+                <div key={v.label} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-[#3e1815]">
+                    {v.ok ? <BadgeCheck className="h-4 w-4 text-[#1e7b3a]" aria-hidden /> : <CircleAlert className="h-4 w-4 text-[#b45309]" aria-hidden />}
+                    {v.label}
+                  </span>
+                  {v.ok ? (
+                    <span className="rounded-full bg-[#e8f7ee] px-2.5 py-0.5 text-[11px] font-bold text-[#1e7b3a]">{"Verified"}</span>
+                  ) : (
+                    <button type="button" onClick={() => onGo("settings")} className="whitespace-nowrap rounded-full bg-[#fff1d8] px-2.5 py-0.5 text-[11px] font-bold text-[#b45309] hover:bg-[#ffe6b8]">
+                      {"Verify now"}
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </FactCard>
+      </div>
     </section>
   );
 }
 
-/** "Points & rewards": every point earned (joining, referrals, milestones, seva, the team's adjustments), with the total. */
+/** A white card of facts with a heading. */
+function FactCard({ title, icon: Icon, children }: { title: string; icon: typeof Star; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3.5 rounded-3xl border border-[#d4af37]/30 bg-white/90 p-5 shadow-[0_10px_28px_rgba(107,31,31,0.07)] backdrop-blur">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a5a00]">
+        <Icon className="h-4 w-4" aria-hidden />
+        {title}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** One fact: an icon, a small label and the value. `raw` values (IDs, numbers, addresses) are never translated. */
+function Fact({ icon: Icon, label, value, raw = false }: { icon: typeof Star; label: string; value: string; raw?: boolean }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fdf1dc] text-[#b45309]">
+        <Icon className="h-4 w-4" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-semibold text-[#8a8580]">{label}</span>
+        <span translate={raw ? "no" : undefined} className={cn("block break-words text-sm font-bold text-[#3e1815]", raw && "notranslate")}>
+          {value}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** "Points & rewards": the points wallet (free to spend, earned, used, held), and every point earned and spent. */
 export function PointsRewards({ onReferrals, onSeva }: { onReferrals: () => void; onSeva: () => void }) {
   const { data } = useOverview();
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+  useEffect(() => {
+    let live = true;
+    const load = () => walletApi.get().then((w) => live && setWallet(w)).catch(() => {});
+    void load();
+    window.addEventListener("focus", load);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", load);
+    };
+  }, []);
+  const n = (v: number) => v.toLocaleString("en-IN");
+  const stats = wallet
+    ? [
+        { label: "Earned", value: n(wallet.earned), hint: "all points received" },
+        { label: "Used", value: n(wallet.redeemed), hint: "spent on discounts" },
+        { label: "Held", value: n(wallet.reserved), hint: "for a payment in progress" },
+        { label: "Saved", value: `₹${n(wallet.saved)}`, hint: "with your points" },
+      ]
+    : [];
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-serif text-2xl font-bold text-maroon">{"Points & rewards"}</h2>
-        <p className="mt-1 text-sm text-[#595656]">{"Points come from joining, bringing others in, reaching milestones and verified seva."}</p>
+        <p className="mt-1 text-sm text-[#595656]">
+          {wallet
+            ? `Earn points by joining, bringing others in, reaching milestones and verified seva. Use them for a discount on seva and the registration fee: ${wallet.pointsPerRupee} points = ₹1.`
+            : "Points come from joining, bringing others in, reaching milestones and verified seva."}
+        </p>
       </div>
       <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-r from-[#6b1f1f] to-[#3d0a0a] p-5 text-white shadow">
         <Star className="h-10 w-10 text-[#ffd66b]" aria-hidden />
         <div className="flex-1">
           {/* made afresh when the number arrives: the page translation would otherwise keep showing the old text */}
-          <p key={String(data?.points)} translate="no" className="notranslate text-3xl font-extrabold">
-            {data?.points ?? "…"}
+          <p key={String(wallet?.available ?? data?.points)} translate="no" className="notranslate text-3xl font-extrabold">
+            {wallet ? n(wallet.available) : (data?.points ?? "…")}
           </p>
-          <p className="text-xs text-white/80">{"Total points"}</p>
+          <p className="text-xs text-white/80">{wallet ? `Points to spend · worth ₹${n(wallet.availableValue)}` : "Total points"}</p>
         </div>
         <button type="button" onClick={onReferrals} className="rounded-lg bg-white/15 px-4 py-2 text-sm font-bold hover:bg-white/25">
           {"Earn by referring"}
@@ -123,6 +226,17 @@ export function PointsRewards({ onReferrals, onSeva }: { onReferrals: () => void
           {"Earn by seva"}
         </button>
       </div>
+      {wallet && (
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} className="rounded-2xl border border-[#d4af37]/30 bg-white p-4 shadow-sm">
+              <dt className="text-xs font-semibold text-[#8a8580]">{s.label}</dt>
+              <dd translate="no" className="notranslate mt-1 text-2xl font-extrabold text-[#3e1815]">{s.value}</dd>
+              <p className="text-[11px] text-[#a39a92]">{s.hint}</p>
+            </div>
+          ))}
+        </dl>
+      )}
       <PointsHistory />
     </div>
   );

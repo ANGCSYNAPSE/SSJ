@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronDown, HandHeart, type LucideIcon } from "lucide-react";
+import { ChevronDown, Crown, HandHeart, type LucideIcon } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { useHindi, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,12 @@ const HI: Record<string, string> = {
   Rewards: "पुरस्कार",
   Alerts: "सूचनाएँ",
   Card: "कार्ड",
+  "Upgrade membership": "सदस्यता अपग्रेड करें",
+  Upgrade: "अपग्रेड",
+  "My members": "मेरे सदस्य",
+  Members: "सदस्य",
+  Now: "अभी",
+  "National, State, District and more": "राष्ट्रीय, प्रदेश, जिला और भी",
 };
 function useWord() {
   const hindi = useHindi();
@@ -78,6 +84,7 @@ export function ProfileSidebar<K extends string>({
   avatarUrl,
   percent,
   tag,
+  upgrade,
 }: {
   groups: NavGroup<K>[];
   tab: K;
@@ -86,6 +93,8 @@ export function ProfileSidebar<K extends string>({
   avatarUrl: string | null;
   percent: number;
   tag: string;
+  /** The section with the member upgrade (National ... Village member): a call to it at the foot, with the level held now. */
+  upgrade?: { key: K; level?: string | null };
 }) {
   const say = useHindiWords([name], useHindi());
   const word = useWord();
@@ -94,7 +103,7 @@ export function ProfileSidebar<K extends string>({
   const [state, setState] = useState<{ at: string | null; open: string | null }>({ at: current, open: current });
   const open = state.at === current ? state.open : current;
   return (
-    <aside aria-label="Profile sections" className="fixed bottom-0 left-0 top-16 z-30 hidden w-[264px] flex-col overflow-hidden border-r border-[#d4af37]/25 bg-gradient-to-b from-[#4d1313] via-[#3a0f0f] to-[#240707] text-white lg:flex">
+    <aside aria-label="Profile sections" className="fixed bottom-4 left-4 top-20 z-30 hidden w-[252px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#4d1313]/95 via-[#3a0f0f]/95 to-[#240707]/95 text-white shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
       <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-[#f6dc8c]/10" />
 
       {/* the person */}
@@ -160,8 +169,27 @@ export function ProfileSidebar<K extends string>({
         })}
       </nav>
 
-      {/* the call at the foot */}
-      <div className="relative p-4">
+      {/* the calls at the foot */}
+      <div className="relative flex flex-col gap-2.5 p-4">
+        {upgrade && (
+          <button
+            type="button"
+            onClick={() => onChoose(upgrade.key)}
+            aria-current={tab === upgrade.key ? "page" : undefined}
+            className={cn(
+              "group flex items-center gap-3 rounded-2xl border px-4 py-3 text-left backdrop-blur transition-all duration-300 hover:-translate-y-0.5",
+              tab === upgrade.key ? "border-[#ffd66b] bg-[#ffd66b]/20" : "border-[#e0b94f]/50 bg-gradient-to-r from-[#ffd66b]/15 to-white/5 hover:bg-white/15",
+            )}
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffe08a] to-[#d4a017] text-[#6b1f1f] shadow-[0_8px_18px_rgba(212,160,23,0.45)]">
+              <Crown className="h-5 w-5" aria-hidden />
+            </span>
+            <span className="min-w-0 leading-tight">
+              <Label text={word("Upgrade membership")} className="block font-serif text-[16px] font-bold" />
+              <span className="block text-[11px] text-white/70">{upgrade.level ? `${word("Now")}: ${upgrade.level}` : word("National, State, District and more")}</span>
+            </span>
+          </button>
+        )}
         <Link href="/seva#give-seva" className="group flex items-center gap-3 rounded-2xl border border-[#e0b94f]/50 bg-white/10 px-4 py-3.5 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15">
           <span className="gs-glow flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] shadow-[0_8px_18px_rgba(244,119,0,0.5)]">
             <HandHeart className="h-5 w-5" aria-hidden />
@@ -185,13 +213,15 @@ function SideItem<K extends string>({ item: t, on, onChoose, word, small = false
       className={cn(
         "group relative flex items-center gap-3 rounded-xl text-left font-semibold transition-all duration-300",
         small ? "px-3 py-2.5 text-[13px]" : "px-3.5 py-3 text-sm",
-        on ? "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white shadow-[0_10px_22px_rgba(244,119,0,0.35)]" : "text-[#f3dfc0] hover:translate-x-0.5 hover:bg-white/10",
+        on
+          ? "bg-gradient-to-r from-[#f47700]/35 via-[#f47700]/15 to-white/[0.04] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] after:absolute after:inset-y-1.5 after:right-0 after:w-[3px] after:rounded-full after:bg-[#ff9417] after:shadow-[0_0_12px_rgba(255,148,23,0.8)]"
+          : "text-[#f3dfc0] hover:translate-x-0.5 hover:bg-white/10",
       )}
     >
-      <t.icon className={cn(small ? "h-4 w-4" : "h-[18px] w-[18px]", "transition-transform duration-300", !on && "group-hover:scale-110")} aria-hidden />
+      <t.icon className={cn(small ? "h-4 w-4" : "h-[18px] w-[18px]", "transition-transform duration-300", on ? "text-[#ffb347]" : "group-hover:scale-110")} aria-hidden />
       <Label text={word(t.label)} className="flex-1" />
       {t.badge ? (
-        <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-white text-[#e47105]" : "bg-red-500 text-white")}>{t.badge}</span>
+        <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-[#ff9417] text-white" : "bg-red-500 text-white")}>{t.badge}</span>
       ) : null}
       {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full border-2 border-[#3a0f0f] bg-red-500" />}
     </button>

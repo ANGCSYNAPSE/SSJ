@@ -17,8 +17,14 @@ import { SITE } from "@/lib/constants";
 export default function ProfileShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   return (
-    <div className="flex min-h-screen flex-col bg-[#fffaf1]">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#d4af37]/30 bg-white/95 shadow-[0_6px_24px_rgba(107,31,31,0.06)] backdrop-blur">
+    <div className="relative flex min-h-screen flex-col bg-gradient-to-br from-[#fff4e4] via-[#fffaf1] to-[#fdecd8]">
+      {/* soft light behind the glass: saffron, maroon and gold, kept still while the page scrolls */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#f47700]/20 blur-[120px]" />
+        <div className="absolute -right-32 top-[28%] h-[560px] w-[560px] rounded-full bg-[#6b1f1f]/[0.14] blur-[130px]" />
+        <div className="absolute -bottom-40 left-[30%] h-[480px] w-[480px] rounded-full bg-[#e0b94f]/25 blur-[120px]" />
+      </div>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/60 bg-white/65 shadow-[0_6px_24px_rgba(107,31,31,0.06)] backdrop-blur-xl">
         <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-[88px]">
           <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={`${SITE.name}: back to the website`}>
@@ -48,11 +54,11 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
         </div>
       </header>
 
-      <main className="flex-1 pt-16">
+      <main className="relative flex-1 pt-16">
         <RegistrationGate>{children}</RegistrationGate>
       </main>
 
-      <footer className="border-t border-[#d4af37]/25 bg-white px-4 py-5 text-center text-xs text-[#8a8580]">
+      <footer className="relative border-t border-white/60 bg-white/50 px-4 py-5 backdrop-blur-xl text-center text-xs text-[#8a8580]">
         &copy; {new Date().getFullYear()} {SITE.name} · {"Faith, Service, Humanity"}
       </footer>
     </div>

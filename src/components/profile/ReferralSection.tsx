@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, Copy, Gift, Loader2, MapPin, MessageCircle, Network, QrCode, RotateCw, Send, Share2, Star, UserPlus, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Copy, Gift, Loader2, MapPin, MessageCircle, Network, Pencil, QrCode, RotateCw, Send, Share2, Star, UserPlus, Users } from "lucide-react";
 import { useQr } from "@/components/card/MemberCard";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import Ornament from "@/components/ui/Ornament";
@@ -25,6 +25,8 @@ const EN = {
   youGet: "You get",
   points: "points",
   myCode: "My referral code",
+  editCode: "Change my code",
+  offerBadge: (n: number) => `Offer code: whoever joins with it gets ${n} bonus points`,
   copyCode: "Copy my referral code",
   whatsapp: "Send on WhatsApp",
   share: "Share",
@@ -73,6 +75,8 @@ const HI: typeof EN = {
   youGet: "आपको मिलेंगे",
   points: "अंक",
   myCode: "मेरा रेफ़रल कोड",
+  editCode: "मेरा कोड बदलें",
+  offerBadge: (n) => `ऑफ़र कोड: इससे जुड़ने वाले को ${n} बोनस अंक मिलेंगे`,
   copyCode: "मेरा रेफ़रल कोड कॉपी करें",
   whatsapp: "व्हाट्सऐप पर भेजें",
   share: "साझा करें",
@@ -117,8 +121,13 @@ const HI: typeof EN = {
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 
 /** The two rewards, whatever an older server says: it knows only the owner's points. */
-const rewardsOf = (data: ReferralSummary | null) =>
-  data?.welcomePoints === undefined ? REWARD : { owner: data.pointsPerReferral, joiner: data.welcomePoints };
+const rewardsOf = (data: ReferralSummary | null) => {
+  if (data?.welcomePoints === undefined) return REWARD;
+  // an offer code (ROHIT300): the friend gets the welcome bonus and the offer, in place of the usual referral bonus
+  const offer = data.codeOffer ?? null;
+  const welcome = data.rules?.welcomePoints;
+  return { owner: data.pointsPerReferral, joiner: offer && welcome !== undefined ? welcome + offer : data.welcomePoints };
+};
 
 /** My code, points and the people who joined with it; asked again when the account changes (a new referral sends a message). */
 export function useReferrals() {
@@ -224,6 +233,7 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
   const { t, hindi } = useCopy(EN, HI);
   const reward = rewardsOf(data);
   const { copied, share } = useShare(data?.code ?? "", t.message(data?.code ?? "", reward.joiner));
+  const [editing, setEditing] = useState(false);
   if (!data) return null;
   return (
     <section key={`${hindi}-${data.points}-${data.count}`} {...asWritten(hindi, "relative flex flex-wrap items-center gap-x-8 gap-y-4 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#6b1f1f] via-[#8a2a1a] to-[#b24a0c] p-5 text-white shadow-[0_16px_40px_rgba(107,31,31,0.25)] sm:px-8")}>
@@ -235,7 +245,20 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
       </div>
       <div className="relative min-w-[200px] flex-1">
         <p className="text-sm text-white/90">{t.stripText(reward.joiner, reward.owner)}</p>
-        <p className="notranslate mt-1.5 text-2xl font-extrabold tracking-[0.28em] text-[#ffe08f]" translate="no">{data.code}</p>
+        <div className="mt-1.5 flex items-center gap-2">
+          <p className="notranslate text-2xl font-extrabold tracking-[0.28em] text-[#ffe08f]" translate="no">{data.code}</p>
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            title={t.editCode}
+            aria-label={t.editCode}
+            aria-expanded={editing}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#ffd66b]/60 text-[#ffe08f] transition-colors hover:bg-white/10"
+          >
+            <Pencil className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+        {data.codeOffer ? <p className="mt-1 text-xs font-bold text-[#ffe08f]">{t.offerBadge(data.codeOffer)}</p> : null}
       </div>
       <div className="relative flex flex-wrap gap-2.5">
         <button type="button" onClick={share} className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#6b1f1f] transition-transform hover:-translate-y-0.5">
@@ -247,6 +270,17 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
           <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
       </div>
+      {editing && (
+        <div className="relative w-full">
+          <ReferralCodeEditor
+            current={data.code}
+            offers={data.rules?.codeOffers ?? []}
+            startOpen
+            onClose={() => setEditing(false)}
+            onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))}
+          />
+        </div>
+      )}
     </section>
   );
 }
@@ -348,7 +382,14 @@ export default function ReferralSection() {
               {copied === "code" ? <Check className="h-5 w-5 shrink-0 text-green-600" aria-hidden /> : <Copy className="h-5 w-5 shrink-0 text-[#b8860b]" aria-hidden />}
             </button>
             <p className="notranslate mt-2 max-w-full break-all text-center text-xs text-white/65" translate="no">{linkFor(data.code)}</p>
-            <ReferralCodeEditor current={data.code} onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))} />
+            {data.codeOffer ? (
+              <p className="mt-2 rounded-full bg-[#ffd66b]/20 px-3 py-1 text-center text-xs font-bold text-[#ffe08f]">{t.offerBadge(data.codeOffer)}</p>
+            ) : null}
+            <ReferralCodeEditor
+              current={data.code}
+              offers={data.rules?.codeOffers ?? []}
+              onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))}
+            />
             <div className="mt-4 grid w-full gap-2.5 sm:grid-cols-3">
               <button type="button" onClick={whatsapp} className="flex items-center justify-center gap-2 rounded-xl bg-[#1faa53] px-3 py-3 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5">
                 <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />

@@ -656,16 +656,17 @@ export interface NetworkPerson {
 /** Where my points came from: each source with how many entries and points. */
 export interface PointsBreakdown {
   total: number;
-  parts: Record<"welcome" | "direct" | "chain" | "main" | "milestone" | "seva" | "adjustment", { points: number; count: number }>;
+  parts: Record<"welcome" | "direct" | "chain" | "main" | "milestone" | "seva" | "adjustment", { points: number; count: number }> &
+    Partial<Record<"bonus" | "promotion" | "redeemed" | "refund", { points: number; count: number }>>;
 }
 
 export interface PointsEntry {
   id: string;
-  kind: "welcome" | "referral" | "milestone" | "adjustment" | "seva" | "network";
+  kind: "welcome" | "bonus" | "referral" | "milestone" | "adjustment" | "seva" | "network" | "promotion" | "redemption" | "refund";
   level: number | null;
   points: number;
   reason: string;
-  status: "credited" | "reversed";
+  status: "credited" | "reversed" | "reserved" | "released";
   counts: boolean;
   createdAt: string;
   relatedName: string | null;
@@ -695,7 +696,19 @@ export interface ReferralSummary {
   milestonePoints?: number;
   adjustments?: number;
   milestones?: ReferralMilestone[];
-  rules?: { joinerPoints: number; levelPoints: number[]; deeperPoints: number; milestoneBasis: "network" | "direct"; rootPoints?: number };
+  rules?: {
+    joinerPoints: number;
+    levelPoints: number[];
+    deeperPoints: number;
+    milestoneBasis: "network" | "direct";
+    rootPoints?: number;
+    welcomePoints?: number;
+    referralBonusPoints?: number;
+    /** Offer numbers a code may end with: ROHIT300 gives whoever joins 300 points instead of the usual bonus. */
+    codeOffers?: number[];
+  };
+  /** The offer my code carries now (ROHIT300 -> 300), or null. */
+  codeOffer?: number | null;
   breakdown?: PointsBreakdown;
   /** This account is the main account at the top of the whole tree. */
   isMain?: boolean;
@@ -706,6 +719,8 @@ export interface CodeCheck {
   code: string;
   available: boolean;
   message: string;
+  /** The points this code would give whoever joins with it (an offer code), or null. */
+  offer?: number | null;
 }
 
 export const referralApi = {
@@ -771,7 +786,12 @@ export interface PaymentOrder {
 export interface PaymentHistoryItem {
   id: string;
   plan: string;
+  /** What counts towards the fee (any points discount included). */
   amount: number;
+  /** What was charged in money (less than amount when points paid part of it). */
+  payable?: number;
+  pointsRedeemed?: number;
+  pointsDiscount?: number;
   /** How much of it has gone back to the payer. */
   refunded: number;
   status: string;
@@ -793,6 +813,136 @@ async function fetchFile(path: string, retry = true): Promise<Blob> {
   return res.blob();
 }
 
+/** What a payment with points came to, as the server worked it out. */
+export interface PointsOnOrder {
+  price: number;
+  points: number;
+  discount: number;
+  payable: number;
+}
+
+export type WalletService = "seva" | "registration" | "upgrade";
+
+/** The points wallet: everything earned, spent, held for a payment, and what the points are worth. */
+export interface Wallet {
+  earned: number;
+  available: number;
+  redeemed: number;
+  reserved: number;
+  balance: number;
+  /** Rupees saved with points so far. */
+  saved: number;
+  /** What the available points are worth in rupees. */
+  availableValue: number;
+  pointsPerRupee: number;
+  minPoints: number;
+  maxPointsPerOrder: number;
+  services: Record<WalletService, { enabled: boolean; maxPercent: number; label: string }>;
+}
+
+/** The discount on one payment, worked out on the server. The payment endpoints work it out again themselves. */
+export interface PointsQuote {
+  price: number;
+  available: number;
+  pointsPerRupee: number;
+  minPoints: number;
+  maxPoints: number;
+  maxDiscount: number;
+  points: number;
+  discount: number;
+  payable: number;
+  allowed: boolean;
+  reason?: string;
+  error?: boolean;
+}
+
+export type WalletType =
+  | "WELCOME_BONUS"
+  | "REFERRAL_BONUS"
+  | "REFERRAL_REWARD"
+  | "MASTER_PLATFORM_REWARD"
+  | "PROMOTIONAL_REWARD"
+  | "POINTS_REDEMPTION"
+  | "POINTS_REFUND"
+  | "POINTS_ADJUSTMENT"
+  | "MILESTONE_REWARD"
+  | "SEVA_REWARD";
+
+export interface WalletEntry extends PointsEntry {
+  type: WalletType | string;
+  orderService?: WalletService | null;
+  orderId?: string | null;
+  discountRupees?: number | null;
+  expiresAt?: string | null;
+}
+
+export const walletApi = {
+  get: () => request<Wallet>("/me/wallet", { method: "GET", auth: true }),
+  quote: (service: WalletService, price: number, points?: number) =>
+    request<PointsQuote>(`/me/wallet/quote?service=${service}&price=${price}${points === undefined ? "" : `&points=${points}`}`, { method: "GET", auth: true }),
+  history: (before?: string) => request<WalletEntry[]>(`/me/wallet/history${before ? `?before=${encodeURIComponent(before)}` : ""}`, { method: "GET", auth: true }),
+};
+
+/** A member level a person can move up to (National biggest ... Village smallest), with what it would cost them. */
+export interface MemberLevel {
+  key: string;
+  name: string;
+  hindi: string | null;
+  price: number;
+  enabled: boolean;
+  description: string | null;
+  rank: number;
+  /** The price less what their current level cost. */
+  amount?: number;
+  /** False for their own level and smaller ones. */
+  available?: boolean;
+}
+
+export type UpgradeStatus = "pending_payment" | "pending_approval" | "approved" | "rejected" | "cancelled";
+
+export interface UpgradeRequest {
+  id: string;
+  level: string;
+  levelName: string;
+  fromLevel: string | null;
+  area: string | null;
+  note: string | null;
+  price: number;
+  credit: number;
+  amount: number;
+  points: number;
+  discount: number;
+  payable: number;
+  status: UpgradeStatus;
+  payMethod: "online" | "offline";
+  orderId: string | null;
+  paidAt: string | null;
+  refundStatus: string | null;
+  refundedAmount: number;
+  adminNote: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+}
+
+export interface MyUpgrades {
+  current: { key: string; name: string; hindi: string | null } | null;
+  credit: number;
+  paymentsPaused: boolean;
+  levels: MemberLevel[];
+  requests: UpgradeRequest[];
+  open: UpgradeRequest | null;
+  unavailable?: boolean;
+}
+
+export const upgradesApi = {
+  me: () => request<MyUpgrades>("/me/upgrades", { method: "GET", auth: true }),
+  order: (body: { level: string; area?: string; note?: string; points?: number }) =>
+    request<{ request: UpgradeRequest; checkout: (Omit<PaymentOrder, "kind"> & PointsOnOrder) | null }>("/me/upgrades/order", { body, auth: true }),
+  verify: (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
+    request<{ confirming: boolean; request: UpgradeRequest }>("/me/upgrades/verify", { body: payload, auth: true }),
+  cancel: (id: string) => request<UpgradeRequest>(`/me/upgrades/${id}/cancel`, { body: {}, auth: true }),
+};
+
 export const paymentsApi = {
   me: () => request<{ fee: FeeStatus; history: PaymentHistoryItem[] }>("/payments/me", { method: "GET", auth: true }),
 
@@ -801,8 +951,9 @@ export const paymentsApi = {
 
   /** The receipt for a paid payment, or the registration-fee invoice, as a PDF. */
   document: (paymentId: string, kind: "receipt" | "invoice" = "receipt") => fetchFile(`/payments/documents/${paymentId}?kind=${kind}`),
-  /** `amount` is in whole rupees, between fee.nextMin and fee.nextMax. */
-  createOrder: (amount: number) => request<PaymentOrder>("/payments/registration/order", { body: { amount }, auth: true }),
+  /** `amount` is in whole rupees, between fee.nextMin and fee.nextMax; `points` (optional) are spent for a discount on it. */
+  createOrder: (amount: number, points?: number) =>
+    request<PaymentOrder & PointsOnOrder>("/payments/registration/order", { body: { amount, ...(points ? { points } : {}) }, auth: true }),
   verify: (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
     // confirming: Razorpay has not confirmed the money yet; it will show up on the profile shortly.
     request<{ fee: FeeStatus; confirming?: boolean }>("/payments/registration/verify", { body: payload, auth: true }),

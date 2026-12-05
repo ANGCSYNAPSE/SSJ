@@ -56,15 +56,38 @@ const TONES: Record<ToastTone, { icon: LucideIcon; bar: string; iconColor: strin
   error: { icon: CircleAlert, bar: "bg-red-500", iconColor: "text-red-600" },
 };
 
+/** On a phone a toast is small and quick: one second each, so it never sits over the page. Touching it holds it. */
+const PHONE_MS = 1000;
+
+function usePhone() {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return phone;
+}
+
 function ToastCard({
   toast,
   onClose,
+  running,
+  compact,
 }: {
   toast: ToastItem;
   onClose: (reason: "dismissed" | "action" | "timeout") => void;
+  /** only the toast on show counts down; the others wait their turn behind the tabs */
+  running: boolean;
+  compact: boolean;
 }) {
   const { icon: Icon, bar, iconColor } = TONES[toast.tone];
-  const duration = toast.duration ?? 6000;
+  // the person touched or pointed at it: it stays until they act or close it
+  const [held, setHeld] = useState(false);
+  const wanted = toast.duration ?? 6000;
+  const duration = held ? 0 : compact ? PHONE_MS : wanted;
   const [busy, setBusy] = useState<number | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -81,28 +104,31 @@ function ToastCard({
   }
 
   useEffect(() => {
-    if (duration === 0) return;
+    if (duration === 0 || !running) return;
     const timer = window.setTimeout(() => onClose("timeout"), duration);
     return () => window.clearTimeout(timer);
-  }, [duration, onClose]);
+  }, [duration, running, onClose]);
 
   return (
     <div
       role={toast.tone === "error" ? "alert" : "status"}
-      className="pointer-events-auto relative flex w-full overflow-hidden rounded-xl border border-border bg-white shadow-[0_12px_32px_rgba(107,31,31,0.18)]"
+      onPointerDown={() => setHeld(true)}
+      onMouseEnter={() => !compact && setHeld(true)}
+      className="gs-toast-in pointer-events-auto relative flex w-full overflow-hidden rounded-xl border border-border bg-white shadow-[0_12px_32px_rgba(107,31,31,0.18)]"
     >
-      <span className={cn("w-1.5 shrink-0", bar)} aria-hidden />
-      <div className="flex flex-1 items-start gap-3 p-3.5">
-        <Icon className={cn("mt-0.5 h-5 w-5 shrink-0", iconColor)} aria-hidden />
+      <span className={cn("shrink-0", compact ? "w-1" : "w-1.5", bar)} aria-hidden />
+      <div className={cn("flex flex-1 items-start", compact ? "gap-2 p-2.5" : "gap-3 p-3.5")}>
+        <Icon className={cn("mt-0.5 shrink-0", compact ? "h-4 w-4" : "h-5 w-5", iconColor)} aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {toast.title && <p className="text-sm font-bold text-maroon">{toast.title}</p>}
-          <p className="text-[13px] leading-snug text-foreground">{toast.message}</p>
-          {toast.meta && <p className="text-[11px] text-muted-foreground">{toast.meta}</p>}
+          {toast.title && <p className={cn("font-bold text-maroon", compact ? "truncate text-[13px]" : "text-sm")}>{toast.title}</p>}
+          <p className={cn("leading-snug text-foreground", compact ? "line-clamp-2 text-[12px]" : "text-[13px]")}>{toast.message}</p>
+          {toast.meta && !compact && <p className="text-[11px] text-muted-foreground">{toast.meta}</p>}
           {toast.actions && toast.actions.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1.5">
               {toast.actions.map((a, i) => {
                 const style = cn(
-                  "flex w-fit items-center gap-1 rounded-full px-3.5 py-1 text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-50",
+                  "flex w-fit items-center gap-1 rounded-full font-semibold transition-opacity hover:opacity-90 disabled:opacity-50",
+                  compact ? "px-2.5 py-0.5 text-[11px]" : "px-3.5 py-1 text-xs",
                   a.plain ? "border border-primary text-primary" : "bg-primary text-white",
                 );
                 return a.href && !a.run ? (
@@ -163,6 +189,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => [...prev, { ...options, id, tone: options.tone ?? "info" }]);
     return id;
   }, []);
+  // Toasts are one deck, not a pile: one shows, the others wait as tabs above it and come up one after another.
+  const [picked, setPicked] = useState<number | null>(null);
+  const phone = usePhone();
 
   const dismiss = useCallback((id: number) => close(id, "dismissed"), [close]);
   const clear = useCallback((ids: Iterable<number>) => {
@@ -175,13 +204,63 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      {/* Bottom corner, clear of the header: the account menu, bell and welcome hint all open at the top right. */}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[380px] max-w-[calc(100vw-2rem)] flex-col gap-2.5 sm:bottom-6 sm:right-6">
-        {toasts.map((toast) => (
-          <ToastCard key={toast.id} toast={toast} onClose={(reason) => close(toast.id, reason)} />
-        ))}
-      </div>
+      {/* A computer: the bottom corner, clear of the header's menus. A phone: a small strip under the header, clear of the
+          bottom bar, gone in a moment. */}
+      <ToastDeck toasts={toasts} picked={picked} onPick={setPicked} phone={phone} onClose={close} />
     </ToastContext.Provider>
+  );
+}
+
+function ToastDeck({
+  toasts,
+  picked,
+  onPick,
+  phone,
+  onClose,
+}: {
+  toasts: ToastItem[];
+  picked: number | null;
+  onPick: (id: number) => void;
+  phone: boolean;
+  onClose: (id: number, reason: "dismissed" | "action" | "timeout") => void;
+}) {
+  if (toasts.length === 0) return null;
+  // the one picked, or else the oldest still waiting, so they come up in the order they arrived
+  const active = toasts.find((t) => t.id === picked) ?? toasts[0];
+  return (
+    <div
+      className={cn(
+        "pointer-events-none fixed z-[100] flex flex-col gap-1.5",
+        phone ? "inset-x-3 top-[72px]" : "bottom-6 right-6 w-[380px] max-w-[calc(100vw-2rem)]",
+      )}
+    >
+      {toasts.length > 1 && (
+        <div role="tablist" aria-label="Messages" className="pointer-events-auto flex items-center gap-1 self-end rounded-full border border-border bg-white/95 p-1 shadow-sm backdrop-blur">
+          {toasts.map((t, i) => {
+            const on = t.id === active.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                aria-label={t.title ?? t.message}
+                title={t.title ?? t.message}
+                onClick={() => onPick(t.id)}
+                className={cn(
+                  "flex h-6 min-w-6 items-center justify-center gap-1 rounded-full px-2 text-[11px] font-bold transition-colors",
+                  on ? "bg-primary text-white" : "text-maroon hover:bg-[#fff1d8]",
+                )}
+              >
+                <span className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-white" : TONES[t.tone].bar)} aria-hidden />
+                {i + 1}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <ToastCard key={active.id} toast={active} running compact={phone} onClose={(reason) => onClose(active.id, reason)} />
+    </div>
   );
 }
 

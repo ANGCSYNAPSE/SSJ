@@ -13,27 +13,42 @@ const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "
 
 export type OverviewTab = "profile" | "registrations" | "payments" | "messages";
 
-/** The card of three numbers that overlaps the foot of the banner. Each number opens the part of the profile it belongs to. */
+/**
+ * The three numbers (seva given, registrations, how full the profile is), as a column of glass on the right of the banner.
+ * Each number opens the part of the profile it belongs to.
+ */
 export function StatCard({ data, onGo }: { data: Dashboard; onGo: (tab: OverviewTab) => void }) {
   const { donations, profiles, completion } = data;
-  const items: { label: string; value: string; tab: OverviewTab }[] = [
-    { label: "Given in seva", value: rupees(donations.total), tab: "payments" },
-    { label: "Registrations", value: String(profiles.length), tab: "registrations" },
-    { label: "Profile", value: `${completion.percent}%`, tab: "profile" },
+  const items: { label: string; value: string; tab: OverviewTab; icon: typeof Bell }[] = [
+    { label: "Given in seva", value: rupees(donations.total), tab: "payments", icon: HandHeart },
+    { label: "Registrations", value: String(profiles.length), tab: "registrations", icon: ClipboardList },
+    { label: "Profile filled", value: `${completion.percent}%`, tab: "profile", icon: CheckCircle2 },
   ];
   return (
-    <div className="relative z-20 mx-auto -mt-16 max-w-[720px] px-4 sm:px-6">
-      <div className="grid grid-cols-3 divide-x divide-[#f0e3cc] rounded-3xl border border-[#e0b94f]/40 bg-white py-5 shadow-[0_22px_50px_rgba(58,15,15,0.22)]">
-        {items.map((it) => (
-          <button key={it.label} type="button" onClick={() => onGo(it.tab)} className="group flex flex-col items-center gap-1 px-2 transition-transform duration-300 hover:-translate-y-0.5">
-            <span className="font-serif text-2xl font-bold text-[#6b1f1f] transition-colors group-hover:text-[#e47105] sm:text-3xl">{it.value}</span>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[#8a7a6a]">{it.label}</span>
-          </button>
-        ))}
-      </div>
-      <div className="mx-auto mt-2 h-1.5 w-[60%] overflow-hidden rounded-full bg-[#f0e3cc]">
-        <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffb347] transition-all duration-700" style={{ width: `${completion.percent}%` }} />
-      </div>
+    <div className="flex w-full flex-col gap-2.5 rounded-[22px] border border-white/20 bg-white/10 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_18px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+      <p className="px-2 pt-1 text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#ffd66b]/90">{"At a glance"}</p>
+      {items.map((it) => (
+        <button
+          key={it.label}
+          type="button"
+          onClick={() => onGo(it.tab)}
+          className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white shadow-[0_8px_18px_rgba(244,119,0,0.4)]">
+            <it.icon className="h-5 w-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-serif text-xl font-bold leading-tight text-white">{it.value}</span>
+            <span className="block text-[11px] font-medium uppercase tracking-wider text-white/65">{it.label}</span>
+            {it.tab === "profile" && (
+              <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-white/15">
+                <span className="block h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffd04f] transition-all duration-700" style={{ width: `${completion.percent}%` }} />
+              </span>
+            )}
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-white/40 transition-all group-hover:translate-x-0.5 group-hover:text-[#ffd66b]" aria-hidden />
+        </button>
+      ))}
     </div>
   );
 }
