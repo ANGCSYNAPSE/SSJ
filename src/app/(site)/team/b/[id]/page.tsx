@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Loader2, MapPin, Search } from "lucide-react";
 import MemberCard, { MemberProfile } from "@/components/team/MemberCard";
-import OrgChart, { useMyPlace } from "@/components/team/OrgChart";
+import OrgChart, { membersLabel, useMemberCount, useMyPlace } from "@/components/team/OrgChart";
 import { asWritten } from "@/lib/events";
 import { useDistrictPlaces } from "@/lib/placeData";
 import { TEAM_INTRO, teamsApi, useTeamDirectory, type TeamBody, type TeamMemberCard } from "@/lib/teams";
@@ -24,6 +24,7 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
   const [more, setMore] = useState(false);
   const [profile, setProfile] = useState<TeamMemberCard | null>(null);
   const myPlace = useMyPlace(dir);
+  const count = useMemberCount(dir);
   // a district's tehsils and their villages (Government LGD list), loaded when a district is open
   const [tehsil, setTehsil] = useState<string | null>(null);
   const [villageFind, setVillageFind] = useState("");
@@ -215,7 +216,7 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
           <p className="mt-1 text-[15px] text-[#6b6b6b]">
             {isManagement ? "Central management · leadership and responsibilities" : `${body.type} · explore its places and members`}
             {" · "}
-            {dir.total(body.id) === 1 ? "1 member" : `${dir.total(body.id)} members`}
+            {membersLabel(count(body))}
           </p>
           {body.description && <p className="mt-2 max-w-[800px] text-[15px] text-[#595656]">{body.description}</p>}
         </div>

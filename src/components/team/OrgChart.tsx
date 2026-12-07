@@ -6,7 +6,7 @@ import { ChevronDown, MapPin, Users } from "lucide-react";
 import { asWritten } from "@/lib/events";
 import { overviewApi } from "@/lib/api";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { teamsApi, type TeamBody, type TeamMemberCard, type useTeamDirectory } from "@/lib/teams";
+import { teamsApi, usePlaceCounts, type TeamBody, type TeamMemberCard, type useTeamDirectory } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
 type Directory = ReturnType<typeof useTeamDirectory>;
@@ -49,20 +49,31 @@ const norm = (s: string) =>
  */
 export function useMyPlace(dir: Directory): string[] {
   const { user } = useAuth();
+  // the server places the person from their state, city and address (down to the district or town)
+  const [fromServer, setFromServer] = useState<string[] | null>(null);
   const [location, setLocation] = useState<string | null>(null);
   useEffect(() => {
-    if (!user) return setLocation(null);
+    setFromServer(null);
+    setLocation(null);
+    if (!user) return;
     let cancelled = false;
-    overviewApi
-      .get()
-      .then((o) => !cancelled && setLocation(o.location ?? null))
-      .catch(() => undefined);
+    teamsApi
+      .myPlace()
+      .then((r) => !cancelled && setFromServer(r.path))
+      .catch(() =>
+        // an older server: match the "City, State" here instead
+        overviewApi
+          .get()
+          .then((o) => !cancelled && setLocation(o.location ?? null))
+          .catch(() => undefined),
+      );
     return () => {
       cancelled = true;
     };
   }, [user]);
 
   return useMemo(() => {
+    if (fromServer) return fromServer.filter((id) => dir.get(id));
     const national = dir.data?.teams.find((t) => t.key === "national")?.rootId;
     if (!location || !national) return [];
     const parts = location.split(",").map((p) => norm(p)).filter(Boolean);
@@ -75,8 +86,19 @@ export function useMyPlace(dir: Directory): string[] {
     if (!state) return [];
     const district = cityName ? below(state.id).find((b) => norm(b.name) === cityName || norm(b.name).includes(cityName) || cityName.includes(norm(b.name))) : undefined;
     return dir.path((district ?? state).id).map((b) => b.id);
-  }, [dir, location]);
+  }, [dir, location, fromServer]);
 }
+
+/**
+ * How many members a place has. In the National Team: everyone whose profile puts them there or anywhere below it (its
+ * districts, towns, ...). Elsewhere, or before the server can say: the members appointed to it and below it.
+ */
+export function useMemberCount(dir: Directory) {
+  const places = usePlaceCounts();
+  return (body: TeamBody) => (places && body.team === "national" ? (places[body.id] ?? 0) : dir.total(body.id));
+}
+
+export const membersLabel = (n: number) => (n === 1 ? "1 member" : `${n.toLocaleString("en-IN")} members`);
 
 /** One place in the chart: its name, kind, how many serve in it, and the faces of a few of them. */
 function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: number; faces: TeamMemberCard[]; mine: boolean; here: boolean }) {
@@ -107,7 +129,7 @@ function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: 
         )}
         <span className="flex items-center gap-1 text-[11px] font-bold text-[#6b4f4f]">
           <Users className="h-3 w-3" aria-hidden />
-          {total}
+          {membersLabel(total)}
         </span>
       </span>
     </Link>
@@ -121,6 +143,7 @@ function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: 
  * their profile) is marked.
  */
 export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Directory; body: TeamBody; myPlace: string[]; onOpenMember: (m: TeamMemberCard) => void }) {
+  const count = useMemberCount(dir);
   const [leaders, setLeaders] = useState<TeamMemberCard[] | null>(null);
   const [everyone, setEveryone] = useState<TeamMemberCard[]>([]);
   const [showAll, setShowAll] = useState(false);
@@ -167,7 +190,7 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
   }, [everyone, dir, body.id]);
 
   // the visitor's place first, then the places with the most people, then by name
-  const ordered = [...kids].sort((a, b) => Number(myPlace.includes(b.id)) - Number(myPlace.includes(a.id)) || dir.total(b.id) - dir.total(a.id) || a.name.localeCompare(b.name));
+  const ordered = [...kids].sort((a, b) => Number(myPlace.includes(b.id)) - Number(myPlace.includes(a.id)) || count(b) - count(a) || a.name.localeCompare(b.name));
   const LIMIT = 12;
   const shown = showAll ? ordered : ordered.slice(0, LIMIT);
   const name = asWritten(body.name);
@@ -185,7 +208,7 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
               {body.name}
             </span>
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">
-              {body.type} · {dir.total(body.id) === 1 ? "1 member" : `${dir.total(body.id)} members`}
+              {body.type} · {membersLabel(count(body))}
             </span>
             {leaders === null ? null : leaders.length > 0 ? (
               <span className="flex flex-wrap justify-center gap-2.5 pt-1">
@@ -212,7 +235,7 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
             <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>
               {row.map((k) => (
                 <li key={k.id}>
-                  <PlaceNode body={k} total={dir.total(k.id)} faces={facesOf.get(k.id) ?? []} mine={myPlace.includes(k.id)} here={myPlace[myPlace.length - 1] === k.id} />
+                  <PlaceNode body={k} total={count(k)} faces={facesOf.get(k.id) ?? []} mine={myPlace.includes(k.id)} here={myPlace[myPlace.length - 1] === k.id} />
                 </li>
               ))}
             </ul>

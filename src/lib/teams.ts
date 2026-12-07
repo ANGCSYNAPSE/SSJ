@@ -95,7 +95,37 @@ export const teamsApi = {
     return get<TeamMemberCard[]>(`/teams/bodies/${bodyId}/members${params.size ? `?${params}` : ""}`);
   },
   designations: (bodyId: string) => get<OpenDesignation[]>(`/teams/bodies/${bodyId}/designations`),
+  /** How many people live in each place (from their profiles), everyone below it included. */
+  places: () => get<{ counts: Record<string, number>; total: number }>("/teams/places"),
+  /** My own place in the National Team's tree, from my profile: the path of body ids from the country down. */
+  myPlace: () => get<{ path: string[] }>("/teams/my-place", true),
 };
+
+/* the counts change slowly: asked once per visit */
+let placesOnce: Promise<Record<string, number> | null> | null = null;
+
+/**
+ * How many people live in each place, everyone below it included ({ [bodyId]: n }); null while loading, or when this server
+ * cannot say (then the pages count the team's members instead).
+ */
+export function usePlaceCounts() {
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    placesOnce ??= teamsApi
+      .places()
+      .then((r) => r.counts)
+      .catch(() => {
+        placesOnce = null;
+        return null;
+      });
+    placesOnce.then((c) => !cancelled && setCounts(c));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return counts;
+}
 
 /** The directory, with ways to walk it: a body's path, its children, and how many members are in it and below it. */
 export function useTeamDirectory() {

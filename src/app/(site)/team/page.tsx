@@ -4,15 +4,16 @@ import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
 import { TEAM_INTRO, useTeamDirectory } from "@/lib/teams";
-import { useMyPlace } from "@/components/team/OrgChart";
+import { membersLabel, useMemberCount, useMyPlace } from "@/components/team/OrgChart";
 
 /** Our Team: the Management, National and International teams, each opening its directory (to view only). */
 export default function TeamHome() {
   const dir = useTeamDirectory();
-  const { data, failed, retry, total } = dir;
+  const { data, failed, retry } = dir;
   // the signed-in person's own state and district, from their profile
   const myPlace = useMyPlace(dir).map((id) => dir.get(id)!).filter(Boolean);
   const mine = myPlace[myPlace.length - 1];
+  const count = useMemberCount(dir);
 
   return (
     <>
@@ -52,7 +53,7 @@ export default function TeamHome() {
               <span className="min-w-0">
                 <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#1e7b3a]">{"Your place"}</span>
                 <span className="block truncate font-serif text-lg font-bold text-[#3e1815]">{myPlace.slice(1).map((b) => b.name).join(" › ")}</span>
-                <span className="block text-xs text-[#6b6b6b]">{"From the city and state in your profile. See who serves there."}</span>
+                <span className="block text-xs text-[#6b6b6b]">{"From the address, city and state in your profile. See who is there."}</span>
               </span>
               <span className="flex items-center gap-2 rounded-lg bg-[#1e7b3a] px-4 py-2.5 text-sm font-bold text-white">
                 {"See my place"} <ArrowRight className="h-4 w-4" aria-hidden />
@@ -63,7 +64,8 @@ export default function TeamHome() {
             <div className="grid gap-6 md:grid-cols-2">
               {data.teams.map((team, i) => {
                 const intro = TEAM_INTRO[team.key];
-                const members = team.rootId ? total(team.rootId) : 0;
+                const rootBody = team.rootId ? dir.get(team.rootId) : undefined;
+                const members = rootBody ? count(rootBody) : 0;
                 return (
                   <article
                     key={team.key}
@@ -74,7 +76,7 @@ export default function TeamHome() {
                     </span>
                     <h2 className="font-serif text-[28px] font-bold text-maroon">{intro.title}</h2>
                     <p className="text-[15px] leading-relaxed text-[#595656]">{intro.text}</p>
-                    <p className="text-sm font-semibold text-[#9a7a52]">{members === 1 ? "1 member" : `${members} members`}</p>
+                    <p className="text-sm font-semibold text-[#9a7a52]">{membersLabel(members)}</p>
                     <div className="mt-auto flex flex-wrap gap-3">
                       {team.rootId && (
                         <Link href={`/team/b/${team.rootId}`} className="flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-dark">
