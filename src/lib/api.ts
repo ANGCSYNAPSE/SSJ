@@ -570,6 +570,10 @@ export const meApi = {
   updateVolunteer: (patch: Partial<Pick<VolunteerRecord, "interests" | "skills" | "availability" | "city" | "state" | "about">>) =>
     request<VolunteerRecord>("/me/volunteer", { method: "PATCH", body: patch, auth: true }),
 
+  /** Changes the password with the current one. Other devices are signed out; this one stays signed in. */
+  changePassword: (body: { currentPassword: string; newPassword: string; confirmPassword: string }) =>
+    request<unknown>("/me/password", { body, auth: true }),
+
   /** Confirms the code; the phone is then marked verified. */
   verifyMobileOtp: (code: string) => request<{ verified: boolean }>("/me/mobile/verify-otp", { body: { code }, auth: true }),
 };

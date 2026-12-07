@@ -32,8 +32,7 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
               <Image src="/images/brand/logo.svg" alt="" fill unoptimized className="object-contain" />
             </span>
             <span className="hidden min-w-0 leading-tight sm:block">
-              <span className="block font-serif text-lg font-bold text-maroon">{SITE.name}</span>
-              <span className="notranslate block truncate text-[12px] font-semibold uppercase tracking-[0.14em] text-[#e47105]" translate="no">
+              <span className="notranslate block max-w-[38vw] truncate font-serif text-lg font-bold text-maroon" translate="no">
                 {user?.fullName ?? "My profile"}
               </span>
             </span>

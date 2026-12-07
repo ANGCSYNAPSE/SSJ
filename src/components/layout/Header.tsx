@@ -40,8 +40,14 @@ function pendingDetails(profiles: UserProfileSummary[] | undefined, fee?: "paid"
   return { total: groups.reduce((sum, g) => sum + g.items.length, 0), groups };
 }
 
+/** Titles that come before a name: "Dr Puneet Aggarwal" is greeted as "Dr Puneet", not "Dr". */
+const TITLES = /^(dr|mr|mrs|ms|miss|shri|shree|sri|smt|kumari|km|prof|er|adv|ca|capt|col|maj|lt|sh|pt|pandit|acharya|swami|sant|mahant|seth)\.?$/i;
+
 function firstName(fullName: string) {
-  return fullName.trim().split(/\s+/)[0];
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  const titles = [];
+  while (words.length > 1 && TITLES.test(words[0])) titles.push(words.shift());
+  return [...titles, words[0]].join(" ");
 }
 
 export default function Header() {
@@ -207,7 +213,7 @@ export default function Header() {
                   userMenuOpen && "border-[#e87722]/50 bg-[#fde9c8]",
                 )}
               >
-                <span className="font-medium text-maroon">{firstName(user.fullName)}</span>
+                <span className="max-w-[140px] truncate font-medium text-maroon">{firstName(user.fullName)}</span>
                 {pending.total > 0 && (
                   <span
                     aria-label={`${pending.total} profile details left`}

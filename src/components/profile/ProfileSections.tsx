@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, BadgeCheck, CalendarCheck, CalendarDays, ChevronRight, CircleAlert, CreditCard, Crown, Gift, HandHeart, Hash, KeyRound, Loader2, LogOut, Mail, MapPin, Network, Pencil, Phone, ShieldCheck, Star, UserRound } from "lucide-react";
+import ChangePasswordDialog from "@/components/profile/ChangePasswordDialog";
+import { Award, BadgeCheck, CalendarCheck, CalendarDays, ChevronRight, CircleAlert, CreditCard, Crown, Gift, HandHeart, Hash, KeyRound, Loader2, Mail, MapPin, Network, Phone, ShieldCheck, Star, UserRound } from "lucide-react";
 import { overviewApi, walletApi, type MyReview, type ProfileOverview, type Wallet } from "@/lib/api";
 import { eventDate } from "@/lib/events";
 import { PointsHistory } from "@/components/profile/ReferralNetwork";
-import NameOnCertificates from "@/components/profile/NameOnCertificates";
 import { cn } from "@/lib/utils";
 
 const TEAM: Record<string, string> = { management: "Management Team", national: "National Team", international: "International Team" };
@@ -304,24 +304,17 @@ export function MyReviews({ onEvents }: { onEvents: () => void }) {
 }
 
 /** "Account settings": the account's details, verification, the name on certificates, the password and signing out. */
-export function AccountSettings({ onEdit, onVerifyPhone, onSignOut, phoneVerified }: { onEdit: () => void; onVerifyPhone: () => void; onSignOut: () => void; phoneVerified: boolean }) {
+export function AccountSettings({ onVerifyPhone, phoneVerified }: { onVerifyPhone: () => void; phoneVerified: boolean }) {
+  const [changing, setChanging] = useState(false);
   const row = "flex w-full items-center gap-4 rounded-2xl border border-[#d4af37]/30 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md";
   const icon = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-primary";
   return (
     <div className="flex flex-col gap-4">
+      {changing && <ChangePasswordDialog onClose={() => setChanging(false)} />}
       <div>
-        <h2 className="font-serif text-2xl font-bold text-maroon">{"Account settings"}</h2>
-        <p className="mt-1 text-sm text-[#595656]">{"Your details, sign-in and how your name appears."}</p>
+        <h2 className="font-serif text-2xl font-bold text-maroon">{"Settings"}</h2>
+        <p className="mt-1 text-sm text-[#595656]">{"Your sign-in and your mobile number."}</p>
       </div>
-      <button type="button" onClick={onEdit} className={row}>
-        <span className={icon}>
-          <Pencil className="h-5 w-5" aria-hidden />
-        </span>
-        <span className="flex-1">
-          <span className="block font-bold text-[#3e1815]">{"Edit my details"}</span>
-          <span className="block text-xs text-[#6b6b6b]">{"Name, photo, location, address, about me and links."}</span>
-        </span>
-      </button>
       {!phoneVerified && (
         <button type="button" onClick={onVerifyPhone} className={row}>
           <span className={icon}>
@@ -333,21 +326,14 @@ export function AccountSettings({ onEdit, onVerifyPhone, onSignOut, phoneVerifie
           </span>
         </button>
       )}
-      <Link href="/forgot-password" className={row}>
+      <button type="button" onClick={() => setChanging(true)} className={row}>
         <span className={icon}>
           <KeyRound className="h-5 w-5" aria-hidden />
         </span>
         <span className="flex-1">
           <span className="block font-bold text-[#3e1815]">{"Change my password"}</span>
-          <span className="block text-xs text-[#6b6b6b]">{"A code is emailed to you to set a new one."}</span>
+          <span className="block text-xs text-[#6b6b6b]">{"Your current password, then the new one twice. You stay signed in."}</span>
         </span>
-      </Link>
-      <NameOnCertificates />
-      <button type="button" onClick={onSignOut} className={cn(row, "border-[#8b1d12]/30")}>
-        <span className={cn(icon, "bg-[#fdf0ef] text-[#8b1d12]")}>
-          <LogOut className="h-5 w-5" aria-hidden />
-        </span>
-        <span className="flex-1 font-bold text-[#8b1d12]">{"Sign out"}</span>
       </button>
     </div>
   );

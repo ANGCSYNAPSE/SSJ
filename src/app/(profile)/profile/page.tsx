@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, Crown, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, Crown, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import EditProfileDialog from "@/components/profile/EditProfileDialog";
 import ProfileHero from "@/components/profile/ProfileHero";
-import { ActivityList, CompleteNudge, SevaChart } from "@/components/profile/ProfileOverview";
+import { ActivityList, SevaChart } from "@/components/profile/ProfileOverview";
+import NameOnCertificates from "@/components/profile/NameOnCertificates";
 import RegistrationEditor from "@/components/profile/RegistrationEditor";
 import { DetailsCard } from "@/components/profile/ProfileDetails";
 import ProfileGallery from "@/components/profile/ProfileGallery";
@@ -229,7 +230,7 @@ const LEGACY: Record<string, { tab: TabKey; part?: Part; scroll?: string }> = {
 const FROM_OVERVIEW: Record<string, TabKey> = { profile: "personal", registrations: "personal", payments: "payments", messages: "notifications" };
 
 function DashboardView() {
-  const { user, refreshUser, logout } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -239,6 +240,17 @@ function DashboardView() {
   const [cropping, setCropping] = useState<File | null>(null);
   const [tab, setTab] = useState<TabKey>("overview");
   const [part, setPart] = useState<Part>("details");
+  // the sections visited before this one, so "Back" returns to them in turn
+  const [trail, setTrail] = useState<TabKey[]>([]);
+  const [localLayout, setLocalLayout] = useState<"left" | "right" | null>(null);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("sj-card-layout");
+      if (saved === "left" || saved === "right") setLocalLayout(saved);
+    } catch {
+      // nothing saved
+    }
+  }, []);
 
   const load = () =>
     meApi
@@ -281,6 +293,7 @@ function DashboardView() {
   }, []);
 
   const choose = (next: TabKey, nextPart?: Part) => {
+    if (next !== tab) setTrail((t) => [...t.slice(-19), tab]);
     setTab(next);
     if (nextPart) setPart(nextPart);
     window.history.replaceState(null, "", `#${next}`);
@@ -310,10 +323,21 @@ function DashboardView() {
     }
   }
 
-  /** Which side of the card the photo is on: shown at once, then saved. */
+  /**
+   * Which side of the card the photo is on: shown at once, then saved on the account (or, until the server keeps it, in this
+   * browser).
+   */
   const setLayout = (next: "left" | "right") => {
-    setData((d) => (d && d.account.personal ? { ...d, account: { ...d.account, personal: { ...d.account.personal, cardLayout: next } } } : d));
-    meApi.update({ cardLayout: next }).catch(() => load());
+    setLocalLayout(next);
+    try {
+      window.localStorage.setItem("sj-card-layout", next);
+    } catch {
+      // private browsing: the choice lasts for this visit
+    }
+    if (data?.account.personal) {
+      setData((d) => (d && d.account.personal ? { ...d, account: { ...d.account, personal: { ...d.account.personal, cardLayout: next } } } : d));
+      meApi.update({ cardLayout: next }).catch(() => load());
+    }
   };
 
   if (error) return <p className="py-20 text-center text-sm text-red-600">{error}</p>;
@@ -402,11 +426,29 @@ function DashboardView() {
       <ProfileSidebar key={stamp} groups={groups} tab={shownTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} upgrade={tabs.some((t) => t.key === "upgrade") ? { key: "upgrade" } : undefined} />
 
       <div className="mx-auto max-w-[1080px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">
+        {/* back to the section seen before (from the overview: back to the page before the profile) */}
+        <button
+          type="button"
+          onClick={() => {
+            const previous = trail[trail.length - 1];
+            if (previous) {
+              setTrail((t) => t.slice(0, -1));
+              setTab(previous);
+              window.history.replaceState(null, "", `#${previous}`);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else if (shownTab !== "overview") choose("overview");
+            else if (window.history.length > 1) window.history.back();
+            else window.location.assign("/");
+          }}
+          className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#e0b94f]/70 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-maroon shadow-sm backdrop-blur transition-all hover:-translate-x-0.5 hover:bg-[#fff4d6]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          {"Back"}
+        </button>
         <div key={shownTab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
           {shownTab === "overview" && short && (
             <>
-              <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} layout={account.personal?.cardLayout ?? "left"} onLayout={account.personal ? setLayout : undefined} />
-              <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} layout={account.personal?.cardLayout ?? localLayout ?? "left"} onLayout={setLayout} />
               {data.volunteer && <VolunteerCard key={`volunteer-${stamp}`} volunteer={data.volunteer} />}
               <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
               <div className="grid gap-6 sm:gap-8">
@@ -439,15 +481,13 @@ function DashboardView() {
                 onPhoto={changePhoto}
                 uploading={uploading}
                 photoError={photoError}
-                layout={account.personal?.cardLayout ?? "left"}
-                onLayout={account.personal ? setLayout : undefined}
+                layout={account.personal?.cardLayout ?? localLayout ?? "left"}
+                onLayout={setLayout}
               />
 
-              <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <ReferralStrip onOpen={() => choose("referrals")} />
 
               <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} />
-
-              <ReferralStrip onOpen={() => choose("referrals")} />
 
               <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
 
@@ -502,7 +542,7 @@ function DashboardView() {
 
           {shownTab === "personal" && part === "details" && (
             <>
-              <CompleteNudge key={`nudge-p-${stamp}`} data={data} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <ReferralStrip onOpen={() => choose("referrals")} />
               <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
               {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
             </>
@@ -583,6 +623,7 @@ function DashboardView() {
           {shownTab === "certificates" && (
             <>
               <MyCertificates />
+              <NameOnCertificates />
               {!short && (
                 <div id="my-certificate" className="scroll-mt-24">
                   <CertificateSection syncKey={cardKey} />
@@ -597,16 +638,7 @@ function DashboardView() {
 
           {shownTab === "reviews" && <MyReviews onEvents={() => choose("events")} />}
 
-          {shownTab === "settings" && (
-            <AccountSettings
-              onEdit={() => setEditing(true)}
-              onVerifyPhone={() => setVerifyingPhone(true)}
-              phoneVerified={Boolean(account.mobileVerified)}
-              onSignOut={() => {
-                void logout().then(() => window.location.assign("/"));
-              }}
-            />
-          )}
+          {shownTab === "settings" && <AccountSettings onVerifyPhone={() => setVerifyingPhone(true)} phoneVerified={Boolean(account.mobileVerified)} />}
 
           {shownTab === "team" && <MyTeam />}
 

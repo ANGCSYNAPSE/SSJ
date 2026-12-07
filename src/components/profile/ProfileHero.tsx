@@ -2,8 +2,9 @@
 
 import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowLeftRight, BadgeCheck, Calendar, Camera, HandHeart, Loader2, MapPin, Pencil, QrCode, ShieldCheck } from "lucide-react";
-import { SocialIcons } from "@/components/profile/socialLinks";
+import { BadgeCheck, Calendar, Camera, HandHeart, Loader2, MapPin, PanelLeft, PanelRight, Pencil, QrCode, ShieldCheck } from "lucide-react";
+import { Mandala } from "@/components/seva/DharmaIcons";
+import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
 import { useHindi, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,7 @@ const initialsOf = (name: string) =>
     .join("");
 
 /** The name on one line, however long: the letters get smaller until it fits the space it has. */
-function FitName({ text }: { text: string }) {
+function FitName({ text, align = "left" }: { text: string; align?: "left" | "right" }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -37,7 +38,7 @@ function FitName({ text }: { text: string }) {
     return () => watch.disconnect();
   }, [text]);
   return (
-    <h1 ref={ref} className="notranslate mt-1 w-full overflow-hidden whitespace-nowrap font-serif font-bold leading-[1.15]" translate="no" title={text}>
+    <h1 ref={ref} className={cn("notranslate mt-1 w-full overflow-hidden whitespace-nowrap text-center font-serif font-bold leading-[1.15]", align === "right" ? "lg:text-right" : "lg:text-left")} translate="no" title={text}>
       {text}
     </h1>
   );
@@ -77,68 +78,84 @@ export default function ProfileHero({
   const right = layout === "right";
 
   const round = "flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/20 active:scale-95";
+  const links = filledLinks(account.socialLinks);
+
+  /** The switch that puts the photo on the left or the right. */
+  const toggle = onLayout && (
+    <div role="radiogroup" aria-label="Photo side" className="hidden items-center rounded-full lg:flex border border-white/25 bg-black/25 p-1 text-[11px] font-bold backdrop-blur">
+      {(["left", "right"] as const).map((side) => (
+        <button key={side} type="button" role="radio" aria-checked={layout === side} onClick={() => onLayout(side)} className={cn("flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors", layout === side ? "bg-[#ffd66b] text-[#4a1414] shadow" : "text-white/80 hover:text-white")}>
+          {side === "left" ? <PanelLeft className="h-3.5 w-3.5" aria-hidden /> : <PanelRight className="h-3.5 w-3.5" aria-hidden />}
+          {side === "left" ? "Photo left" : "Photo right"}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
-    <section className="relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/30 px-5 pb-7 pt-14 text-white shadow-[0_20px_50px_rgba(58,15,15,0.22)] sm:px-9 sm:pt-9 lg:py-9">
-      {/* the temple at dusk, quiet behind a warm wash so the words stay clear */}
-      <Image src="/images/baba-shyam/abode/evening.png" alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="-z-20 object-cover object-[50%_30%] opacity-60" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-[#2a0c0c]/95 via-[#4a1616]/88 to-[#2a0c0c]/95" />
-      <span aria-hidden className="absolute inset-x-10 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-[#ffd66b]/60 to-transparent" />
+    <section className="relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/40 px-5 pb-7 pt-16 text-white shadow-[0_22px_54px_rgba(58,15,15,0.25)] sm:px-9 lg:py-9">
+      {/* the background: the temple at dusk, a warm wash, a mandala behind the photo, a fine gold pattern and a double gold frame */}
+      <Image src="/images/baba-shyam/abode/evening.png" alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="-z-30 object-cover object-[50%_30%] opacity-45" />
+      <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-br from-[#2a0b0b]/95 via-[#5a1a14]/90 to-[#2a0b0b]/95" />
+      <div aria-hidden className="absolute inset-0 -z-20 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#ffd66b_1px,transparent_0)] [background-size:22px_22px]" />
+      <Mandala className={cn("pointer-events-none absolute top-1/2 -z-10 hidden h-[420px] w-[420px] -translate-y-1/2 text-[#ffd66b]/[0.14] lg:block", right ? "-left-28" : "-right-28")} />
+      <span aria-hidden className="pointer-events-none absolute inset-2.5 -z-10 rounded-[22px] border border-[#ffd66b]/25" />
+      <span aria-hidden className="pointer-events-none absolute inset-4 -z-10 rounded-[18px] border border-dashed border-[#ffd66b]/15" />
+      <span aria-hidden className="absolute inset-x-16 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffd66b] to-transparent" />
+      <span aria-hidden className="absolute inset-x-16 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffd66b]/70 to-transparent" />
 
-      {/* the round buttons in the corner (on the side away from the photo) */}
-      <div className={cn("absolute top-4 z-10 flex gap-2 sm:top-5", right ? "left-4 sm:left-5" : "right-4 sm:right-5")}>
-        {onLayout && (
-          <button type="button" onClick={() => onLayout(right ? "left" : "right")} aria-label={right ? "Put my photo on the left" : "Put my photo on the right"} title={right ? "Photo on the left" : "Photo on the right"} className={round}>
-            <ArrowLeftRight className="h-[18px] w-[18px]" aria-hidden />
+      {/* the switch and the round buttons, across the top */}
+      <div className={cn("absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2 sm:inset-x-6 sm:top-5", right && "flex-row-reverse")}>
+        <div className="hidden lg:block" />
+        {toggle ?? <span />}
+        <div className="ml-auto flex gap-2 lg:ml-0">
+          <button type="button" onClick={onCard} aria-label="My digital card" title="My digital card" className={round}>
+            <QrCode className="h-[18px] w-[18px]" aria-hidden />
           </button>
-        )}
-        <button type="button" onClick={onCard} aria-label="My digital card" title="My digital card" className={round}>
-          <QrCode className="h-[18px] w-[18px]" aria-hidden />
-        </button>
-        <button type="button" onClick={onEdit} aria-label="Edit profile" title="Edit profile" className={round}>
-          <Pencil className="h-[18px] w-[18px]" aria-hidden />
-        </button>
+          <button type="button" onClick={onEdit} aria-label="Edit profile" title="Edit profile" className={round}>
+            <Pencil className="h-[18px] w-[18px]" aria-hidden />
+          </button>
+        </div>
       </div>
 
-      <div className={cn("relative flex flex-col items-center gap-6 text-center sm:gap-8 lg:items-center", right ? "lg:flex-row-reverse lg:text-right" : "lg:flex-row lg:text-left")}>
-        {/* the photo, and the person's links under it */}
-        <div className="flex shrink-0 flex-col items-center gap-5">
-          <div className="relative h-[150px] w-[150px] sm:h-[180px] sm:w-[180px]">
-            <div className="h-full w-full rounded-full bg-gradient-to-br from-[#ffe08a] via-[#e0b94f] to-[#b8860b] p-[4px] shadow-[0_16px_36px_rgba(0,0,0,0.45)]">
-              {account.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={account.avatarUrl} alt={account.fullName} className="h-full w-full rounded-full object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-5xl font-bold text-[#7a1f1f]">{initialsOf(account.fullName)}</div>
-              )}
-            </div>
-            {uploading && (
-              <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55">
-                <Loader2 className="h-8 w-8 animate-spin" aria-hidden />
-              </div>
+      <div className={cn("relative flex flex-col items-center gap-6 text-center sm:gap-8 lg:items-center lg:pt-6", right ? "lg:flex-row-reverse lg:text-right" : "lg:flex-row lg:text-left")}>
+        {/* the photo */}
+        <div className="relative h-[150px] w-[150px] shrink-0 sm:h-[180px] sm:w-[180px]">
+          <div className="h-full w-full rounded-full bg-gradient-to-br from-[#ffe08a] via-[#e0b94f] to-[#b8860b] p-[4px] shadow-[0_16px_36px_rgba(0,0,0,0.45)]">
+            {account.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={account.avatarUrl} alt={account.fullName} className="h-full w-full rounded-full object-cover" />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-5xl font-bold text-[#7a1f1f]">{initialsOf(account.fullName)}</div>
             )}
-            <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label="Change profile photo" title="Change photo" className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-[#3a0f0f] bg-[#f47700] text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-60">
-              <Camera className="h-[18px] w-[18px]" aria-hidden />
-            </button>
-            <input
-              ref={input}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) onPhoto(file);
-              }}
-            />
           </div>
-          <SocialIcons links={account.socialLinks} plain size={30} className="justify-center gap-4" />
+          {uploading && (
+            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55">
+              <Loader2 className="h-8 w-8 animate-spin" aria-hidden />
+            </div>
+          )}
+          <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label="Change profile photo" title="Change photo" className={cn("absolute bottom-1 flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-[#3a0f0f] bg-[#f47700] text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-60", right ? "left-1" : "right-1")}>
+            <Camera className="h-[18px] w-[18px]" aria-hidden />
+          </button>
+          <input
+            ref={input}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) onPhoto(file);
+            }}
+          />
         </div>
 
+        {/* the name and the rest */}
         <div className={cn("flex w-full min-w-0 flex-1 flex-col items-center", right ? "lg:items-end" : "lg:items-start")}>
           <p className="text-sm font-semibold tracking-wide text-[#ffd66b]">{"|| Jai Shri Shyam ||"}</p>
-          <FitName text={say(account.fullName)} />
-          <p className={cn("mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80", right ? "lg:justify-end" : "lg:justify-start")}>
+          <FitName text={say(account.fullName)} align={right ? "right" : "left"} />
+          <span aria-hidden className={cn("mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r", right ? "from-transparent to-[#ffd66b]" : "from-[#ffd66b] to-transparent")} />
+          <p className={cn("mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80", right ? "lg:justify-end" : "lg:justify-start")}>
             {account.location && (
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-[#ffd66b]" aria-hidden />
@@ -183,6 +200,34 @@ export default function ProfileHero({
             </button>
           )}
           {photoError && <p className="mt-3 rounded-lg bg-red-500/25 px-3 py-2 text-sm text-white">{photoError}</p>}
+        </div>
+
+        {/* the links, on the side away from the photo: a quiet list set off by a thin gold line */}
+        <div className={cn("w-full shrink-0 border-t border-[#ffd66b]/25 pt-5 lg:w-[230px] lg:border-t-0 lg:pt-0", right ? "lg:border-r lg:pr-7" : "lg:border-l lg:pl-7")}>
+          <p className={cn("mb-3 text-center text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#ffd66b]/85", right ? "lg:text-right" : "lg:text-left")}>{"Find me on"}</p>
+          {links.length === 0 ? (
+            <button type="button" onClick={onEdit} className="mx-auto block text-sm font-semibold text-[#ffd66b] underline-offset-4 hover:underline lg:mx-0">
+              {"+ Add my links"}
+            </button>
+          ) : (
+            <ul className="mx-auto grid max-w-[420px] grid-cols-2 gap-x-3 gap-y-1 lg:mx-0 lg:max-w-none lg:grid-cols-1">
+              {links.map((p) => (
+                <li key={p.key}>
+                  <a href={p.href} target="_blank" rel="noopener noreferrer nofollow" title={p.label} className={cn("group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-white/[0.08]", right && "lg:flex-row-reverse lg:text-right")}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)] ring-2 ring-white/15 transition-transform group-hover:scale-110" style={{ background: p.colour }}>
+                      <p.icon size={15} />
+                    </span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/50">{p.label}</span>
+                      <span className="notranslate block truncate text-[13.5px] font-semibold text-white/95 group-hover:text-[#ffd66b]" translate="no">
+                        {handleOf(p, p.href) || p.label}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </section>
