@@ -38,7 +38,7 @@ const loadImage = (src: string) =>
   });
 
 /**
- * The card's QR code as a picture, with the Shyam Jagat logo set in its centre, so it is recognisably ours. The code is made
+ * The card's QR code as a picture, with the Shyam Jagat Foundation logo set in its centre, so it is recognisably ours. The code is made
  * with the highest error correction (a quarter of it can be covered and it still scans), and the logo covers far less than that.
  * If the logo cannot be loaded, the plain code is used.
  */
@@ -129,7 +129,7 @@ const WORDS = {
     address: "Address",
     contact: "Contact",
     found: "If found, please return to",
-    belongs: "Property of Shyam Jagat · Not transferable",
+    belongs: "Property of Shyam Jagat Foundation · Not transferable",
     motto: "FAITH · SERVICE · HUMANITY",
     verified: "Verified",
     office: CONTACT.office,
@@ -151,10 +151,10 @@ const WORDS = {
     address: "पता",
     contact: "संपर्क",
     found: "मिलने पर कृपया यहाँ लौटाएँ",
-    belongs: "श्याम जगत की संपत्ति · अहस्तांतरणीय",
+    belongs: "श्याम जगत फाउंडेशन की संपत्ति · अहस्तांतरणीय",
     motto: "आस्था · सेवा · मानवता",
     verified: "सत्यापित",
-    office: "श्याम जगत ट्रस्ट, सेक्टर 3, विद्याधर नगर, जयपुर, राजस्थान - 302039",
+    office: "श्याम जगत फाउंडेशन ट्रस्ट, सेक्टर 3, विद्याधर नगर, जयपुर, राजस्थान - 302039",
   },
 };
 
@@ -230,7 +230,7 @@ function Head({ height, theme, id }: { height: number; theme: { deep: string; ma
   );
 }
 
-/** The Shyam Jagat logo on a light plate, so it reads clearly on the coloured head. */
+/** The Shyam Jagat Foundation logo on a light plate, so it reads clearly on the coloured head. */
 function LogoPlate({ top, height }: { top: number; height: number }) {
   return (
     <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
@@ -477,7 +477,7 @@ export async function downloadCardPrint(node: HTMLElement, name: string) {
 export async function shareCardLink(url: string, name: string): Promise<"shared" | "copied" | "failed"> {
   try {
     if (navigator.share) {
-      await navigator.share({ title: `${name} on Shyam Jagat`, text: `${name} on Shyam Jagat`, url });
+      await navigator.share({ title: `${name} on Shyam Jagat Foundation`, text: `${name} on Shyam Jagat Foundation`, url });
       return "shared";
     }
     await navigator.clipboard.writeText(url);

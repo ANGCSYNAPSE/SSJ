@@ -25,7 +25,7 @@ export const termsSections: LegalSection[] = [
         "Keep your password secret. You are responsible for what happens under your account; tell us straight away if you think someone else is using it.",
         "One person, one account. Do not create accounts for other people without their permission.",
       ],
-      "Your account can carry three marks: email verified (you entered the code we emailed), phone verified (you entered the code we texted) and verified by the Shyam Jagat team (our team has checked your details). The team mark is given at our discretion and may be removed if details turn out to be wrong.",
+      "Your account can carry three marks: email verified (you entered the code we emailed), phone verified (you entered the code we texted) and verified by the Shyam Jagat Foundation team (our team has checked your details). The team mark is given at our discretion and may be removed if details turn out to be wrong.",
     ],
   },
   {
@@ -33,14 +33,14 @@ export const termsSections: LegalSection[] = [
     title: "Registrations and listings",
     body: [
       "You can register as an artist, dancer, musician, temple, dharamshala or mandal. Each registration is reviewed by our team before it is approved, and we may ask you for changes, approve it, reject it, suspend it or remove it if the information is incomplete, inaccurate, misleading, or goes against the purpose of the platform.",
-      "Approval is not an endorsement or guarantee by Shyam Jagat of any person, temple or organisation. We are a platform that connects people; arrangements between devotees, artists, temples and organisers are between them.",
+      "Approval is not an endorsement or guarantee by Shyam Jagat Foundation of any person, temple or organisation. We are a platform that connects people; arrangements between devotees, artists, temples and organisers are between them.",
     ],
   },
   {
     id: "fee",
     title: "Registration fee",
     body: [
-      "Registering needs a one-time registration fee. The total and the smallest first payment are shown on the website when you pay, and you may pay the rest later in parts. The amounts are set by Shyam Jagat and may change; a change does not affect what you have already paid.",
+      "Registering needs a one-time registration fee. The total and the smallest first payment are shown on the website when you pay, and you may pay the rest later in parts. The amounts are set by Shyam Jagat Foundation and may change; a change does not affect what you have already paid.",
       "Your account is created only after the minimum first payment is confirmed. Payments are processed by Razorpay and are counted once Razorpay confirms them. Refunds are handled under our Refund Policy.",
     ],
   },
@@ -61,7 +61,7 @@ export const termsSections: LegalSection[] = [
         "Pretend to be another person or organisation.",
         "Upload malicious files, scrape the website, or try to break or bypass its security.",
         "Use the website to send spam or to collect other people's information.",
-        "Use the name of Baba Shyam, Shyam Jagat or its logo to mislead others or for commercial gain without our written permission.",
+        "Use the name of Baba Shyam, Shyam Jagat Foundation or its logo to mislead others or for commercial gain without our written permission.",
       ],
       "We may remove content and suspend or end accounts that break these rules.",
     ],
@@ -70,14 +70,14 @@ export const termsSections: LegalSection[] = [
     id: "your-content",
     title: "Your content",
     body: [
-      "You keep ownership of the photos, text and other material you upload. You give Shyam Jagat permission to store it and to display it on the website and in our promotion of the community, for as long as your listing or account exists. You confirm that you have the right to share what you upload.",
+      "You keep ownership of the photos, text and other material you upload. You give Shyam Jagat Foundation permission to store it and to display it on the website and in our promotion of the community, for as long as your listing or account exists. You confirm that you have the right to share what you upload.",
     ],
   },
   {
     id: "ownership",
     title: "Our content",
     body: [
-      "The website, its design, logo, text and images belong to Shyam Jagat or are used with permission. You may view and share them for personal, non-commercial purposes, but you may not copy or reuse them for other purposes without our written permission.",
+      "The website, its design, logo, text and images belong to Shyam Jagat Foundation or are used with permission. You may view and share them for personal, non-commercial purposes, but you may not copy or reuse them for other purposes without our written permission.",
     ],
   },
   {
@@ -92,7 +92,7 @@ export const termsSections: LegalSection[] = [
     title: "Availability and our responsibility",
     body: [
       "We work to keep the website running and accurate, but it is provided \"as it is\" and we cannot promise that it will always be available or free of errors. Information on listings, events and artists is supplied by the people concerned; please check details before travelling or making arrangements.",
-      "To the fullest extent the law allows, Shyam Jagat is not liable for indirect or consequential losses, or for loss caused by events outside our control. Nothing in these terms limits any right you have under law that cannot be limited.",
+      "To the fullest extent the law allows, Shyam Jagat Foundation is not liable for indirect or consequential losses, or for loss caused by events outside our control. Nothing in these terms limits any right you have under law that cannot be limited.",
     ],
   },
   {

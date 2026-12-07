@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Our Initiatives - Shyam Jagat" };
+export const metadata: Metadata = { title: "Our Initiatives" };
 
 export default function InitiativesLayout({
   children,

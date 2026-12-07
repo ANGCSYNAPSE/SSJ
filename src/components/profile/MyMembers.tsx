@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Crown, Gift, Loader2, MapPin, Star, Users } from "lucide-react";
-import Ornament from "@/components/ui/Ornament";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useReferrals } from "@/components/profile/ReferralSection";
 import { referralApi, type NetworkPerson } from "@/lib/api";
@@ -93,7 +92,6 @@ export default function MyMembers({ onShare }: { onShare: () => void }) {
         {t.title}
       </h2>
       <p className="mt-1 text-sm text-[#6b6b6b]">{t.text}</p>
-      <Ornament className="mt-2" />
       <p className="mt-3 text-sm font-semibold text-[#6b4f4f]">{t.totals(direct, network)}</p>
 
       {direct === 0 ? (

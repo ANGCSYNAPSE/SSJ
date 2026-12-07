@@ -134,7 +134,7 @@ function EmailVerified({ start, onNext }: { start: SignupStart; onNext: () => vo
               <span className="text-muted-foreground">
                 {fee.paused
                   ? `It is ${rupees(fee.total)}. Online payment is not working just now, so you can skip it and pay later.`
-                  : `It is ${rupees(fee.total)}; you can pay as little as ${rupees(fee.minimum)} now and the rest later.`}
+                  : fee.minimum < fee.total ? `It is ${rupees(fee.total)}; you can pay as little as ${rupees(fee.minimum)} now and the rest later.` : `It is ${rupees(fee.total)}.`}
               </span>
             </span>
           </li>
@@ -434,10 +434,14 @@ function PayStep({
         {paused ? (
           "Online payment is not working just now, so please skip it for now. You can pay later from your profile."
         ) : (
-          <>
-            Pay at least <b className="text-maroon">{rupees(fee.minimum)}</b> now and the rest whenever you like. Your account is created
-            as soon as the payment succeeds.
-          </>
+          fee.minimum < fee.total ? (
+            <>
+              Pay at least <b className="text-maroon">{rupees(fee.minimum)}</b> now and the rest whenever you like. Your account is created
+              as soon as the payment succeeds.
+            </>
+          ) : (
+            "Your account is created as soon as the payment succeeds."
+          )
         )}
       </p>
 

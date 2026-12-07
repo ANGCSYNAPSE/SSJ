@@ -59,7 +59,7 @@ export async function openRazorpayCheckout(order: {
       order_id: order.orderId,
       amount: order.amount,
       currency: order.currency,
-      name: "Shyam Jagat",
+      name: "Shyam Jagat Foundation",
       description: order.label,
       // The logo shown in the payment window (it must be reachable from the internet, so it only shows on the live site).
       image: `${window.location.origin}/images/brand/logo.svg`,

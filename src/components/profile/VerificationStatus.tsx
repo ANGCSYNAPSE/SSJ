@@ -51,7 +51,7 @@ function Row({
   );
 }
 
-/** The three separate marks on an account: email, phone, and Shyam Jagat's own check of the person's details. */
+/** The three separate marks on an account: email, phone, and Shyam Jagat Foundation's own check of the person's details. */
 export default function VerificationStatus({
   account,
   className,
@@ -68,7 +68,7 @@ export default function VerificationStatus({
       <Row icon={Smartphone} label="Phone" ok={Boolean(account.mobileVerified)} yes="Phone verified" no="Phone not verified yet" action={onVerifyPhone ? { label: "Verify now", onClick: onVerifyPhone } : undefined} />
       <Row
         icon={ShieldCheck}
-        label="Shyam Jagat team"
+        label="Shyam Jagat Foundation team"
         ok={Boolean(account.isVerified)}
         yes="Verified by the team"
         no="Awaiting team verification"

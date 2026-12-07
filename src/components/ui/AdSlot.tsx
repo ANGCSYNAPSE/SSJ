@@ -212,7 +212,7 @@ interface Look {
 
 const LOOKS: Record<Screen, Record<AdFormat, Look>> = {
   desktop: {
-    cards: { shape: "card", height: "h-[190px] xl:h-[210px]" },
+    cards: { shape: "card", height: "h-[230px] xl:h-[260px]" },
     // "h-auto": the card is as tall as its picture (the whole width of it) and its words need, so nothing is left blank
     boxes: { shape: "box", height: "h-auto" },
     slim: { shape: "leader", height: "h-[100px]" },
@@ -220,7 +220,7 @@ const LOOKS: Record<Screen, Record<AdFormat, Look>> = {
     footer: { shape: "leader", height: "h-[112px]" },
   },
   tablet: {
-    cards: { shape: "box", height: "h-auto" },
+    cards: { shape: "card", height: "h-[210px]" },
     boxes: { shape: "box", height: "h-auto" },
     slim: { shape: "box", height: "h-auto" },
     tall: { shape: "box", height: "h-auto" },
@@ -228,7 +228,7 @@ const LOOKS: Record<Screen, Record<AdFormat, Look>> = {
   },
   // small on a phone: an ad should not take a whole screen
   phone: {
-    cards: { shape: "card", height: "h-[118px]" },
+    cards: { shape: "card", height: "h-[150px]" },
     boxes: { shape: "card", height: "h-[124px]" },
     slim: { shape: "leader", height: "h-[84px]" },
     tall: { shape: "card", height: "h-[124px]" },
@@ -259,13 +259,12 @@ function useScreen(): Screen {
   return screen;
 }
 
-const ORDER: AdFormat[] = ["cards", "boxes", "slim", "tall"];
-
-/** The kind of a page's `index`th row: a wide one at the top, then the others in turn. Pages start at different kinds. */
-function formatFor(pathname: string, index: number): AdFormat {
-  const first: AdFormat = hashOf(pathname) % 2 ? "cards" : "slim";
-  const rest = ORDER.filter((f) => f !== first);
-  return index <= 0 ? first : rest[(index - 1) % rest.length];
+/**
+ * The kind of a page's rows: every in-page row is the large card row (the Baba Shyam page's look), so ads read the same
+ * everywhere. The other kinds stay for a spot that asks for one with `format`.
+ */
+function formatFor(): AdFormat {
+  return "cards";
 }
 
 function AdLink({ ad, shape, hidden }: { ad: Ad; shape: AdShape; hidden?: boolean }) {
@@ -446,11 +445,11 @@ export default function AdSlot({ area, format }: { size?: AdSize; area?: "footer
   if (running.length === 0) return <div ref={ref} aria-hidden />;
 
   const count = running.length;
-  const look = LOOKS[screen][footer ? "footer" : (format ?? formatFor(pathname, index))];
+  const look = LOOKS[screen][footer ? "footer" : (format ?? formatFor())];
   const width = cardWidth(screen, count);
   // Up to three, they all fit at once and nothing needs to move.
   const still = count === 1 || (screen !== "phone" && count < IN_VIEW);
-  // Shyam Jagat's own appeals (made by the team) are not paid advertising, so they are not labelled as such. Anyone else's
+  // Shyam Jagat Foundation's own appeals (made by the team) are not paid advertising, so they are not labelled as such. Anyone else's
   // ad keeps the "ADVERTISEMENT" label that readers and advertising rules expect.
   const own = running.every((a) => a.advertiser?.trim().toLowerCase().startsWith("shyam jagat"));
   return (

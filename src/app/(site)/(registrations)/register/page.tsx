@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -63,7 +62,6 @@ function SectionHeader({
       <h2 className="font-serif text-3xl font-bold text-maroon sm:text-4xl lg:text-[44px]">
         {title}
       </h2>
-      <Ornament />
     </div>
   );
 }
@@ -101,7 +99,7 @@ export default function RegisterPage() {
 
   const testimonials = [
     {
-      quote: "Singing bhajan at Khatu Shyam Ji events under Shyam Jagat's platform has been the absolute pinnacle of my career. The energy and management are purely spiritual.",
+      quote: "Singing bhajan at Khatu Shyam Ji events under Shyam Jagat Foundation's platform has been the absolute pinnacle of my career. The energy and management are purely spiritual.",
       avatar: "/images/register/avatar-mukesh.png",
       name: "Pandit Mukesh Sharma",
       role: "Bhajan Singer",
@@ -113,7 +111,7 @@ export default function RegisterPage() {
       role: "Temple Administrator",
     },
     {
-      quote: "As a classical Kathak dancer, finding the right spiritual platforms was hard. Shyam Jagat linked us directly to major divine events across India.",
+      quote: "As a classical Kathak dancer, finding the right spiritual platforms was hard. Shyam Jagat Foundation linked us directly to major divine events across India.",
       avatar: "/images/register/avatar-aparna.png",
       name: "Aparna Sen",
       role: "Classical Dancer",
@@ -121,7 +119,7 @@ export default function RegisterPage() {
   ];
 
   const faqs = [
-    { q: "Is there any registration fee?", a: "No, registration on the Shyam Jagat platform is absolutely free of charge for all individual artists, temples, and organizations." },
+    { q: "Is there any registration fee?", a: "No, registration on the Shyam Jagat Foundation platform is absolutely free of charge for all individual artists, temples, and organizations." },
     { q: "What is the verification process?", a: "Our dedicated seva committee reviews every profile within 24 to 48 hours. We verify ID proofs and credentials to maintain the sacred environment of our directory." },
     { q: "Can I manage multiple profiles?", a: "Yes, you can register as an individual and also manage a temple or mandal listing using a unified admin dashboard." },
     { q: "How do travelers contact dharamshalas?", a: "Once listed, your contact info, location map, and booking guidelines will be directly visible to millions of pilgrims who can call or book instantly." },
@@ -147,7 +145,7 @@ export default function RegisterPage() {
             {"|| जय श्री श्याम ||"}
           </p>
           <h1 className="font-serif text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-[45px] lg:leading-[64px]">
-            {"Join the Shyam Jagat Community"}
+            {"Join the Shyam Jagat Foundation Community"}
           </h1>
           <p className="text-base leading-7 text-cream-light opacity-90 sm:text-lg text-balance">
             {"Register as an individual, organization, or service provider and become part of our growing spiritual family. Unite in faith, service, and devotion."}
@@ -173,7 +171,6 @@ export default function RegisterPage() {
           <h2 className="max-w-[800px] font-serif text-3xl font-bold text-maroon sm:text-4xl lg:text-[44px]">
             {"Choose Your Registration Category"}
           </h2>
-          <Ornament />
         </div>
 
         <div className="grid w-full max-w-[1280px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -251,7 +248,7 @@ export default function RegisterPage() {
 
       {/* Benefits */}
       <section className="flex flex-col items-center gap-14 bg-cream-light px-6 py-16 lg:px-20 lg:py-24">
-        <SectionHeader eyebrow={"Advantages"} title={"Why Register with Shyam Jagat?"} />
+        <SectionHeader eyebrow={"Advantages"} title={"Why Register with Shyam Jagat Foundation?"} />
         <div className="grid w-full max-w-[1280px] gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {benefits.map((benefit) => (
             <div

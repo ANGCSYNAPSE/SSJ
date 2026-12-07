@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Camera, Feather, HandHeart, Receipt, ScrollText } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
-import Ornament from "@/components/ui/Ornament";
 import { DharmaCard, type DharmaPattern } from "@/components/ui/ArtCard";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import OwnWishFeed from "@/components/seva/OwnWishFeed";
@@ -37,7 +36,6 @@ export default function SevaPage() {
           <Diya className="h-14 w-14 drop-shadow-[0_0_18px_rgba(255,180,70,0.9)]" />
           <p className="notranslate text-xl tracking-wide text-[#ffd66b]" translate="no">{"|| जय श्री श्याम ||"}</p>
           <h1 className="font-serif text-5xl font-bold leading-[1.05] sm:text-7xl">{"Seva of Own Wish"}</h1>
-          <Ornament className="text-[#ffb347]" />
           <p className="max-w-[640px] text-lg leading-relaxed text-white/90 sm:text-xl">{"Every offering is a prayer. Give a seva for what is in your heart, and see what others have wished."}</p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link href="#give-seva" className="inline-flex h-12 items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-7 text-[15px] font-bold text-white shadow-[0_14px_34px_rgba(244,119,0,0.45)] transition-all hover:-translate-y-0.5 hover:brightness-110">
@@ -63,7 +61,6 @@ export default function SevaPage() {
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.96px] text-[#e87722]">{"HOW IT WORKS"}</p>
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">{"Four quiet steps"}</h2>
-            <Ornament />
             <p className="text-lg leading-7 text-[#595656]">{"Make your sankalp first, and your arpan only when you are ready."}</p>
           </div>
           <ol className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -84,7 +81,6 @@ export default function SevaPage() {
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.96px] text-[#e87722]">{"SEVA OF OWN WISH"}</p>
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">{"What others have given, in their own wish"}</h2>
-            <Ornament />
             <p className="text-lg leading-7 text-[#595656]">{"Not every seva fits on a card. Here are the wishes that devotees have chosen to give for, in their own words. They appear by themselves as offerings come in."}</p>
           </div>
           <OwnWishFeed limit={6} />
@@ -103,7 +99,6 @@ export default function SevaPage() {
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.96px] text-[#e87722]">{"GALLERY"}</p>
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">{"Wishes fulfilled"}</h2>
-            <Ornament />
             <p className="text-lg leading-7 text-[#595656]">{"Photographs and videos of the seva of own wish. Whatever is shared is shown only after our team has approved it. The seva of our initiatives has a gallery of its own, on the home page."}</p>
           </div>
           <GalleryBody folders={[OWN_WISH_FOLDER]} gallery="own-wish" emptyText="Photos and videos will appear here when anyone shares them with us and our team has approved them." />
@@ -116,7 +111,6 @@ export default function SevaPage() {
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.96px] text-[#e87722]">{"FOR MEMBERS"}</p>
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">{"Share the story of your wish"}</h2>
-            <Ornament />
             <p className="text-lg leading-7 text-[#595656]">{"The people who make our family are its best story. Members can add photographs and videos of their own wish fulfilled. Each one is shown after our team has approved it."}</p>
           </div>
           <SevaShare />

@@ -441,7 +441,7 @@ export const CATEGORIES: Category[] = [
             hint: "Aadhar Card, PAN or Passport",
           },
           declaration(
-            "We declare that the information provided is correct and the accommodation is clean, secure, and maintained according to pilgrim comfort standards. We authorize Shyam Jagat to verify the details.",
+            "We declare that the information provided is correct and the accommodation is clean, secure, and maintained according to pilgrim comfort standards. We authorize Shyam Jagat Foundation to verify the details.",
           ),
         ],
       },
@@ -511,7 +511,7 @@ export const CATEGORIES: Category[] = [
             accept: DOCUMENTS_WORD, hint: "PDF, Word or scanned image",
           },
           declaration(
-            "We solemnly declare that all details provided above are true to our knowledge. We promise to abide by the spiritual ethos, discipline, and Seva guidelines of Shyam Jagat Organization.",
+            "We solemnly declare that all details provided above are true to our knowledge. We promise to abide by the spiritual ethos, discipline, and Seva guidelines of Shyam Jagat Foundation.",
           ),
         ],
       },

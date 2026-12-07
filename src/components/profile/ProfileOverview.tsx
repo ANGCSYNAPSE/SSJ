@@ -235,26 +235,68 @@ export function SevaChart({ monthly }: { monthly: { month: string; total: number
   );
 }
 
-/** A gentle reminder of what is left to fill, shown on the overview only while something is. */
-export function CompleteNudge({ data, onEdit }: { data: Dashboard; onEdit: () => void }) {
-  const todo = data.completion.missingAccount.map((k) => (k === "avatarUrl" ? "Add a profile photo" : k === "location" ? "Add your city" : k));
-  if (!data.account.bio) todo.push("Write a line about yourself");
-  if (data.completion.percent >= 100 && todo.length === 0) {
-    return (
-      <p className="flex items-center gap-2 rounded-2xl bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">
-        <CheckCircle2 className="h-4 w-4" aria-hidden /> {"Your profile is complete. Thank you."}
-      </p>
-    );
-  }
+const ACCOUNT_ITEM: Record<string, string> = {
+  avatarUrl: "Profile photo",
+  location: "City",
+  address: "Address",
+  mobileVerified: "Phone verified",
+  dateOfBirth: "Date of birth",
+  gender: "Gender",
+  maritalStatus: "Marital status",
+  anniversary: "Anniversary",
+  spouse: "Husband / wife",
+};
+
+/**
+ * How full the profile is: the bar, and under it each thing it counts, ticked when done, so the person sees what the
+ * percentage is made of and what is left. Registrations (artist, temple…) count too, by their own required details.
+ */
+export function CompleteNudge({ data, onEdit, onVerifyPhone }: { data: Dashboard; onEdit: () => void; onVerifyPhone?: () => void }) {
+  const items = (data.completion.account ?? data.completion.missingAccount.map((key) => ({ key, filled: false }))).filter((c) => ACCOUNT_ITEM[c.key]);
+  const registrations = data.profiles.filter((p) => p.requiredCount > 0);
+  const percent = data.completion.percent;
+  const left = items.filter((c) => !c.filled).length + registrations.reduce((n, p) => n + p.missing.length, 0);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5">
-      <div className="min-w-0 text-sm text-amber-900">
-        <p className="font-bold">{"A few things to finish your profile"}</p>
-        <p className="mt-0.5 text-xs">{todo.slice(0, 3).join(" · ")}</p>
+    <section className={`rounded-2xl border px-4 py-4 sm:px-5 ${left === 0 ? "border-green-200 bg-green-50/70" : "border-[#f1d9a8] bg-[#fffaf0]"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className={`text-sm font-bold ${left === 0 ? "text-green-800" : "text-[#7a3d0a]"}`}>
+            {left === 0 ? "Your profile is complete. Thank you." : `Your profile is ${percent}% filled`}
+          </p>
+          {left > 0 && <p className="text-xs text-[#8a6a4a]">{left === 1 ? "One thing is left." : `${left} things are left.`}</p>}
+        </div>
+        {left > 0 && (
+          <button type="button" onClick={onEdit} className="rounded-full bg-[#e87722] px-4 py-2 text-xs font-bold text-white transition-transform hover:-translate-y-0.5">
+            {"Fill my details"}
+          </button>
+        )}
       </div>
-      <button type="button" onClick={onEdit} className="rounded-full bg-[#e87722] px-4 py-2 text-xs font-bold text-white transition-transform hover:-translate-y-0.5">
-        {"Edit profile"}
-      </button>
-    </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#f3e3c3]">
+        <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffb347] transition-all duration-700" style={{ width: `${percent}%` }} />
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-1.5">
+        {items.map((c) => (
+          <li key={c.key}>
+            <button
+              type="button"
+              disabled={c.filled}
+              onClick={c.key === "mobileVerified" && onVerifyPhone ? onVerifyPhone : onEdit}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${c.filled ? "bg-green-100 text-green-800" : "bg-white text-[#9a4b06] ring-1 ring-[#f1d9a8] hover:bg-[#fff1d8]"}`}
+            >
+              {c.filled ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <span aria-hidden>{"+"}</span>}
+              {ACCOUNT_ITEM[c.key]}
+            </button>
+          </li>
+        ))}
+        {registrations.map((p) => (
+          <li key={p.category}>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${p.missing.length === 0 ? "bg-green-100 text-green-800" : "bg-white text-[#9a4b06] ring-1 ring-[#f1d9a8]"}`}>
+              {p.missing.length === 0 ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : null}
+              {`${p.category[0].toUpperCase()}${p.category.slice(1)} details ${p.completion}%`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

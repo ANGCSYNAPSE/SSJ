@@ -10,7 +10,7 @@ export const APP_PROMO: Record<LocaleCode, { get: string; soon: string; art: [st
     soon: "Soon",
     art: ["Coming", "Soon"],
     title: "Our app is on its way",
-    body: "We are building the Shyam Jagat app so you can stay close to Baba Shyam, wherever you are. It is coming soon.",
+    body: "We are building the Shyam Jagat Foundation app so you can stay close to Baba Shyam, wherever you are. It is coming soon.",
     ok: "Got it",
   },
   hi: {
@@ -18,7 +18,7 @@ export const APP_PROMO: Record<LocaleCode, { get: string; soon: string; art: [st
     soon: "जल्द",
     art: ["जल्द", "आ रहा है"],
     title: "हमारा ऐप जल्द आ रहा है",
-    body: "हम श्याम जगत ऐप बना रहे हैं, ताकि आप जहाँ भी हों, बाबा श्याम से जुड़े रहें। यह जल्द ही आ रहा है।",
+    body: "हम श्याम जगत फाउंडेशन ऐप बना रहे हैं, ताकि आप जहाँ भी हों, बाबा श्याम से जुड़े रहें। यह जल्द ही आ रहा है।",
     ok: "ठीक है",
   },
   bn: {
@@ -66,7 +66,7 @@ export const APP_PROMO: Record<LocaleCode, { get: string; soon: string; art: [st
     soon: "लवकरच",
     art: ["लवकरच", "येत आहे"],
     title: "आमचे ॲप लवकरच येत आहे",
-    body: "तुम्ही कुठेही असलात तरी बाबा श्यामांच्या जवळ राहता यावे म्हणून आम्ही श्याम जगत ॲप तयार करत आहोत. ते लवकरच येत आहे.",
+    body: "तुम्ही कुठेही असलात तरी बाबा श्यामांच्या जवळ राहता यावे म्हणून आम्ही श्याम जगत फाउंडेशन ॲप तयार करत आहोत. ते लवकरच येत आहे.",
     ok: "ठीक आहे",
   },
   pa: {

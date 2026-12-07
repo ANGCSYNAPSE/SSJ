@@ -8,9 +8,9 @@ import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import EditProfileDialog from "@/components/profile/EditProfileDialog";
 import ProfileHero from "@/components/profile/ProfileHero";
-import { ActivityList, CompleteNudge, ReportTiles, SevaChart, StatCard } from "@/components/profile/ProfileOverview";
+import { ActivityList, CompleteNudge, SevaChart } from "@/components/profile/ProfileOverview";
 import RegistrationEditor from "@/components/profile/RegistrationEditor";
-import { DetailsCard, LinksCard } from "@/components/profile/ProfileDetails";
+import { DetailsCard } from "@/components/profile/ProfileDetails";
 import ProfileGallery from "@/components/profile/ProfileGallery";
 import VerifyPhoneDialog from "@/components/profile/VerifyPhoneDialog";
 import MemberUpgrade from "@/components/profile/MemberUpgrade";
@@ -32,6 +32,7 @@ import { CATEGORIES, categoryByKey, type Field } from "@/components/auth/signup/
 import { ApiError, meApi, uploadsApi, type Dashboard, type DashboardProfile } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import AdSlot from "@/components/ui/AdSlot";
+import PhotoCropDialog from "@/components/ui/PhotoCropDialog";
 
 const STATUS_STYLE: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800",
@@ -235,6 +236,7 @@ function DashboardView() {
   const [verifyingPhone, setVerifyingPhone] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [cropping, setCropping] = useState<File | null>(null);
   const [tab, setTab] = useState<TabKey>("overview");
   const [part, setPart] = useState<Part>("details");
 
@@ -285,11 +287,17 @@ function DashboardView() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  /** A new profile photo: checked here, uploaded, and saved on the account. */
-  async function changePhoto(file: File) {
+  /** A new profile photo: checked here, then opened to be framed (moved, zoomed, turned) before it is uploaded. */
+  function changePhoto(file: File) {
     setPhotoError(null);
     if (!file.type.startsWith("image/")) return setPhotoError("Please choose a picture (JPG or PNG).");
-    if (file.size > 5 * 1024 * 1024) return setPhotoError("Please choose a picture smaller than 5 MB.");
+    if (file.size > 15 * 1024 * 1024) return setPhotoError("Please choose a picture smaller than 15 MB.");
+    setCropping(file);
+  }
+
+  /** The framed photo: uploaded and saved on the account. */
+  async function savePhoto(file: File) {
+    setCropping(null);
     setUploading(true);
     try {
       const { url } = await uploadsApi.upload(file);
@@ -301,6 +309,12 @@ function DashboardView() {
       setUploading(false);
     }
   }
+
+  /** Which side of the card the photo is on: shown at once, then saved. */
+  const setLayout = (next: "left" | "right") => {
+    setData((d) => (d && d.account.personal ? { ...d, account: { ...d.account, personal: { ...d.account.personal, cardLayout: next } } } : d));
+    meApi.update({ cardLayout: next }).catch(() => load());
+  };
 
   if (error) return <p className="py-20 text-center text-sm text-red-600">{error}</p>;
   if (!data) return <p className="py-20 text-center text-sm text-[#595656]">Loading your dashboard…</p>;
@@ -321,7 +335,7 @@ function DashboardView() {
 
   const allTabs: NavTab<TabKey>[] = [
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
-    { key: "personal", label: "Personal information", short: "Details", icon: UserRound, badge: incomplete || undefined },
+    { key: "personal", label: "My details", short: "Details", icon: UserRound, badge: incomplete || undefined },
     { key: "events", label: "My events", short: "Events", icon: CalendarCheck },
     { key: "seva", label: "My seva activities", short: "Seva", icon: HandHeart },
     { key: "certificates", label: "My certificates", short: "Certificates", icon: Award },
@@ -334,19 +348,28 @@ function DashboardView() {
     { key: "payments", label: "Payment history", short: "Payments", icon: Wallet },
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
     { key: "reviews", label: "Reviews & feedback", short: "Reviews", icon: MessageSquareText },
-    { key: "settings", label: "Account settings", short: "Settings", icon: Settings },
+    { key: "settings", label: "Settings", short: "Settings", icon: Settings },
   ];
   const tabs = short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs;
   // the sections under a few headings, so the list stays short; a heading left with nothing in it is not shown
   const of = (...keys: TabKey[]) => keys.map((k) => tabs.find((t) => t.key === k)).filter((t): t is NavTab<TabKey> => Boolean(t));
   const groups: NavGroup<TabKey>[] = [
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard, items: of("overview") },
-    { key: "details", label: "My details", short: "Details", icon: UserRound, items: of("personal", "settings") },
+    { key: "details", label: "My details", short: "Details", icon: UserRound, items: of("personal") },
     { key: "activities", label: "My activities", short: "Activities", icon: CalendarCheck, items: of("events", "seva", "reviews") },
-    { key: "membership", label: "Membership & team", short: "Membership", icon: CreditCard, items: of("membership", "upgrade", "team", "members", "certificates") },
-    { key: "rewards", label: "Rewards & payments", short: "Rewards", icon: Gift, items: of("referrals", "points", "payments") },
+    { key: "membership", label: "Membership & team", short: "Membership", icon: CreditCard, items: of("membership", "upgrade", "team", "certificates") },
+    { key: "rewards", label: "Rewards", short: "Rewards", icon: Gift, items: of("referrals", "points") },
+    { key: "payments", label: "Payment history", short: "Payments", icon: Wallet, items: of("payments") },
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, items: of("notifications") },
+    { key: "settings", label: "Settings", short: "Settings", icon: Settings, items: of("settings") },
   ].filter((g) => g.items.length > 0);
+  // On a phone the bar keeps to five buttons: the bell at the top opens the messages, payments sit under Rewards and the
+  // settings under My details.
+  const phoneGroups: NavGroup<TabKey>[] = groups
+    .filter((g) => !["notifications", "payments", "settings"].includes(g.key))
+    .map((g) =>
+      g.key === "rewards" ? { ...g, items: [...g.items, ...of("payments")] } : g.key === "details" ? { ...g, items: [...g.items, ...of("settings")] } : g,
+    );
   const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
   // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
   // made afresh whenever that data changes, so a saved detail appears at once.
@@ -363,6 +386,7 @@ function DashboardView() {
           }}
         />
       )}
+      {cropping && <PhotoCropDialog file={cropping} onCancel={() => setCropping(null)} onDone={(f) => void savePhoto(f)} />}
       {editing && (
         <EditProfileDialog
           account={account}
@@ -381,11 +405,11 @@ function DashboardView() {
         <div key={shownTab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
           {shownTab === "overview" && short && (
             <>
-              <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} />
-              <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} />
+              <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} layout={account.personal?.cardLayout ?? "left"} onLayout={account.personal ? setLayout : undefined} />
+              <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
               {data.volunteer && <VolunteerCard key={`volunteer-${stamp}`} volunteer={data.volunteer} />}
-              <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
-                <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <div className="grid gap-6 sm:gap-8">
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
                   <button type="button" onClick={() => openPart("my-card")} className="group flex items-center gap-4 rounded-2xl border border-[#e0b94f]/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white">
@@ -397,7 +421,6 @@ function DashboardView() {
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-[#e47105] transition-transform group-hover:translate-x-1" aria-hidden />
                   </button>
-                  <LinksCard key={`links-${stamp}`} account={account} onEdit={() => setEditing(true)} />
                 </div>
               </div>
               <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} />
@@ -416,25 +439,21 @@ function DashboardView() {
                 onPhoto={changePhoto}
                 uploading={uploading}
                 photoError={photoError}
-                aside={<StatCard data={data} onGo={goOverview} />}
+                layout={account.personal?.cardLayout ?? "left"}
+                onLayout={account.personal ? setLayout : undefined}
               />
 
-              <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} />
+              <CompleteNudge key={`nudge-${stamp}`} data={data} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
 
               <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} />
 
               <ReferralStrip onOpen={() => choose("referrals")} />
 
-              <div className="grid gap-6 sm:gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-                <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
-                  <ReportTiles key={`tiles-${stamp}`} data={data} onGo={goOverview} />
-                  <SevaChart key={`chart-${stamp}`} monthly={donations.monthly ?? []} />
-                  <ActivityList key={`activity-${stamp}`} data={data} onGo={goOverview} />
-                </div>
-                <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
-                  <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
-                  <LinksCard key={`links-${stamp}`} account={account} onEdit={() => setEditing(true)} />
-                </div>
+              <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+
+              <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
+                <SevaChart key={`chart-${stamp}`} monthly={donations.monthly ?? []} />
+                <ActivityList key={`activity-${stamp}`} data={data} onGo={goOverview} />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -461,7 +480,7 @@ function DashboardView() {
           {shownTab === "personal" && (
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="font-serif text-2xl font-bold text-maroon">{"Personal information"}</h2>
+                <h2 className="font-serif text-2xl font-bold text-maroon">{"My details"}</h2>
                 <p className="mt-1 text-sm text-[#595656]">{"Your details, your registrations and the photos you shared."}</p>
               </div>
               <div className="flex rounded-full bg-[#fff1d8] p-1" role="group" aria-label="Part of personal information">
@@ -483,11 +502,8 @@ function DashboardView() {
 
           {shownTab === "personal" && part === "details" && (
             <>
-              <CompleteNudge key={`nudge-p-${stamp}`} data={data} onEdit={() => setEditing(true)} />
-              <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
-                <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
-                <LinksCard key={`links-p-${stamp}`} account={account} onEdit={() => setEditing(true)} />
-              </div>
+              <CompleteNudge key={`nudge-p-${stamp}`} data={data} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
               {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
             </>
           )}
@@ -512,7 +528,7 @@ function DashboardView() {
 
               {others.length > 0 && (
                 <section className="rounded-2xl border border-[#d4af37]/30 bg-gradient-to-br from-[#fff8ec] to-[#fde9c8] p-5">
-                  <h3 className="font-serif text-lg font-bold text-maroon">Grow with Shyam Jagat</h3>
+                  <h3 className="font-serif text-lg font-bold text-maroon">Grow with Shyam Jagat Foundation</h3>
                   <p className="mt-1 text-sm text-[#595656]">
                     {short ? "Register as an artist, temple, dharamshala or mandal from the same login, and your full profile opens." : "Register in another category from the same account."}
                   </p>
@@ -633,7 +649,7 @@ function DashboardView() {
       </Link>
 
       {/* On a phone the bell at the top already opens the messages, so the bar keeps to five headings. */}
-      <ProfileBottomNav groups={groups.filter((g) => g.key !== "notifications")} tab={shownTab} onChoose={(t) => choose(t)} />
+      <ProfileBottomNav groups={phoneGroups} tab={shownTab} onChoose={(t) => choose(t)} />
     </div>
   );
 }

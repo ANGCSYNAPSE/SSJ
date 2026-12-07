@@ -19,12 +19,12 @@ const EN = {
   broken: "We could not open this certificate",
   hiddenText: "The link may be wrong, or its owner has not made it public.",
   brokenText: "Please check your connection and try again.",
-  home: "Go to Shyam Jagat",
+  home: "Go to Shyam Jagat Foundation",
   genuine: "Genuine certificate",
   title: "Certificate of Appreciation",
-  issued: "Issued by Shyam Jagat to",
-  invite: "Shyam Jagat is a family of faith and seva. Join us and receive your own certificate and membership card.",
-  join: "Join Shyam Jagat",
+  issued: "Issued by Shyam Jagat Foundation to",
+  invite: "Shyam Jagat Foundation is a family of faith and seva. Join us and receive your own certificate and membership card.",
+  join: "Join Shyam Jagat Foundation",
 };
 
 const HI: typeof EN = {
@@ -33,12 +33,12 @@ const HI: typeof EN = {
   broken: "यह प्रमाणपत्र नहीं खुल सका",
   hiddenText: "लिंक गलत हो सकता है, या इसके स्वामी ने इसे सार्वजनिक नहीं किया है।",
   brokenText: "कृपया अपना इंटरनेट जाँचें और फिर प्रयास करें।",
-  home: "श्याम जगत पर जाएँ",
+  home: "श्याम जगत फाउंडेशन पर जाएँ",
   genuine: "असली प्रमाणपत्र",
   title: "सम्मान पत्र",
-  issued: "श्याम जगत द्वारा प्रदान किया गया:",
-  invite: "श्याम जगत आस्था और सेवा का परिवार है। हमसे जुड़ें और अपना सम्मान पत्र एवं सदस्यता कार्ड पाएँ।",
-  join: "श्याम जगत से जुड़ें",
+  issued: "श्याम जगत फाउंडेशन द्वारा प्रदान किया गया:",
+  invite: "श्याम जगत फाउंडेशन आस्था और सेवा का परिवार है। हमसे जुड़ें और अपना सम्मान पत्र एवं सदस्यता कार्ड पाएँ।",
+  join: "श्याम जगत फाउंडेशन से जुड़ें",
 };
 
 /** A shared certificate, opened from a post: it says whether it is genuine. */

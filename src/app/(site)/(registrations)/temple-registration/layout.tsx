@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Temple Registration - Shyam Jagat" };
+export const metadata: Metadata = { title: "Temple Registration" };
 
 export default function TempleRegistrationLayout({
   children,

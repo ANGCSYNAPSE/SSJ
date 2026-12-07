@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Check, Copy, Gift, Loader2, MapPin, MessageCircle, Network, Pencil, QrCode, RotateCw, Send, Share2, Star, UserPlus, Users } from "lucide-react";
 import { useQr } from "@/components/card/MemberCard";
 import { Mandala } from "@/components/seva/DharmaIcons";
-import Ornament from "@/components/ui/Ornament";
 import { referralApi, type ReferralSummary, type ReferredPerson } from "@/lib/api";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { siteOrigin } from "@/lib/constants";
@@ -35,7 +34,7 @@ const EN = {
   qr: "My referral QR code",
   qrText: "Anyone who scans it opens the sign-up page with your code already filled in.",
   qrSave: "Download QR code",
-  message: (code: string, friend: number) => `Jai Shri Shyam! Join me on Shyam Jagat. Register with my referral code ${code} and get ${friend} points.`,
+  message: (code: string, friend: number) => `Jai Shri Shyam! Join me on Shyam Jagat Foundation. Register with my referral code ${code} and get ${friend} points.`,
   total: "Total points",
   joined: "Joined with my code",
   fromCode: "Earned from my code",
@@ -85,7 +84,7 @@ const HI: typeof EN = {
   qr: "मेरा रेफ़रल QR कोड",
   qrText: "इसे स्कैन करने वाले के लिए पंजीकरण पेज आपके कोड के साथ खुलता है।",
   qrSave: "QR कोड डाउनलोड करें",
-  message: (code, friend) => `जय श्री श्याम! मेरे साथ श्याम जगत से जुड़ें। मेरे रेफ़रल कोड ${code} से पंजीकरण करें और ${friend} अंक पाएँ।`,
+  message: (code, friend) => `जय श्री श्याम! मेरे साथ श्याम जगत फाउंडेशन से जुड़ें। मेरे रेफ़रल कोड ${code} से पंजीकरण करें और ${friend} अंक पाएँ।`,
   total: "कुल अंक",
   joined: "मेरे कोड से जुड़े",
   fromCode: "मेरे कोड से मिले",
@@ -170,7 +169,7 @@ function useShare(code: string, message: string) {
   const share = async () => {
     if (!navigator.share) return copy("link");
     try {
-      await navigator.share({ title: "Shyam Jagat", text: message, url: linkFor(code) });
+      await navigator.share({ title: "Shyam Jagat Foundation", text: message, url: linkFor(code) });
     } catch {
       /* the person closed the share sheet */
     }
@@ -292,7 +291,6 @@ function HowItWorks({ joiner, owner }: { joiner: number; owner: number }) {
   return (
     <section className="rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7">
       <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{t.how}</h3>
-      <Ornament className="mt-2" />
       <ol className="mt-5 grid gap-4 sm:grid-cols-3">
         {t.steps(joiner, owner).map((step, i) => {
           const Icon = icons[i];
@@ -349,17 +347,20 @@ export default function ReferralSection() {
   // Made afresh when the language or a figure changes, so what is on the screen is never an older figure.
   return (
     <div key={`${hindi}-${data?.points}-${data?.count}-${failed}`} {...asWritten(hindi, "flex flex-col gap-6")}>
-      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#7a1f1f] via-[#6b1a14] to-[#3a0a0a] p-5 text-white shadow-[0_18px_44px_rgba(107,31,31,0.28)] sm:p-8">
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#7a1f1f] via-[#6b1a14] to-[#3a0a0a] p-5 text-white shadow-[0_18px_44px_rgba(107,31,31,0.28)] sm:p-7">
         <Mandala className="gs-spin-slow pointer-events-none absolute -left-24 -top-24 h-80 w-80 text-[#ffd66b]/10" />
         <Mandala petals={12} className="hl-spin-rev pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 text-[#ffd66b]/10" />
 
-        <div className="relative text-center">
+        {/* on a computer: what it is on the left, the code and the ways to share it on the right */}
+        <div className="relative grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-8">
+        <div>
+        <div className="relative text-center lg:text-left">
           <h2 className="font-serif text-[26px] font-bold leading-tight text-[#ffe9b0] sm:text-3xl">{t.title}</h2>
-          <p className="mx-auto mt-2 max-w-[560px] text-sm leading-relaxed text-white/85">{t.intro(reward.joiner, reward.owner)}</p>
+          <p className="mx-auto mt-2 max-w-[560px] text-sm leading-relaxed text-white/85 lg:mx-0">{t.intro(reward.joiner, reward.owner)}</p>
         </div>
 
         {/* what each side earns */}
-        <div className="relative mx-auto mt-5 grid max-w-[520px] grid-cols-2 gap-3">
+        <div className="relative mx-auto mt-5 grid max-w-[520px] grid-cols-2 gap-3 lg:mx-0">
           {[
             { who: t.friendGets, value: reward.joiner, icon: UserPlus },
             { who: t.youGet, value: reward.owner, icon: Gift },
@@ -372,10 +373,11 @@ export default function ReferralSection() {
             </div>
           ))}
         </div>
-        {level2 > 0 && <p className="relative mx-auto mt-3 max-w-[520px] text-center text-xs text-[#ffe9b0]">{t.chain(level2)}</p>}
+        {level2 > 0 && <p className="relative mx-auto mt-3 max-w-[520px] text-center text-xs text-[#ffe9b0] lg:mx-0 lg:text-left">{t.chain(level2)}</p>}
+        </div>
 
         {data ? (
-          <div className="relative mx-auto mt-6 flex max-w-[520px] flex-col items-center">
+          <div className="relative mx-auto flex w-full max-w-[520px] flex-col items-center">
             <p className="text-xs font-bold text-[#ffd66b]">{t.myCode}</p>
             <button type="button" onClick={() => copy("code")} aria-label={t.copyCode} className="mt-2 flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-[#ffd66b] bg-[#fffaf0] px-4 py-3.5 text-[#6b1f1f] shadow-inner transition-transform hover:-translate-y-0.5">
               <span className="notranslate text-[28px] font-extrabold tracking-[0.22em] sm:text-4xl" translate="no">{data.code}</span>
@@ -405,9 +407,9 @@ export default function ReferralSection() {
               </button>
             </div>
             {qr && (
-              <div className="mt-5 flex w-full flex-col items-center gap-3 rounded-2xl border border-[#ffd66b]/40 bg-white/10 p-4 sm:flex-row sm:text-left">
+              <div className="mt-4 flex w-full flex-col items-center gap-3 rounded-2xl border border-[#ffd66b]/40 bg-white/10 p-3 sm:flex-row sm:text-left">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qr} alt={t.qr} className="h-32 w-32 shrink-0 rounded-xl bg-white p-1.5 shadow" />
+                <img src={qr} alt={t.qr} className="h-24 w-24 shrink-0 rounded-xl bg-white p-1.5 shadow" />
                 <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
                   <p className="text-sm font-bold text-[#ffe9b0]">{t.qr}</p>
                   <p className="text-xs text-white/80">{t.qrText}</p>
@@ -420,7 +422,7 @@ export default function ReferralSection() {
             )}
           </div>
         ) : (
-          <div className="relative mx-auto mt-6 flex max-w-[520px] flex-col items-center gap-2 rounded-2xl border border-dashed border-[#ffd66b]/60 bg-white/10 px-4 py-5 text-center">
+          <div className="relative mx-auto flex w-full max-w-[520px] flex-col items-center gap-2 rounded-2xl border border-dashed border-[#ffd66b]/60 bg-white/10 px-4 py-5 text-center">
             <p className="font-serif text-lg font-bold text-[#ffe9b0]">{t.soon}</p>
             <p className="text-sm text-white/80">{t.soonText}</p>
             <button type="button" onClick={retry} disabled={loading} className="mt-1 flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#6b1f1f] disabled:opacity-70">
@@ -429,6 +431,7 @@ export default function ReferralSection() {
             </button>
           </div>
         )}
+        </div>
       </section>
 
       {data && (
@@ -469,7 +472,6 @@ export default function ReferralSection() {
       {data && (
         <section className="rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7">
           <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{t.who}</h3>
-          <Ornament className="mt-2" />
           {data.people.length === 0 ? (
             <p className="mt-5 rounded-2xl border border-dashed border-[#d4af37]/50 px-4 py-8 text-center text-sm text-[#8a8580]">{t.none}</p>
           ) : (

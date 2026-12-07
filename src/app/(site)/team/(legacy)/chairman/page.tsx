@@ -36,7 +36,7 @@ export default function ChairmanPage() {
     },
     {
       year: "2020",
-      title: "Appointed Global Chairman, Shyam Jagat",
+      title: "Appointed Global Chairman, Shyam Jagat Foundation",
       desc: "Leading the digitization, matrimonial platform, and state-wide chapter integration.",
     },
   ];
@@ -105,7 +105,7 @@ export default function ChairmanPage() {
                 {"Shri Ramesh Kumar Ji"}
               </h1>
               <p className="text-lg font-semibold uppercase text-white/90">
-                {"Chairman — Shyam Jagat"}
+                {"Chairman — Shyam Jagat Foundation"}
               </p>
             </div>
             <p className="max-w-2xl text-base leading-[26px] text-white/80">

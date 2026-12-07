@@ -34,7 +34,7 @@ function pendingDetails(profiles: UserProfileSummary[] | undefined, fee?: "paid"
   if (fee === "pending" || fee === "partial") {
     groups.unshift({
       label: "Registration fee",
-      items: [fee === "partial" ? "Balance of the fee is due" : "Payment pending (₹501 minimum)"],
+      items: [fee === "partial" ? "Balance of the fee is due" : "Registration fee pending"],
     });
   }
   return { total: groups.reduce((sum, g) => sum + g.items.length, 0), groups };
@@ -207,7 +207,6 @@ export default function Header() {
                   userMenuOpen && "border-[#e87722]/50 bg-[#fde9c8]",
                 )}
               >
-                <span className="hidden text-[#595656] xl:inline">{"Jai Shri Shyam,"}</span>
                 <span className="font-medium text-maroon">{firstName(user.fullName)}</span>
                 {pending.total > 0 && (
                   <span

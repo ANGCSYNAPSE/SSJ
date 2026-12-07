@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 import Say from "@/components/i18n/Say";
 
 import { useState } from "react";
@@ -26,7 +25,7 @@ import {
   CalendarDays,
   Landmark,
 } from "lucide-react";
-import { ActiveSeva, UpcomingSeva } from "@/components/initiatives/SevaBoard";
+import { ActiveSeva, SevaStepNote, UpcomingSeva } from "@/components/initiatives/SevaBoard";
 import AdSlot from "@/components/ui/AdSlot";
 import OwnWishSection from "@/components/seva/OwnWishSection";
 import DevoteeSevas from "@/components/seva/DevoteeSevas";
@@ -77,13 +76,13 @@ export default function HomePage() {
   // Four short answers, each ending in a step the visitor can take.
   const faqs = [
     {
-      q: "What is Shyam Jagat?",
+      q: "What is Shyam Jagat Foundation?",
       a: "A faith-based seva family devoted to Baba Shyam. We aim to serve through food, water, care for cows, children's learning and more, as one community.",
       href: "/initiatives",
       cta: "See our seva",
     },
     {
-      q: "How do I join Shyam Jagat?",
+      q: "How do I join Shyam Jagat Foundation?",
       a: "Create your account in a few minutes and choose how you wish to take part: as a volunteer, devotee, artist, temple or more.",
       href: "/signup",
       cta: "Join us",
@@ -143,7 +142,7 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-3 max-w-[560px] text-sm font-semibold leading-6 text-white [text-shadow:0_2px_5px_rgba(0,0,0,0.9)] sm:text-base">
-                Shyam Jagat is a platform dedicated to spreading devotion and serving humanity
+                Shyam Jagat Foundation is a platform dedicated to spreading devotion and serving humanity
               </p>
 
               
@@ -237,10 +236,10 @@ export default function HomePage() {
             <div className="order-1 lg:order-2">
               <Eyebrow className="mb-5">{"Who we are"}</Eyebrow>
               <h2 className="font-serif text-4xl font-semibold text-[#583939] lg:text-[52px] lg:leading-[1.1]">
-                <Say en={<>{"About "}<HighlightWord>Shyam Jagat</HighlightWord></>} hi={<><HighlightWord>श्याम जगत</HighlightWord>{" के बारे में"}</>} />
+                <Say en={<>{"About "}<HighlightWord>Shyam Jagat Foundation</HighlightWord></>} hi={<><HighlightWord>श्याम जगत फाउंडेशन</HighlightWord>{" के बारे में"}</>} />
               </h2>
               <p className="mt-6 text-lg leading-[37px] text-[#8c8c8c]">
-                {"Shyam Jagat is a spiritual and social organization inspired by the teachings and ideals of Baba Shyam, dedicated to serving humanity through faith, compassion, and selfless service. We work towards community upliftment by providing quality education for children, skill development and employment opportunities, free meals for those in need, safe shelter for the homeless, free healthcare camps, and women’s empowerment programs. Our mission is to build a compassionate, inclusive, and self-reliant society where every individual can live with dignity, hope, and equal opportunities."}
+                {"Shyam Jagat Foundation is a spiritual and social organization inspired by the teachings and ideals of Baba Shyam, dedicated to serving humanity through faith, compassion, and selfless service. We work towards community upliftment by providing quality education for children, skill development and employment opportunities, free meals for those in need, safe shelter for the homeless, free healthcare camps, and women’s empowerment programs. Our mission is to build a compassionate, inclusive, and self-reliant society where every individual can live with dignity, hope, and equal opportunities."}
               </p>
               <Link
                 href="/about"
@@ -290,15 +289,15 @@ export default function HomePage() {
       </section>
 
       {/* SHYAM BABA DARSHAN: the aarti timetable (winter and summer) and the latest aarti from the temple */}
-      <section className="bg-maroon py-16 text-white lg:py-20">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 lg:px-[80px]">
+      <section className="bg-maroon py-10 text-white lg:py-14">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-6 lg:px-10">
           <div className="flex items-center justify-center gap-3">
             <span className="h-px w-6 bg-[#d4af37]" />
             <p className="text-xs font-bold uppercase tracking-widest text-[#d4af37]">{"Shri Shyam Mandir, Khatushyamji"}</p>
             <span className="h-px w-6 bg-[#d4af37]" />
           </div>
 
-          <DarshanPair />
+          <DarshanPair compact />
           {/* Hidden for now, along with "All Aarti" in the More menu:
           <Link href="/aarti" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#ffd04f] hover:underline">
             {"All Aarti, Chalisa, Bhajan and Yatra"}
@@ -320,16 +319,14 @@ export default function HomePage() {
             </h2>
             <div className="h-0.5 w-[120px] bg-[#e87722] opacity-60" />
             <p className="text-base leading-relaxed text-[#6b4a4a] opacity-85">
-              {"Simple acts of seva, guided by faith and compassion. Choose any card to see what we aim to do."}
+              {"Simple acts of seva, guided by faith and compassion."}
             </p>
           </div>
 
-          <div className="mx-auto mt-16 flex max-w-[1200px] flex-col gap-12">
+          <div className="mx-auto mt-12 flex max-w-[1200px] flex-col gap-8">
+            <SevaStepNote />
             <ActiveSeva />
-            <div className="flex flex-col gap-6">
-              <h3 className="text-center font-serif text-3xl font-semibold text-[#6b1f1f]">{"Coming Soon"}</h3>
-              <UpcomingSeva />
-            </div>
+            <UpcomingSeva />
           </div>
 
           <div className="mt-14 flex flex-wrap items-center justify-center gap-4 text-center">
@@ -358,7 +355,6 @@ export default function HomePage() {
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">
               {"Success Stories"}
             </h2>
-            <Ornament />
             <p className="text-lg leading-7 text-[#595656]">
               {"Stories of hope, from the people we serve and the people who serve."}
             </p>
@@ -369,17 +365,17 @@ export default function HomePage() {
       </section>
 
       {/* WHY CHOOSE SHYAM JAGAT */}
-      <section className="relative overflow-hidden px-6 py-16 lg:px-[108px] lg:py-24">
+      <section className="relative overflow-hidden px-6 py-12 lg:px-[108px] lg:py-16">
         {/* The temple behind everything, under a deep maroon wash so the cards and the heading stand out. */}
         <Image src="/images/home/hero.png" alt="" fill sizes="100vw" className="object-cover object-center" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-b from-[#2b0707]/95 via-[#4a0e0e]/90 to-[#2b0707]/95" />
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#e87722] via-[#ffd04f] to-[#e87722]" />
 
-        <div className="relative mx-auto flex max-w-[1440px] flex-col gap-12">
-          <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
+        <div className="relative mx-auto flex max-w-[1120px] flex-col gap-8">
+          <div className="mx-auto flex max-w-[760px] flex-col items-center gap-3 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ffd04f]">{"OUR PROMISE TO TRY"}</p>
-            <h2 className="font-serif text-4xl font-bold leading-[1.1] text-white lg:text-[48px]">
-              {"Why Choose Shyam Jagat"}
+            <h2 className="font-serif text-3xl font-bold leading-[1.1] text-white lg:text-[40px]">
+              {"Why Choose Shyam Jagat Foundation"}
             </h2>
             <div className="h-[3px] w-[100px] rounded bg-gradient-to-r from-[#e87722] to-[#ffd04f]" />
             <p className="text-lg leading-7 text-[#f5d9a0]">
@@ -387,30 +383,29 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="cards-2 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          <div className="cards-2 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {whyChoose.map((f, i) => {
               const Icon = f.icon as React.ComponentType<{ className?: string; strokeWidth?: number }>;
               const wide = i === 5;
               return (
                 <div
                   key={f.title}
-                  className={`group relative isolate overflow-hidden rounded-[20px] border border-[#f6dc8c]/25 p-4 text-white shadow-[0_18px_40px_rgba(0,0,0,0.35)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#f6dc8c]/60 hover:shadow-[0_26px_50px_rgba(0,0,0,0.45)] sm:rounded-[28px] sm:p-8 ${i === 0 ? "lg:col-span-2" : ""} ${wide ? "lg:col-span-3" : ""}`}
+                  className={`group relative isolate overflow-hidden rounded-[20px] border border-[#f6dc8c]/25 p-4 text-white shadow-[0_18px_40px_rgba(0,0,0,0.35)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#f6dc8c]/60 hover:shadow-[0_26px_50px_rgba(0,0,0,0.45)] sm:rounded-[22px] sm:p-5 ${i === 0 ? "lg:col-span-2" : ""} ${wide ? "lg:col-span-3" : ""}`}
                   style={{ background: `radial-gradient(120% 120% at 0% 0%, ${f.colour}, color-mix(in srgb, ${f.colour} 45%, #1a0505))` }}
                 >
                   {/* a mandala turning slowly behind, and a big faded number */}
-                  <Mandala className="gs-spin-slow pointer-events-none absolute -right-12 -top-12 -z-10 h-40 w-40 text-[#f6dc8c]/25 sm:-right-20 sm:-top-20 sm:h-72 sm:w-72" />
-                  <span aria-hidden className="pointer-events-none absolute -bottom-3 right-3 -z-10 select-none font-serif text-[64px] font-bold leading-none text-white/[0.08] sm:-bottom-6 sm:right-5 sm:text-[130px]">
+                  <Mandala className="gs-spin-slow pointer-events-none absolute -right-12 -top-12 -z-10 h-40 w-40 text-[#f6dc8c]/25 sm:-right-14 sm:-top-14 sm:h-48 sm:w-48" />
+                  <span aria-hidden className="pointer-events-none absolute -bottom-3 right-3 -z-10 select-none font-serif text-[64px] font-bold leading-none text-white/[0.08] sm:-bottom-4 sm:right-4 sm:text-[90px]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <div className={`flex h-full flex-col gap-3 sm:gap-6 ${wide ? "lg:flex-row lg:items-center lg:gap-10" : ""}`}>
+                  <div className={`flex h-full flex-col gap-3 sm:gap-4 ${wide ? "lg:flex-row lg:items-center lg:gap-8" : ""}`}>
                     {/* the symbol, inside a small temple arch */}
-                    <span className="flex h-[52px] w-[40px] shrink-0 items-center justify-center rounded-t-[20px] rounded-b-md border border-[#f6dc8c]/60 bg-white/10 shadow-[inset_0_0_18px_rgba(246,220,140,0.15)] transition-transform duration-300 group-hover:scale-105 sm:h-[88px] sm:w-[68px] sm:rounded-t-[34px]">
-                      <Icon className="h-5 w-5 text-[#f6dc8c] drop-shadow-[0_0_6px_rgba(255,214,120,0.5)] sm:h-9 sm:w-9" strokeWidth={1.4} />
+                    <span className="flex h-[52px] w-[40px] shrink-0 items-center justify-center rounded-t-[20px] rounded-b-md border border-[#f6dc8c]/60 bg-white/10 shadow-[inset_0_0_18px_rgba(246,220,140,0.15)] transition-transform duration-300 group-hover:scale-105 sm:h-[64px] sm:w-[50px] sm:rounded-t-[26px]">
+                      <Icon className="h-5 w-5 text-[#f6dc8c] drop-shadow-[0_0_6px_rgba(255,214,120,0.5)] sm:h-6 sm:w-6" strokeWidth={1.4} />
                     </span>
-                    <div className="flex flex-col gap-1.5 sm:gap-3">
-                      <p className="font-serif text-[17px] font-bold leading-tight sm:text-[28px]">{f.title}</p>
-                      <Ornament className="hidden text-[#f6dc8c] sm:block" />
-                      <p className="max-w-[460px] text-[12px] leading-[18px] text-white/90 sm:text-[15px] sm:leading-[24px]">{f.desc}</p>
+                    <div className="flex flex-col gap-1.5 sm:gap-2">
+                      <p className="font-serif text-[17px] font-bold leading-tight sm:text-[21px]">{f.title}</p>
+                      <p className="max-w-[460px] text-[12px] leading-[18px] text-white/90 sm:text-[14px] sm:leading-[22px]">{f.desc}</p>
                     </div>
                   </div>
                 </div>
@@ -449,7 +444,7 @@ export default function HomePage() {
                 {"Register Your Temple"}
               </h2>
               <p className="max-w-[520px] text-[15px] leading-6 text-[#595656]">
-                {"List your temple on Shyam Jagat and connect with millions of devotees. Help pilgrims discover your sacred space, darshan timings, and upcoming events."}
+                {"List your temple on Shyam Jagat Foundation and connect with millions of devotees. Help pilgrims discover your sacred space, darshan timings, and upcoming events."}
               </p>
             </div>
             <div className="flex flex-col gap-2">
@@ -484,7 +479,7 @@ export default function HomePage() {
                 {"Share Your Art with the World"}
               </h2>
               <p className="max-w-[520px] text-[15px] leading-6 text-[#595656]">
-                {"Join Shyam Jagat as a devotional artist. Showcase your talent at spiritual events, cultural programs, and sacred gatherings across India."}
+                {"Join Shyam Jagat Foundation as a devotional artist. Showcase your talent at spiritual events, cultural programs, and sacred gatherings across India."}
               </p>
             </div>
             <div className="flex flex-col gap-2">
@@ -571,7 +566,6 @@ export default function HomePage() {
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">
               {"Frequently Asked Questions"}
             </h2>
-            <Ornament />
             <p className="text-lg leading-7 text-[#595656]">
               {"Have questions? We have answers."}
             </p>

@@ -306,7 +306,7 @@ export default function CategoryWizard({
     toast.show({
       tone: "success",
       title: category.free ? "Welcome, volunteer" : "Account created",
-      message: category.free ? "Your free volunteer account is ready. Jai Shri Shyam!" : "Welcome to Shyam Jagat. Jai Shri Shyam!",
+      message: category.free ? "Your free volunteer account is ready. Jai Shri Shyam!" : "Welcome to Shyam Jagat Foundation. Jai Shri Shyam!",
     });
     setVerify(null);
     setPending("Saving your registration…");

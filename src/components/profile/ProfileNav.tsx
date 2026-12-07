@@ -35,6 +35,8 @@ const HI: Record<string, string> = {
   "My activities": "मेरी गतिविधियाँ",
   "Membership & team": "सदस्यता और टीम",
   "Rewards & payments": "पुरस्कार और भुगतान",
+  Settings: "सेटिंग",
+  "My details ": "मेरे विवरण",
   Details: "विवरण",
   Activities: "गतिविधियाँ",
   Membership: "सदस्यता",
@@ -136,7 +138,7 @@ export function ProfileSidebar<K extends string>({
       <span aria-hidden className="mx-5 h-px bg-gradient-to-r from-transparent via-[#e0b94f]/50 to-transparent" />
 
       {/* the places of the account */}
-      <nav className="relative flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-5">
+      <nav className="no-scrollbar relative flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-5">
         <p className="px-3 pb-1 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#e0b94f]/80">{"My account"}</p>
         {groups.map((g) => {
           // a group of one section is that section
@@ -170,33 +172,33 @@ export function ProfileSidebar<K extends string>({
       </nav>
 
       {/* the calls at the foot */}
-      <div className="relative flex flex-col gap-2.5 p-4">
+      <div className="relative flex flex-col gap-2 px-4 pb-4 pt-2">
         {upgrade && (
           <button
             type="button"
             onClick={() => onChoose(upgrade.key)}
             aria-current={tab === upgrade.key ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-3 rounded-2xl border px-4 py-3 text-left backdrop-blur transition-all duration-300 hover:-translate-y-0.5",
+              "group flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left backdrop-blur transition-all duration-300 hover:-translate-y-0.5",
               tab === upgrade.key ? "border-[#ffd66b] bg-[#ffd66b]/20" : "border-[#e0b94f]/50 bg-gradient-to-r from-[#ffd66b]/15 to-white/5 hover:bg-white/15",
             )}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffe08a] to-[#d4a017] text-[#6b1f1f] shadow-[0_8px_18px_rgba(212,160,23,0.45)]">
-              <Crown className="h-5 w-5" aria-hidden />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffe08a] to-[#d4a017] text-[#6b1f1f] shadow-[0_6px_14px_rgba(212,160,23,0.4)]">
+              <Crown className="h-4 w-4" aria-hidden />
             </span>
             <span className="min-w-0 leading-tight">
-              <Label text={word("Upgrade membership")} className="block font-serif text-[16px] font-bold" />
-              <span className="block text-[11px] text-white/70">{upgrade.level ? `${word("Now")}: ${upgrade.level}` : word("National, State, District and more")}</span>
+              <Label text={word("Upgrade membership")} className="block font-serif text-[14px] font-bold" />
+              <span className="block truncate text-[10.5px] text-white/70">{upgrade.level ? `${word("Now")}: ${upgrade.level}` : word("National, State, District and more")}</span>
             </span>
           </button>
         )}
-        <Link href="/seva#give-seva" className="group flex items-center gap-3 rounded-2xl border border-[#e0b94f]/50 bg-white/10 px-4 py-3.5 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15">
-          <span className="gs-glow flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] shadow-[0_8px_18px_rgba(244,119,0,0.5)]">
-            <HandHeart className="h-5 w-5" aria-hidden />
+        <Link href="/seva#give-seva" className="group flex items-center gap-2.5 rounded-xl border border-[#e0b94f]/50 bg-white/10 px-3 py-2 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] shadow-[0_6px_14px_rgba(244,119,0,0.45)]">
+            <HandHeart className="h-4 w-4" aria-hidden />
           </span>
           <span className="min-w-0 leading-tight">
-            <span className="block font-serif text-[17px] font-bold">{"Give seva"}</span>
-            <span className="block text-[11px] text-white/70">{"Food, cows, children and more"}</span>
+            <span className="block font-serif text-[14px] font-bold">{"Give seva"}</span>
+            <span className="block truncate text-[10.5px] text-white/70">{"Food, cows, children and more"}</span>
           </span>
         </Link>
       </div>

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles } from "lucide-react";
-import Ornament from "@/components/ui/Ornament";
 import { referralApi, type NetworkPerson, type PointsEntry, type ReferralSummary } from "@/lib/api";
 import { asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
@@ -112,7 +111,6 @@ export function NetworkLevels({ data }: { data: ReferralSummary }) {
         <span className="ml-auto rounded-full bg-[#fff1d8] px-3 py-0.5 font-sans text-sm font-extrabold text-[#e47105]">{data.network ?? 0}</span>
       </h3>
       <p className="mt-1 text-sm text-[#6b6b6b]">{t.networkText}</p>
-      <Ornament className="mt-2" />
       {levels.length > 0 && (
         <div className="mt-5 flex gap-3 overflow-x-auto pb-1">
           {levels.map((n, i) => {
@@ -238,7 +236,6 @@ export function Milestones({ data }: { data: ReferralSummary }) {
         {t.milestones}
       </h3>
       <p className="mt-1 text-sm text-[#6b6b6b]">{t.milestonesText(data.rules?.milestoneBasis ?? "network")}</p>
-      <Ornament className="mt-2" />
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {shown.map((m) => (
           <li
@@ -302,7 +299,6 @@ export function PointsHistory() {
   return (
     <section {...asWritten(hindi, "rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7")}>
       <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{t.history}</h3>
-      <Ornament className="mt-2" />
       {!rows ? (
         <p className="mt-4 flex items-center gap-2 text-sm text-[#8a8580]">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

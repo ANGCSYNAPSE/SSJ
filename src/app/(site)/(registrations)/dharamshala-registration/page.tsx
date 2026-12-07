@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -200,7 +199,7 @@ const steps = [
   {
     number: "02",
     title: "Verification & Approval",
-    desc: "Shyam Jagat trust coordinators will review the uploaded Trust documents and photos for quick validation.",
+    desc: "Shyam Jagat Foundation trust coordinators will review the uploaded Trust documents and photos for quick validation.",
   },
   {
     number: "03",
@@ -233,7 +232,7 @@ const lodgings = [
 const testimonials = [
   {
     quote:
-      "Listing our trust dharamshala on Shyam Jagat significantly increased our occupancy, helping us direct our free mess facilities (Bhojnalaya) to thousands of genuine devotees who needed it.",
+      "Listing our trust dharamshala on Shyam Jagat Foundation significantly increased our occupancy, helping us direct our free mess facilities (Bhojnalaya) to thousands of genuine devotees who needed it.",
     avatar: "/images/dharamshala-registration/avatar-ghanshyam.png",
     name: "Ghanshyam Das Poddar",
     role: "President, Shree Radhe Shyam Trust",
@@ -254,7 +253,6 @@ function SectionHeader({ eyebrow, title, desc }: { eyebrow: string; title: strin
       <h2 className="font-serif text-4xl font-semibold leading-[1.1] text-maroon sm:text-[48px]">
         {title}
       </h2>
-      <Ornament />
       {desc && <p className="max-w-[760px] text-base leading-relaxed text-[#595656]">{desc}</p>}
     </div>
   );
@@ -331,7 +329,7 @@ export default function DharamshalaRegistrationPage() {
             Register Your Dharamshala
           </h1>
           <p className="max-w-[800px] text-base leading-7 text-cream sm:text-lg">
-            List your pilgrim accommodation on Shyam Jagat to help visiting devotees
+            List your pilgrim accommodation on Shyam Jagat Foundation to help visiting devotees
             find safe, clean, and reliable shelter during their sacred pilgrimage to
             Khatu Dham.
           </p>
@@ -350,7 +348,6 @@ export default function DharamshalaRegistrationPage() {
             <h1 className="max-w-[850px] font-serif text-4xl font-bold text-maroon sm:text-[40px]">
               Accommodation Details &amp; Application
             </h1>
-            <Ornament />
           </div>
 
           <form
@@ -502,7 +499,7 @@ export default function DharamshalaRegistrationPage() {
                 <span className="flex-1 text-sm text-[#595656]">
                   We declare that the information provided is correct and the
                   accommodation is clean, secure, and maintained according to pilgrim
-                  comfort standards. We authorize Shyam Jagat to verify the details.
+                  comfort standards. We authorize Shyam Jagat Foundation to verify the details.
                 </span>
               </label>
 

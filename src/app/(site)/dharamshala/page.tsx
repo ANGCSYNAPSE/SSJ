@@ -32,7 +32,7 @@ export default function DharamshalaDirectoryPage() {
           plural: "Dharamshalas",
           searchPlaceholder: "Search by name or place...",
           emptyTitle: "Pilgrim stays are coming",
-          emptyText: "A dharamshala registered on Shyam Jagat appears here, with its rooms and amenities, once our team has approved the registration.",
+          emptyText: "A dharamshala registered on Shyam Jagat Foundation appears here, with its rooms and amenities, once our team has approved the registration.",
           register: { href: "/signup?register=dharamshala", label: "Register Your Dharamshala" },
         }}
       />

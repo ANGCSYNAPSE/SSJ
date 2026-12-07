@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Dancer Registration - Shyam Jagat" };
+export const metadata: Metadata = { title: "Dancer Registration" };
 
 export default function DancerRegistrationLayout({
   children,

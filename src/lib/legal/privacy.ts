@@ -16,7 +16,7 @@ export const privacySections: LegalSection[] = [
     body: [
       "We collect only what is needed to run the platform:",
       [
-        "Account details: your name, email address, mobile number and password. Your password is stored only in a scrambled (hashed) form, so nobody at Shyam Jagat can read it.",
+        "Account details: your name, email address, mobile number and password. Your password is stored only in a scrambled (hashed) form, so nobody at Shyam Jagat Foundation can read it.",
         "Location: the city and state you give us.",
         "Registration details: if you register as an artist, dancer, musician, temple, dharamshala or mandal, the information you fill in on that form (for example names, experience, address, contact details, social links, photos and documents).",
         "Payments: when you pay the registration fee or donate, the payment is handled by Razorpay. We receive and keep the order and payment reference, the amount, the status and a receipt number. We never see or store your card, UPI PIN or bank login details.",
@@ -35,7 +35,7 @@ export const privacySections: LegalSection[] = [
         "To create and secure your account, and to verify your email address and mobile number with one-time codes.",
         "To review and publish registrations, and to tell you whether a registration is approved or needs changes.",
         "To process the registration fee and donations, send receipts, and handle refunds.",
-        "To send you notifications inside the website and emails about your account, payments and registrations. We may also tell you about events and seva activities of Shyam Jagat; you can ask us to stop at any time.",
+        "To send you notifications inside the website and emails about your account, payments and registrations. We may also tell you about events and seva activities of Shyam Jagat Foundation; you can ask us to stop at any time.",
         "To answer your messages and requests.",
         "To keep the website safe, prevent misuse and fraud, and meet our legal duties.",
       ],
@@ -61,7 +61,7 @@ export const privacySections: LegalSection[] = [
         "Cloudinary, where the images and files you upload are stored.",
         "Google, if you use Sign in with Google or the page-translation tool.",
       ],
-      "We may also disclose information when the law requires it, or to protect the rights, safety and property of Shyam Jagat, its members or the public. If the organisation is ever restructured, your information may move to the successor, which must honour this policy.",
+      "We may also disclose information when the law requires it, or to protect the rights, safety and property of Shyam Jagat Foundation, its members or the public. If the organisation is ever restructured, your information may move to the successor, which must honour this policy.",
     ],
   },
   {
@@ -69,7 +69,7 @@ export const privacySections: LegalSection[] = [
     title: "Google user data",
     body: [
       "If you sign in with Google, we use your Google email address, name and profile picture only to create your account or sign you in, and to show your name on your profile. We do not use it for advertising, we do not sell it, and we do not share it except with the providers listed above to run the service.",
-      "Shyam Jagat's use of information received from Google APIs adheres to the Google API Services User Data Policy, including its Limited Use requirements.",
+      "Shyam Jagat Foundation's use of information received from Google APIs adheres to the Google API Services User Data Policy, including its Limited Use requirements.",
     ],
   },
   {

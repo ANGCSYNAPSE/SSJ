@@ -19,8 +19,8 @@ function CompleteRegistration() {
           <h1 className="mt-1 font-serif text-3xl font-bold text-maroon">Complete your registration</h1>
           <p className="mx-auto mt-2 max-w-[460px] text-sm text-[#595656]">
             {user?.paymentsPaused
-              ? "Online payment is not working just now. Please skip it for now: you can use Shyam Jagat and pay the registration fee later from your profile."
-              : "Your registration is not finished until the registration fee is paid. Pay at least the minimum below to start using Shyam Jagat. You can pay the rest later."}
+              ? "Online payment is not working just now. Please skip it for now: you can use Shyam Jagat Foundation and pay the registration fee later from your profile."
+              : "Your registration is not finished until the registration fee is paid. Pay at least the minimum below to start using Shyam Jagat Foundation. You can pay the rest later."}
           </p>
         </div>
 

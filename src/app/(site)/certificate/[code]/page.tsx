@@ -6,7 +6,7 @@ import { sharedMemberName } from "./member";
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const name = await sharedMemberName(params.code);
   const title = name ? `${name} · Certificate of Appreciation` : "Certificate of Appreciation";
-  const description = "A certificate of appreciation from Shyam Jagat: a family of faith, service and humanity.";
+  const description = "A certificate of appreciation from Shyam Jagat Foundation: a family of faith, service and humanity.";
   return {
     title,
     description,

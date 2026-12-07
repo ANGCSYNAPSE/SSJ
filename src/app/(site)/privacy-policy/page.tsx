@@ -4,7 +4,7 @@ import { LEGAL_DOCS } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What information Shyam Jagat collects, why, who it is shared with, and the choices you have.",
+  description: "What information Shyam Jagat Foundation collects, why, who it is shared with, and the choices you have.",
 };
 
 export default function PrivacyPage() {

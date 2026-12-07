@@ -18,7 +18,7 @@ export const DISTRICTS_BY_STATE: Record<string, string[]> = {
   "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
   "Andhra Pradesh": [
     "Alluri Sitharama Raju", "Anakapalli", "Anantapur", "Annamayya", "Bapatla", "Chittoor", "Dr. B.R. Ambedkar Konaseema", "East Godavari",
-    "Eluru", "Guntur", "Kakinada", "Krishna", "Kurnool", "Nandyal", "NTR", "Palnadu", "Parvathipuram Manyam", "Prakasam",
+    "Eluru", "Guntur", "Kakinada", "Krishna", "Kurnool", "Nandyal", "Markapuram", "NTR", "Palnadu", "Parvathipuram Manyam", "Polavaram", "Prakasam",
     "Sri Potti Sriramulu Nellore", "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram", "West Godavari", "YSR Kadapa",
   ],
   "Arunachal Pradesh": [
@@ -47,8 +47,8 @@ export const DISTRICTS_BY_STATE: Record<string, string[]> = {
   ],
   "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
   Delhi: [
-    "Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi", "North West Delhi", "Shahdara", "South Delhi",
-    "South East Delhi", "South West Delhi", "West Delhi",
+    "Central Delhi", "Central North Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi", "North West Delhi", "Old Delhi",
+    "Outer North Delhi", "South Delhi", "South East Delhi", "South West Delhi", "West Delhi",
   ],
   Goa: ["North Goa", "South Goa", "Kushavati"],
   Gujarat: [
@@ -58,7 +58,7 @@ export const DISTRICTS_BY_STATE: Record<string, string[]> = {
     "Vav-Tharad",
   ],
   Haryana: [
-    "Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra",
+    "Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hansi", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra",
     "Mahendragarh", "Nuh", "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar",
   ],
   "Himachal Pradesh": ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"],
@@ -81,7 +81,7 @@ export const DISTRICTS_BY_STATE: Record<string, string[]> = {
     "Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta",
     "Thiruvananthapuram", "Thrissur", "Wayanad",
   ],
-  Ladakh: ["Changthang", "Drass", "Kargil", "Leh", "Nubra", "Sham", "Zanskar"],
+  Ladakh: ["Changthang", "Drass", "Kargil", "Leh", "Nubra", "Sankoo", "Sham", "Zanskar"],
   Lakshadweep: ["Lakshadweep"],
   "Madhya Pradesh": [
     "Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur",

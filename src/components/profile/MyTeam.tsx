@@ -109,7 +109,7 @@ export default function MyTeam() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-serif text-2xl font-bold text-maroon">{"My team"}</h2>
-            <p className="text-sm text-[#6b6b6b]">{"Your membership and your place in Shyam Jagat's teams."}</p>
+            <p className="text-sm text-[#6b6b6b]">{"Your membership and your place in Shyam Jagat Foundation's teams."}</p>
           </div>
           <Link href="/team/join" className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white">
             <UserPlus className="h-4 w-4" aria-hidden /> {"Join a team"}

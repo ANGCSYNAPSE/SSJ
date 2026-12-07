@@ -149,7 +149,7 @@ function Profile({ item, others }: { item: Listing; others: Listing[] }) {
 
   useEffect(() => {
     const before = document.title;
-    document.title = `${item.name} | Shyam Jagat`;
+    document.title = `${item.name} | Shyam Jagat Foundation`;
     return () => {
       document.title = before;
     };
@@ -256,7 +256,7 @@ function Profile({ item, others }: { item: Listing; others: Listing[] }) {
             </a>
           )}
           {!item.phone && (
-            <p className="text-sm leading-relaxed text-white/85">{"To get in touch, send us a message and the Shyam Jagat team will connect you."}</p>
+            <p className="text-sm leading-relaxed text-white/85">{"To get in touch, send us a message and the Shyam Jagat Foundation team will connect you."}</p>
           )}
           <div className="mt-1 flex flex-col gap-3">
             {directions && !performer && (

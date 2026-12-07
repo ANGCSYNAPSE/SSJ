@@ -24,7 +24,7 @@ export function HighlightWord({ children, className = "text-[#e47105]" }: { chil
 
 /** A round sticker whose words turn slowly around a small mark in the middle. */
 export function Sticker({ text = "Jai Shree Shyam", className = "" }: { text?: string; className?: string }) {
-  const ring = `${text} ✦ ${text} ✦ `;
+  const ring = `${text} • ${text} • `;
   return (
     <span aria-hidden className={`pointer-events-none relative flex h-28 w-28 items-center justify-center rounded-full bg-[#e47105] text-white shadow-[0_12px_30px_rgba(194,87,12,0.45)] ring-4 ring-white ${className}`}>
       <svg viewBox="0 0 100 100" className="gs-spin absolute inset-0 h-full w-full">

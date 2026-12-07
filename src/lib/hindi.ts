@@ -34,7 +34,7 @@ const KINDS: Record<string, string> = {
   Mandal: "मंडल",
 };
 
-/** What a person is on Shyam Jagat, in the reader's language. */
+/** What a person is on Shyam Jagat Foundation, in the reader's language. */
 export const kindName = (kind: string, hindi: boolean) => (hindi ? (KINDS[kind] ?? kind) : kind);
 
 export const shortDate = (iso: string, hindi: boolean) => new Date(iso).toLocaleDateString(hindi ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });

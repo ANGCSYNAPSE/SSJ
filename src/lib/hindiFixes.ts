@@ -87,9 +87,9 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { english: "Kathavachak", from: ["कथवाचक"], to: "कथावाचक" },
   { from: ["श्यामा"], to: "श्याम" },
   { from: ["कन्हिया"], to: "कन्हैया" },
-  // One spelling everywhere (after the Khatu rule above has fixed "खातू"): खाटू श्याम जी, श्याम जगत.
+  // One spelling everywhere (after the Khatu rule above has fixed "खातू"): खाटू श्याम जी, श्याम जगत फाउंडेशन.
   { english: "Khatu Shyam Ji", from: ["खाटूश्यामजी", "खाटू श्यामजी", "खाटूश्याम जी"], to: "खाटू श्याम जी" },
-  { english: "Shyam Jagat", from: ["श्यामजगत"], to: "श्याम जगत" },
+  { english: "Shyam Jagat Foundation", from: ["श्यामजगत"], to: "श्याम जगत फाउंडेशन" },
   { english: "Shringar (aarti)", from: ["श्रृंगार"], to: "शृंगार" },
   { english: "Gajab (bhajan)", from: ["गजब"], to: "ग़ज़ब" },
   { english: "Ambulance", from: ["एम्बुलेंस"], to: "एंबुलेंस" },
@@ -106,7 +106,7 @@ export const HINDI_FIXES: readonly HindiFix[] = [
 
   // ── The site's standard words (menus, footer, buttons) ──
   { english: "Our Initiatives", from: ["हमारी पहल", "हमारी पहलें"], to: "हमारी सेवा पहल", exact: true },
-  { english: "About Shyam Jagat", from: ["श्याम जगत के बारे में"], to: "श्याम जगत का परिचय", exact: true },
+  { english: "About Shyam Jagat Foundation", from: ["श्याम जगत फाउंडेशन के बारे में"], to: "श्याम जगत फाउंडेशन का परिचय", exact: true },
   { english: "About Baba Shyam", from: ["बाबा श्याम के बारे में"], to: "बाबा श्याम का परिचय", exact: true },
   { english: "Dharamshalas", from: ["धर्मशालाएं"], to: "धर्मशालाएँ" },
   { from: ["धर्मशालाओं"], to: "धर्मशालाएँ", exact: true },
@@ -162,7 +162,7 @@ export const HINDI_FIXES: readonly HindiFix[] = [
 
   // ── Words that mean something else in Hindi ──
   { english: "Faith, Service, Humanity", from: ["आस्था, सेवा, आस्था"], to: "आस्था, सेवा, मानवता" },
-  { english: "on Shyam Jagat", from: ["श्याम जगत के दिन"], to: "श्याम जगत पर" },
+  { english: "on Shyam Jagat Foundation", from: ["श्याम जगत फाउंडेशन के दिन"], to: "श्याम जगत फाउंडेशन पर" },
   { english: "Fair compensation", from: ["उचित मुआवजा", "उचित मुआवज़ा"], to: "उचित पारिश्रमिक" },
   { english: "Fundraising", from: ["धन उगाही"], to: "धन संग्रह" },
   { english: "Offerings (money)", from: ["दान की गई वस्तुओं का"], to: "दान का" },

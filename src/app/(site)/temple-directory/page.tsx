@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 import Say from "@/components/i18n/Say";
 
 import { useState } from "react";
@@ -66,7 +65,7 @@ const blogPosts = [
   {
     date: "Jun 2026",
     tag: "Seva Updates",
-    title: "How Shyam Jagat Served 50,000 Meals in Falgun Mela 2026",
+    title: "How Shyam Jagat Foundation Served 50,000 Meals in Falgun Mela 2026",
     desc: "A record-breaking Annadan seva during this year's Falgun Mela, serving thousands of weary pilgrims.",
     image: "/images/temple-directory/blog-annadan-seva.png",
   },
@@ -82,7 +81,7 @@ const blogPosts = [
 const testimonials = [
   {
     quote:
-      "Registering on Shyam Jagat brought our temple online. We now receive 3x more bookings and connect with devotees we never could before.",
+      "Registering on Shyam Jagat Foundation brought our temple online. We now receive 3x more bookings and connect with devotees we never could before.",
     name: "Pandit Ramesh Ji",
     place: "Khatu Shyam Temple, Sikar",
   },
@@ -156,7 +155,7 @@ export default function TempleDirectoryPage() {
           plural: "Temples",
           searchPlaceholder: "Search by temple, deity or city...",
           emptyTitle: "Be the first temple listed",
-          emptyText: "A temple registered on Shyam Jagat appears here, with its own page, once our team has approved the registration.",
+          emptyText: "A temple registered on Shyam Jagat Foundation appears here, with its own page, once our team has approved the registration.",
           register: { href: "/signup?register=temple", label: "Register Your Temple" },
         }}
       />
@@ -173,7 +172,6 @@ export default function TempleDirectoryPage() {
             <h2 className="font-serif text-3xl font-semibold text-maroon sm:text-4xl">
               Temple Services
             </h2>
-            <Ornament />
             <p className="max-w-[760px] text-base text-[#595656]">
               Everything you need to manage, discover, and connect with temples.
             </p>
@@ -213,7 +211,6 @@ export default function TempleDirectoryPage() {
             <h2 className="font-serif text-3xl font-semibold text-maroon sm:text-4xl">
               Register Your Temple in 3 Steps
             </h2>
-            <Ornament />
             <p className="text-base text-[#595656]">
               Simple, free, and takes less than 5 minutes.
             </p>
@@ -258,7 +255,6 @@ export default function TempleDirectoryPage() {
               <h2 className="mt-4 font-serif text-3xl font-semibold text-maroon sm:text-4xl">
                 Latest from the Community
               </h2>
-              <Ornament className="mt-4" />
             </div>
             <Link href="/blog" className="flex shrink-0 items-center gap-1.5 text-base font-semibold text-primary">
               View All <ArrowRight className="h-4 w-4" />
@@ -307,7 +303,6 @@ export default function TempleDirectoryPage() {
             <h2 className="font-serif text-3xl font-semibold text-maroon sm:text-4xl">
               What Temple Administrators Say
             </h2>
-            <Ornament />
           </div>
 
           <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -340,7 +335,6 @@ export default function TempleDirectoryPage() {
             <h2 className="font-serif text-3xl font-semibold text-maroon sm:text-4xl">
               Frequently Asked Questions
             </h2>
-            <Ornament />
           </div>
 
           <div className="grid w-full gap-6 sm:grid-cols-2">
@@ -385,7 +379,7 @@ export default function TempleDirectoryPage() {
               Ready to Bring Your Temple Online?
             </h2>
             <p className="text-base text-[#595656]">
-              Join the temples connecting with devotees through Shyam Jagat.
+              Join the temples connecting with devotees through Shyam Jagat Foundation.
             </p>
           </div>
           <div className="flex flex-col items-center gap-4 sm:flex-row">

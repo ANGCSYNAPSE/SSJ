@@ -328,7 +328,7 @@ export default function SignupForm() {
         setStage("choose");
         break;
       case "done":
-        router.replace("/");
+        router.replace("/profile");
         break;
     }
   }
@@ -372,7 +372,7 @@ export default function SignupForm() {
   // Member" button, so they are taken to their membership instead of back to the home page.
   // The category wizard signs the person in, then uploads files and shows its own confirmation.
   useEffect(() => {
-    if (!loading && user && !pending && !done && stage !== "wizard") router.replace(justSignedIn.current ? "/" : "/profile#membership");
+    if (!loading && user && !pending && !done && stage !== "wizard") router.replace(justSignedIn.current ? "/profile" : "/profile#membership");
   }, [loading, user, pending, done, stage, router]);
 
   const update =
@@ -497,7 +497,7 @@ export default function SignupForm() {
           setDone(true);
           setVerify(null);
           adopt(result);
-          toast.show({ tone: "success", title: "Account created", message: "Welcome to Shyam Jagat. Jai Shri Shyam!" });
+          toast.show({ tone: "success", title: "Account created", message: "Welcome to Shyam Jagat Foundation. Jai Shri Shyam!" });
           // The photo can only go up now that there is an account; a failure never undoes the registration.
           if (photo) {
             uploadsApi
@@ -722,13 +722,13 @@ export default function SignupForm() {
           <ReferralField error={errors.referralCode} onEdit={() => setErrors((prev) => ({ ...prev, referralCode: undefined, form: undefined }))} />
 
           <div className="flex flex-col gap-2.5">
-            {/* "Become a Member of Shyam Jagat (optional)" checkbox: hidden for now
+            {/* "Become a Member of Shyam Jagat Foundation (optional)" checkbox: hidden for now
             <CheckRow
               checked={becomeMember}
               onToggle={() => setBecomeMember((v) => !v)}
               label="Become a Member"
             >
-              {"Become a Member of Shyam Jagat (optional)"}
+              {"Become a Member of Shyam Jagat Foundation (optional)"}
             </CheckRow>
             */}
             <CheckRow

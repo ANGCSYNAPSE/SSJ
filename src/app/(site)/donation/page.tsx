@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 
 import { useEffect, useState, type ComponentType } from "react";
 import { CONTACT, telHref } from "@/lib/constants";
@@ -244,7 +243,6 @@ export default function DonationPage() {
           <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-8">
             <div className="flex flex-col gap-4">
               <h1 className="font-serif text-5xl font-bold leading-[1.1] text-white lg:text-[64px]">Support a Noble Cause</h1>
-              <Ornament />
             </div>
             <p className="w-full max-w-[700px] text-balance text-lg leading-relaxed text-[#fdf6ec]">
               Every contribution helps us serve through food, water, care for cows, children&apos;s learning, health care and more, in the spirit of seva.
@@ -351,7 +349,7 @@ export default function DonationPage() {
                   Email Address <span className="font-normal text-[#8c8c8c]">{user ? "(your account's email)" : "(your receipt comes here)"}</span>
                 </label>
                 <input id="d-email" name="email" type="email" value={form.email} onChange={handleChange} readOnly={!!user} placeholder="rahul@example.com" autoComplete="email" className={`${inputClass} ${user ? "cursor-not-allowed bg-[#faf6ef] text-[#6b6b6b]" : ""}`} />
-                <span className="text-xs text-[#8c8c8c]">{user ? "This donation will be saved in your profile." : "To see this donation in your profile later, use the email of your Shyam Jagat account."}</span>
+                <span className="text-xs text-[#8c8c8c]">{user ? "This donation will be saved in your profile." : "To see this donation in your profile later, use the email of your Shyam Jagat Foundation account."}</span>
               </div>
               <div className="flex flex-col gap-2">
                 <label htmlFor="d-message" className="text-sm font-semibold text-[#444]">Message / Prayer <span className="font-normal text-[#8c8c8c]">(optional)</span></label>
@@ -444,7 +442,6 @@ export default function DonationPage() {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-12">
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">Recent Offerings</h2>
-            <Ornament />
             <p className="text-lg leading-relaxed text-[#8c8c8c]">The latest offerings from our devotees.</p>
           </div>
           <RecentOfferings />
@@ -459,7 +456,6 @@ export default function DonationPage() {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-12">
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">Stories of Faith &amp; Service</h2>
-            <Ornament />
             <p className="text-lg leading-relaxed text-[#8c8c8c]">Stories of hope, from the people we serve and the people who serve.</p>
           </div>
           <StoriesSoon />
@@ -471,7 +467,6 @@ export default function DonationPage() {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-16">
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-white lg:text-[48px]">How Your Donation Is Used</h2>
-            <Ornament />
             <p className="text-lg leading-relaxed text-[#fdf6ec]">You choose the seva, and we aim to share openly how it is used.</p>
           </div>
           <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -497,8 +492,7 @@ export default function DonationPage() {
       <section className="flex flex-col items-center gap-10 bg-[#fdf6ec] px-6 py-16 lg:px-[120px] lg:py-[72px]">
         <div className="flex flex-col items-center gap-4 text-center">
           <span className="rounded-full bg-[#e87722] px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-white">Join Us</span>
-          <h2 className="font-serif text-4xl font-extrabold leading-[1.1] text-[#3d1010] lg:text-[52px]">Be Part of the Shyam Jagat Family</h2>
-          <Ornament />
+          <h2 className="font-serif text-4xl font-extrabold leading-[1.1] text-[#3d1010] lg:text-[52px]">Be Part of the Shyam Jagat Foundation Family</h2>
           <p className="max-w-[600px] text-base leading-relaxed text-[#6b1f1f] opacity-75">Give your time, or become a member. Both begin with an account.</p>
         </div>
         <div className="grid w-full max-w-[980px] gap-6 md:grid-cols-2">
@@ -531,7 +525,7 @@ export default function DonationPage() {
             <p className="font-serif text-3xl font-extrabold text-white">{fee ? `₹${fee.total.toLocaleString("en-IN")}` : "Registration fee"}</p>
             <p className="text-[15px] leading-relaxed text-[#fdf6ec]/90">
               {fee
-                ? `Create your account and pay the registration fee. You can pay it in parts: the first payment is at least ₹${fee.minimum.toLocaleString("en-IN")}, and the rest whenever you are ready.`
+                ? fee.minimum < fee.total ? `Create your account and pay the registration fee. You can pay it in parts: the first payment is at least ₹${fee.minimum.toLocaleString("en-IN")}, and the rest whenever you are ready.` : `Create your account and pay the registration fee of ₹${fee.total.toLocaleString("en-IN")}.`
                 : "Create your account and pay the registration fee. You can pay it in parts, and the rest whenever you are ready."}
             </p>
             <Link href={joinHref} className="mt-auto flex h-14 items-center justify-center rounded-2xl bg-[#e87722] text-sm font-bold uppercase text-white transition-opacity hover:opacity-90">
@@ -549,7 +543,6 @@ export default function DonationPage() {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-16">
           <div className="flex flex-col items-center gap-4 text-center">
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">Frequently Asked Questions</h2>
-            <Ornament />
           </div>
           <div className="grid gap-x-16 lg:grid-cols-2">
             <div className="flex flex-col">

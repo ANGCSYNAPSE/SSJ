@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 
 import { useEffect, useRef, useState } from "react";
 import PolicyLink from "@/components/legal/PolicyDialog";
@@ -326,7 +325,7 @@ export default function MusicianRegistrationPage() {
             {"Register as a Musician"}
           </h1>
           <p className="max-w-[800px] text-base leading-7 text-cream sm:text-lg">
-            {"Join Shyam Jagat's growing community of devotional musicians. Bring divine melodies — kirtan, bhajan, and classical music — to spiritual events and sacred gatherings across India."}
+            {"Join Shyam Jagat Foundation's growing community of devotional musicians. Bring divine melodies — kirtan, bhajan, and classical music — to spiritual events and sacred gatherings across India."}
           </p>
         </div>
       </section>
@@ -638,7 +637,7 @@ export default function MusicianRegistrationPage() {
                   <PolicyLink doc="terms" with={["privacy"]}>{"Terms of Service"}</PolicyLink>
                   {" and "}
                   <PolicyLink doc="privacy" with={["terms"]}>{"Privacy Policy"}</PolicyLink>
-                  {" of Shyam Jagat."}
+                  {" of Shyam Jagat Foundation."}
                 </AgreementCheckbox>
                 <AgreementCheckbox checked={consentContact} onChange={setConsentContact}>
                   {"I consent to being contacted for event opportunities via email and phone."}
@@ -672,9 +671,8 @@ export default function MusicianRegistrationPage() {
         <div className="mx-auto flex max-w-[1224px] flex-col gap-12">
           <div className="flex flex-col items-center gap-4 text-center">
             <h2 className="font-serif text-3xl font-bold leading-[1.1] text-maroon sm:text-[48px]">
-              {"Why Join Shyam Jagat as a Musician?"}
+              {"Why Join Shyam Jagat Foundation as a Musician?"}
             </h2>
-            <Ornament />
             <p className="max-w-[760px] text-base leading-7 text-[#595656] sm:text-lg">
               {"Devotion meets showcase. Step onto a platform built to honor your sacred craft and connect you with global devotees."}
             </p>

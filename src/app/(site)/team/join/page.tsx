@@ -166,7 +166,7 @@ function JoinTeam() {
     <section className="bg-cream px-4 py-10 sm:px-6 lg:py-14">
       <div className="mx-auto flex max-w-[860px] flex-col gap-6">
         <div className="text-center">
-          <h1 className="font-serif text-3xl font-bold text-[#3e1815] sm:text-4xl">{"Join Shyam Jagat's team"}</h1>
+          <h1 className="font-serif text-3xl font-bold text-[#3e1815] sm:text-4xl">{"Join Shyam Jagat Foundation's team"}</h1>
           <p className="mt-2 text-[15px] text-[#6b6b6b]">{"Serve Baba Shyam's devotees in your place, in the role that suits you."}</p>
         </div>
 
@@ -300,7 +300,7 @@ function JoinTeam() {
           {needsSignIn && (
             <div className="flex flex-col items-center gap-3 rounded-2xl bg-cream px-6 py-8 text-center">
               <h2 className="font-serif text-2xl font-bold text-[#3e1815]">{"Sign in to continue"}</h2>
-              <p className="text-sm text-[#595656]">{"Your application is made from your Shyam Jagat account. New here? Create one first; your choices are kept."}</p>
+              <p className="text-sm text-[#595656]">{"Your application is made from your Shyam Jagat Foundation account. New here? Create one first; your choices are kept."}</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link href={`/login?next=${encodeURIComponent(here)}`} className="rounded-lg bg-primary px-6 py-3 text-sm font-bold text-white">
                   {"Sign in"}

@@ -1,16 +1,15 @@
-import Ornament from "@/components/ui/Ornament";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpenText, BadgeCheck, Handshake, HandHelping, Heart, Soup } from "lucide-react";
 import { DharmaCard, type DharmaPattern } from "@/components/ui/ArtCard";
 import AdSlot from "@/components/ui/AdSlot";
-import { ActiveSeva, UpcomingSeva } from "@/components/initiatives/SevaBoard";
+import { ActiveSeva, SevaStepNote, UpcomingSeva } from "@/components/initiatives/SevaBoard";
 import { COMING_SOON } from "@/lib/data/initiatives";
 
 export const metadata: Metadata = {
   title: "Our Initiatives - Seva we are working towards",
-  description: "Food seva, night shelter, drinking water, ambulance help, gaushala, education, health care and more: the seva Shyam Jagat aims to do.",
+  description: "Food seva, night shelter, drinking water, ambulance help, gaushala, education, health care and more: the seva Shyam Jagat Foundation aims to do.",
 };
 
 const contributions = [
@@ -31,7 +30,7 @@ const contributions = [
   {
     icon: BadgeCheck, tone: "#a16207", pattern: "jaali" as DharmaPattern,
     title: "Become a Member",
-    desc: "Become a Shyam Jagat member and be part of a growing family that believes in seva.",
+    desc: "Become a Shyam Jagat Foundation member and be part of a growing family that believes in seva.",
     cta: "Become a Member",
     href: "/signup",
   },
@@ -65,7 +64,7 @@ export default function InitiativesPage() {
       <section className="relative -mt-[112px] flex min-h-[674px] w-full items-center justify-center overflow-hidden pt-[112px]">
         <Image
           src="/images/initiatives-page/hero.png"
-          alt="Volunteers serving the community at a Shyam Jagat seva event"
+          alt="Volunteers serving the community at a Shyam Jagat Foundation seva event"
           fill
           priority
           sizes="100vw"
@@ -80,7 +79,7 @@ export default function InitiativesPage() {
           </div>
           <p className="text-base font-semibold text-[#ffb266] sm:text-2xl">{"Serving Society Through Compassion & Seva"}</p>
           <p className="max-w-[800px] text-sm leading-8 text-[#fff8f0]/90 md:text-lg">
-            {"At Shyam Jagat, our work is driven by the spirit of selfless service (Seva) and inspired by the teachings of Baba Shyam. Below is the seva we are working towards, step by step, together with our volunteers, members and supporters."}
+            {"At Shyam Jagat Foundation, our work is driven by the spirit of selfless service (Seva) and inspired by the teachings of Baba Shyam. Below is the seva we are working towards, step by step, together with our volunteers, members and supporters."}
           </p>
         </div>
       </section>
@@ -94,12 +93,12 @@ export default function InitiativesPage() {
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.96px] text-[#e87722]">{"WHAT WE AIM TO DO"}</p>
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">{"Our Seva"}</h2>
-            <Ornament />
             <p className="text-lg leading-7 text-[#595656]">
-              {"Choose any card to read, in a few words, what we aim to do. Each service begins place by place, as support allows."}
+              {"Each service begins place by place, as support allows."}
             </p>
           </div>
 
+          <SevaStepNote />
           <ActiveSeva />
         </div>
       </section>
@@ -107,13 +106,12 @@ export default function InitiativesPage() {
       {/* AD - MEDIUM RECTANGLE */}
       <AdSlot size="rectangle" />
 
-      {/* COMING SOON */}
+      {/* THE REST, STILL TO START (step by step) */}
       <section className="bg-white px-6 py-16 lg:px-[108px] lg:py-24">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-12">
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
-            <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[44px]">{"Coming Soon"}</h2>
-            <Ornament />
-            <p className="text-lg leading-7 text-[#595656]">{"We are working on these. They will become active soon, and we will share it here when they begin."}</p>
+            <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[44px]">{"Starting step by step"}</h2>
+            <p className="text-lg leading-7 text-[#595656]">{"These sevas will be started one by one, चरणबद्ध तरीके से। We will share it here as each one begins."}</p>
           </div>
           <UpcomingSeva more={COMING_SOON} />
           <div className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
@@ -121,7 +119,7 @@ export default function InitiativesPage() {
               <div key={item.title} className="flex flex-col gap-2 rounded-2xl border border-dashed border-[#d4af37]/60 bg-[#fffbf3] p-6">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="font-serif text-xl font-bold text-[#3e1815]">{item.title}</h3>
-                  <span className="shrink-0 rounded-full bg-[#fdf0d5] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#8a6100]">{"Coming soon"}</span>
+                  <span translate="no" className="notranslate shrink-0 rounded-full bg-[#ece6dd] px-3 py-1 text-[11px] font-bold text-[#7a6f66]">{"चरणबद्ध तरीके से"}</span>
                 </div>
                 <div className="notranslate hindi-sub text-sm text-[#8a6b6b]" translate="no">
                   {item.hindi}
@@ -138,7 +136,6 @@ export default function InitiativesPage() {
         <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-10">
           <div className="flex flex-col items-center gap-4">
             <h2 className="font-serif text-4xl font-bold text-[#3e1815] sm:text-[56px]">{"Our Approach"}</h2>
-            <Ornament />
           </div>
           <p className="max-w-[900px] text-center text-lg leading-8 text-[#595656]">
             {"We believe seva grows best when it grows slowly and honestly. We begin with what we can do well, with the help of volunteers, members and supporters, and we share openly where and when each service is available. Thank you for being part of it."}
@@ -202,7 +199,6 @@ export default function InitiativesPage() {
         <div className="relative mx-auto flex max-w-[1440px] flex-col gap-12">
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3d1010] lg:text-[48px]">{"How You Can Contribute"}</h2>
-            <Ornament />
             <p className="text-lg leading-7 text-[#666]">{"Every act of giving, big or small, helps."}</p>
           </div>
 

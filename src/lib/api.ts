@@ -473,6 +473,21 @@ export type DashboardProfile = {
 export type LinkKey = "youtube" | "instagram" | "facebook" | "x" | "linkedin" | "website";
 export type SocialLinks = Partial<Record<LinkKey, string>>;
 
+/** A family member on a profile. Dates are YYYY-MM-DD. */
+export type FamilyPerson = { name: string; dateOfBirth?: string | null; gender?: "male" | "female" | "other" | null; mobile?: string | null };
+
+/** The optional personal and family details (left out until the server has them). */
+export type PersonalDetails = {
+  dateOfBirth: string | null;
+  anniversary: string | null;
+  gender: "male" | "female" | "other" | null;
+  occupation: string | null;
+  maritalStatus: "single" | "married" | "widowed" | "other" | null;
+  spouse: FamilyPerson | null;
+  children: FamilyPerson[];
+  cardLayout: "left" | "right";
+};
+
 export type Dashboard = {
   /** "volunteer": a free volunteer account that has done nothing else yet, which sees a short profile. */
   access?: "volunteer" | "full";
@@ -495,9 +510,10 @@ export type Dashboard = {
     socialLinks?: SocialLinks;
     /** Postal address; undefined while the server cannot keep one. */
     address?: string | null;
+    personal?: PersonalDetails;
     createdAt: string;
   };
-  completion: { percent: number; missingAccount: string[] };
+  completion: { percent: number; missingAccount: string[]; account?: { key: string; filled: boolean }[] };
   profiles: DashboardProfile[];
   volunteer?: VolunteerRecord;
   notifications: { unread: number; recent: { id: string; title: string | null; message: string; link: string | null; createdAt: string }[] };
@@ -540,7 +556,7 @@ export const meApi = {
 
   /** Everything the signed-in user's dashboard shows, in one call. */
   dashboard: () => request<Dashboard>("/me/dashboard", { method: "GET", auth: true }),
-  update: (patch: { fullName?: string; location?: string | null; avatarUrl?: string | null; bio?: string | null; address?: string | null; socialLinks?: Partial<Record<LinkKey, string | null>> }) =>
+  update: (patch: { fullName?: string; location?: string | null; avatarUrl?: string | null; bio?: string | null; address?: string | null; socialLinks?: Partial<Record<LinkKey, string | null>> } & Partial<PersonalDetails>) =>
     request<unknown>("/me", { method: "PATCH", body: patch, auth: true }),
 
   /** Texts a 6-digit code to the account's mobile number. */

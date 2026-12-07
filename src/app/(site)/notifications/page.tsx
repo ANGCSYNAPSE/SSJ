@@ -141,7 +141,7 @@ function NotificationsPage() {
           <div className="px-6 py-16 text-center">
             <Bell className="mx-auto h-9 w-9 text-[#d4af37]" aria-hidden />
             <p className="mt-3 font-medium text-maroon">{filter === "unread" ? "Nothing unread" : "Nothing here yet"}</p>
-            <p className="mt-1 text-sm text-[#595656]">{"When there is an event, a seva drive or news from Shyam Jagat, you will see it here."}</p>
+            <p className="mt-1 text-sm text-[#595656]">{"When there is an event, a seva drive or news from Shyam Jagat Foundation, you will see it here."}</p>
           </div>
         )}
 

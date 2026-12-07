@@ -7,7 +7,6 @@ import CertificateDialog, { LanguageSwitch } from "@/components/certificate/Cert
 import CertificatePreview from "@/components/certificate/CertificatePreview";
 import DesignPicker from "@/components/certificate/DesignPicker";
 import { memberIdOf } from "@/components/card/MemberCard";
-import Ornament from "@/components/ui/Ornament";
 import { cardApi, type MyCard } from "@/lib/api";
 import { asDesign, type CertificateDesign, type CertificateLang } from "@/lib/certificate";
 import { siteOrigin } from "@/lib/constants";
@@ -20,28 +19,28 @@ const CHOICE = "ssj-certificate-design";
 
 const EN = {
   title: "My Certificate of Appreciation",
-  intro: "With love from the Shyam Jagat family. Choose a design, then print it and frame it, or share your joy with others.",
+  intro: "With love from the Shyam Jagat Foundation family. Choose a design, then print it and frame it, or share your joy with others.",
   preview: "Preview",
   previewMine: "Preview my certificate",
   previewAll: "Preview, print and share",
   choose: "Choose your design",
   failed: "Your certificate could not be loaded.",
   retry: "Try again",
-  locked: "Your certificate is ready for you as soon as you become a member (or an approved volunteer) of Shyam Jagat.",
+  locked: "Your certificate is ready for you as soon as you become a member (or an approved volunteer) of Shyam Jagat Foundation.",
   join: "Become a member",
   loading: "Loading",
 };
 
 const HI: typeof EN = {
   title: "मेरा सम्मान पत्र",
-  intro: "श्याम जगत परिवार की ओर से स्नेह सहित। कोई डिज़ाइन चुनें, उसे प्रिंट करके फ़्रेम में लगाएँ, या अपनी खुशी सबके साथ साझा करें।",
+  intro: "श्याम जगत फाउंडेशन परिवार की ओर से स्नेह सहित। कोई डिज़ाइन चुनें, उसे प्रिंट करके फ़्रेम में लगाएँ, या अपनी खुशी सबके साथ साझा करें।",
   preview: "पूर्वावलोकन",
   previewMine: "मेरा प्रमाणपत्र देखें",
   previewAll: "देखें, प्रिंट करें और साझा करें",
   choose: "अपना डिज़ाइन चुनें",
   failed: "आपका प्रमाणपत्र नहीं खुल सका।",
   retry: "फिर प्रयास करें",
-  locked: "श्याम जगत के सदस्य (या स्वीकृत स्वयंसेवक) बनते ही आपका प्रमाणपत्र तैयार हो जाएगा।",
+  locked: "श्याम जगत फाउंडेशन के सदस्य (या स्वीकृत स्वयंसेवक) बनते ही आपका प्रमाणपत्र तैयार हो जाएगा।",
   join: "सदस्य बनें",
   loading: "खुल रहा है",
 };
@@ -113,7 +112,6 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
     <>
       <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
       <h2 className="font-serif text-2xl font-bold text-[#6b1f1f]">{t.title}</h2>
-      <Ornament className="mt-2" />
     </>
   );
 

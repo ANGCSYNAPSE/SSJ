@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight, Grid3X3, List, Loader2, MapPin, Search, SlidersHorizontal, Tag, X } from "lucide-react";
 import ListingCard from "@/components/directory/ListingCard";
-import Ornament from "@/components/ui/Ornament";
 import { KIND_LABEL, useListings, type Listing, type ListingKind } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
@@ -191,7 +190,6 @@ export default function ListingBrowser({ kinds, words, lift = false }: { kinds: 
           {state === "ready" && items.length === 0 && (
             <div className="flex flex-col items-center gap-4 rounded-[28px] border border-[#e0b94f]/40 bg-gradient-to-br from-[#fffdf8] to-[#fdf0d5] px-6 py-16 text-center">
               <h2 className="font-serif text-3xl font-bold text-maroon">{words.emptyTitle}</h2>
-              <Ornament />
               <p className="max-w-[520px] text-base leading-relaxed text-[#595656]">{words.emptyText}</p>
               <Link href={words.register.href} className="mt-2 rounded-lg bg-primary px-7 py-3.5 text-base font-semibold text-white transition hover:bg-primary-dark">{words.register.label}</Link>
             </div>

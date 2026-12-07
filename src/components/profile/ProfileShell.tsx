@@ -27,13 +27,15 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/60 bg-white/65 shadow-[0_6px_24px_rgba(107,31,31,0.06)] backdrop-blur-xl">
         <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-[88px]">
-          <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={`${SITE.name}: back to the website`}>
+          <Link href="/profile" className="flex min-w-0 items-center gap-3" aria-label="My profile">
             <span className="relative block h-11 w-11 shrink-0">
               <Image src="/images/brand/logo.svg" alt="" fill unoptimized className="object-contain" />
             </span>
             <span className="hidden min-w-0 leading-tight sm:block">
               <span className="block font-serif text-lg font-bold text-maroon">{SITE.name}</span>
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e47105]">{"My profile"}</span>
+              <span className="notranslate block truncate text-[12px] font-semibold uppercase tracking-[0.14em] text-[#e47105]" translate="no">
+                {user?.fullName ?? "My profile"}
+              </span>
             </span>
           </Link>
 

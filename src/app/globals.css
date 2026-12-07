@@ -373,3 +373,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 }
 .gs-toast-in { animation: gs-toast-in 180ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .gs-toast-in { animation: none; } }
+
+/* A list that still scrolls, without a scroll bar showing (the profile's side panel). */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

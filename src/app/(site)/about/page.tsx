@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -52,7 +51,7 @@ export default function AboutPage() {
       <section className="relative -mt-[112px] flex min-h-[674px] w-full items-center justify-center overflow-hidden pt-[112px]">
         <Image
           src="/images/about/Hero.png"
-          alt="Shyam Jagat temple at dusk"
+          alt="Shyam Jagat Foundation temple at dusk"
           fill
           priority
           sizes="100vw"
@@ -64,9 +63,8 @@ export default function AboutPage() {
             {"|| जय श्री श्याम ||"}
           </p>
           <h1 className="font-serif text-4xl text-balance font-bold text-white sm:text-7xl">
-            {"About Shyam Jagat"}
+            {"About Shyam Jagat Foundation"}
           </h1>
-          <Ornament />
           <p className="text-lg text-balance font-light text-white/90 sm:text-[22px]">
             {"Serving Humanity with Faith, Compassion, and Purpose"}
           </p>
@@ -90,7 +88,7 @@ export default function AboutPage() {
               </h2>
               <div className="mt-4 h-1 w-20 rounded-full bg-[#e47105]" />
               <div className="mt-8 flex flex-col gap-6 text-lg leading-[1.8] text-[#444]">
-                <p>{"Shyam Jagat is a spiritual and social organization inspired by the divine teachings and blessings of Baba Shyam. Our mission is to transform lives by combining devotion with meaningful social service, creating a community where compassion, dignity, and opportunity are accessible to everyone."}</p>
+                <p>{"Shyam Jagat Foundation is a spiritual and social organization inspired by the divine teachings and blessings of Baba Shyam. Our mission is to transform lives by combining devotion with meaningful social service, creating a community where compassion, dignity, and opportunity are accessible to everyone."}</p>
                 <p>{"We believe that true devotion is expressed through selfless service. Every initiative we undertake is driven by the values of kindness, equality, and humanity, helping individuals and families build a brighter future."}</p>
               </div>
             </div>
@@ -126,7 +124,7 @@ export default function AboutPage() {
             <div className="h-1 w-20 rounded-full bg-[#e47105]" />
           </div>
           <p className="max-w-[900px] text-center text-lg leading-[1.8] text-white/90 lg:text-xl">
-            {"At Shyam Jagat, we believe that even the smallest act of kindness can create a lasting impact. Guided by the blessings of Baba Shyam, we encourage every individual to become a part of this journey of service, compassion, and positive change. Together, we are not just serving people—we are building hope, creating opportunities, and shaping a stronger, kinder society for generations to come."}
+            {"At Shyam Jagat Foundation, we believe that even the smallest act of kindness can create a lasting impact. Guided by the blessings of Baba Shyam, we encourage every individual to become a part of this journey of service, compassion, and positive change. Together, we are not just serving people—we are building hope, creating opportunities, and shaping a stronger, kinder society for generations to come."}
           </p>
           <Link
             href="/signup"

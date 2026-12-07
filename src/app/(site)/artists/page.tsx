@@ -41,7 +41,7 @@ export default function ArtistsPage() {
           plural: "Artists",
           searchPlaceholder: "Search by name, art or city...",
           emptyTitle: "Our first artists are on their way",
-          emptyText: "Every artist, dancer and musician who registers on Shyam Jagat appears here once our team has approved the registration.",
+          emptyText: "Every artist, dancer and musician who registers on Shyam Jagat Foundation appears here once our team has approved the registration.",
           register: { href: "/signup?register=artist", label: "Register as Artist" },
         }}
       />

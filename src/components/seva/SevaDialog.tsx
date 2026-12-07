@@ -335,7 +335,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                       <Field label="Email address" hint={user ? "(your account's email)" : "(your receipt comes here)"}>
                         <input value={details.email} onChange={set("email")} type="email" placeholder="rahul@example.com" autoComplete="email" readOnly={!!user} className={`${inputClass} ${user ? "cursor-not-allowed bg-[#faf6ef] text-[#6b6b6b]" : ""}`} />
                         <span className="text-xs leading-snug text-[#8c8c8c]">
-                          {user ? "This seva will be saved in your profile." : "To see this seva in your profile later, use the email of your Shyam Jagat account."}
+                          {user ? "This seva will be saved in your profile." : "To see this seva in your profile later, use the email of your Shyam Jagat Foundation account."}
                         </span>
                       </Field>
                       <Field label="City" hint="(optional)">
@@ -524,7 +524,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
 
 /** After a successful Arpan: a quiet thank-you, with a way to share it. */
 function Thanks({ seva, done, onClose, signedIn }: { seva: SevaType; done: { amount: number; email: string; receipt: boolean; witness: string }; onClose: () => void; signedIn: boolean }) {
-  const text = `I made an arpan for ${seva.title} through Shyam Jagat. Jai Shree Shyam! ${siteOrigin()}`;
+  const text = `I made an arpan for ${seva.title} through Shyam Jagat Foundation. Jai Shree Shyam! ${siteOrigin()}`;
   return (
     <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-8 py-10 text-center">
       <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">

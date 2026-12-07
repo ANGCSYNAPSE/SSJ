@@ -224,7 +224,7 @@ export default function LoginForm() {
         <AuthDivider label={"— or continue with —"} />
         <GoogleSignInButton onCredential={(c) => void onGoogle(c)} disabled={pending} />
         <AuthSwitchLink
-          prompt={"New to Shyam Jagat?"}
+          prompt={"New to Shyam Jagat Foundation?"}
           href="/signup"
           label={"Create an account"}
         />

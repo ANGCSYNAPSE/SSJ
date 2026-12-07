@@ -1,5 +1,5 @@
 /**
- * The seva Shyam Jagat works towards. Each one has a card (with its picture), and a short dialog that opens on a click and
+ * The seva Shyam Jagat Foundation works towards. Each one has a card (with its picture), and a short dialog that opens on a click and
  * says, in plain words, what we aim to do.
  *
  * The wording is deliberate: these are aims, not guarantees. Services begin place by place, as volunteers, donations and
@@ -25,6 +25,10 @@ export interface Initiative {
 
 /** The seva being run or started now, row by row, as the home and initiatives pages show them: three, then two, then one. */
 export const ACTIVE_ROWS = [["annadan", "shauchalay", "pani-ki-pyau"], ["juta-seva", "dharamshala"], ["swachh-vahini"]];
+
+/** The seva running now; every other card is shown switched off until it starts (they start one by one). */
+export const LIVE_SEVA = ["annadan"];
+export const isLive = (slug: string) => LIVE_SEVA.includes(slug);
 
 export const initiativesBySlug = (slugs: string[]) => slugs.map((slug) => INITIATIVES.find((i) => i.slug === slug)).filter((i): i is Initiative => Boolean(i));
 /** Everything not yet active: shown as coming soon. */

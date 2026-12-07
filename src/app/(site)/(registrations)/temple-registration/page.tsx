@@ -310,7 +310,7 @@ export default function TempleRegistrationPage() {
             {"Register Your Temple"}
           </h1>
           <p className="max-w-[800px] text-base leading-7 text-cream sm:text-lg">
-            {"List your temple on Shyam Jagat and connect with millions of devotees. Help pilgrims discover your sacred space, services, daily darshan timings, and upcoming festivals."}
+            {"List your temple on Shyam Jagat Foundation and connect with millions of devotees. Help pilgrims discover your sacred space, services, daily darshan timings, and upcoming festivals."}
           </p>
         </div>
       </section>
@@ -537,7 +537,7 @@ export default function TempleRegistrationPage() {
                   <PolicyLink doc="terms" with={["privacy"]}>{"Terms of Service"}</PolicyLink>
                   {" and "}
                   <PolicyLink doc="privacy" with={["terms"]}>{"Privacy Policy"}</PolicyLink>
-                  {" of Shyam Jagat spiritual platform."}
+                  {" of Shyam Jagat Foundation spiritual platform."}
               </Checkbox>
               <Checkbox checked={consentComms} onChange={setConsentComms}>
                 {"I consent to receiving communications about platform updates and devotee inquiries."}
@@ -570,7 +570,7 @@ export default function TempleRegistrationPage() {
         <div className="mx-auto flex max-w-[1224px] flex-col gap-12">
           <div className="flex flex-col items-center gap-3 text-center">
             <h2 className="font-serif text-[32px] font-semibold leading-[1.1] text-maroon sm:text-[44px]">
-              {"Why List Your Temple on Shyam Jagat?"}
+              {"Why List Your Temple on Shyam Jagat Foundation?"}
             </h2>
             <div className="h-[3px] w-[100px] rounded-full bg-[#e47105]" />
             <p className="max-w-[760px] text-base leading-relaxed text-[#595656]">

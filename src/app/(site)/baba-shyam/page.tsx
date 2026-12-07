@@ -1,7 +1,5 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -14,22 +12,12 @@ import { NumberTile } from "@/components/ui/ArtCard";
 import AdSlot from "@/components/ui/AdSlot";
 import SourceNote from "@/components/ui/SourceNote";
 import BhajanPlayer, { type Bhajan } from "@/components/baba-shyam/BhajanPlayer";
-import WisdomCarousel, { type Wisdom } from "@/components/baba-shyam/WisdomCarousel";
 import RitualsTimeline from "@/components/baba-shyam/RitualsTimeline";
 import { KHATU } from "@/lib/data/khatuReference";
 
 const wisdomQuotes = [
   "जो सच्चे मन से बाबा श्याम को याद करता है, बाबा उसकी पुकार सुनते हैं।",
   "जो शरण में आया, उसे मेरा आसरा मिला।",
-];
-
-/** The sayings that turn by themselves in "Words of Divine Wisdom". */
-const WISDOM: Wisdom[] = [
-  { text: "Where devotion resides, blessings follow.", by: "Devotional saying" },
-  { text: "जो सच्चे मन से बाबा श्याम को याद करता है, बाबा उसकी पुकार सुनते हैं।", by: "Devotional saying", hindi: true },
-  { text: "हारे का सहारा, बाबा श्याम हमारा।", by: "The devotees' cry", hindi: true },
-  { text: "जो शरण में आया, उसे मेरा आसरा मिला।", by: "Devotional saying", hindi: true },
-  { text: "True devotion is shown in selfless service.", by: "Teaching of Baba Shyam" },
 ];
 
 /** Each bhajan plays from the artist's own (or the label's) channel on YouTube. */
@@ -40,8 +28,6 @@ const BHAJANS: Bhajan[] = [
 ];
 
 export default function BabaShyamPage() {
-  const [activeFilter, setActiveFilter] = useState("all");
-
   const journey = [
     {
       title: "Birth and Childhood",
@@ -90,46 +76,16 @@ export default function BabaShyamPage() {
     { icon: HandHelping, tone: "#8b1d2c", title: "Seva", desc: "Selfless service to others is the truest form of worship." },
   ];
 
-  const testimonials = [
-    { quote: "“When all hope seemed lost, I turned to Baba Shyam. My prayers were answered in ways I never imagined possible. His blessings changed my life forever.”", name: "Meera Devi, Jaipur" },
-    { quote: "“I have witnessed countless miracles through my devotion to Baba Shyam. He truly is the saviour of the hopeless and the answerer of every true prayer.”", name: "Rajesh Sharma, Delhi" },
-    { quote: "“Baba Shyam's grace helped my family through our darkest hour. Our faith in him has only grown stronger with each passing year.”", name: "Anita Singh, Mumbai" },
-  ];
-
-  const miracleStats = [
-    { value: "Millions", label: "Devotees every year" },
-    { value: `${KHATU.history.firstTempleYear} CE`, label: "First temple, by tradition" },
-    { value: `${KHATU.distances.ringas} km`, label: "Nishan Yatra walk from Ringas" },
-    { value: String(KHATU.aartiCount), label: "Aartis every day" },
-  ];
-
   const festivals = [
     { image: "/images/baba-shyam/festivals/falgun-mela.png", title: "Falgun Mela", when: "February – March (Phalguna)", desc: "The grandest celebration: millions of devotees come, many of them walking the Nishan Yatra from Ringas, over several days." },
     { image: "/images/baba-shyam/festivals/janmashtami.png", title: "Janmashtami", when: "August – September", desc: "Celebrating Lord Krishna's birth with festivities and prayers, for the one who carries Krishna's own name." },
     { image: "/images/baba-shyam/festivals/ekadashi.png", title: "Ekadashi", when: "Twice every month", desc: "A special day for Baba Shyam: devotees fast, pray and travel to Khatushyamji, seeking his blessings." },
+    { image: "/images/baba-shyam/gallery/aarti-hall.png", title: "Dwadashi", hindi: "द्वादशी", when: "The day after Ekadashi", desc: "Devotees who kept the Ekadashi fast break it after darshan and Baba's prasad, and the temple stays full of bhajans and joy." },
+    { image: "/images/baba-shyam/gallery/diya-evening.png", title: "Amavasya", hindi: "अमावस्या", when: "Every new-moon day", desc: "Devotees gather at Khatushyamji in large numbers for darshan, with jagran and bhajans late into the night." },
     { image: "/images/baba-shyam/festivals/bhajan-sandhya.png", title: "Bhajan Sandhya", when: "At satsang and jagran", desc: "Evenings and all-night gatherings of devotional music, filled with soulful hymns and prayers." },
     { image: "/images/baba-shyam/festivals/shyam-katha.png", title: "Shyam Katha", when: "As devotees gather", desc: "Storytelling sessions narrating the divine tales and teachings of Baba Shyam." },
   ];
 
-
-  const galleryFilters = [
-    { key: "all", label: "All" },
-    { key: "Temple", label: "Temple" },
-    { key: "Devotees", label: "Devotees" },
-    { key: "Aarti", label: "Aarti" },
-    { key: "Decorations", label: "Decorations" },
-    { key: "Festivals", label: "Festivals" },
-    { key: "Annadan", label: "Annadan" },
-  ];
-
-  const galleryItems = [
-    { image: "/images/baba-shyam/gallery/aarti-hall.png", category: "Aarti", height: "h-[140px] sm:h-[260px]" },
-    { image: "/images/baba-shyam/gallery/family-blessing.png", category: "Devotees", height: "h-[220px] sm:h-[400px]" },
-    { image: "/images/baba-shyam/gallery/annadan-queue.png", category: "Annadan", height: "h-[220px] sm:h-[400px]" },
-    { image: "/images/baba-shyam/gallery/temple-courtyard.png", category: "Temple", height: "h-[140px] sm:h-[260px]" },
-    { image: "/images/baba-shyam/gallery/diya-evening.png", category: "Festivals", height: "h-[140px] sm:h-[260px]" },
-    { image: "/images/baba-shyam/gallery/decorations.png", category: "Decorations", height: "h-[220px] sm:h-[400px]" },
-  ];
 
   const visitFacts = [
     { icon: MapPin, label: "Location", value: KHATU.place },
@@ -138,11 +94,6 @@ export default function BabaShyamPage() {
     { icon: Building2, label: "Where to stay", value: "Dharamshalas and hotels near the temple (see our Dharamshala directory)" },
     { icon: Target, label: "Nearby", value: "Shyam Kund, the sacred pond beside the temple" },
   ];
-
-  const visibleGallery =
-    activeFilter === "all"
-      ? galleryItems
-      : galleryItems.filter((item) => item.category === activeFilter);
 
   return (
     <>
@@ -211,7 +162,6 @@ export default function BabaShyamPage() {
               <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">
                 {"The Divine Story of Khatu Shyam Ji"}
               </h2>
-              <Ornament />
             </div>
             <div className="flex flex-col gap-5 text-base leading-[1.8] text-[#6b4f4f]">
               <p>{"Khatu Shyam Ji, reverently worshipped as Baba Shyam, is the divine form of Barbarik, the grandson of Bhima, the great warrior of the Mahabharata, and the son of Ghatotkacha. Pleased by Barbarik’s unparalleled sacrifice and selflessness, Lord Krishna blessed him to be worshipped in his own name, ‘Shyam’, in Kaliyuga. Revered as ‘Haare Ka Sahara’ (the support of the defeated), Baba Shyam is a symbol of hope and faith for those who are suffering, helpless, and disheartened."}</p>
@@ -242,7 +192,6 @@ export default function BabaShyamPage() {
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-white lg:text-[48px]">
               {"The Sacred History"}
             </h2>
-            <Ornament />
           </div>
           <div className="mx-auto grid w-full max-w-[720px] gap-8 sm:gap-10 lg:max-w-[1200px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-14">
             {/* the painting keeps its shape on every screen, and stays beside the text while it is read on a computer */}
@@ -346,7 +295,6 @@ export default function BabaShyamPage() {
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">
               {"Teachings of Baba Shyam"}
             </h2>
-            <Ornament />
             <p className="max-w-[600px] text-lg text-[#6b4f4f]">
               {"Timeless wisdom for a devoted life"}
             </p>
@@ -403,7 +351,6 @@ export default function BabaShyamPage() {
               <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">
                 {"The Divine Abode of Khatu Shyam Ji"}
               </h2>
-              <Ornament />
             </div>
             <div className="flex flex-col gap-5 text-base leading-[1.8] text-[#6b4f4f]">
               <p>{"The Khatu Shyam Ji temple, in the small town of Khatu in Sikar district, Rajasthan, is one of the most revered pilgrimage sites in India, drawing devotees from every corner of the country and beyond. By tradition the first temple was built in 1027 CE, at the place where Baba Shyam's head is said to have been found, near what is now Shyam Kund."}</p>
@@ -425,42 +372,6 @@ export default function BabaShyamPage() {
       {/* AD - LARGE BANNER */}
       <AdSlot size="banner" cta={"Explore"} />
 
-      {/* MIRACLES & DIVINE BLESSINGS */}
-      <section className="bg-maroon px-6 py-16 lg:px-[100px] lg:py-[120px]">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-16">
-          <div className="flex flex-col items-center gap-4 text-center">
-            <h2 className="font-serif text-4xl font-bold leading-[1.1] text-white lg:text-[48px]">
-              {"Miracles & Divine Blessings"}
-            </h2>
-            <Ornament />
-            <p className="text-lg italic text-[#f5f1e8]">{"Stories of faith from devotees whose prayers were answered"}</p>
-          </div>
-          <div className="grid gap-8 lg:grid-cols-3">
-            {testimonials.map((item) => (
-              <div
-                key={item.name}
-                className="flex flex-col gap-6 rounded-3xl border border-[#d4af37]/25 bg-white/5 p-10"
-              >
-                <p className="text-[80px] leading-[0.1] text-[#d4a017] opacity-30">&ldquo;</p>
-                <p className="text-lg italic leading-relaxed text-white">&ldquo;{item.quote}&rdquo;</p>
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-5 bg-[#d4a017]" />
-                  <p className="text-sm font-semibold uppercase text-[#d4a017]">{item.name}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-5 rounded-3xl bg-white/[0.03] p-5 sm:gap-8 sm:p-10 lg:grid-cols-4">
-            {miracleStats.map((s) => (
-              <div key={s.label} className="flex flex-col items-center gap-2 text-center">
-                <p className="font-serif text-4xl font-bold text-[#d4a017]">{s.value}</p>
-                <p className="text-[13px] uppercase text-[#f5f1e8]/70">{s.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* FESTIVALS & CELEBRATIONS */}
       <section className="bg-white px-6 py-16 lg:px-[100px] lg:py-[120px]">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-16">
@@ -468,25 +379,30 @@ export default function BabaShyamPage() {
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">
               {"Festivals & Celebrations"}
             </h2>
-            <Ornament />
           </div>
-          <div className="cards-2 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {festivals.map((f) => (
+          <div className="cards-2 grid gap-5 sm:grid-cols-2 lg:grid-cols-8">
+            {festivals.map((f, i) => (
               <div
                 key={f.title}
-                className="flex flex-col gap-4 rounded-xl border-t-4 border-[#d4af37]/25 bg-[#fdf6ec] p-6"
+                // four in the first row and three, centred, in the second
+                className={`flex flex-col gap-4 rounded-xl border-t-4 border-[#d4af37]/25 bg-[#fdf6ec] p-6 lg:col-span-2${i === 4 ? " lg:col-start-2" : ""}`}
               >
                 <div className="relative h-40 w-full overflow-hidden rounded-lg">
                   <Image
                     src={f.image}
                     alt={f.title}
                     fill
-                    sizes="(min-width: 1024px) 20vw, 50vw"
+                    sizes="(min-width: 1024px) 25vw, 50vw"
                     className="object-cover"
                   />
                 </div>
                 <div className="flex flex-col gap-2">
                   <p className="font-serif text-2xl font-bold text-[#6b1f1f]">{f.title}</p>
+                  {f.hindi && (
+                    <p className="notranslate hindi-sub -mt-1.5 text-sm font-semibold text-[#c2570c]" translate="no">
+                      {f.hindi}
+                    </p>
+                  )}
                   <p className="text-xs font-semibold uppercase text-[#e87722]">{f.when}</p>
                   <p className="text-sm leading-relaxed text-[#6b4f4f]">{f.desc}</p>
                 </div>
@@ -503,7 +419,6 @@ export default function BabaShyamPage() {
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">
               {"Daily Temple Rituals"}
             </h2>
-            <Ornament />
             <p className="max-w-[600px] text-lg text-[#6b4f4f]">
               {"The five aartis of every day at Shri Shyam Mandir, Khatushyamji, with their winter and summer times"}
             </p>
@@ -523,7 +438,6 @@ export default function BabaShyamPage() {
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-white lg:text-[48px]">
               {"Bhajans & Spiritual Wisdom"}
             </h2>
-            <Ornament />
           </div>
           <BhajanPlayer bhajans={BHAJANS} />
           <p className="-mt-8 text-center text-xs text-white/45">{"Press play to listen. Each bhajan plays from the singer's own channel on YouTube."}</p>
@@ -540,47 +454,6 @@ export default function BabaShyamPage() {
         </div>
       </section>
 
-      {/* DIVINE MOMENTS GALLERY */}
-      <section className="bg-white px-6 py-16 lg:px-[100px] lg:py-[120px]">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-16">
-          <div className="flex flex-col items-center gap-4 text-center">
-            <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">
-              {"Divine Moments Gallery"}
-            </h2>
-            <Ornament />
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {galleryFilters.map((filter) => (
-              <button
-                key={filter.key}
-                type="button"
-                onClick={() => setActiveFilter(filter.key)}
-                className={
-                  filter.key === activeFilter
-                    ? "rounded-full bg-[#e87722] px-5 py-2.5 text-sm font-semibold text-white"
-                    : "rounded-full bg-[#fdf6ec] px-5 py-2.5 text-sm font-semibold text-[#6b1f1f] transition-colors hover:bg-[#f3e6cf]"
-                }
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-          <div className="columns-2 gap-3 sm:gap-6 lg:columns-3 [&>*]:mb-3 sm:[&>*]:mb-6">
-            {visibleGallery.map((item) => (
-              <div key={item.image} className={`relative w-full overflow-hidden rounded-2xl ${item.height}`}>
-                <Image
-                  src={item.image}
-                  alt={item.category}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* PLAN YOUR VISIT */}
       <section className="bg-white px-6 py-16 lg:px-[100px] lg:py-[120px]">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-16">
@@ -588,7 +461,6 @@ export default function BabaShyamPage() {
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#6b1f1f] lg:text-[48px]">
               {"Plan Your Visit"}
             </h2>
-            <Ornament />
           </div>
           <div className="mx-auto grid w-full max-w-[1200px] gap-8 sm:gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
             <div className="flex w-full flex-col gap-3 sm:gap-4">
@@ -615,23 +487,6 @@ export default function BabaShyamPage() {
               />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* WORDS OF DIVINE WISDOM CAROUSEL */}
-      <section className="relative flex min-h-[686px] w-full flex-col items-center justify-center overflow-hidden bg-maroon px-6 py-16 lg:px-[100px]">
-        <Image
-          src="/images/baba-shyam/testimonial-bg.png"
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="relative flex w-full max-w-[1440px] flex-col items-center gap-14">
-          <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">
-            {"Words of Divine Wisdom"}
-          </h2>
-          <WisdomCarousel items={WISDOM} />
         </div>
       </section>
 

@@ -4,7 +4,7 @@ import { LEGAL_DOCS } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "The rules for using the Shyam Jagat website, registering, paying the registration fee and donating.",
+  description: "The rules for using the Shyam Jagat Foundation website, registering, paying the registration fee and donating.",
 };
 
 export default function TermsPage() {

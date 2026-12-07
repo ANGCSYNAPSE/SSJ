@@ -40,7 +40,7 @@ export default function MyCertificates() {
     <section id="my-certificates" className="flex scroll-mt-24 flex-col gap-4 rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
       <div>
         <h2 className="font-serif text-2xl font-bold text-maroon">{"My certificates"}</h2>
-        <p className="mt-1 text-sm text-[#595656]">{"Certificates the Shyam Jagat team has issued you, each with its own number that anyone can check."}</p>
+        <p className="mt-1 text-sm text-[#595656]">{"Certificates the Shyam Jagat Foundation team has issued you, each with its own number that anyone can check."}</p>
       </div>
 
       {failed ? (

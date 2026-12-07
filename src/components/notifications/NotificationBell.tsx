@@ -183,7 +183,7 @@ export default function NotificationBell({ className }: { className?: string }) 
               <div className="px-6 py-10 text-center">
                 <Bell className="mx-auto h-8 w-8 text-[#d4af37]" aria-hidden />
                 <p className="mt-3 font-medium text-maroon">{"You're all caught up"}</p>
-                <p className="mt-1 text-sm text-[#595656]">{"Events, seva drives and updates from Shyam Jagat will appear here."}</p>
+                <p className="mt-1 text-sm text-[#595656]">{"Events, seva drives and updates from Shyam Jagat Foundation will appear here."}</p>
               </div>
             )}
             {items?.map((item) => {

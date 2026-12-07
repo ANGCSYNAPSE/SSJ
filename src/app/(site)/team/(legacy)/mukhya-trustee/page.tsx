@@ -101,7 +101,7 @@ export default function MukhyaTrusteePage() {
                 {"Smt. Sunita Devi Ji"}
               </h1>
               <p className="text-lg font-semibold uppercase text-white/90">
-                {"Mukhya Trustee — Shyam Jagat"}
+                {"Mukhya Trustee — Shyam Jagat Foundation"}
               </p>
             </div>
             <p className="max-w-2xl text-base leading-[26px] text-white/80">
@@ -142,7 +142,7 @@ export default function MukhyaTrusteePage() {
                 {"“Real empowerment means enabling our daughters and protecting our elders.”"}
               </p>
               <p className="text-base leading-[26px] text-[#595656]">
-                {"“The strength of Shyam Jagat lies in the self-reliance we can generate for the most vulnerable. Through active skills education and transparent donor support, we aim to expand our women cooperatives and elder care networks across all districts.”"}
+                {"“The strength of Shyam Jagat Foundation lies in the self-reliance we can generate for the most vulnerable. Through active skills education and transparent donor support, we aim to expand our women cooperatives and elder care networks across all districts.”"}
               </p>
             </div>
 

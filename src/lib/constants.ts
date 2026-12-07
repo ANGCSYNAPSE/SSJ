@@ -1,6 +1,6 @@
 export const SITE = {
-  name: "Shyam Jagat",
-  description: "Shyam Jagat — Faith, Service, Humanity",
+  name: "Shyam Jagat Foundation",
+  description: "Shyam Jagat Foundation — Faith, Service, Humanity",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 } as const;
 
@@ -22,7 +22,7 @@ export const CONTACT = {
   email: "shyamjagatindia@gmail.com",
   phone: "+91 99900 53600",
   /** The central office, as the Contact page gives it (also printed on the back of the membership card). */
-  office: "Shyam Jagat Trust, Sector 3, Vidhyadhar Nagar, Jaipur, Rajasthan - 302039",
+  office: "Shyam Jagat Foundation Trust, Sector 3, Vidhyadhar Nagar, Jaipur, Rajasthan - 302039",
   website: "www.shyamjagat.com",
 } as const;
 
@@ -42,8 +42,9 @@ export const HOME_HERO: "parda" | "gate" = "parda";
 
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/baba-shyam", label: "Baba Shyam" },
   { href: "/about", label: "About Us" },
+  { href: "/baba-shyam", label: "Baba Shyam" },
+  { href: "/mandir", label: "Mandir" },
   { href: "/initiatives", label: "Our Initiatives" },
   { href: "/events", label: "Events" },
   { href: "/team", label: "Team" },

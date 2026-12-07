@@ -78,7 +78,7 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
           <div className="relative h-full w-full overflow-hidden rounded-[30px] bg-[#06183f]">
             {/* Mini header, like the site's */}
             <div className="relative z-30 flex h-[34px] items-end justify-between bg-white px-3 pb-1">
-              <span className="font-serif text-[11px] font-bold leading-none text-maroon">श्याम जगत</span>
+              <span className="font-serif text-[11px] font-bold leading-none text-maroon">श्याम जगत फाउंडेशन</span>
               <span className="mb-0.5 h-3 w-3 rounded bg-[#e47105]" />
             </div>
 
@@ -100,7 +100,7 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
                 <span className="text-[#ff9b19]">सहयोग,</span> सेवा और <span className="text-[#ffd04f]">समर्पण</span>
               </span>
               <span className="text-[7.5px] font-semibold leading-snug text-white/90">
-                Shyam Jagat is a platform dedicated to spreading devotion and serving humanity
+                Shyam Jagat Foundation is a platform dedicated to spreading devotion and serving humanity
               </span>
               <span className="rounded-lg bg-gradient-to-r from-[#f47700] to-[#ff9417] px-3.5 py-1.5 text-[8.5px] font-bold text-white">
                 Become a Member

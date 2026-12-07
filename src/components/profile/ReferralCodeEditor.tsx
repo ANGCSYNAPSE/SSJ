@@ -35,7 +35,7 @@ const HI: typeof EN = {
   failed: "कोड बदला नहीं जा सका। कृपया फिर प्रयास करें।",
 };
 
-/** Codes the server keeps for Shyam Jagat (the same list it checks). */
+/** Codes the server keeps for Shyam Jagat Foundation (the same list it checks). */
 const RESERVED = /^(ADMIN|ADMINISTRATOR|SHYAMJAGAT|SHYAM|SHRISHYAM|SJADMIN|SUPPORT|HELP|OFFICIAL|TEST|NULL|UNDEFINED|REFERRAL|REFER)$/;
 
 /**

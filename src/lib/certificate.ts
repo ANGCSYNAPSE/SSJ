@@ -40,7 +40,7 @@ const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: s
     title: "सम्मान पत्र",
     subtitle: "प्रशंसा एवं आभार",
     presented: "सप्रेम एवं सादर प्रदान किया जाता है",
-    body: "श्याम जगत परिवार से जुड़ने के लिए आपका हृदय से अभिनंदन एवं आभार। हारे के सहारे बाबा श्याम की भक्ति, सेवा और समर्पण के इस पावन पथ पर आपका साथ हमारे लिए सौभाग्य की बात है। बाबा श्याम की कृपा आप और आपके परिवार पर सदा बनी रहे, यही हमारी प्रार्थना है।",
+    body: "श्याम जगत फाउंडेशन परिवार से जुड़ने के लिए आपका हृदय से अभिनंदन एवं आभार। हारे के सहारे बाबा श्याम की भक्ति, सेवा और समर्पण के इस पावन पथ पर आपका साथ हमारे लिए सौभाग्य की बात है। बाबा श्याम की कृपा आप और आपके परिवार पर सदा बनी रहे, यही हमारी प्रार्थना है।",
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     id: "सदस्यता क्रमांक",
     date: "दिनांक",
@@ -51,7 +51,7 @@ const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: s
     title: "CERTIFICATE",
     subtitle: "OF APPRECIATION",
     presented: "THIS CERTIFICATE IS PROUDLY PRESENTED TO",
-    body: "With a heartfelt welcome and sincere thanks for joining the Shyam Jagat family. Your companionship on this sacred path of devotion, seva and surrender to Baba Shyam, the support of those who have none, is a blessing to us. May the grace of Baba Shyam remain with you and your family always.",
+    body: "With a heartfelt welcome and sincere thanks for joining the Shyam Jagat Foundation family. Your companionship on this sacred path of devotion, seva and surrender to Baba Shyam, the support of those who have none, is a blessing to us. May the grace of Baba Shyam remain with you and your family always.",
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     id: "Membership ID",
     date: "Date",
@@ -81,7 +81,7 @@ function loadImage(src: string) {
 
 /** The fonts must have arrived before anything is drawn with them. */
 async function loadFonts() {
-  const sample = "सम्मान पत्र श्याम जगत";
+  const sample = "सम्मान पत्र श्याम जगत फाउंडेशन";
   await Promise.all([
     ...[400, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 80px "Noto Serif Devanagari"`, sample)),
     document.fonts.load('120px "Great Vibes"'),
@@ -684,8 +684,8 @@ export type ShareShape = "square" | "story" | "wide";
 export const SHARE_SIZE: Record<ShareShape, [number, number]> = { square: [1080, 1080], story: [1080, 1920], wide: [1200, 630] };
 
 export const SHARE_LINE: Record<CertificateLang, string> = {
-  hi: "श्याम जगत परिवार से जुड़कर धन्य हूँ",
-  en: "Blessed to be part of the Shyam Jagat family",
+  hi: "श्याम जगत फाउंडेशन परिवार से जुड़कर धन्य हूँ",
+  en: "Blessed to be part of the Shyam Jagat Foundation family",
 };
 
 /** What goes with the picture when it is posted. */

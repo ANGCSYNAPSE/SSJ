@@ -18,17 +18,17 @@ const EN = {
   broken: "We could not open this card",
   hiddenText: "The link may be wrong, or its owner has stopped sharing it.",
   brokenText: "Please check your connection and try again.",
-  home: "Go to Shyam Jagat",
-  title: "Shyam Jagat Digital Card",
+  home: "Go to Shyam Jagat Foundation",
+  title: "Shyam Jagat Foundation Digital Card",
   belongs: (name: string) => `Jai Shri Shyam. This card belongs to ${name}.`,
   share: "Share this card",
   save: "Save as picture",
   copied: "Link copied.",
   noCopy: "Could not copy the link.",
   noSave: "Could not save the picture. Please try again.",
-  invite: "Shyam Jagat is a community of faith and seva. Join us and get your own card.",
+  invite: "Shyam Jagat Foundation is a community of faith and seva. Join us and get your own card.",
   referral: "Referral code",
-  join: "Join Shyam Jagat",
+  join: "Join Shyam Jagat Foundation",
 };
 
 const HI: typeof EN = {
@@ -37,17 +37,17 @@ const HI: typeof EN = {
   broken: "यह कार्ड नहीं खुल सका",
   hiddenText: "लिंक गलत हो सकता है, या इसके स्वामी ने इसे साझा करना बंद कर दिया है।",
   brokenText: "कृपया अपना इंटरनेट जाँचें और फिर प्रयास करें।",
-  home: "श्याम जगत पर जाएँ",
-  title: "श्याम जगत डिजिटल कार्ड",
+  home: "श्याम जगत फाउंडेशन पर जाएँ",
+  title: "श्याम जगत फाउंडेशन डिजिटल कार्ड",
   belongs: (name) => `जय श्री श्याम। यह कार्ड ${name} का है।`,
   share: "यह कार्ड साझा करें",
   save: "चित्र के रूप में सहेजें",
   copied: "लिंक कॉपी हो गया।",
   noCopy: "लिंक कॉपी नहीं हो सका।",
   noSave: "चित्र सहेजा नहीं जा सका। कृपया फिर प्रयास करें।",
-  invite: "श्याम जगत आस्था और सेवा का परिवार है। हमसे जुड़ें और अपना कार्ड पाएँ।",
+  invite: "श्याम जगत फाउंडेशन आस्था और सेवा का परिवार है। हमसे जुड़ें और अपना कार्ड पाएँ।",
   referral: "रेफ़रल कोड",
-  join: "श्याम जगत से जुड़ें",
+  join: "श्याम जगत फाउंडेशन से जुड़ें",
 };
 
 /** A shared card, opened from its link or its QR code. */

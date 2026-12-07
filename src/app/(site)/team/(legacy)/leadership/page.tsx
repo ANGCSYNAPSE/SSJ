@@ -21,7 +21,7 @@ export default function TeamPage() {
     {
       image: "/images/team/chairman.png",
       name: "Shri Ramesh Kumar Ji",
-      role: "Chairman — Shyam Jagat",
+      role: "Chairman — Shyam Jagat Foundation",
       desc: "Providing the core strategic vision and spiritual direction to unite our efforts across borders and initiatives.",
       cta: "Explore Profile →",
       href: "/team/chairman",

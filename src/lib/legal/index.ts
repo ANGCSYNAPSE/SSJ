@@ -20,7 +20,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
     title: "Terms of Service",
     short: "Terms of Service",
     href: "/terms",
-    intro: "The simple rules for being part of the Shyam Jagat community online. Please read them before you register, pay or donate.",
+    intro: "The simple rules for being part of the Shyam Jagat Foundation community online. Please read them before you register, pay or donate.",
     sections: termsSections,
   },
   refund: {

@@ -6,7 +6,8 @@ import Link from "next/link";
 import { ArrowLeft, Check, ChevronRight, Crown, Loader2, MapPin, Plus, Search, Users, X } from "lucide-react";
 import { Avatar } from "@/components/team/MemberCard";
 import type { MemberLevel } from "@/lib/api";
-import { ALL_DISTRICTS, GROUPS, INDIA, KIND_LABEL, LEVEL_OF, childrenOf, type Place, type PlaceKind } from "@/lib/places";
+import { useDistrictPlaces, type DistrictPlaces } from "@/lib/placeData";
+import { ALL_DISTRICTS, GROUPS, INDIA, KIND_LABEL, LEVEL_OF, childrenOf, villagesOf, type Place, type PlaceKind } from "@/lib/places";
 import { TEAM_INTRO, teamsApi, useTeamDirectory, type TeamBody, type TeamKey, type TeamMemberCard } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
@@ -15,8 +16,8 @@ const key = (p: Place) => p.path.join("/");
 
 /**
  * "Where will you serve?": first the three teams as cards; the National team then opens India. One side lists the places
- * inside the place you are in (States and Union Territories on their own tabs, then districts, towns or villages, sectors,
- * colonies or societies), the other side shows the members already registered there. Opening a place moves into it; the
+ * inside the place you are in (States and Union Territories on their own tabs, then districts, then tehsils and their
+ * villages or towns, sectors, colonies or societies), the other side shows the members already registered there. Opening a place moves into it; the
  * path at the top takes you back. Any place can be chosen as your level, and a missing one can be added by name.
  */
 export default function PlacePickerDialog({
@@ -47,18 +48,27 @@ export default function PlacePickerDialog({
     };
   }, [onClose]);
 
+  // a district's tehsils and villages, fetched when you are in it or below it
+  const inDistrict = at.path.length >= 3 && !!ALL_DISTRICTS.find((d) => d.path[1] === at.path[1] && d.path[2] === at.path[2]);
+  const places = useDistrictPlaces(inDistrict ? at.path[1] : null, inDistrict ? at.path[2] : null);
   const groups = GROUPS[at.kind] ?? [];
   const showing = group[key(at)] ?? groups[0]?.kind;
-  const kids = useMemo(() => [...childrenOf(at), ...(custom[key(at)] ?? [])], [at, custom]);
+  const kids = useMemo(() => [...childrenOf(at, places), ...(custom[key(at)] ?? [])], [at, custom, places]);
   const q = find.trim().toLowerCase();
   const list = useMemo(() => {
     const inGroup = kids.filter((k) => k.kind === showing);
     if (!q) return inGroup;
     const here = kids.filter((k) => k.name.toLowerCase().includes(q));
     // from India, a district can be found straight away
-    const deeper = at.kind === "country" ? ALL_DISTRICTS.filter((d) => d.name.toLowerCase().includes(q)) : [];
-    return [...here, ...deeper].slice(0, 60);
-  }, [kids, showing, q, at.kind]);
+    // from India a district, and from a district a village, can be found straight away
+    const deeper =
+      at.kind === "country"
+        ? ALL_DISTRICTS.filter((d) => d.name.toLowerCase().includes(q))
+        : at.kind === "district"
+          ? villagesOf(at, places).filter((v) => v.name.toLowerCase().includes(q))
+          : [];
+    return [...here, ...deeper].slice(0, 80);
+  }, [kids, showing, q, at, places]);
 
   function go(p: Place) {
     setAt(p);
@@ -76,7 +86,8 @@ export default function PlacePickerDialog({
     go(p);
   }
 
-  const level = levels.find((l) => l.key === LEVEL_OF[at.kind] && l.enabled !== false);
+  const levelKey = LEVEL_OF[at.kind];
+  const level = levelKey ? levels.find((l) => l.key === levelKey && l.enabled !== false) : undefined;
   const body = useMemo(() => bodyFor(at, dir.data?.bodies ?? []), [at, dir.data]);
 
   return createPortal(
@@ -90,7 +101,7 @@ export default function PlacePickerDialog({
       >
         <header className="flex items-start gap-3 border-b border-[#f0e2cc] bg-gradient-to-r from-[#fff3e0] to-[#fffaf3] px-5 py-4 sm:px-6">
           {team && (
-            <button type="button" onClick={() => (at.kind === "country" ? setTeam(null) : go(placeUp(at, custom)))} aria-label="Back" className="mt-0.5 rounded-full p-1.5 text-[#6b4f4f] hover:bg-white">
+            <button type="button" onClick={() => (at.kind === "country" ? setTeam(null) : go(pathTo(at.path.slice(0, -1), custom, places)))} aria-label="Back" className="mt-0.5 rounded-full p-1.5 text-[#6b4f4f] hover:bg-white">
               <ArrowLeft className="h-4 w-4" />
             </button>
           )}
@@ -106,7 +117,7 @@ export default function PlacePickerDialog({
                       <button
                         type="button"
                         disabled={last}
-                        onClick={() => go(pathTo(at.path.slice(0, i + 1), custom))}
+                        onClick={() => go(pathTo(at.path.slice(0, i + 1), custom, places))}
                         className={cn("rounded-full px-2.5 py-0.5 font-semibold", last ? "bg-maroon text-white" : "bg-white text-[#6b4f4f] ring-1 ring-[#ecd9bd] hover:text-primary")}
                       >
                         {name}
@@ -233,7 +244,16 @@ export default function PlacePickerDialog({
                         </button>
                       </li>
                     ))}
-                    {list.length === 0 && <li className="px-3 py-6 text-center text-sm text-[#8a8580]">{"Nothing by that name. Add it below."}</li>}
+                    {list.length === 0 &&
+                      (inDistrict && places === undefined && (showing === "tehsil" || showing === "village") ? (
+                        <li className="flex items-center justify-center gap-2 px-3 py-6 text-sm text-[#8a8580]">
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {"Loading tehsils and villages…"}
+                        </li>
+                      ) : (
+                        <li className="px-3 py-6 text-center text-sm text-[#8a8580]">
+                          {q ? "Nothing by that name. Add it below." : showing === "tehsil" ? "This district is all towns and cities: no villages are listed. Add yours below if needed." : "None listed yet. Add yours below."}
+                        </li>
+                      ))}
                   </ul>
                   {at.kind !== "country" && (
                     <form
@@ -296,7 +316,11 @@ export default function PlacePickerDialog({
                     </button>
                   </>
                 ) : (
-                  <p className="mt-1 text-sm text-white/80">{"This level is not open just now. Choose a place inside it, or another place."}</p>
+                  <p className="mt-1 text-sm text-white/80">
+                    {at.kind === "tehsil"
+                      ? "A tehsil is chosen through its villages: open a village to serve it as a Village Member, or go back to serve the whole district."
+                      : "This level is not open just now. Choose a place inside it, or another place."}
+                  </p>
                 )}
               </div>
             </section>
@@ -371,14 +395,13 @@ function bodyFor(p: Place, bodies: TeamBody[]): TeamBody | null {
   return at;
 }
 
-function pathTo(path: string[], custom: Record<string, Place[]>): Place {
+function pathTo(path: string[], custom: Record<string, Place[]>, places?: DistrictPlaces | null): Place {
   let at = INDIA;
   for (const name of path.slice(1)) {
-    const next = [...childrenOf(at), ...(custom[key(at)] ?? [])].find((c) => c.name === name) ?? ALL_DISTRICTS.find((d) => key(d) === [...at.path, name].join("/"));
+    const next = [...childrenOf(at, places), ...(custom[key(at)] ?? [])].find((c) => c.name === name) ?? ALL_DISTRICTS.find((d) => key(d) === [...at.path, name].join("/"));
     if (!next) break;
     at = next;
   }
   return at;
 }
 
-const placeUp = (p: Place, custom: Record<string, Place[]>) => pathTo(p.path.slice(0, -1), custom);

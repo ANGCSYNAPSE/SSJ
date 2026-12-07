@@ -4,7 +4,6 @@ import TopBar from "@/components/layout/TopBar";
 import FeeReminder from "@/components/payments/FeeReminder";
 import RegistrationGate from "@/components/payments/RegistrationGate";
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import AdCompanions from "@/components/ui/AdCompanions";
 import SiteNotice from "@/components/layout/SiteNotice";
 
 /**
@@ -32,7 +31,6 @@ export default function SiteLayout({
       <Footer />
       <FeeReminder />
       <ScrollReveal />
-      <AdCompanions />
     </div>
   );
 }

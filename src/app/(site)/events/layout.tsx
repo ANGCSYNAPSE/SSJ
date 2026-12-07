@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Sacred Events & Celebrations - Shyam Jagat" };
+export const metadata: Metadata = { title: "Sacred Events & Celebrations" };
 
 export default function EventsLayout({
   children,

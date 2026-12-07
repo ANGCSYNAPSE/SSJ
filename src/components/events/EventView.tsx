@@ -164,7 +164,7 @@ export default function EventView({ event: listed, others }: { event: SiteEvent;
                 </button>
               </div>
               <p className="text-xs leading-[1.5] text-[#6b6b6b]">
-                {"Questions about Shyam Jagat? Call us on "}
+                {"Questions about Shyam Jagat Foundation? Call us on "}
                 <a href={telHref(CONTACT.phone)} className="font-bold text-primary">{CONTACT.phone}</a>
                 {"."}
               </p>

@@ -130,7 +130,7 @@ export default function GalleryUploadForm({ gallery, folders, defaultFolder }: {
 
         <label className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#444]">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 rounded accent-[#e87722]" />
-          <span>This photo or video is mine to share, and the people in it are happy for it to be shown on the Shyam Jagat website.</span>
+          <span>This photo or video is mine to share, and the people in it are happy for it to be shown on the Shyam Jagat Foundation website.</span>
         </label>
 
         {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}

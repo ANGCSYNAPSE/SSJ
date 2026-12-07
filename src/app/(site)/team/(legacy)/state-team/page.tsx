@@ -104,7 +104,7 @@ export default function StateTeamPage() {
               <div className="relative h-[220px] w-full overflow-hidden rounded-lg">
                 <Image
                   src="/images/team/state/pan-india-map.png"
-                  alt={"Map of Shyam Jagat's PAN-India presence"}
+                  alt={"Map of Shyam Jagat Foundation's PAN-India presence"}
                   fill
                   className="object-cover"
                   sizes="360px"

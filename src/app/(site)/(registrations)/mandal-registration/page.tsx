@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -243,7 +242,7 @@ const stepsHow = [
 const testimonials = [
   {
     quote:
-      "Registering our Mandal with Shyam Jagat was the best spiritual milestone for our group. It simplified our event planning, Nishan Yatra permits, and reached out to wider devotees.",
+      "Registering our Mandal with Shyam Jagat Foundation was the best spiritual milestone for our group. It simplified our event planning, Nishan Yatra permits, and reached out to wider devotees.",
     avatar: "/images/mandal-registration/avatar-giriraj.png",
     name: "Pandit Giriraj Shastri",
     role: "Pradhan, Khatu Prem Mandli",
@@ -264,7 +263,6 @@ function SectionHeader({ eyebrow, title, desc }: { eyebrow: string; title: strin
       <h2 className="font-serif text-4xl font-semibold leading-[1.1] text-maroon sm:text-[42px]">
         {title}
       </h2>
-      <Ornament />
       {desc && <p className="max-w-[800px] text-base leading-relaxed text-[#595656]">{desc}</p>}
     </div>
   );
@@ -370,7 +368,7 @@ export default function MandalRegistrationPage() {
           </h1>
           <p className="max-w-[850px] text-base leading-7 text-[#fffbf3] sm:text-lg">
             Register your local Bhajan Mandal, Religious Organisation, Kirtan Committee, or
-            Devotee Community with Shyam Jagat. Connect, coordinate, and orchestrate sacred
+            Devotee Community with Shyam Jagat Foundation. Connect, coordinate, and orchestrate sacred
             services for Baba Shyam on a global platform.
           </p>
         </div>
@@ -385,7 +383,7 @@ export default function MandalRegistrationPage() {
           <SectionHeader
             eyebrow="Official Enrollment"
             title="Organisation Registration Form"
-            desc="Please fill in accurate details regarding your Mandal's leadership, spiritual lineage, and community initiatives. Verified mandals will receive an official Shyam Jagat partner badge."
+            desc="Please fill in accurate details regarding your Mandal's leadership, spiritual lineage, and community initiatives. Verified mandals will receive an official Shyam Jagat Foundation partner badge."
           />
 
           <form
@@ -555,7 +553,7 @@ export default function MandalRegistrationPage() {
                 <span className="flex-1 text-sm text-[#595656]">
                   We solemnly declare that all details provided above are true to our knowledge.
                   We promise to abide by the spiritual ethos, discipline, and Seva guidelines of
-                  Shyam Jagat Organization.
+                  Shyam Jagat Foundation.
                 </span>
               </label>
 
@@ -621,7 +619,7 @@ export default function MandalRegistrationPage() {
           <SectionHeader
             eyebrow="Our Shared Strength"
             title="Experiences of Registered Mandals"
-            desc="Hear from community leads and pradhans who integrated their devotional groups with Shyam Jagat."
+            desc="Hear from community leads and pradhans who integrated their devotional groups with Shyam Jagat Foundation."
           />
           <div className="grid gap-6 lg:grid-cols-2">
             {testimonials.map((t) => (

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, CheckCircle2, ImagePlus, Loader2, UserRound } from "lucide-react";
 import { ApiError, authApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import PhotoCropDialog from "@/components/ui/PhotoCropDialog";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const LARGEST = 4 * 1024 * 1024;
@@ -45,6 +46,7 @@ export default function PhotoPicker({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [local, setLocal] = useState<string | null>(null);
+  const [cropping, setCropping] = useState<File | null>(null);
 
   // A preview of the file being sent, or held for later.
   useEffect(() => {
@@ -57,9 +59,16 @@ export default function PhotoPicker({
   async function choose(picked: File | undefined) {
     if (input.current) input.current.value = "";
     if (!picked) return;
-    const wrong = photoProblem(picked);
-    if (wrong) return setProblem(wrong);
+    // A large photo is fine here: it is made small when it is framed.
+    if (!TYPES.includes(picked.type)) return setProblem("Please choose a JPG, PNG or WebP picture.");
+    if (picked.size > 15 * 1024 * 1024) return setProblem("Please choose a picture smaller than 15 MB.");
     setProblem(null);
+    setCropping(picked);
+  }
+
+  /** The photo once framed in the crop window. */
+  async function use(picked: File) {
+    setCropping(null);
     if (!supported || !pendingId) return onFile(picked);
 
     setBusy(true);
@@ -94,6 +103,7 @@ export default function PhotoPicker({
 
   return (
     <div className="flex flex-col gap-1.5">
+      {cropping && <PhotoCropDialog file={cropping} onCancel={() => setCropping(null)} onDone={(f) => void use(f)} />}
       <div
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {

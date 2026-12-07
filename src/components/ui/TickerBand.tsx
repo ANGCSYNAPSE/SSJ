@@ -11,9 +11,7 @@ export default function TickerBand({ className = "" }: { className?: string }) {
       {WORDS.map((word) => (
         <li key={word} className="flex items-center gap-6 pr-6 font-serif text-xl font-bold tracking-wide text-white sm:text-2xl">
           {word}
-          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#ffe08a]" fill="currentColor" aria-hidden>
-            <path d="M12 1.5l3 7.5 7.5 3-7.5 3-3 7.5-3-7.5-7.5-3 7.5-3z" />
-          </svg>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffe08a]" aria-hidden />
         </li>
       ))}
     </ul>

@@ -71,7 +71,7 @@ export interface FeeQuote {
 }
 
 export const TEAM_INTRO: Record<TeamKey, { title: string; text: string; icon: string }> = {
-  management: { title: "Management Team", text: "Central leadership and the departments that run Shyam Jagat's spiritual, social and administrative work.", icon: "🪷" },
+  management: { title: "Management Team", text: "Central leadership and the departments that run Shyam Jagat Foundation's spiritual, social and administrative work.", icon: "🪷" },
   national: { title: "National Team – India", text: "States, districts, cities and local bodies across India.", icon: "🇮🇳" },
   international: { title: "International Team", text: "Countries and their local bodies, wherever Baba's devotees are.", icon: "🌐" },
 };

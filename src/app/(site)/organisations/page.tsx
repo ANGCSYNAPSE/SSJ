@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import Ornament from "@/components/ui/Ornament";
 import AdSlot from "@/components/ui/AdSlot";
 import ListingBrowser from "@/components/directory/ListingBrowser";
 
@@ -28,7 +27,6 @@ export default function OrganisationDirectoryPage() {
             <p className="font-serif text-2xl font-semibold text-white sm:text-[32px]">
               Unite in Devotion &amp; Seva
             </p>
-            <Ornament />
           </div>
           <p className="max-w-[800px] text-base leading-[1.6] text-cream">
             Connect with verified bhajan mandals, charity trusts, and community groups
@@ -50,7 +48,7 @@ export default function OrganisationDirectoryPage() {
           plural: "Groups",
           searchPlaceholder: "Search organisations by name or city...",
           emptyTitle: "Bring your mandal here first",
-          emptyText: "A mandal or samiti registered on Shyam Jagat appears here, with its seva and events, once our team has approved the registration.",
+          emptyText: "A mandal or samiti registered on Shyam Jagat Foundation appears here, with its seva and events, once our team has approved the registration.",
           register: { href: "/signup?register=mandal", label: "Register Group" },
         }}
       />

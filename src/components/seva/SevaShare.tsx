@@ -6,7 +6,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useSevas } from "@/components/seva/SevaCatalogue";
 
 const STEPS = [
-  { icon: UserRound, title: "Give a seva", text: "Sharing is for members who have given that seva, signed in to their Shyam Jagat account." },
+  { icon: UserRound, title: "Give a seva", text: "Sharing is for members who have given that seva, signed in to their Shyam Jagat Foundation account." },
   { icon: FolderOpen, title: "Open My gallery in your profile", text: "Each seva you have given has its own folder there." },
   { icon: UploadCloud, title: "Upload photos or videos", text: "Add a JPG, PNG, WebP or a short video, with a few words about it." },
   { icon: ShieldCheck, title: "We check, then it appears", text: "Our team looks at each photo and video first. Once it is approved, it joins the gallery for everyone to see." },

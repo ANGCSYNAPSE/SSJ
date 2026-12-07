@@ -1,5 +1,4 @@
 "use client";
-import Ornament from "@/components/ui/Ornament";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -213,7 +212,6 @@ export default function BlogPage() {
           <h2 className="font-serif text-3xl font-bold text-maroon sm:text-4xl lg:text-[44px]">
             Explore Sacred Knowledge
           </h2>
-          <Ornament />
           <p className="max-w-[700px] text-base text-[#595656]">
             Select a category to discover tailored content written by devotees,
             priests, and social volunteers.
@@ -321,7 +319,6 @@ export default function BlogPage() {
           <h2 className="font-serif text-3xl font-bold text-maroon sm:text-4xl lg:text-[44px]">
             Recent Devotional Wisdom
           </h2>
-          <Ornament />
           <p className="max-w-[700px] text-base text-[#595656]">
             Fresh spiritual content updated daily by members of the Shyam family
             worldwide.
@@ -402,7 +399,7 @@ export default function BlogPage() {
               Has Baba Shyam Blessed Your Life? Write and Share Your Devotion
             </h2>
             <p className="text-base leading-[26px] text-[#595656]">
-              Shyam Jagat is a platform of, by, and for the global devotee
+              Shyam Jagat Foundation is a platform of, by, and for the global devotee
               family. We invite you to document your spiritual growth, submit
               local temple news, or highlight acts of compassion in your town.
             </p>
