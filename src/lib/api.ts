@@ -486,6 +486,9 @@ export type PersonalDetails = {
   spouse: FamilyPerson | null;
   children: FamilyPerson[];
   cardLayout: "left" | "right";
+  /** True when WhatsApp is on the account's mobile number; otherwise `whatsapp` holds the other number. */
+  whatsappSame: boolean;
+  whatsapp: string | null;
 };
 
 export type Dashboard = {
@@ -729,6 +732,8 @@ export interface ReferralSummary {
   };
   /** The offer my code carries now (ROHIT300 -> 300), or null. */
   codeOffer?: number | null;
+  /** My second code (e.g. my mobile number beside my name), or null when I have not chosen one. */
+  secondCode?: string | null;
   breakdown?: PointsBreakdown;
   /** This account is the main account at the top of the whole tree. */
   isMain?: boolean;
@@ -751,7 +756,8 @@ export const referralApi = {
   /** Whether I may take this code. */
   checkMine: (code: string) => request<CodeCheck>(`/me/referrals/code-check?code=${encodeURIComponent(code)}`, { method: "GET", auth: true }),
   /** Choose my own code; the old one keeps working for me. */
-  changeCode: (code: string) => request<{ code: string; previous: string | null; link: string }>("/me/referrals/code", { method: "PATCH", body: { code }, auth: true }),
+  changeCode: (code: string, slot: 1 | 2 = 1) =>
+    request<{ code: string; previous: string | null; link: string }>("/me/referrals/code", { method: "PATCH", body: slot === 2 ? { code, slot } : { code }, auth: true }),
   /** Whose code this is (first name), or a 404. */
   check: (code: string) => request<{ code: string; name: string; points?: number }>(`/referrals/${encodeURIComponent(code)}`, { method: "GET" }),
 };
@@ -762,6 +768,8 @@ export interface PublicSettings {
   social: { facebook: string; instagram: string; youtube: string; twitter: string };
   announcement: { enabled: boolean; text: string; link: string; tone: "info" | "festival" | "alert" } | null;
   darshan: { liveUrl: string; channelUrl: string };
+  /** The one design members' certificates are drawn in, chosen by the admin (older servers leave it out). */
+  certificate?: { design: string };
 }
 
 export const settingsApi = {

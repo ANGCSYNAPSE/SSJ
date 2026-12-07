@@ -25,7 +25,7 @@ function standing(item: MyEvent): { label: string; tone: string } {
         if (item.attendance === "absent") return { label: "Marked absent", tone: "bg-[#f1f1f1] text-[#6b6b6b]" };
         return { label: "Completed", tone: "bg-emerald-100 text-emerald-800" };
       }
-      return { label: item.phase === "live" ? "Happening now" : "Confirmed", tone: "bg-emerald-100 text-emerald-800" };
+      return { label: item.phase === "live" ? "Ongoing" : "Confirmed", tone: "bg-emerald-100 text-emerald-800" };
   }
 }
 

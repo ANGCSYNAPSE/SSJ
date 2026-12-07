@@ -472,7 +472,9 @@ export const DESIGNS: Record<CertificateDesign, Design> = {
 };
 
 export const DESIGN_IDS = Object.keys(DESIGNS) as CertificateDesign[];
-export const asDesign = (value: string | null | undefined): CertificateDesign => (value && value in DESIGNS ? (value as CertificateDesign) : "shyam");
+/** The design used when the admin has chosen none: Royal Blue. */
+export const DEFAULT_DESIGN: CertificateDesign = "sapphire";
+export const asDesign = (value: string | null | undefined): CertificateDesign => (value && value in DESIGNS ? (value as CertificateDesign) : DEFAULT_DESIGN);
 
 /** The logo, centred on x with its top at y. */
 function drawLogo(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, x: number, y: number, height: number) {

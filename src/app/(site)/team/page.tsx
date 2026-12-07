@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Loader2, UserPlus } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
 import { TEAM_INTRO, useTeamDirectory } from "@/lib/teams";
+import { useMyPlace } from "@/components/team/OrgChart";
 
-/** Our Team: the Management, National and International teams, each opening its directory, with a way to join. */
+/** Our Team: the Management, National and International teams, each opening its directory (to view only). */
 export default function TeamHome() {
-  const { data, failed, retry, total } = useTeamDirectory();
+  const dir = useTeamDirectory();
+  const { data, failed, retry, total } = dir;
+  // the signed-in person's own state and district, from their profile
+  const myPlace = useMyPlace(dir).map((id) => dir.get(id)!).filter(Boolean);
+  const mine = myPlace[myPlace.length - 1];
 
   return (
     <>
@@ -42,6 +47,18 @@ export default function TeamHome() {
               )}
             </div>
           )}
+          {data?.ready && mine && (
+            <Link href={`/team/b/${mine.id}`} className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1e7b3a]/30 bg-[#f1faf3] px-5 py-4 transition hover:border-[#1e7b3a]">
+              <span className="min-w-0">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#1e7b3a]">{"Your place"}</span>
+                <span className="block truncate font-serif text-lg font-bold text-[#3e1815]">{myPlace.slice(1).map((b) => b.name).join(" › ")}</span>
+                <span className="block text-xs text-[#6b6b6b]">{"From the city and state in your profile. See who serves there."}</span>
+              </span>
+              <span className="flex items-center gap-2 rounded-lg bg-[#1e7b3a] px-4 py-2.5 text-sm font-bold text-white">
+                {"See my place"} <ArrowRight className="h-4 w-4" aria-hidden />
+              </span>
+            </Link>
+          )}
           {data?.ready && (
             <div className="grid gap-6 md:grid-cols-2">
               {data.teams.map((team, i) => {
@@ -64,12 +81,6 @@ export default function TeamHome() {
                           {"Explore team"} <ArrowRight className="h-4 w-4" aria-hidden />
                         </Link>
                       )}
-                      <Link
-                        href={`/team/join?team=${team.key}`}
-                        className="flex items-center gap-2 rounded-lg border border-primary px-5 py-3 text-sm font-bold text-primary transition hover:bg-cream"
-                      >
-                        <UserPlus className="h-4 w-4" aria-hidden /> {"Join this team"}
-                      </Link>
                     </div>
                   </article>
                 );

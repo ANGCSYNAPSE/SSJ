@@ -1,0 +1,232 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ChevronDown, MapPin, Users } from "lucide-react";
+import { asWritten } from "@/lib/events";
+import { overviewApi } from "@/lib/api";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { teamsApi, type TeamBody, type TeamMemberCard, type useTeamDirectory } from "@/lib/teams";
+import { cn } from "@/lib/utils";
+
+type Directory = ReturnType<typeof useTeamDirectory>;
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
+/** A small round photo (or initials), as in a family tree. */
+export function Face({ member, size = 28, className = "" }: { member: Pick<TeamMemberCard, "name" | "photoUrl">; size?: number; className?: string }) {
+  return (
+    <span
+      title={member.name}
+      className={cn("inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#f9e29c] to-[#d48a12] font-bold text-[#5a1d0f] ring-2 ring-white", className)}
+      style={{ width: size, height: size, fontSize: Math.max(9, size * 0.36) }}
+    >
+      {member.photoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={member.photoUrl} alt="" className="h-full w-full object-cover" />
+      ) : (
+        initials(member.name)
+      )}
+    </span>
+  );
+}
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]/g, "");
+
+/**
+ * The place a signed-in person belongs to, from the city and state in their profile ("Jaipur, Rajasthan"): the national
+ * team's state body, and the district body in it when one matches. Empty for a visitor or when nothing matches.
+ */
+export function useMyPlace(dir: Directory): string[] {
+  const { user } = useAuth();
+  const [location, setLocation] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user) return setLocation(null);
+    let cancelled = false;
+    overviewApi
+      .get()
+      .then((o) => !cancelled && setLocation(o.location ?? null))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  return useMemo(() => {
+    const national = dir.data?.teams.find((t) => t.key === "national")?.rootId;
+    if (!location || !national) return [];
+    const parts = location.split(",").map((p) => norm(p)).filter(Boolean);
+    if (!parts.length) return [];
+    const stateName = parts[parts.length - 1];
+    const cityName = parts.length > 1 ? parts[0] : null;
+    // states may sit under a grouping (States, Union Territories): look two levels down
+    const below = (id: string) => dir.children(id).flatMap((c) => [c, ...dir.children(c.id)]);
+    const state = below(national).find((b) => norm(b.name) === stateName);
+    if (!state) return [];
+    const district = cityName ? below(state.id).find((b) => norm(b.name) === cityName || norm(b.name).includes(cityName) || cityName.includes(norm(b.name))) : undefined;
+    return dir.path((district ?? state).id).map((b) => b.id);
+  }, [dir, location]);
+}
+
+/** One place in the chart: its name, kind, how many serve in it, and the faces of a few of them. */
+function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: number; faces: TeamMemberCard[]; mine: boolean; here: boolean }) {
+  const name = asWritten(body.name);
+  return (
+    <Link
+      href={`/team/b/${body.id}`}
+      className={cn(
+        "group relative z-10 flex w-[176px] flex-col items-center gap-2 rounded-2xl border bg-white px-3 pb-3 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)]",
+        mine ? "border-[#1e7b3a] ring-2 ring-[#1e7b3a]/25" : "border-[rgba(212,175,55,0.45)]",
+      )}
+    >
+      {mine && <span className="absolute -top-2.5 rounded-full bg-[#1e7b3a] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{here ? "You are here" : "Your place"}</span>}
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff1dc] text-[#c2570c]">
+        <MapPin className="h-4 w-4" aria-hidden />
+      </span>
+      <span translate={name.translate} className={cn(name.className, "line-clamp-2 font-serif text-[15px] font-bold leading-tight text-[#3e1815] group-hover:text-primary")}>
+        {body.name}
+      </span>
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-[#9a7a52]">{body.type}</span>
+      <span className="flex items-center gap-1.5">
+        {faces.length > 0 && (
+          <span className="flex -space-x-2">
+            {faces.slice(0, 4).map((m) => (
+              <Face key={m.id} member={m} size={24} />
+            ))}
+          </span>
+        )}
+        <span className="flex items-center gap-1 text-[11px] font-bold text-[#6b4f4f]">
+          <Users className="h-3 w-3" aria-hidden />
+          {total}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * The team as a tree, like a family tree: this place at the top with the people who lead it, and below it, joined by lines,
+ * each place inside it with the faces of those who serve there. Opening a place makes it the top of the tree, so a visitor
+ * can go from the nation to a state, a district and further, seeing who is where at each step. The visitor's own place (from
+ * their profile) is marked.
+ */
+export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Directory; body: TeamBody; myPlace: string[]; onOpenMember: (m: TeamMemberCard) => void }) {
+  const [leaders, setLeaders] = useState<TeamMemberCard[] | null>(null);
+  const [everyone, setEveryone] = useState<TeamMemberCard[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  // how many places fit side by side: the rest go on further rows, joined to the top by one trunk
+  const box = useRef<HTMLDivElement>(null);
+  const [cols, setCols] = useState(4);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setCols(Math.max(1, Math.floor((el.clientWidth - 32) / 192)));
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLeaders(null);
+    setEveryone([]);
+    setShowAll(false);
+    teamsApi
+      .members(body.id, { scope: "direct" })
+      .then((rows) => !cancelled && setLeaders(rows))
+      .catch(() => !cancelled && setLeaders([]));
+    teamsApi
+      .members(body.id)
+      .then((rows) => !cancelled && setEveryone(rows))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [body.id]);
+
+  const kids = dir.children(body.id);
+  // the faces under each place below, from the members already loaded
+  const facesOf = useMemo(() => {
+    const map = new Map<string, TeamMemberCard[]>();
+    for (const m of everyone) {
+      const under = dir.path(m.bodyId).find((b) => b.parentId === body.id);
+      if (under) map.set(under.id, [...(map.get(under.id) ?? []), m]);
+    }
+    return map;
+  }, [everyone, dir, body.id]);
+
+  // the visitor's place first, then the places with the most people, then by name
+  const ordered = [...kids].sort((a, b) => Number(myPlace.includes(b.id)) - Number(myPlace.includes(a.id)) || dir.total(b.id) - dir.total(a.id) || a.name.localeCompare(b.name));
+  const LIMIT = 12;
+  const shown = showAll ? ordered : ordered.slice(0, LIMIT);
+  const name = asWritten(body.name);
+  const rows: TeamBody[][] = [];
+  for (let i = 0; i < shown.length; i += cols) rows.push(shown.slice(i, i + cols));
+
+  return (
+    <div ref={box} className="org-tree overflow-hidden rounded-3xl border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-white to-[#fffaf2] px-4 py-8">
+      <ul>
+        <li>
+          {/* the top of the tree: this place and those who lead it */}
+          <div className={cn("relative flex max-w-[560px] flex-col items-center gap-3 rounded-3xl bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] px-6 py-5 text-center text-white shadow-[0_18px_40px_rgba(107,31,31,0.25)]", myPlace.includes(body.id) && "ring-4 ring-[#1e7b3a]/40")}>
+            {myPlace.includes(body.id) && <span className="absolute -top-2.5 rounded-full bg-[#1e7b3a] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{"Your place"}</span>}
+            <span translate={name.translate} className={cn(name.className, "font-serif text-2xl font-bold text-[#ffe9b0]")}>
+              {body.name}
+            </span>
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">
+              {body.type} · {dir.total(body.id) === 1 ? "1 member" : `${dir.total(body.id)} members`}
+            </span>
+            {leaders === null ? null : leaders.length > 0 ? (
+              <span className="flex flex-wrap justify-center gap-2.5 pt-1">
+                {leaders.slice(0, 8).map((m) => (
+                  <button key={m.id} type="button" onClick={() => onOpenMember(m)} className="flex items-center gap-2 rounded-full bg-white/12 py-1 pl-1 pr-3 text-left transition-colors hover:bg-white/20">
+                    <Face member={m} size={32} className="ring-[#ffd66b]" />
+                    <span className="leading-tight">
+                      <span className="notranslate block text-[13px] font-bold" translate="no">
+                        {m.name}
+                      </span>
+                      <span className="block text-[10.5px] text-[#ffe9b0]">{m.designation}</span>
+                    </span>
+                  </button>
+                ))}
+                {leaders.length > 8 && <span className="self-center text-xs font-bold text-[#ffe9b0]">{`+${leaders.length - 8} more`}</span>}
+              </span>
+            ) : (
+              <span className="text-xs text-white/60">{"No one appointed here yet"}</span>
+            )}
+          </div>
+
+          {/* the places inside it */}
+          {rows.map((row, i) => (
+            <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>
+              {row.map((k) => (
+                <li key={k.id}>
+                  <PlaceNode body={k} total={dir.total(k.id)} faces={facesOf.get(k.id) ?? []} mine={myPlace.includes(k.id)} here={myPlace[myPlace.length - 1] === k.id} />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </li>
+      </ul>
+      {ordered.length > LIMIT && (
+        <div className="mt-6 flex justify-center">
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="flex items-center gap-1.5 rounded-full border border-[#e0b94f] bg-white px-4 py-2 text-xs font-bold text-[#6b1f1f] hover:bg-[#fff4d6]">
+            <ChevronDown className={cn("h-4 w-4 transition-transform", showAll && "rotate-180")} aria-hidden />
+            {showAll ? "Show fewer places" : `Show all ${ordered.length} places`}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

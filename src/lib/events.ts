@@ -44,7 +44,7 @@ export type EventStatus = "upcoming" | "live" | "completed" | "cancelled";
 
 export const EVENT_STATUS_LABEL: Record<EventStatus, string> = {
   upcoming: "Upcoming",
-  live: "Happening now",
+  live: "Ongoing",
   completed: "Completed",
   cancelled: "Cancelled",
 };

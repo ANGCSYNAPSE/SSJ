@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { settingsApi, type PublicSettings } from "@/lib/api";
+import { asDesign, type CertificateDesign } from "@/lib/certificate";
 
 /** Asked once per page load and shared by everything that needs it (the footer, the notice bar). */
 let pending: Promise<PublicSettings | null> | null = null;
@@ -24,4 +25,9 @@ export function useSiteSettings(): PublicSettings | null {
     };
   }, []);
   return settings;
+}
+
+/** The certificate design the admin chose for everyone (Royal Blue until the settings arrive or if none was chosen). */
+export function useCertificateDesign(): CertificateDesign {
+  return asDesign(useSiteSettings()?.certificate?.design);
 }

@@ -382,3 +382,63 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* The team's tree (components/team/OrgChart.tsx): lines join each place to the one above it, as in a family tree. */
+.org-tree ul {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: 28px;
+}
+.org-tree > ul { padding-top: 0; }
+.org-tree li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 8px 0;
+}
+.org-tree > ul > li { padding-top: 0; }
+.org-tree li::before,
+.org-tree li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: 28px;
+  border-top: 2px solid #e0b94f;
+}
+.org-tree li::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid #e0b94f;
+}
+.org-tree li:only-child::before,
+.org-tree li:only-child::after,
+.org-tree > ul > li::before,
+.org-tree > ul > li::after { display: none; }
+.org-tree li:first-child::before,
+.org-tree li:last-child::after { border: 0 none; }
+.org-tree li:last-child::before {
+  border-right: 2px solid #e0b94f;
+  border-radius: 0 10px 0 0;
+}
+.org-tree li:first-child::after { border-radius: 10px 0 0 0; }
+.org-tree ul ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 28px;
+  border-left: 2px solid #e0b94f;
+}
+/* a row of places with more rows below it: the trunk runs on down to the next row */
+.org-tree ul.org-trunk::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: 50%;
+  border-left: 2px solid #e0b94f;
+}

@@ -31,7 +31,16 @@ function useOverview(syncKey?: string) {
  * The profile overview's facts, each from its own records: who they are (IDs, membership, team), what they have done (points,
  * referrals, seva, events, certificates) and how far the account is verified. Each tile opens its section.
  */
-export function OverviewFacts({ syncKey, onGo }: { syncKey?: string; onGo: (tab: "membership" | "upgrade" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings") => void }) {
+export function OverviewFacts({
+  syncKey,
+  onGo,
+  whatsapp,
+}: {
+  syncKey?: string;
+  onGo: (tab: "membership" | "upgrade" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings" | "personal") => void;
+  /** Where their WhatsApp is: on the mobile number (verified with it) or on another number. Left out by an older server. */
+  whatsapp?: { same: boolean; number: string | null };
+}) {
   const { data, failed } = useOverview(syncKey);
   if (failed) return null;
   if (!data)
@@ -124,7 +133,15 @@ export function OverviewFacts({ syncKey, onGo }: { syncKey?: string; onGo: (tab:
               [
                 { label: "Email", ok: data.verification.email },
                 { label: "Mobile", ok: data.verification.mobile },
-              ].map((v) => (
+                // WhatsApp on the mobile number is verified with it; another number is only noted (it has no code check yet)
+                ...(whatsapp
+                  ? [
+                      whatsapp.same
+                        ? { label: "WhatsApp", ok: data.verification.mobile }
+                        : { label: "WhatsApp", ok: false, note: whatsapp.number ? "Number added" : undefined, go: "personal" as const, action: whatsapp.number ? undefined : "Add number" },
+                    ]
+                  : []),
+              ].map((v: { label: string; ok: boolean; note?: string; go?: "personal"; action?: string }) => (
                 <div key={v.label} className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm font-semibold text-[#3e1815]">
                     {v.ok ? <BadgeCheck className="h-4 w-4 text-[#1e7b3a]" aria-hidden /> : <CircleAlert className="h-4 w-4 text-[#b45309]" aria-hidden />}
@@ -132,9 +149,11 @@ export function OverviewFacts({ syncKey, onGo }: { syncKey?: string; onGo: (tab:
                   </span>
                   {v.ok ? (
                     <span className="rounded-full bg-[#e8f7ee] px-2.5 py-0.5 text-[11px] font-bold text-[#1e7b3a]">{"Verified"}</span>
+                  ) : v.note ? (
+                    <span className="rounded-full bg-[#f1ece5] px-2.5 py-0.5 text-[11px] font-bold text-[#6b6b6b]">{v.note}</span>
                   ) : (
-                    <button type="button" onClick={() => onGo("settings")} className="whitespace-nowrap rounded-full bg-[#fff1d8] px-2.5 py-0.5 text-[11px] font-bold text-[#b45309] hover:bg-[#ffe6b8]">
-                      {"Verify now"}
+                    <button type="button" onClick={() => onGo(v.go ?? "settings")} className="whitespace-nowrap rounded-full bg-[#fff1d8] px-2.5 py-0.5 text-[11px] font-bold text-[#b45309] hover:bg-[#ffe6b8]">
+                      {v.action ?? "Verify now"}
                     </button>
                   )}
                 </div>
@@ -206,7 +225,7 @@ export function PointsRewards({ onReferrals, onSeva }: { onReferrals: () => void
         <h2 className="font-serif text-2xl font-bold text-maroon">{"Points & rewards"}</h2>
         <p className="mt-1 text-sm text-[#595656]">
           {wallet
-            ? `Earn points by joining, bringing others in, reaching milestones and verified seva. Use them for a discount on seva and the registration fee: ${wallet.pointsPerRupee} points = ₹1.`
+            ? `Earn points by joining, bringing others in, reaching milestones and verified seva. Use them for a discount on seva and the registration fee: ${wallet.pointsPerRupee === 1 ? "1 point" : `${wallet.pointsPerRupee} points`} = ₹1.`
             : "Points come from joining, bringing others in, reaching milestones and verified seva."}
         </p>
       </div>

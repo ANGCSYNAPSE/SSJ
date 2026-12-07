@@ -3,12 +3,23 @@
 import { useCallback, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Power } from "lucide-react";
+import { useHindi } from "@/lib/hindi";
 import InitiativeDialog from "@/components/initiatives/InitiativeDialog";
 import { ACTIVE_ROWS, initiativesBySlug, isLive, upcomingInitiatives, type Initiative } from "@/lib/data/initiatives";
 import { cn } from "@/lib/utils";
 
 /** Said under a switched-off card and over the boards: the sevas begin one after another. */
 export const STEP_BY_STEP = "चरणबद्ध तरीके से";
+
+/** "Step by step", in the reader's language: English words in English, the Hindi phrase in Hindi (kept as written). */
+function StepByStep({ end = "", capital = false }: { end?: string; capital?: boolean }) {
+  const hindi = useHindi();
+  return (
+    <span key={String(hindi)} className="notranslate" translate="no">
+      {hindi ? `${STEP_BY_STEP}${end ? "।" : ""}` : `${capital ? "Step" : "step"} by step${end}`}
+    </span>
+  );
+}
 
 const shell =
   "group flex w-full overflow-hidden rounded-[22px] border border-[#e0b94f]/40 bg-white text-left shadow-[0_12px_28px_-10px_rgba(62,24,21,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-12px_rgba(62,24,21,0.28)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#e87722]/50";
@@ -30,9 +41,7 @@ function Words({ item, large = false, off = false }: { item: Initiative; large?:
       {off ? (
         <span className="mt-auto flex items-center gap-1.5 pt-1 text-xs font-bold text-[#8a8078] sm:text-sm">
           <Power className="h-3.5 w-3.5" aria-hidden />
-          <span className="notranslate" translate="no">
-            {STEP_BY_STEP}
-          </span>
+          <StepByStep capital />
         </span>
       ) : (
         <span className="mt-auto flex items-center gap-1.5 pt-1 text-xs font-bold text-[#e47105] sm:text-sm">
@@ -64,7 +73,7 @@ function Picture({ item, className, sizes, off = false }: { item: Initiative; cl
 function Card({ item, onOpen, className, children }: { item: Initiative; onOpen: (i: Initiative) => void; className: string; children: (off: boolean) => React.ReactNode }) {
   const off = !isLive(item.slug);
   return off ? (
-    <div className={cn(offShell, className)} aria-label={`${item.title}: not started yet, ${STEP_BY_STEP}`}>
+    <div className={cn(offShell, className)} aria-label={`${item.title}: not started yet, step by step`}>
       {children(true)}
     </div>
   ) : (
@@ -90,8 +99,8 @@ export function SevaStepNote() {
         {"Annadan is running now."}
       </span>
       <span>{"The other sevas will be started one by one,"}</span>
-      <span className="notranslate font-bold text-[#c2570c]" translate="no">
-        {`${STEP_BY_STEP}।`}
+      <span className="font-bold text-[#c2570c]">
+        <StepByStep end="." />
       </span>
     </p>
   );
@@ -188,9 +197,7 @@ export function UpcomingSeva({ more = [] }: { more?: { title: string; hindi: str
               </p>
               <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-[#8a8078]">
                 <Power className="h-3.5 w-3.5" aria-hidden />
-                <span className="notranslate" translate="no">
-                  {STEP_BY_STEP}
-                </span>
+                <StepByStep capital />
               </p>
             </div>
           </div>

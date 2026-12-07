@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, Plus, Trash2, X } from "lucide-react";
+import { openPicker } from "@/lib/utils";
+import { Check, Loader2, X } from "lucide-react";
 import { PLATFORMS, handleOf, linkFrom } from "@/components/profile/socialLinks";
 import { ApiError, meApi, type Dashboard, type FamilyPerson, type LinkKey, type PersonalDetails } from "@/lib/api";
 
@@ -30,6 +31,18 @@ function Field({ label, optional = true, children, wide = false }: { label: stri
       </span>
       {children}
     </label>
+  );
+}
+
+/** A tick box with its words beside it. */
+function Tick({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className="inline-flex items-center gap-2 self-start text-[13px] font-semibold text-[#444]">
+      <span className={`flex h-5 w-5 items-center justify-center rounded-md border transition-colors ${checked ? "border-[#e87722] bg-[#e87722] text-white" : "border-[#d9cbb9] bg-white"}`}>
+        {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />}
+      </span>
+      {label}
+    </button>
   );
 }
 
@@ -61,6 +74,13 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
   const [anniversary, setAnniversary] = useState(had?.anniversary ?? "");
   const [spouse, setSpouse] = useState<FamilyPerson>(had?.spouse ?? { name: "", dateOfBirth: "", mobile: "" });
   const [children, setChildren] = useState<FamilyPerson[]>(had?.children ?? []);
+  const [hasKids, setHasKids] = useState((had?.children?.length ?? 0) > 0);
+  const [waSame, setWaSame] = useState(had?.whatsappSame ?? true);
+  const [whatsapp, setWhatsapp] = useState(had?.whatsapp ?? "");
+  const married = marital === "married" || marital === "widowed";
+  /** Grows or trims the list of children to the number chosen, keeping what was already written. */
+  const setKidCount = (n: number) => setChildren((c) => (n <= c.length ? c.slice(0, n) : [...c, ...Array.from({ length: n - c.length }, () => ({ name: "", dateOfBirth: "", gender: null }))]));
+  const setKid = (i: number, patch: Partial<FamilyPerson>) => setChildren((c) => c.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -86,6 +106,11 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
       setError("Please write your name.");
       return;
     }
+    if (had && !waSame && !/^\d{10}$/.test(whatsapp)) {
+      setFieldErrors({ whatsapp: "Enter your 10-digit WhatsApp number." });
+      setError("Please check the highlighted fields.");
+      return;
+    }
     setSaving(true);
     try {
       await meApi.update({
@@ -99,9 +124,11 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
           gender,
           occupation: occupation.trim() || null,
           maritalStatus: marital,
-          anniversary: marital === "married" || marital === "widowed" ? anniversary || null : null,
-          spouse: (marital === "married" || marital === "widowed") && spouse.name?.trim() ? { name: spouse.name.trim(), dateOfBirth: spouse.dateOfBirth || null, mobile: spouse.mobile?.trim() || null } : null,
-          children: children.filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), dateOfBirth: c.dateOfBirth || null, gender: c.gender ?? null })),
+          anniversary: married ? anniversary || null : null,
+          spouse: married && spouse.name?.trim() ? { name: spouse.name.trim(), dateOfBirth: spouse.dateOfBirth || null, mobile: spouse.mobile?.trim() || null } : null,
+          whatsappSame: waSame,
+          whatsapp: waSame ? null : whatsapp,
+          children: (hasKids ? children : []).filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), dateOfBirth: c.dateOfBirth || null, gender: c.gender ?? null })),
         }),
       });
       onSaved();
@@ -142,7 +169,7 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
             {had && (
               <>
                 <Field label="Date of birth">
-                  <input type="date" value={dob} max={today()} min="1900-01-01" onChange={(e) => setDob(e.target.value)} className={inputClass} autoComplete="bday" />
+                  <input type="date" onClick={openPicker} value={dob} max={today()} min="1900-01-01" onChange={(e) => setDob(e.target.value)} className={inputClass} autoComplete="bday" />
                 </Field>
                 <Field label="Gender">
                   <div className="flex h-12 gap-2">
@@ -156,6 +183,19 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
                 <Field label="Occupation">
                   <input value={occupation} onChange={(e) => setOccupation(e.target.value)} maxLength={80} placeholder="e.g. Teacher, business, student" className={inputClass} />
                 </Field>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-semibold text-[#444]">{"Mobile number"}</span>
+                  <span className="notranslate flex h-12 items-center rounded-xl border border-[#efe6da] bg-[#fbf7f1] px-4 text-sm text-[#5b4a40]" translate="no">
+                    {account.mobile ? `+91 ${account.mobile}` : "—"}
+                  </span>
+                  <Tick checked={waSame} onChange={setWaSame} label="This number is on WhatsApp" />
+                </div>
+                {!waSame && (
+                  <Field label="WhatsApp number" optional={false}>
+                    <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, "").slice(0, 10))} inputMode="numeric" placeholder="10-digit number" aria-invalid={Boolean(fieldErrors.whatsapp)} className={`${inputClass} ${fieldErrors.whatsapp ? "border-red-400" : ""}`} />
+                    {fieldErrors.whatsapp && <span className="text-xs text-red-600">{fieldErrors.whatsapp}</span>}
+                  </Field>
+                )}
               </>
             )}
           </div>
@@ -190,59 +230,68 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
             <>
               <Part title="Family" hint="All optional. We use the dates only to send you our good wishes on the day." />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Marital status">
-                  <select value={marital ?? ""} onChange={(e) => setMarital((e.target.value || null) as PersonalDetails["maritalStatus"])} className={inputClass}>
-                    <option value="">{"Choose"}</option>
-                    <option value="single">{"Single"}</option>
-                    <option value="married">{"Married"}</option>
-                    <option value="widowed">{"Widowed"}</option>
-                    <option value="other">{"Other"}</option>
-                  </select>
+                <Field label="Are you married?">
+                  <div className="flex h-12 gap-2">
+                    {([["married", "Yes"], ["single", "No"]] as const).map(([key, text]) => {
+                      const on = key === "married" ? married : marital === "single";
+                      return (
+                        <button key={key} type="button" onClick={() => setMarital(on ? null : key)} aria-pressed={on} className={`flex-1 rounded-xl border text-sm font-semibold transition-colors ${on ? "border-[#e87722] bg-[#fff1e3] text-[#9a4b06]" : "border-[#e8ddd0] text-[#5b4a40] hover:bg-[#fffaf3]"}`}>
+                          {text}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </Field>
-                {(marital === "married" || marital === "widowed") && (
+                {married && (
                   <>
                     <Field label="Wedding anniversary">
-                      <input type="date" value={anniversary} max={today()} min="1900-01-01" onChange={(e) => setAnniversary(e.target.value)} className={inputClass} />
+                      <input type="date" onClick={openPicker} value={anniversary} max={today()} min="1900-01-01" onChange={(e) => setAnniversary(e.target.value)} className={inputClass} />
                     </Field>
                     <Field label={gender === "female" ? "Husband's name" : gender === "male" ? "Wife's name" : "Husband's or wife's name"}>
                       <input value={spouse.name} onChange={(e) => setSpouse((v) => ({ ...v, name: e.target.value }))} maxLength={120} className={inputClass} />
                     </Field>
-                    <Field label="Their date of birth">
-                      <input type="date" value={spouse.dateOfBirth ?? ""} max={today()} min="1900-01-01" onChange={(e) => setSpouse((v) => ({ ...v, dateOfBirth: e.target.value }))} className={inputClass} />
-                    </Field>
-                    <Field label="Their mobile">
-                      <input value={spouse.mobile ?? ""} onChange={(e) => setSpouse((v) => ({ ...v, mobile: e.target.value.replace(/\D/g, "").slice(0, 10) }))} inputMode="numeric" placeholder="10-digit number" className={inputClass} />
+                    <Field label={gender === "female" ? "Husband's date of birth" : gender === "male" ? "Wife's date of birth" : "Their date of birth"}>
+                      <input type="date" onClick={openPicker} value={spouse.dateOfBirth ?? ""} max={today()} min="1900-01-01" onChange={(e) => setSpouse((v) => ({ ...v, dateOfBirth: e.target.value }))} className={inputClass} />
                     </Field>
                   </>
                 )}
               </div>
 
-              <div className="mt-5">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-[13px] font-semibold text-[#444]">
-                    {"Children"}
-                    <span className="ml-1.5 text-xs font-normal text-[#8c8c8c]">{"(if any)"}</span>
-                  </p>
-                  {children.length < 12 && (
-                    <button type="button" onClick={() => setChildren((c) => [...c, { name: "", dateOfBirth: "", gender: null }])} className="inline-flex items-center gap-1.5 rounded-full border border-[#e0b94f] px-3.5 py-1.5 text-xs font-bold text-[#6b1f1f] hover:bg-[#fff4d6]">
-                      <Plus className="h-3.5 w-3.5" aria-hidden /> {"Add a child"}
-                    </button>
+              <div className="mt-5 rounded-2xl border border-[#f0e3cc] bg-[#fffaf3] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <Tick
+                    checked={hasKids}
+                    onChange={(v) => {
+                      setHasKids(v);
+                      if (v && children.length === 0) setKidCount(1);
+                    }}
+                    label="I have children"
+                  />
+                  {hasKids && (
+                    <label className="flex items-center gap-2 text-[13px] font-semibold text-[#444]">
+                      {"How many?"}
+                      <select value={children.length} onChange={(e) => setKidCount(Number(e.target.value))} className="h-10 rounded-xl border border-[#e8ddd0] bg-white px-3 text-sm text-[#3e1815] focus:border-[#e87722] focus:outline-none">
+                        {Array.from({ length: 12 }, (_, i) => (
+                          <option key={i + 1} value={i + 1}>
+                            {i + 1}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   )}
                 </div>
-                {children.length > 0 && (
-                  <ul className="mt-3 flex flex-col gap-3">
+                {hasKids && children.length > 0 && (
+                  <ul className="mt-4 flex flex-col gap-3">
                     {children.map((child, i) => (
-                      <li key={i} className="grid gap-2 rounded-2xl border border-[#f0e3cc] bg-[#fffaf3] p-3 sm:grid-cols-[1.4fr_1fr_auto_auto] sm:items-center">
-                        <input value={child.name} onChange={(e) => setChildren((c) => c.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} maxLength={120} placeholder="Name" aria-label={`Child ${i + 1} name`} className={inputClass} />
-                        <input type="date" value={child.dateOfBirth ?? ""} max={today()} min="1900-01-01" onChange={(e) => setChildren((c) => c.map((x, j) => (j === i ? { ...x, dateOfBirth: e.target.value } : x)))} aria-label={`Child ${i + 1} date of birth`} className={inputClass} />
-                        <select value={child.gender ?? ""} onChange={(e) => setChildren((c) => c.map((x, j) => (j === i ? { ...x, gender: (e.target.value || null) as FamilyPerson["gender"] } : x)))} aria-label={`Child ${i + 1}: son or daughter`} className={inputClass}>
+                      <li key={i} className="grid gap-2 sm:grid-cols-[auto_1.4fr_1fr_1fr] sm:items-center">
+                        <span className="text-xs font-bold uppercase tracking-wide text-[#9a4b06]">{`Child ${i + 1}`}</span>
+                        <input value={child.name} onChange={(e) => setKid(i, { name: e.target.value })} maxLength={120} placeholder="Name" aria-label={`Child ${i + 1} name`} className={inputClass} />
+                        <input type="date" onClick={openPicker} value={child.dateOfBirth ?? ""} max={today()} min="1900-01-01" onChange={(e) => setKid(i, { dateOfBirth: e.target.value })} aria-label={`Child ${i + 1} date of birth`} className={inputClass} />
+                        <select value={child.gender ?? ""} onChange={(e) => setKid(i, { gender: (e.target.value || null) as FamilyPerson["gender"] })} aria-label={`Child ${i + 1}: son or daughter`} className={inputClass}>
                           <option value="">{"Son / daughter"}</option>
                           <option value="male">{"Son"}</option>
                           <option value="female">{"Daughter"}</option>
                         </select>
-                        <button type="button" onClick={() => setChildren((c) => c.filter((_, j) => j !== i))} aria-label={`Remove child ${i + 1}`} className="flex h-12 w-12 items-center justify-center justify-self-end rounded-xl text-[#a33] hover:bg-red-50">
-                          <Trash2 className="h-4 w-4" aria-hidden />
-                        </button>
                       </li>
                     ))}
                   </ul>

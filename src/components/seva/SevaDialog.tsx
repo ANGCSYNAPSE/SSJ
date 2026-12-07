@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { openPicker } from "@/lib/utils";
 import { ArrowLeft, ArrowRight, Building2, Check, CreditCard, Lock, Share2, Smartphone, Video, Wallet, X, Zap } from "lucide-react";
 import PolicyLink from "@/components/legal/PolicyDialog";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -368,7 +369,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                         <textarea value={details.instructions} onChange={set("instructions")} maxLength={800} rows={3} placeholder="Any instructions for us: for example, serve the meal on Ekadashi, give it to the elders, use it at the temple near me." className={areaClass} />
                       </Field>
                       <Field label="A day you would like it done" hint="(optional)">
-                        <input value={details.date} onChange={set("date")} type="date" min={todayISO()} className={`${inputClass} sm:max-w-[260px]`} />
+                        <input value={details.date} onChange={set("date")} type="date" onClick={openPicker} min={todayISO()} className={`${inputClass} sm:max-w-[260px]`} />
                       </Field>
                       <div className="flex flex-col gap-2">
                         <p className="text-[13px] font-semibold text-[#444]">{"Would you like to be present, or take part?"}</p>

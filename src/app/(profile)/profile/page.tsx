@@ -9,7 +9,6 @@ import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import EditProfileDialog from "@/components/profile/EditProfileDialog";
 import ProfileHero from "@/components/profile/ProfileHero";
 import { ActivityList, SevaChart } from "@/components/profile/ProfileOverview";
-import NameOnCertificates from "@/components/profile/NameOnCertificates";
 import RegistrationEditor from "@/components/profile/RegistrationEditor";
 import { DetailsCard } from "@/components/profile/ProfileDetails";
 import ProfileGallery from "@/components/profile/ProfileGallery";
@@ -381,8 +380,9 @@ function DashboardView() {
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard, items: of("overview") },
     { key: "details", label: "My details", short: "Details", icon: UserRound, items: of("personal") },
     { key: "activities", label: "My activities", short: "Activities", icon: CalendarCheck, items: of("events", "seva", "reviews") },
-    { key: "membership", label: "Membership & team", short: "Membership", icon: CreditCard, items: of("membership", "upgrade", "team", "certificates") },
+    { key: "membership", label: "Membership & team", short: "Membership", icon: CreditCard, items: of("membership", "upgrade", "team") },
     { key: "rewards", label: "Rewards", short: "Rewards", icon: Gift, items: of("referrals", "points") },
+    { key: "certificates", label: "My certificates", short: "Certificates", icon: Award, items: of("certificates") },
     { key: "payments", label: "Payment history", short: "Payments", icon: Wallet, items: of("payments") },
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, items: of("notifications") },
     { key: "settings", label: "Settings", short: "Settings", icon: Settings, items: of("settings") },
@@ -465,7 +465,7 @@ function DashboardView() {
                   </button>
                 </div>
               </div>
-              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} />
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} />
               <VolunteerUpgrade onRegistrations={() => choose("personal", "registrations")} />
             </>
           )}
@@ -487,7 +487,7 @@ function DashboardView() {
 
               <ReferralStrip onOpen={() => choose("referrals")} />
 
-              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} />
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} />
 
               <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
 
@@ -542,7 +542,6 @@ function DashboardView() {
 
           {shownTab === "personal" && part === "details" && (
             <>
-              <ReferralStrip onOpen={() => choose("referrals")} />
               <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
               {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
             </>
@@ -623,12 +622,9 @@ function DashboardView() {
           {shownTab === "certificates" && (
             <>
               <MyCertificates />
-              <NameOnCertificates />
-              {!short && (
-                <div id="my-certificate" className="scroll-mt-24">
-                  <CertificateSection syncKey={cardKey} />
-                </div>
-              )}
+              <div id="my-certificate" className="scroll-mt-24">
+                <CertificateSection syncKey={cardKey} />
+              </div>
             </>
           )}
 

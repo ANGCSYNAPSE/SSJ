@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Loader2, MapPin, Search, UserPlus } from "lucide-react";
+import { ChevronRight, Loader2, MapPin, Search } from "lucide-react";
 import MemberCard, { MemberProfile } from "@/components/team/MemberCard";
+import OrgChart, { useMyPlace } from "@/components/team/OrgChart";
 import { asWritten } from "@/lib/events";
 import { useDistrictPlaces } from "@/lib/placeData";
 import { TEAM_INTRO, teamsApi, useTeamDirectory, type TeamBody, type TeamMemberCard } from "@/lib/teams";
@@ -22,6 +23,7 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
   const [members, setMembers] = useState<TeamMemberCard[] | null>(null);
   const [more, setMore] = useState(false);
   const [profile, setProfile] = useState<TeamMemberCard | null>(null);
+  const myPlace = useMyPlace(dir);
   // a district's tehsils and their villages (Government LGD list), loaded when a district is open
   const [tehsil, setTehsil] = useState<string | null>(null);
   const [villageFind, setVillageFind] = useState("");
@@ -219,6 +221,17 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
         </div>
       </section>
 
+      {/* the tree: this place, who leads it, and every place inside it with the faces of those who serve there */}
+      <section className="px-6 pt-10 lg:px-20">
+        <div className="mx-auto max-w-[1280px]">
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+            <h2 className="font-serif text-2xl font-bold text-[#3e1815]">{"Team tree"}</h2>
+            <p className="text-xs text-[#8c8c8c]">{"Open a place to see the places and people inside it."}</p>
+          </div>
+          <OrgChart dir={dir} body={body} myPlace={myPlace} onOpenMember={setProfile} />
+        </div>
+      </section>
+
       <section className="px-6 py-10 lg:px-20">
         <div className="mx-auto grid max-w-[1280px] gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="h-fit rounded-2xl border border-[rgba(212,175,55,0.3)] bg-white p-4 lg:sticky lg:top-28">
@@ -228,42 +241,6 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
           </aside>
 
           <div className="flex min-w-0 flex-col gap-8">
-            {kids.length > 0 && (
-              <div className="flex flex-col gap-3">
-                <h2 className="font-serif text-2xl font-bold text-[#3e1815]">{isManagement && body.id === root.id ? "Departments" : "Bodies"}</h2>
-                {byType(kids).map(([type, list], _, all) => (
-                  <div key={type} className="flex flex-col gap-2">
-                    {all.length > 1 && (
-                      <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#9a7a52]">
-                        {plural(type)} <span className="rounded-full bg-[#f6ecdd] px-2 text-[11px] text-[#8a6a4a]">{list.length}</span>
-                      </h3>
-                    )}
-                    <div className="grid gap-3 sm:grid-cols-2">
-                  {list.map((b) => (
-                    <Link
-                      key={b.id}
-                      href={`/team/b/${b.id}`}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(212,175,55,0.3)] bg-white px-4 py-3 transition hover:border-primary"
-                    >
-                      <span className="min-w-0">
-                        <span translate={asWritten(b.name).translate} className={cn(asWritten(b.name).className, "block truncate font-bold text-[#3e1815]")}>
-                          {b.name}
-                        </span>
-                        <span className="text-xs text-[#8c8c8c]">
-                          {b.type}
-                          {" · "}
-                          {dir.total(b.id) === 1 ? "1 member" : `${dir.total(b.id)} members`}
-                        </span>
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-[#9a7a52]" aria-hidden />
-                    </Link>
-                  ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
             {isDistrict && (
               <div id="tehsils" className="flex scroll-mt-28 flex-col gap-3">
                 <div className="flex flex-wrap items-end justify-between gap-2">
@@ -324,7 +301,7 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
                           </li>
                         ))}
                     </ul>
-                    <p className="text-xs text-[#8c8c8c]">{`Serve your village: join the ${body.name} team, or upgrade to Village Member from your profile and choose ${tehsil} › your village.`}</p>
+                    <p className="text-xs text-[#8c8c8c]">{`Villages of ${tehsil}, from the Government's Local Government Directory.`}</p>
                   </div>
                 )}
               </div>
@@ -333,12 +310,6 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-serif text-2xl font-bold text-[#3e1815]">{"Team members"}</h2>
-                <Link
-                  href={`/team/join?body=${body.id}`}
-                  className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary-dark"
-                >
-                  <UserPlus className="h-4 w-4" aria-hidden /> {"Join this team"}
-                </Link>
               </div>
               <div className="flex flex-wrap gap-2">
                 {["all", "direct", ...types].map((t) => (
@@ -371,11 +342,6 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
               ) : members.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[#d4af37]/50 bg-white px-6 py-10 text-center">
                   <p className="text-sm text-[#6b6b6b]">{query ? "Nobody matches this search." : "No members here yet."}</p>
-                  {!query && (
-                    <Link href={`/team/join?body=${body.id}`} className="mt-3 inline-block text-sm font-bold text-primary hover:underline">
-                      {"Be the first to join →"}
-                    </Link>
-                  )}
                 </div>
               ) : (
                 <>

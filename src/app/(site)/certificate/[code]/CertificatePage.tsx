@@ -8,7 +8,8 @@ import { LanguageSwitch } from "@/components/certificate/CertificateDialog";
 import { memberIdOf } from "@/components/card/MemberCard";
 import { hasCertificate } from "@/components/profile/CertificateSection";
 import { ApiError, cardApi, type MemberCardData } from "@/lib/api";
-import { asDesign, type CertificateDesign, type CertificateLang } from "@/lib/certificate";
+import { type CertificateLang } from "@/lib/certificate";
+import { useCertificateDesign } from "@/lib/useSiteSettings";
 import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
 import { hindiNumber } from "@/lib/certificate";
 import AdSlot from "@/components/ui/AdSlot";
@@ -49,9 +50,8 @@ export default function CertificatePage({ code }: { code: string }) {
   const [picked, setLang] = useState<CertificateLang>("en");
   const lang: CertificateLang = hindi ? "hi" : picked;
   const say = useHindiWords([card?.name], lang === "hi");
-  // The design its owner shared, named in the link.
-  const [design, setDesign] = useState<CertificateDesign | null>(null);
-  useEffect(() => setDesign(asDesign(new URLSearchParams(window.location.search).get("design"))), []);
+  // The design the admin chose for every certificate.
+  const design = useCertificateDesign();
 
   useEffect(() => {
     let cancelled = false;

@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, CircleDashed, Heart, Link2, Mail, Phone, Plus, ShieldCheck, Smartphone, UserRound } from "lucide-react";
+import { BadgeCheck, CircleDashed, Link2, Mail, Phone, Plus, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 import { PLATFORMS, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
 import { useHindi, useHindiWords } from "@/lib/hindi";
@@ -97,31 +97,29 @@ export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashb
               <Row label="Date of birth" value={fmtDay(me.dateOfBirth)} onAdd={onEdit} />
               <Row label="Gender" value={me.gender ? GENDER[me.gender] : null} onAdd={onEdit} />
               <Row label="Occupation" value={me.occupation} onAdd={onEdit} />
+              <Row label="Married" value={me.maritalStatus ? (married ? "Yes" : me.maritalStatus === "single" ? "No" : MARITAL[me.maritalStatus]) : null} onAdd={onEdit} />
+              {married && (
+                <>
+                  <Row label="Anniversary" value={fmtDay(me.anniversary)} onAdd={onEdit} />
+                  <Row label={me.gender === "female" ? "Husband" : me.gender === "male" ? "Wife" : "Spouse"} value={me.spouse?.name || null} onAdd={onEdit} />
+                  {me.spouse?.name && <Row label={`${me.gender === "female" ? "Husband's" : me.gender === "male" ? "Wife's" : "Their"} birthday`} value={fmtDay(me.spouse.dateOfBirth)} onAdd={onEdit} />}
+                </>
+              )}
+              <Row label="Children" value={me.children.length ? String(me.children.length) : me.maritalStatus ? "None" : null} onAdd={onEdit} />
+              {me.children.map((c, i) => (
+                <Row key={`${c.name}-${i}`} label={c.gender === "male" ? "Son" : c.gender === "female" ? "Daughter" : `Child ${i + 1}`} value={`${c.name}${c.dateOfBirth ? ` · ${fmtDay(c.dateOfBirth)}` : ""}`} />
+              ))}
             </>
           )}
         </Group>
-        <Group icon={Phone} title="Contact">
-          <Row label="Email" value={account.email} />
-          <Row label="Mobile" value={account.mobile ? `+91 ${account.mobile}` : null} />
-          <Row label="City" value={account.location ? say(account.location) : null} onAdd={onEdit} />
-          {account.address !== undefined && <Row label="Address" value={account.address} onAdd={onEdit} />}
-        </Group>
-        {me && (
-          <Group icon={Heart} title="Family">
-            <Row label="Marital status" value={me.maritalStatus ? MARITAL[me.maritalStatus] : null} onAdd={onEdit} />
-            {married && (
-              <>
-                <Row label="Anniversary" value={fmtDay(me.anniversary)} onAdd={onEdit} />
-                <Row label={me.gender === "female" ? "Husband" : me.gender === "male" ? "Wife" : "Spouse"} value={me.spouse?.name ? `${me.spouse.name}${me.spouse.dateOfBirth ? ` · ${fmtDay(me.spouse.dateOfBirth)}` : ""}` : null} onAdd={onEdit} />
-              </>
-            )}
-            {me.children.length > 0 ? (
-              me.children.map((c, i) => <Row key={`${c.name}-${i}`} label={c.gender === "male" ? "Son" : c.gender === "female" ? "Daughter" : "Child"} value={`${c.name}${c.dateOfBirth ? ` · ${fmtDay(c.dateOfBirth)}` : ""}`} />)
-            ) : (
-              <Row label="Children" value={null} onAdd={onEdit} />
-            )}
+        <div className="flex min-w-0 flex-col gap-3">
+          <Group icon={Phone} title="Contact">
+            <Row label="Email" value={account.email} />
+            <Row label="Mobile" value={account.mobile ? `+91 ${account.mobile}` : null} />
+            {me && <Row label="WhatsApp" value={me.whatsappSame ? (account.mobile ? "Same as mobile" : null) : me.whatsapp ? `+91 ${me.whatsapp}` : null} onAdd={onEdit} />}
+            <Row label="City" value={account.location ? say(account.location) : null} onAdd={onEdit} />
+            {account.address !== undefined && <Row label="Address" value={account.address} onAdd={onEdit} />}
           </Group>
-        )}
         <Group icon={Link2} title="Links">
           {links.length === 0 ? (
             <Row label="YouTube, Instagram…" value={null} onAdd={onEdit} />
@@ -138,6 +136,7 @@ export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashb
             </ul>
           )}
         </Group>
+        </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Check icon={Mail} ok={Boolean(account.emailVerified)} yes="Email verified" no="Email not verified" />

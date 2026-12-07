@@ -7,7 +7,7 @@ import { ApiError, sevaActivitiesApi, uploadsApi, type MySeva as Seva, type Seva
 import { INITIATIVES } from "@/lib/data/initiatives";
 import { eventDate, mediaUrl } from "@/lib/events";
 import { useToast } from "@/components/ui/Toast";
-import { cn } from "@/lib/utils";
+import { cn, openPicker } from "@/lib/utils";
 
 /** The kinds of seva: the initiatives, seva at an event, and anything else. */
 export const SEVA_KINDS: [string, string][] = [...INITIATIVES.map((i) => [i.slug, i.title] as [string, string]), ["event-seva", "Seva at an event"], ["other", "Other seva"]];
@@ -307,7 +307,7 @@ function ReportDialog({ onClose, onSent }: { onClose: () => void; onSent: () => 
           </label>
           <label className={label}>
             {"Date"}
-            <input type="date" max={today()} value={form.sevaDate} onChange={(e) => set({ sevaDate: e.target.value })} className={field} />
+            <input type="date" onClick={openPicker} max={today()} value={form.sevaDate} onChange={(e) => set({ sevaDate: e.target.value })} className={field} />
           </label>
           <label className={label}>
             {"Place"}

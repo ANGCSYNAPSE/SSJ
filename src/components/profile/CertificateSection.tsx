@@ -5,25 +5,22 @@ import Link from "next/link";
 import { Eye, Loader2, Lock } from "lucide-react";
 import CertificateDialog, { LanguageSwitch } from "@/components/certificate/CertificateDialog";
 import CertificatePreview from "@/components/certificate/CertificatePreview";
-import DesignPicker from "@/components/certificate/DesignPicker";
 import { memberIdOf } from "@/components/card/MemberCard";
 import { cardApi, type MyCard } from "@/lib/api";
-import { asDesign, type CertificateDesign, type CertificateLang } from "@/lib/certificate";
+import { type CertificateLang } from "@/lib/certificate";
+import { useCertificateDesign } from "@/lib/useSiteSettings";
 import { siteOrigin } from "@/lib/constants";
 import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
 
-/** Who receives a certificate: those who have joined, as members or as approved volunteers. */
-export const hasCertificate = (kinds: string[]) => kinds.includes("Member") || kinds.includes("Volunteer");
-
-const CHOICE = "ssj-certificate-design";
+/** Who receives a certificate: everyone with an account (a devotee, volunteer or member), paid or not. */
+export const hasCertificate = (kinds: string[]) => kinds.length > 0;
 
 const EN = {
   title: "My Certificate of Appreciation",
-  intro: "With love from the Shyam Jagat Foundation family. Choose a design, then print it and frame it, or share your joy with others.",
+  intro: "With love from the Shyam Jagat Foundation family. Print it and frame it, or share your joy with others.",
   preview: "Preview",
   previewMine: "Preview my certificate",
   previewAll: "Preview, print and share",
-  choose: "Choose your design",
   failed: "Your certificate could not be loaded.",
   retry: "Try again",
   locked: "Your certificate is ready for you as soon as you become a member (or an approved volunteer) of Shyam Jagat Foundation.",
@@ -33,11 +30,10 @@ const EN = {
 
 const HI: typeof EN = {
   title: "मेरा सम्मान पत्र",
-  intro: "श्याम जगत फाउंडेशन परिवार की ओर से स्नेह सहित। कोई डिज़ाइन चुनें, उसे प्रिंट करके फ़्रेम में लगाएँ, या अपनी खुशी सबके साथ साझा करें।",
+  intro: "श्याम जगत फाउंडेशन परिवार की ओर से स्नेह सहित। इसे प्रिंट करके फ़्रेम में लगाएँ, या अपनी खुशी सबके साथ साझा करें।",
   preview: "पूर्वावलोकन",
   previewMine: "मेरा प्रमाणपत्र देखें",
   previewAll: "देखें, प्रिंट करें और साझा करें",
-  choose: "अपना डिज़ाइन चुनें",
   failed: "आपका प्रमाणपत्र नहीं खुल सका।",
   retry: "फिर प्रयास करें",
   locked: "श्याम जगत फाउंडेशन के सदस्य (या स्वीकृत स्वयंसेवक) बनते ही आपका प्रमाणपत्र तैयार हो जाएगा।",
@@ -46,7 +42,7 @@ const HI: typeof EN = {
 };
 
 /**
- * The member's certificate of appreciation: choose one of the designs, open the preview, and from there print it or post it.
+ * The member's certificate of appreciation, in the one design the admin chose: open the preview, and from there print it or post it.
  */
 export default function CertificateSection({ syncKey }: { syncKey?: string }) {
   const [data, setData] = useState<MyCard | null>(null);
@@ -54,7 +50,8 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
   const { t, hindi } = useCopy(EN, HI);
   const [picked, setLang] = useState<CertificateLang>("en");
   const lang: CertificateLang = hindi ? "hi" : picked;
-  const [design, setDesign] = useState<CertificateDesign>("shyam");
+  // one design for everyone, chosen by the admin
+  const design = useCertificateDesign();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -72,23 +69,6 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
     setOrigin(siteOrigin());
     load();
   }, [load, syncKey]);
-  // The design they chose last time.
-  useEffect(() => {
-    try {
-      setDesign(asDesign(window.localStorage.getItem(CHOICE)));
-    } catch {
-      /* storage blocked: the default design */
-    }
-  }, []);
-
-  const choose = (next: CertificateDesign) => {
-    setDesign(next);
-    try {
-      window.localStorage.setItem(CHOICE, next);
-    } catch {
-      /* not remembered, that is all */
-    }
-  };
   const close = useCallback(() => setOpen(false), []);
 
   const card = data?.card;
@@ -129,7 +109,7 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
   }
 
   // The link that goes with a post: the certificate's page while it is public, otherwise an invitation to join.
-  const link = data.enabled ? `${origin}/certificate/${card.code}?design=${design}` : `${origin}/signup${card.referralCode ? `?ref=${card.referralCode}` : ""}`;
+  const link = data.enabled ? `${origin}/certificate/${card.code}` : `${origin}/signup${card.referralCode ? `?ref=${card.referralCode}` : ""}`;
 
   async function makePublic(enabled: boolean) {
     setBusy(true);
@@ -166,11 +146,9 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
             {t.previewAll}
           </button>
 
-          <h3 className="mb-3 mt-7 font-serif text-lg font-bold text-[#6b1f1f]">{t.choose}</h3>
-          <DesignPicker data={certificate} lang={lang} value={design} onChoose={choose} />
 
           {open && (
-            <CertificateDialog data={certificate} lang={lang} onLang={setLang} design={design} onDesign={choose} link={link} isPublic={data.enabled} onPublic={makePublic} busy={busy} onClose={close} />
+            <CertificateDialog data={certificate} lang={lang} onLang={setLang} design={design} link={link} isPublic={data.enabled} onPublic={makePublic} busy={busy} onClose={close} />
           )}
         </>
       )}

@@ -103,7 +103,7 @@ export default function PointsRedeemer({
           <span className="text-[12.5px] leading-relaxed text-[#7a5a3a]">
             {tooFew
               ? `You have ${wallet.available.toLocaleString("en-IN")} points. At least ${wallet.minPoints} are needed to use them.`
-              : `You have ${wallet.available.toLocaleString("en-IN")} points, worth ${inr(wallet.availableValue)} (${step} points = ₹1). Up to ${rules.maxPercent}% of this payment.`}
+              : `You have ${wallet.available.toLocaleString("en-IN")} points, worth ${inr(wallet.availableValue)} (${step === 1 ? "1 point" : `${step} points`} = ₹1). Up to ${rules.maxPercent}% of this payment.`}
           </span>
         </span>
       </label>

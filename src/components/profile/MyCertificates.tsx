@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Award, Clock, Loader2 } from "lucide-react";
 import { certificatesApi, type MyCertificate } from "@/lib/api";
 import { dateFor } from "@/lib/issuedCertificate";
-import NameOnCertificates from "@/components/profile/NameOnCertificates";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<MyCertificate["status"], { label: string; style: string }> = {
@@ -18,8 +17,7 @@ const STATUS: Record<MyCertificate["status"], { label: string; style: string }> 
 
 /**
  * Every numbered certificate the person holds (events, team appointments, membership, seva, recognition), each opening its
- * own page to view in any language, save, print or share. Also where they write how their name should appear in Hindi:
- * certificates never spell it by themselves.
+ * own page to view in any language, save, print or share. In Hindi the name is written in Hindi by itself.
  */
 export default function MyCertificates() {
   const [items, setItems] = useState<MyCertificate[] | null>(null);
@@ -86,7 +84,6 @@ export default function MyCertificates() {
         </ul>
       )}
 
-      <NameOnCertificates />
     </section>
   );
 }

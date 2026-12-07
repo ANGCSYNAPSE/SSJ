@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, Copy, Gift, Loader2, MapPin, MessageCircle, Network, Pencil, QrCode, RotateCw, Send, Share2, Star, UserPlus, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Copy, Gift, Link2, Loader2, MapPin, MessageCircle, Network, Pencil, Plus, QrCode, RotateCw, Send, Share2, Star, UserPlus, Users } from "lucide-react";
 import { useQr } from "@/components/card/MemberCard";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { referralApi, type ReferralSummary, type ReferredPerson } from "@/lib/api";
@@ -15,7 +15,7 @@ import ReferralCodeEditor from "@/components/profile/ReferralCodeEditor";
 const KIND: Record<string, string> = { artist: "Artist", dancer: "Dancer", musician: "Musician", temple: "Temple", dharamshala: "Dharamshala", mandal: "Mandal" };
 
 /** What each side earns, until the server says (it is the server's figures that count). */
-const REWARD = { owner: 50, joiner: 100 };
+const REWARD = { owner: 100, joiner: 50 };
 
 const EN = {
   title: "Refer & earn",
@@ -25,6 +25,10 @@ const EN = {
   points: "points",
   myCode: "My referral code",
   editCode: "Change my code",
+  secondCode: "My second code",
+  secondHint: "Keep a second code too, like your mobile number. Both bring friends to you.",
+  addSecond: "Add a second code (e.g. your mobile number)",
+  whatsappShort: "WhatsApp",
   offerBadge: (n: number) => `Offer code: whoever joins with it gets ${n} bonus points`,
   copyCode: "Copy my referral code",
   whatsapp: "Send on WhatsApp",
@@ -75,6 +79,10 @@ const HI: typeof EN = {
   points: "अंक",
   myCode: "मेरा रेफ़रल कोड",
   editCode: "मेरा कोड बदलें",
+  secondCode: "मेरा दूसरा कोड",
+  secondHint: "एक दूसरा कोड भी रखें, जैसे आपका मोबाइल नंबर। दोनों से जुड़ने वाले आपसे जुड़ेंगे।",
+  addSecond: "दूसरा कोड जोड़ें (जैसे आपका मोबाइल नंबर)",
+  whatsappShort: "WhatsApp",
   offerBadge: (n) => `ऑफ़र कोड: इससे जुड़ने वाले को ${n} बोनस अंक मिलेंगे`,
   copyCode: "मेरा रेफ़रल कोड कॉपी करें",
   whatsapp: "व्हाट्सऐप पर भेजें",
@@ -273,7 +281,6 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
         <div className="relative w-full">
           <ReferralCodeEditor
             current={data.code}
-            offers={data.rules?.codeOffers ?? []}
             startOpen
             onClose={() => setEditing(false)}
             onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))}
@@ -312,6 +319,26 @@ function HowItWorks({ joiner, owner }: { joiner: number; owner: number }) {
   );
 }
 
+/** One of my codes: what it is, the code, and buttons to copy and change it. */
+function CodeRow({ label, code, copied, onCopy, onEdit, copyLabel, editLabel }: { label: string; code: string; copied: boolean; onCopy: () => void; onEdit: () => void; copyLabel: string; editLabel: string }) {
+  return (
+    <div className="flex items-center gap-2 rounded-2xl border border-[#eadfcd] bg-[#fffaf2] py-3 pl-4 pr-2">
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#a08b76]">{label}</p>
+        <p className="notranslate truncate text-2xl font-extrabold tracking-[0.14em] text-[#6b1f1f]" translate="no">
+          {code}
+        </p>
+      </div>
+      <button type="button" onClick={onCopy} title={copyLabel} aria-label={copyLabel} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#b8860b] transition-colors hover:bg-[#f6e9d2]">
+        {copied ? <Check className="h-5 w-5 text-green-600" aria-hidden /> : <Copy className="h-5 w-5" aria-hidden />}
+      </button>
+      <button type="button" onClick={onEdit} title={editLabel} aria-label={editLabel} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#6b1f1f] transition-colors hover:bg-[#f6e9d2]">
+        <Pencil className="h-4 w-4" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
 /** The Referrals tab: the rewards, my code and link, my points, and a card for each person who joined with my code. */
 export default function ReferralSection() {
   const { data, failed, loading, retry } = useReferrals();
@@ -321,6 +348,17 @@ export default function ReferralSection() {
   const say = useHindiWords([data?.invitedBy?.name ?? null], hindi);
   // the referral link as a QR code (with the logo in its centre), to print or show on a phone
   const qr = useQr(data?.code ? linkFor(data.code) : null);
+  const [editingSlot, setEditingSlot] = useState<1 | 2 | null>(null);
+  const [copiedText, setCopiedText] = useState<string | null>(null);
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedText(text);
+      window.setTimeout(() => setCopiedText(null), 2000);
+    } catch {
+      /* copying is not allowed here: the code is on the screen to type */
+    }
+  };
 
   if (!data && !failed) {
     return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-[#e47105]" aria-label={t.loading} /></div>;
@@ -347,90 +385,96 @@ export default function ReferralSection() {
   // Made afresh when the language or a figure changes, so what is on the screen is never an older figure.
   return (
     <div key={`${hindi}-${data?.points}-${data?.count}-${failed}`} {...asWritten(hindi, "flex flex-col gap-6")}>
-      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#7a1f1f] via-[#6b1a14] to-[#3a0a0a] p-5 text-white shadow-[0_18px_44px_rgba(107,31,31,0.28)] sm:p-7">
-        <Mandala className="gs-spin-slow pointer-events-none absolute -left-24 -top-24 h-80 w-80 text-[#ffd66b]/10" />
-        <Mandala petals={12} className="hl-spin-rev pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 text-[#ffd66b]/10" />
-
-        {/* on a computer: what it is on the left, the code and the ways to share it on the right */}
-        <div className="relative grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-8">
-        <div>
-        <div className="relative text-center lg:text-left">
-          <h2 className="font-serif text-[26px] font-bold leading-tight text-[#ffe9b0] sm:text-3xl">{t.title}</h2>
-          <p className="mx-auto mt-2 max-w-[560px] text-sm leading-relaxed text-white/85 lg:mx-0">{t.intro(reward.joiner, reward.owner)}</p>
-        </div>
-
-        {/* what each side earns */}
-        <div className="relative mx-auto mt-5 grid max-w-[520px] grid-cols-2 gap-3 lg:mx-0">
-          {[
-            { who: t.friendGets, value: reward.joiner, icon: UserPlus },
-            { who: t.youGet, value: reward.owner, icon: Gift },
-          ].map((side) => (
-            <div key={side.who} className="flex flex-col items-center gap-1 rounded-2xl border border-[#ffd66b]/40 bg-white/10 px-2 py-4 text-center backdrop-blur">
-              <side.icon className="h-5 w-5 text-[#ffd66b]" aria-hidden />
-              <span className="text-xs font-semibold text-white/80">{side.who}</span>
-              <span className="font-serif text-4xl font-bold leading-none text-[#ffe08f]">{side.value}</span>
-              <span className="text-xs font-bold text-[#ffd66b]">{t.points}</span>
+      <section className="relative overflow-hidden rounded-[24px] border border-[#e0b94f]/40 bg-white p-5 shadow-[0_16px_40px_rgba(107,31,31,0.08)] sm:p-7">
+        <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
+        <div className="grid gap-7 lg:grid-cols-2 lg:gap-0">
+          {/* what it is, what each side earns, and the QR code */}
+          <div className="flex flex-col gap-5 lg:pr-8">
+            <div>
+              <h2 className="font-serif text-2xl font-bold text-[#6b1f1f] sm:text-[28px]">{t.title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#6b6b6b]">{t.intro(reward.joiner, reward.owner)}</p>
             </div>
-          ))}
-        </div>
-        {level2 > 0 && <p className="relative mx-auto mt-3 max-w-[520px] text-center text-xs text-[#ffe9b0] lg:mx-0 lg:text-left">{t.chain(level2)}</p>}
-        </div>
-
-        {data ? (
-          <div className="relative mx-auto flex w-full max-w-[520px] flex-col items-center">
-            <p className="text-xs font-bold text-[#ffd66b]">{t.myCode}</p>
-            <button type="button" onClick={() => copy("code")} aria-label={t.copyCode} className="mt-2 flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-[#ffd66b] bg-[#fffaf0] px-4 py-3.5 text-[#6b1f1f] shadow-inner transition-transform hover:-translate-y-0.5">
-              <span className="notranslate text-[28px] font-extrabold tracking-[0.22em] sm:text-4xl" translate="no">{data.code}</span>
-              {copied === "code" ? <Check className="h-5 w-5 shrink-0 text-green-600" aria-hidden /> : <Copy className="h-5 w-5 shrink-0 text-[#b8860b]" aria-hidden />}
-            </button>
-            <p className="notranslate mt-2 max-w-full break-all text-center text-xs text-white/65" translate="no">{linkFor(data.code)}</p>
-            {data.codeOffer ? (
-              <p className="mt-2 rounded-full bg-[#ffd66b]/20 px-3 py-1 text-center text-xs font-bold text-[#ffe08f]">{t.offerBadge(data.codeOffer)}</p>
-            ) : null}
-            <ReferralCodeEditor
-              current={data.code}
-              offers={data.rules?.codeOffers ?? []}
-              onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))}
-            />
-            <div className="mt-4 grid w-full gap-2.5 sm:grid-cols-3">
-              <button type="button" onClick={whatsapp} className="flex items-center justify-center gap-2 rounded-xl bg-[#1faa53] px-3 py-3 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5">
-                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
-                {t.whatsapp}
-              </button>
-              <button type="button" onClick={share} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-3 py-3 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5">
-                <Share2 className="h-4 w-4 shrink-0" aria-hidden />
-                {t.share}
-              </button>
-              <button type="button" onClick={() => copy("link")} className="flex items-center justify-center gap-2 rounded-xl border border-white/50 px-3 py-3 text-sm font-bold transition-colors hover:bg-white/10">
-                {copied === "link" ? <Check className="h-4 w-4 shrink-0" aria-hidden /> : <Copy className="h-4 w-4 shrink-0" aria-hidden />}
-                <span key={String(copied)}>{copied === "link" ? t.copied : t.copyLink}</span>
-              </button>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { who: t.friendGets, value: reward.joiner, icon: UserPlus },
+                { who: t.youGet, value: reward.owner, icon: Gift },
+              ].map((side) => (
+                <div key={side.who} className="flex items-center gap-3 rounded-2xl bg-[#fff6e8] px-4 py-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#e47105] shadow-sm">
+                    <side.icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs text-[#8a7d72]">{side.who}</span>
+                    <span className="block text-lg font-extrabold leading-tight text-[#6b1f1f]">
+                      {side.value} <span className="text-xs font-bold text-[#c2570c]">{t.points}</span>
+                    </span>
+                  </span>
+                </div>
+              ))}
             </div>
-            {qr && (
-              <div className="mt-4 flex w-full flex-col items-center gap-3 rounded-2xl border border-[#ffd66b]/40 bg-white/10 p-3 sm:flex-row sm:text-left">
+            {level2 > 0 && <p className="-mt-2 text-xs text-[#8a7d72]">{t.chain(level2)}</p>}
+            {data && qr && (
+              <div className="flex items-center gap-4 rounded-2xl border border-[#f0e3cc] p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qr} alt={t.qr} className="h-24 w-24 shrink-0 rounded-xl bg-white p-1.5 shadow" />
-                <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
-                  <p className="text-sm font-bold text-[#ffe9b0]">{t.qr}</p>
-                  <p className="text-xs text-white/80">{t.qrText}</p>
-                  <a href={qr} download={`shyam-jagat-referral-${data.code}.png`} className="flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#6b1f1f] transition-transform hover:-translate-y-0.5">
-                    <QrCode className="h-4 w-4" aria-hidden />
+                <img src={qr} alt={t.qr} className="h-20 w-20 shrink-0 rounded-lg border border-[#f0e3cc] bg-white p-1" />
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#3e1815]">{t.qr}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#8a7d72]">{t.qrText}</p>
+                  <a href={qr} download={`shyam-jagat-referral-${data.code}.png`} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#e47105] hover:underline">
+                    <QrCode className="h-3.5 w-3.5" aria-hidden />
                     {t.qrSave}
                   </a>
                 </div>
               </div>
             )}
           </div>
-        ) : (
-          <div className="relative mx-auto flex w-full max-w-[520px] flex-col items-center gap-2 rounded-2xl border border-dashed border-[#ffd66b]/60 bg-white/10 px-4 py-5 text-center">
-            <p className="font-serif text-lg font-bold text-[#ffe9b0]">{t.soon}</p>
-            <p className="text-sm text-white/80">{t.soonText}</p>
-            <button type="button" onClick={retry} disabled={loading} className="mt-1 flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#6b1f1f] disabled:opacity-70">
-              <RotateCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} aria-hidden />
-              {t.retry}
-            </button>
-          </div>
-        )}
+
+          {/* my codes and the ways to share them */}
+          {data ? (
+            <div className="flex flex-col gap-3 lg:border-l lg:border-[#f0e3cc] lg:pl-8">
+              <CodeRow label={t.myCode} code={data.code} copied={copiedText === data.code} onCopy={() => copyText(data.code)} onEdit={() => setEditingSlot(editingSlot === 1 ? null : 1)} copyLabel={t.copyCode} editLabel={t.editCode} />
+              {editingSlot === 1 && <ReferralCodeEditor tone="light" current={data.code} startOpen onClose={() => setEditingSlot(null)} onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))} />}
+
+              {data.secondCode !== undefined &&
+                (data.secondCode ? (
+                  <CodeRow label={t.secondCode} code={data.secondCode} copied={copiedText === data.secondCode} onCopy={() => copyText(data.secondCode!)} onEdit={() => setEditingSlot(editingSlot === 2 ? null : 2)} copyLabel={t.copyCode} editLabel={t.editCode} />
+                ) : (
+                  editingSlot !== 2 && (
+                    <button type="button" onClick={() => setEditingSlot(2)} className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-[#d9c7a8] px-4 py-3 text-sm font-semibold text-[#6b1f1f] transition-colors hover:border-[#e47105] hover:bg-[#fffaf2]">
+                      <Plus className="h-4 w-4 text-[#e47105]" aria-hidden />
+                      {t.addSecond}
+                    </button>
+                  )
+                ))}
+              {editingSlot === 2 && <ReferralCodeEditor tone="light" slot={2} current={data.secondCode ?? ""} startOpen onClose={() => setEditingSlot(null)} onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))} />}
+
+              <p className="notranslate break-all text-xs text-[#a39a92]" translate="no">{linkFor(data.code)}</p>
+
+              <div className="mt-1 grid grid-cols-3 gap-2">
+                <button type="button" onClick={whatsapp} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1faa53] px-2 text-sm font-bold text-white transition-opacity hover:opacity-90">
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="truncate">{t.whatsappShort}</span>
+                </button>
+                <button type="button" onClick={share} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#e47105] px-2 text-sm font-bold text-white transition-opacity hover:opacity-90">
+                  <Share2 className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="truncate">{t.share}</span>
+                </button>
+                <button type="button" onClick={() => copy("link")} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#e0b94f] px-2 text-sm font-bold text-[#6b1f1f] transition-colors hover:bg-[#fff4d6]">
+                  {copied === "link" ? <Check className="h-4 w-4 shrink-0" aria-hidden /> : <Link2 className="h-4 w-4 shrink-0" aria-hidden />}
+                  <span key={String(copied)} className="truncate">{copied === "link" ? t.copied : t.copyLink}</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#e0b94f] bg-[#fffaf2] px-4 py-6 text-center">
+              <p className="font-serif text-lg font-bold text-[#6b1f1f]">{t.soon}</p>
+              <p className="text-sm text-[#6b6b6b]">{t.soonText}</p>
+              <button type="button" onClick={retry} disabled={loading} className="mt-1 flex items-center gap-2 rounded-xl bg-[#e47105] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-70">
+                <RotateCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} aria-hidden />
+                {t.retry}
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

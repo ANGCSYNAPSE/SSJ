@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Facebook, FileDown, ImageDown, Instagram, Linkedin, Loader2, MessageCircle, Share2, Smartphone, X } from "lucide-react";
 import CertificatePreview from "@/components/certificate/CertificatePreview";
-import DesignPicker from "@/components/certificate/DesignPicker";
 import { CERT_H, CERT_W, drawCertificate, drawShare, shareCaption, type CertificateData, type CertificateDesign, type CertificateLang, type ShareShape } from "@/lib/certificate";
 import { CONTACT } from "@/lib/constants";
 import { canvasToBlob, canvasToJpeg, fileSlug, makePdf, saveFile } from "@/lib/pdf";
@@ -77,12 +76,11 @@ export function LanguageSwitch({ value, onChange }: { value: CertificateLang; on
  * phone the post buttons hand the picture to the phone's share sheet, which opens WhatsApp (chat or status), Instagram,
  * LinkedIn and the rest. A computer cannot do that, so the picture is saved and the site opens with the words ready.
  */
-export default function CertificateDialog({ data, lang, onLang, design, onDesign, link, isPublic, onPublic, busy, onClose }: {
+export default function CertificateDialog({ data, lang, onLang, design, link, isPublic, onPublic, busy, onClose }: {
   data: CertificateData;
   lang: CertificateLang;
   onLang: (lang: CertificateLang) => void;
   design: CertificateDesign;
-  onDesign: (design: CertificateDesign) => void;
   /** The address that goes with a post. */
   link: string;
   isPublic: boolean;
@@ -193,7 +191,6 @@ export default function CertificateDialog({ data, lang, onLang, design, onDesign
                 <CertificatePreview data={data} lang={lang} design={design} scale={0.5} onDrawn={setCanvas} />
               </div>
             </div>
-            <DesignPicker data={data} lang={lang} value={design} onChoose={onDesign} className="lg:grid-cols-6" />
           </div>
 
           <div className="flex flex-col gap-5">

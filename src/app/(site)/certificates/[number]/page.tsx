@@ -9,6 +9,8 @@ import { CERT_H, CERT_W } from "@/lib/certificate";
 import { dateFor, drawIssued, languagesOf, nameIn, startLanguage } from "@/lib/issuedCertificate";
 import { canvasToBlob, canvasToJpeg, fileSlug, makePdf, saveFile } from "@/lib/pdf";
 import { cn } from "@/lib/utils";
+import { useHindiWords } from "@/lib/hindi";
+import { useLocale } from "@/lib/useLocale";
 
 const STATE: Record<VerifiedCertificate["status"], { tone: "good" | "wait" | "bad" }> = {
   issued: { tone: "good" },
@@ -23,7 +25,8 @@ const STATE: Record<VerifiedCertificate["status"], { tone: "good" | "wait" | "ba
  * whether it still stands; it can be seen in each language it has words for, and saved, printed or shared while it is valid.
  */
 export default function CertificatePage({ params }: { params: { number: string } }) {
-  const [certificate, setCertificate] = useState<VerifiedCertificate | null>(null);
+  const [found, setCertificate] = useState<VerifiedCertificate | null>(null);
+  const site = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [lang, setLang] = useState<string | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
@@ -38,14 +41,28 @@ export default function CertificatePage({ params }: { params: { number: string }
       .then((found) => {
         if (cancelled) return;
         setCertificate(found);
-        setLang(startLanguage(found, new URLSearchParams(window.location.search).get("lang")));
+        setLang(startLanguage(found, new URLSearchParams(window.location.search).get("lang") ?? site));
       })
       .catch((err) => !cancelled && setError(err instanceof ApiError ? err.message : "The certificate could not be checked. Please try again."));
     return () => {
       cancelled = true;
     };
+    // the site's language is followed by the effect below; this one only fetches
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.number]);
 
+  // The certificate follows the website's language: switching the site to Hindi shows it in Hindi, if it has Hindi words.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("lang")) return; // a link asking for a language keeps it
+    if (found && languagesOf(found).some((l) => l.code === site)) setLang(site);
+  }, [site, found]);
+
+  // In Hindi the holder's name is written in Hindi too, spelled by the page translation (a spelling the holder saved wins).
+  const say = useHindiWords([found?.holder], lang === "hi" && Boolean(found && !found.holderNames?.hi?.trim()));
+  const certificate = useMemo(
+    () => (found && lang === "hi" && !found.holderNames?.hi?.trim() && say(found.holder) !== found.holder ? { ...found, holderNames: { ...found.holderNames, hi: say(found.holder) } } : found),
+    [found, lang, say],
+  );
   const languages = useMemo(() => (certificate ? languagesOf(certificate) : []), [certificate]);
 
   // printing shows the certificate alone, at its full size, on an A4 sheet lying on its side
@@ -228,11 +245,6 @@ export default function CertificatePage({ params }: { params: { number: string }
               </span>
             )}
           </div>
-          {lang !== "en" && !certificate.holderNames[lang] && /[a-z]/i.test(certificate.holder) && (
-            <p className="text-xs text-[#6b4f4f]">
-              {"The name is shown as it is written in English. Its holder can save how it is written in this language in their profile."}
-            </p>
-          )}
         </div>
 
         <aside className="flex flex-col gap-4">

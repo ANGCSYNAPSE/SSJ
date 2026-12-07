@@ -18,7 +18,8 @@ import AdSlot from "@/components/ui/AdSlot";
 import { DharmaCard, type DharmaPattern } from "@/components/ui/ArtCard";
 import RegularCalendar from "@/components/events/RegularCalendar";
 import EventCard from "@/components/events/EventCard";
-import { eventCity, splitEvents, useEvents, type SiteEvent } from "@/lib/events";
+import FeaturedEventCard from "@/components/events/FeaturedEventCard";
+import { eventCity, eventStatus, useEvents, type SiteEvent } from "@/lib/events";
 
 type SelectProps = {
   icon: ComponentType<{ className?: string }>;
@@ -135,10 +136,23 @@ function inPeriod(event: SiteEvent, dateIndex: number): boolean {
   return start < to.getTime() && end >= from.getTime();
 }
 
+const isAnyFilter = (dateIndex: number, city: string, kind: unknown) => dateIndex !== 0 || city !== "" || kind !== null;
+
 const scrollToResults = () => document.getElementById("upcoming")?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+/** The time now, moved on every minute: events pass from coming up, to happening now, to past by themselves. */
+function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
 
 export default function EventsPage() {
   const { events, state, retry } = useEvents();
+  const now = useNow();
   const [dateIndex, setDateIndex] = useState(0);
   const [city, setCity] = useState("");
   /** Either one of the admin's event types, or one of the "Browse by" categories. */
@@ -160,10 +174,14 @@ export default function EventsPage() {
     return true;
   };
 
-  const { upcoming, past } = splitEvents(events);
-  const shownUpcoming = upcoming.filter(matches);
-  const shownPast = past.filter(matches);
-  const isFiltered = dateIndex !== 0 || city !== "" || kind !== null;
+  // sorted by start: the soonest coming first, the latest past first
+  const byStart = (a: SiteEvent, b: SiteEvent) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+  const shownUpcoming = events.filter((e) => eventStatus(e, now) === "upcoming" && matches(e)).sort(byStart);
+  const shownLive = events.filter((e) => eventStatus(e, now) === "live" && matches(e)).sort(byStart);
+  const shownPast = events.filter((e) => eventStatus(e, now) === "completed" && matches(e)).sort((a, b) => byStart(b, a));
+  // with no event at all (and no filter that could be hiding some), the section is left out entirely
+  const nothing = state === "ready" && !isAnyFilter(dateIndex, city, kind) && shownUpcoming.length + shownLive.length + shownPast.length === 0;
+  const isFiltered = isAnyFilter(dateIndex, city, kind);
 
   const clearFilters = () => {
     setDateIndex(0);
@@ -232,12 +250,13 @@ export default function EventsPage() {
 
       <AdSlot size="leaderboard" />
 
-      {/* Events published from the admin panel */}
+      {/* Events published from the admin panel: what is coming (large), what is on now, and what has been */}
+      {!nothing && (
       <section id="upcoming" className="scroll-mt-28 bg-white px-6 py-16 lg:px-20 lg:py-24">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-12">
           <SectionHeader
             eyebrow={"Join the Gathering"}
-            title={"Upcoming Events"}
+            title={shownUpcoming.length || state !== "ready" ? "Upcoming Events" : shownLive.length ? "Ongoing Events" : "Events"}
             desc={"Bhajan sandhyas, melas and seva programmes for devotees of Baba Shyam. Open an event to see its venue, timings and contact details."}
           />
 
@@ -254,24 +273,41 @@ export default function EventsPage() {
             </div>
           )}
 
-          {state === "ready" && shownUpcoming.length === 0 && (
+          {state === "ready" && isFiltered && shownUpcoming.length + shownLive.length + shownPast.length === 0 && (
             <div className="flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-[rgba(212,175,55,0.6)] bg-cream-light px-6 py-12 text-center">
-              <p className="text-[15px] text-[#595656]">
-                {isFiltered ? "No upcoming events match your choice." : "No upcoming events are listed yet. Please check back soon."}
-              </p>
-              {isFiltered && (
-                <button type="button" onClick={clearFilters} className="rounded-lg border border-primary px-6 py-3 text-sm font-bold text-primary transition hover:bg-cream">
-                  {"Show all events"}
-                </button>
-              )}
+              <p className="text-[15px] text-[#595656]">{"No events match your choice."}</p>
+              <button type="button" onClick={clearFilters} className="rounded-lg border border-primary px-6 py-3 text-sm font-bold text-primary transition hover:bg-cream">
+                {"Show all events"}
+              </button>
             </div>
           )}
 
+          {/* coming up: one large card each, the soonest first */}
           {state === "ready" && shownUpcoming.length > 0 && (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {shownUpcoming.map((event) => (
-                <EventCard key={event.id} event={event} />
+            <div className="flex flex-col gap-8">
+              {shownUpcoming.map((event, i) => (
+                <FeaturedEventCard key={event.id} event={event} now={now} flip={i % 2 === 1} />
               ))}
+            </div>
+          )}
+
+          {/* on now: after the ones coming up */}
+          {state === "ready" && shownLive.length > 0 && (
+            <div className="flex flex-col gap-8">
+              {shownUpcoming.length > 0 && (
+                <h3 className="flex items-center justify-center gap-3 font-serif text-2xl font-bold text-[#3e1815] sm:text-3xl">
+                  <span className="relative flex h-3 w-3" aria-hidden>
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e0392b] opacity-60" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full bg-[#e0392b]" />
+                  </span>
+                  {"Ongoing Events"}
+                </h3>
+              )}
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {shownLive.map((event) => (
+                  <EventCard key={event.id} event={event} />
+                ))}
+              </div>
             </div>
           )}
 
@@ -287,6 +323,7 @@ export default function EventsPage() {
           )}
         </div>
       </section>
+      )}
 
       <AdSlot size="rectangle" />
 

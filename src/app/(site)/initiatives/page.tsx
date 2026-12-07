@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpenText, BadgeCheck, Handshake, HandHelping, Heart, Soup } from "lucide-react";
+import { Handshake, HandHeart, HandHelping, Soup } from "lucide-react";
 import { DharmaCard, type DharmaPattern } from "@/components/ui/ArtCard";
 import AdSlot from "@/components/ui/AdSlot";
 import { ActiveSeva, SevaStepNote, UpcomingSeva } from "@/components/initiatives/SevaBoard";
-import { COMING_SOON } from "@/lib/data/initiatives";
 
 export const metadata: Metadata = {
   title: "Our Initiatives - Seva we are working towards",
@@ -14,6 +13,13 @@ export const metadata: Metadata = {
 
 const contributions = [
   {
+    icon: Soup, tone: "#2f6b3a", pattern: "lotus" as DharmaPattern,
+    title: "Share Meals",
+    desc: "Help us share simple meals with people who need them.",
+    cta: "Share Meals",
+    href: "/seva#give-seva",
+  },
+  {
     icon: HandHelping, tone: "#c2570c", pattern: "mandala" as DharmaPattern,
     title: "Volunteer",
     desc: "Give your time and skills to seva in your own neighbourhood, however much or little you can.",
@@ -21,39 +27,19 @@ const contributions = [
     href: "/signup?register=volunteer",
   },
   {
-    icon: Heart, tone: "#b4233a", pattern: "ripples" as DharmaPattern,
-    title: "Donate",
-    desc: "Your donation helps us begin and carry on seva such as meals, water, shelter and care.",
-    cta: "Donate Now",
-    href: "/donation#donate",
-  },
-  {
-    icon: BadgeCheck, tone: "#a16207", pattern: "jaali" as DharmaPattern,
-    title: "Become a Member",
-    desc: "Become a Shyam Jagat Foundation member and be part of a growing family that believes in seva.",
-    cta: "Become a Member",
-    href: "/signup",
-  },
-  {
-    icon: BookOpenText, tone: "#3b4a9e", pattern: "dots" as DharmaPattern,
-    title: "Support Education",
-    desc: "Help children with books, school supplies and learning support.",
-    cta: "Support a Child",
-    href: "/donation?cause=education#donate",
-  },
-  {
-    icon: Soup, tone: "#2f6b3a", pattern: "lotus" as DharmaPattern,
-    title: "Share Meals",
-    desc: "Help us share simple meals with people who need them.",
-    cta: "Share Meals",
-    href: "/donation?cause=annadan#donate",
+    icon: HandHeart, tone: "#b4233a", pattern: "ripples" as DharmaPattern,
+    title: "Give Seva",
+    desc: "Offer seva for meals, water, shelter and care: choose what you would like to give and where.",
+    cta: "Give Seva",
+    href: "/seva#give-seva",
   },
   {
     icon: Handshake, tone: "#0f766e", pattern: "rays" as DharmaPattern,
     title: "Partner With Us",
-    desc: "Organisations and businesses that would like to help with seva are welcome to get in touch.",
+    desc: "Organisations and businesses that would like to help with seva are welcome to get in touch. Together we can take meals, water, shelter and care to many more places.",
     cta: "Partner With Us",
     href: "/contact",
+    wide: true,
   },
 ];
 
@@ -100,36 +86,13 @@ export default function InitiativesPage() {
 
           <SevaStepNote />
           <ActiveSeva />
+          {/* the sevas still to start, as pictures in the same section */}
+          <UpcomingSeva />
         </div>
       </section>
 
       {/* AD - MEDIUM RECTANGLE */}
       <AdSlot size="rectangle" />
-
-      {/* THE REST, STILL TO START (step by step) */}
-      <section className="bg-white px-6 py-16 lg:px-[108px] lg:py-24">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-12">
-          <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
-            <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[44px]">{"Starting step by step"}</h2>
-            <p className="text-lg leading-7 text-[#595656]">{"These sevas will be started one by one, चरणबद्ध तरीके से। We will share it here as each one begins."}</p>
-          </div>
-          <UpcomingSeva more={COMING_SOON} />
-          <div className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-            {COMING_SOON.map((item) => (
-              <div key={item.title} className="flex flex-col gap-2 rounded-2xl border border-dashed border-[#d4af37]/60 bg-[#fffbf3] p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-serif text-xl font-bold text-[#3e1815]">{item.title}</h3>
-                  <span translate="no" className="notranslate shrink-0 rounded-full bg-[#ece6dd] px-3 py-1 text-[11px] font-bold text-[#7a6f66]">{"चरणबद्ध तरीके से"}</span>
-                </div>
-                <div className="notranslate hindi-sub text-sm text-[#8a6b6b]" translate="no">
-                  {item.hindi}
-                </div>
-                <p className="text-sm leading-[22px] text-[#595656]">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* COMMITMENT BANNER */}
       <section className="bg-[#fffbf3] px-6 py-16 lg:py-24">
@@ -206,6 +169,7 @@ export default function InitiativesPage() {
             {contributions.map((item) => (
               <DharmaCard
                 key={item.title}
+                className={"wide" in item && item.wide ? "lg:col-span-3" : ""}
                 icon={item.icon}
                 title={item.title}
                 tone={item.tone}
