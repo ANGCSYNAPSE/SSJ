@@ -6,7 +6,8 @@ import { ChevronDown, MapPin, Users } from "lucide-react";
 import { asWritten } from "@/lib/events";
 import { overviewApi } from "@/lib/api";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { teamsApi, usePlaceCounts, type TeamBody, type TeamMemberCard, type useTeamDirectory } from "@/lib/teams";
+import AvatarStack, { type StackItem } from "@/components/ui/AvatarStack";
+import { teamsApi, usePlaceCounts, usePlaces, type TeamBody, type TeamMemberCard, type useTeamDirectory } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
 type Directory = ReturnType<typeof useTeamDirectory>;
@@ -100,14 +101,26 @@ export function useMemberCount(dir: Directory) {
 
 export const membersLabel = (n: number) => (n === 1 ? "1 member" : `${n.toLocaleString("en-IN")} members`);
 
-/** One place in the chart: its name, kind, how many serve in it, and the faces of a few of them. */
-function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: number; faces: TeamMemberCard[]; mine: boolean; here: boolean }) {
+/**
+ * The faces to show for a place: those appointed to its team first, then the people who live there (with a photo first, as
+ * the server sends them), each person once.
+ */
+function facesFor(team: TeamMemberCard[], living: { id: string; name: string; photoUrl: string | null }[] = []): StackItem[] {
+  const seen = new Set<string>();
+  const out: StackItem[] = [];
+  for (const m of team) if (!seen.has(m.userId)) seen.add(m.userId), out.push({ id: m.userId, name: m.name, src: m.photoUrl });
+  for (const p of living) if (!seen.has(p.id)) seen.add(p.id), out.push({ id: p.id, name: p.name, src: p.photoUrl });
+  return out;
+}
+
+/** One place in the chart: its name, kind, the faces of those there as a stack, and how many they are. */
+function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: number; faces: StackItem[]; mine: boolean; here: boolean }) {
   const name = asWritten(body.name);
   return (
     <Link
       href={`/team/b/${body.id}`}
       className={cn(
-        "group relative z-10 flex w-[176px] flex-col items-center gap-2 rounded-2xl border bg-white px-3 pb-3 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)]",
+        "group relative z-10 flex w-[176px] flex-col items-center gap-2 rounded-2xl border bg-white px-3 pb-3.5 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)]",
         mine ? "border-[#1e7b3a] ring-2 ring-[#1e7b3a]/25" : "border-[rgba(212,175,55,0.45)]",
       )}
     >
@@ -119,17 +132,12 @@ function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: 
         {body.name}
       </span>
       <span className="text-[11px] font-semibold uppercase tracking-wide text-[#9a7a52]">{body.type}</span>
-      <span className="flex items-center gap-1.5">
-        {faces.length > 0 && (
-          <span className="flex -space-x-2">
-            {faces.slice(0, 4).map((m) => (
-              <Face key={m.id} member={m} size={24} />
-            ))}
-          </span>
-        )}
-        <span className="flex items-center gap-1 text-[11px] font-bold text-[#6b4f4f]">
+      {/* the people there: their faces, then how many */}
+      <span className="mt-0.5 flex w-full flex-col items-center gap-1.5 border-t border-[#f1e4cf] pt-2.5">
+        {faces.length > 0 && <AvatarStack items={faces} total={Math.max(total, faces.length)} max={4} size={30} />}
+        <span className={cn("flex items-center gap-1 text-[11px] font-bold", total > 0 ? "text-[#6b4f4f]" : "text-[#b3a08a]")}>
           <Users className="h-3 w-3" aria-hidden />
-          {membersLabel(total)}
+          {total > 0 ? membersLabel(total) : "No members yet"}
         </span>
       </span>
     </Link>
@@ -144,6 +152,7 @@ function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: 
  */
 export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Directory; body: TeamBody; myPlace: string[]; onOpenMember: (m: TeamMemberCard) => void }) {
   const count = useMemberCount(dir);
+  const living = usePlaces()?.faces ?? {};
   const [leaders, setLeaders] = useState<TeamMemberCard[] | null>(null);
   const [everyone, setEveryone] = useState<TeamMemberCard[]>([]);
   const [showAll, setShowAll] = useState(false);
@@ -228,6 +237,12 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
             ) : (
               <span className="text-xs text-white/60">{"No one appointed here yet"}</span>
             )}
+            {(living[body.id]?.length ?? 0) > 0 && (
+              <span className="mt-1 flex items-center gap-2.5 rounded-full bg-black/15 py-1 pl-1.5 pr-3.5">
+                <AvatarStack items={facesFor([], living[body.id])} total={count(body)} max={5} size={30} />
+                <span className="text-[11px] font-semibold text-[#ffe9b0]">{"Members here"}</span>
+              </span>
+            )}
           </div>
 
           {/* the places inside it */}
@@ -235,7 +250,7 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
             <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>
               {row.map((k) => (
                 <li key={k.id}>
-                  <PlaceNode body={k} total={count(k)} faces={facesOf.get(k.id) ?? []} mine={myPlace.includes(k.id)} here={myPlace[myPlace.length - 1] === k.id} />
+                  <PlaceNode body={k} total={count(k)} faces={facesFor(facesOf.get(k.id) ?? [], living[k.id])} mine={myPlace.includes(k.id)} here={myPlace[myPlace.length - 1] === k.id} />
                 </li>
               ))}
             </ul>

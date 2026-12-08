@@ -50,6 +50,21 @@ export interface TeamMemberCard {
   since: string;
 }
 
+/** A face on a place's card: name and photo only. */
+export interface PlaceFace {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+}
+
+/** For every place: how many people live there (everyone below it included) and a few of their faces. */
+export interface PlaceStats {
+  counts: Record<string, number>;
+  /** Older servers send no faces. */
+  faces?: Record<string, PlaceFace[]>;
+  total: number;
+}
+
 /** Someone who lives in a place, as anyone may see them: never an address, phone number or email. */
 export interface PlacePerson {
   id: string;
@@ -112,7 +127,7 @@ export const teamsApi = {
   },
   designations: (bodyId: string) => get<OpenDesignation[]>(`/teams/bodies/${bodyId}/designations`),
   /** How many people live in each place (from their profiles), everyone below it included. */
-  places: () => get<{ counts: Record<string, number>; total: number }>("/teams/places"),
+  places: () => get<PlaceStats>("/teams/places"),
   /** The people who live in a place and below it (from their profiles): short cards only. */
   people: (bodyId: string, opts: { q?: string; offset?: number } = {}) => {
     const params = new URLSearchParams();
@@ -125,30 +140,30 @@ export const teamsApi = {
 };
 
 /* the counts change slowly: asked once per visit */
-let placesOnce: Promise<Record<string, number> | null> | null = null;
+let placesOnce: Promise<PlaceStats | null> | null = null;
 
 /**
- * How many people live in each place, everyone below it included ({ [bodyId]: n }); null while loading, or when this server
- * cannot say (then the pages count the team's members instead).
+ * For every place, how many people live there (everyone below it included) and a few of their faces; null while loading, or
+ * when this server cannot say (then the pages count the team's members instead).
  */
-export function usePlaceCounts() {
-  const [counts, setCounts] = useState<Record<string, number> | null>(null);
+export function usePlaces() {
+  const [stats, setStats] = useState<PlaceStats | null>(null);
   useEffect(() => {
     let cancelled = false;
-    placesOnce ??= teamsApi
-      .places()
-      .then((r) => r.counts)
-      .catch(() => {
-        placesOnce = null;
-        return null;
-      });
-    placesOnce.then((c) => !cancelled && setCounts(c));
+    placesOnce ??= teamsApi.places().catch(() => {
+      placesOnce = null;
+      return null;
+    });
+    placesOnce.then((s) => !cancelled && setStats(s));
     return () => {
       cancelled = true;
     };
   }, []);
-  return counts;
+  return stats;
 }
+
+/** Just the counts ({ [bodyId]: n }), or null. */
+export const usePlaceCounts = () => usePlaces()?.counts ?? null;
 
 /** The directory, with ways to walk it: a body's path, its children, and how many members are in it and below it. */
 export function useTeamDirectory() {

@@ -109,6 +109,13 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", onClick);
   }, [moreOpen]);
 
+  // A new page: the menus close.
+  useEffect(() => {
+    setOpen(false);
+    setMoreOpen(false);
+    setUserMenuOpen(false);
+  }, [pathname]);
+
   // Close the user menu on outside click.
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -122,7 +129,22 @@ export default function Header() {
   return (
     <header className="fixed inset-x-0 top-10 z-50 h-[72px] border-b border-[#d4af37]/25 bg-white">
       <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between px-6 xl:px-20">
-        <Link href="/" className="relative block h-[72px] w-[72px] shrink-0">
+        <Link
+          href="/"
+          aria-label={`${SITE.name}: home`}
+          onClick={(e) => {
+            // the open menus would stay over the page: close them
+            setOpen(false);
+            setMoreOpen(false);
+            setUserMenuOpen(false);
+            // already on the home page: back to its top, so the tap always does something
+            if (pathname === "/") {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
+          className="relative z-10 block h-[72px] w-[72px] shrink-0"
+        >
           <Image
             src="/images/brand/logo.svg"
             alt={SITE.name}

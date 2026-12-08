@@ -73,7 +73,8 @@ export default function ProfileHero({
 }) {
   const { account } = data;
   const input = useRef<HTMLInputElement>(null);
-  const say = useHindiWords([account.fullName, account.location], useHindi());
+  const hindi = useHindi();
+  const say = useHindiWords([account.fullName, account.location], hindi);
   const joined = new Date(account.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   const right = layout === "right";
 
@@ -203,22 +204,32 @@ export default function ProfileHero({
         </div>
 
         {/* the links, on the side away from the photo: a quiet list set off by a thin gold line */}
-        <div className={cn("w-full shrink-0 border-t border-[#ffd66b]/25 pt-5 lg:w-[230px] lg:border-t-0 lg:pt-0", right ? "lg:border-r lg:pr-7" : "lg:border-l lg:pl-7")}>
-          <p className={cn("mb-3 text-center text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#ffd66b]/85", right ? "lg:text-right" : "lg:text-left")}>{"Find me on"}</p>
+        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[#ffd66b]/25 pt-5 lg:w-[210px] lg:self-center lg:border-t-0 lg:py-2", right ? "lg:items-end lg:border-r lg:pr-6" : "lg:items-start lg:border-l lg:pl-6")}>
+          {/* wide letter spacing suits capitals; it pulls Hindi letters and their matras apart, so Hindi keeps its own spacing */}
+          <p
+            className={cn(
+              "mb-3 font-bold uppercase text-[#ffd66b]/85",
+              hindi ? "text-xs tracking-normal" : "text-[10.5px] tracking-[0.24em]",
+              // the spacing after the last letter would push the word off the line it should meet
+              right && !hindi && "lg:-mr-[0.24em]",
+            )}
+          >
+            {"Find me on"}
+          </p>
           {links.length === 0 ? (
-            <button type="button" onClick={onEdit} className="mx-auto block text-sm font-semibold text-[#ffd66b] underline-offset-4 hover:underline lg:mx-0">
+            <button type="button" onClick={onEdit} className="text-sm font-semibold text-[#ffd66b] underline-offset-4 hover:underline">
               {"+ Add my links"}
             </button>
           ) : (
-            <ul className="mx-auto grid max-w-[420px] grid-cols-2 gap-x-3 gap-y-1 lg:mx-0 lg:max-w-none lg:grid-cols-1">
+            <ul className="grid w-full max-w-[420px] grid-cols-2 gap-x-3 gap-y-1 lg:max-w-none lg:grid-cols-1">
               {links.map((p) => (
                 <li key={p.key}>
                   <a href={p.href} target="_blank" rel="noopener noreferrer nofollow" title={p.label} className={cn("group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-white/[0.08]", right && "lg:flex-row-reverse lg:text-right")}>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)] ring-2 ring-white/15 transition-transform group-hover:scale-110" style={{ background: p.colour }}>
                       <p.icon size={15} />
                     </span>
-                    <span className="min-w-0 leading-tight">
-                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/50">{p.label}</span>
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className={cn("block truncate font-semibold uppercase text-white/50", hindi ? "text-[11px]" : "text-[10px] tracking-wider")}>{p.label}</span>
                       <span className="notranslate block truncate text-[13.5px] font-semibold text-white/95 group-hover:text-[#ffd66b]" translate="no">
                         {handleOf(p, p.href) || p.label}
                       </span>
