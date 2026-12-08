@@ -341,7 +341,7 @@ function CodeRow({ label, code, copied, onCopy, onEdit, copyLabel, editLabel }: 
 }
 
 /** The Referrals tab: the rewards, my code and link, my points, and a card for each person who joined with my code. */
-export default function ReferralSection() {
+export default function ReferralSection({ me }: { me?: { name: string; photoUrl: string | null; main?: boolean } }) {
   const { data, failed, loading, retry } = useReferrals();
   const { user } = useAuth();
   const { t, hindi } = useCopy(EN, HI);
@@ -510,7 +510,7 @@ export default function ReferralSection() {
         </p>
       )}
 
-      {data?.ledger && <NetworkLevels data={data} meName={user?.fullName ?? ""} />}
+      {data?.ledger && <NetworkLevels data={data} me={{ name: me?.name ?? user?.fullName ?? "", photoUrl: me?.photoUrl ?? null, main: me?.main ?? data.isMain }} />}
       {data?.ledger && <Milestones data={data} />}
 
       <HowItWorks joiner={reward.joiner} owner={reward.owner} />

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles, Users } from "lucide-react";
 import AvatarStack from "@/components/ui/AvatarStack";
 import { referralApi, type NetworkPerson, type PointsEntry, type ReferralMilestone, type ReferralSummary } from "@/lib/api";
-import { METALS, RANK_TIERS, metalOf, rankName, type RankTier } from "@/lib/ranks";
-import RankMedal from "@/components/ranks/RankMedal";
+import { METALS, RANK_TIERS, metalOf, rankName, useMyRank, type Rank, type RankTier } from "@/lib/ranks";
+import RankMedal, { rankRing } from "@/components/ranks/RankMedal";
 import { asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,10 @@ const EN = {
   inNetwork: (n: number) => `${n} in their network`,
   open: "Show who they invited",
   me: "Me",
+  you: "You",
+  mainAccount: "Main Account",
+  invitedLabel: "Invited",
+  networkLabel: "In network",
   refs: (n: number) => (n === 0 ? "No referrals yet" : `${n} ${n === 1 ? "referral" : "referrals"}`),
   back: "Back",
   noneBelow: "No one has joined with their code yet.",
@@ -79,6 +83,10 @@ const HI: typeof EN = {
   inNetwork: (n) => `उनके नेटवर्क में ${n}`,
   open: "देखें उन्होंने किसे बुलाया",
   me: "मैं",
+  you: "आप",
+  mainAccount: "मुख्य खाता",
+  invitedLabel: "बुलाए",
+  networkLabel: "नेटवर्क में",
   refs: (n) => (n === 0 ? "अभी कोई रेफ़रल नहीं" : `${n} रेफ़रल`),
   back: "वापस",
   noneBelow: "अभी तक कोई उनके कोड से नहीं जुड़ा।",
@@ -132,7 +140,7 @@ const milestoneName = (name: string, hindi: boolean) => (hindi ? name.replace(/^
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 
 /** How many are at each level below me, and what each level pays. */
-export function NetworkLevels({ data, meName = "" }: { data: ReferralSummary; meName?: string }) {
+export function NetworkLevels({ data, me }: { data: ReferralSummary; me: Omit<NetworkMe, "direct" | "network"> }) {
   const { t, hindi } = useCopy(EN, HI);
   const levels = data.levels ?? [];
   const pays = (level: number) => {
@@ -163,7 +171,7 @@ export function NetworkLevels({ data, meName = "" }: { data: ReferralSummary; me
         </div>
       )}
       <div className="mt-5">
-        <NetworkTree meName={meName} />
+        <NetworkTree me={{ ...me, direct: data.levels?.[0] ?? 0, network: data.network ?? 0 }} />
       </div>
     </section>
   );
@@ -204,7 +212,73 @@ function Face({ name, photoUrl, size, className }: { name: string; photoUrl: str
  * they invited. Opening a person makes them the top, so I can go down my network a step at a time, and back up by the path.
  * Only my own network: the server refuses anyone else's.
  */
-function NetworkTree({ meName }: { meName: string }) {
+/** Who "me" is at the top of my own tree. */
+export interface NetworkMe {
+  name: string;
+  photoUrl: string | null;
+  /** The foundation's main account (everyone joins under it). */
+  main?: boolean;
+  direct: number;
+  network: number;
+}
+
+/**
+ * The card at the top of the tree: a band of the foundation's maroon with a fine gold pattern, the photo set into it with a
+ * gold ring (and my rank's medal on my own card), the name, and two numbers: invited directly, and the whole network.
+ */
+function TopCard({ name, photoUrl, label, location, direct, network, rank, onBack }: { name: string; photoUrl: string | null; label: string | null; location: string | null; direct: number; network: number; rank: Rank | null; onBack?: () => void }) {
+  const { t } = useCopy(EN, HI);
+  const ring = rankRing(rank);
+  return (
+    <div className="relative z-10 w-[min(320px,86vw)] overflow-hidden rounded-[26px] border border-[#e0b94f]/60 bg-white text-center shadow-[0_22px_44px_-14px_rgba(107,31,31,0.35)]">
+      <div className="relative h-[74px] bg-gradient-to-br from-[#5a1414] via-[#7d2412] to-[#b5470d]">
+        <span aria-hidden className="absolute inset-0 opacity-[0.16] [background-image:radial-gradient(circle_at_1px_1px,#ffd66b_1px,transparent_0)] [background-size:14px_14px]" />
+        <span aria-hidden className="absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#ffd66b]/70 to-transparent" />
+        {onBack && (
+          <button type="button" onClick={onBack} className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-white/25">
+            <ChevronRight className="h-3.5 w-3.5 rotate-180" aria-hidden />
+            {t.back}
+          </button>
+        )}
+        {label && <span className="absolute right-3 top-3 rounded-full bg-[#ffd66b] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5a1414]">{label}</span>}
+      </div>
+      <div className="-mt-11 flex flex-col items-center px-5 pb-5">
+        <span className="relative rounded-full p-[3px] shadow-[0_10px_22px_rgba(62,24,21,0.25)]" style={{ background: ring ?? "linear-gradient(135deg,#ffe08a,#e0b94f,#b8860b)" }}>
+          <span className="block rounded-full bg-white p-[2px]">
+            <Face name={name} photoUrl={photoUrl} size={80} />
+          </span>
+          {rank && (
+            <span className="absolute -bottom-2 -right-2" title={rank.name}>
+              <RankMedal rank={rank} size={32} ribbons={false} />
+            </span>
+          )}
+        </span>
+        <span className="notranslate mt-3 line-clamp-2 font-serif text-[21px] font-bold leading-tight text-[#3e1815]" translate="no">
+          {name}
+        </span>
+        {location && (
+          <span className="mt-1 flex items-center gap-1 text-xs text-[#6b4f4f]">
+            <MapPin className="h-3 w-3 text-[#e47105]" aria-hidden />
+            <span className="notranslate truncate" translate="no">{location}</span>
+          </span>
+        )}
+        <div className="mt-4 grid w-full grid-cols-2 divide-x divide-[#f1e4cf] rounded-2xl border border-[#f1e4cf] bg-[#fffaf2] py-2.5">
+          <span className="flex flex-col">
+            <span className="text-xl font-extrabold text-[#6b1f1f]">{direct.toLocaleString("en-IN")}</span>
+            <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#9a7a52]">{t.invitedLabel}</span>
+          </span>
+          <span className="flex flex-col">
+            <span className="text-xl font-extrabold text-[#e47105]">{Math.max(network, direct).toLocaleString("en-IN")}</span>
+            <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#9a7a52]">{t.networkLabel}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NetworkTree({ me }: { me: NetworkMe }) {
+  const rank = useMyRank(true)?.rank ?? null;
   const { t, hindi } = useCopy(EN, HI);
   const [trail, setTrail] = useState<NetworkPerson[]>([]);
   const [people, setPeople] = useState<NetworkPerson[] | null>(null);
@@ -213,7 +287,7 @@ function NetworkTree({ meName }: { meName: string }) {
   const box = useRef<HTMLDivElement>(null);
   const cols = useColumns(box);
   const top = trail[trail.length - 1];
-  const say = useHindiWords([meName, top?.name, top?.location, ...(people ?? []).flatMap((p) => [p.name, p.location])], hindi);
+  const say = useHindiWords([me.name, top?.name, top?.location, ...(people ?? []).flatMap((p) => [p.name, p.location])], hindi);
 
   useEffect(() => {
     let cancelled = false;
@@ -257,32 +331,16 @@ function NetworkTree({ meName }: { meName: string }) {
         <ul>
           <li>
             {/* the top of the tree: me, or the person I opened */}
-            <div className="relative flex max-w-[420px] flex-col items-center gap-2 rounded-3xl bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] px-6 py-4 text-center text-white shadow-[0_18px_40px_rgba(107,31,31,0.25)]">
-              {top ? (
-                <>
-                  <Face name={say(top.name)} photoUrl={top.photoUrl} size={56} className="ring-2 ring-[#ffd66b]" />
-                  <span className="notranslate font-serif text-xl font-bold text-[#ffe9b0]" translate="no">
-                    {say(top.name)}
-                  </span>
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
-                    {t.direct(top.direct)}
-                    {top.network > top.direct ? ` · ${t.inNetwork(top.network)}` : ""}
-                  </span>
-                  <button type="button" onClick={() => setTrail(trail.slice(0, -1))} className="mt-1 flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white hover:bg-white/25">
-                    <ChevronRight className="h-3.5 w-3.5 rotate-180" aria-hidden />
-                    {t.back}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Face name={say(meName)} photoUrl={null} size={56} className="ring-2 ring-[#ffd66b]" />
-                  <span className="notranslate font-serif text-xl font-bold text-[#ffe9b0]" translate="no">
-                    {say(meName)}
-                  </span>
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{t.me}</span>
-                </>
-              )}
-            </div>
+            <TopCard
+              name={say(top ? top.name : me.name)}
+              photoUrl={top ? top.photoUrl : me.photoUrl}
+              label={top ? null : me.main ? t.mainAccount : t.you}
+              location={top?.location ? say(top.location) : null}
+              direct={top ? top.direct : me.direct}
+              network={top ? top.network : me.network}
+              rank={top ? null : rank}
+              onBack={top ? () => setTrail(trail.slice(0, -1)) : undefined}
+            />
 
             {rows.map((row, i) => (
               <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>

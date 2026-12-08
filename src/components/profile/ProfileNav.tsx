@@ -28,6 +28,8 @@ const HI: Record<string, string> = {
   "My team & designation": "मेरी टीम और पदनाम",
   "My certificates": "मेरे प्रमाणपत्र",
   "My referrals": "मेरे रेफ़रल",
+  "My referrals & connections": "मेरे रेफ़रल और जुड़ाव",
+  Network: "नेटवर्क",
   "Points & rewards": "अंक और पुरस्कार",
   "Payment history": "भुगतान इतिहास",
   Notifications: "सूचनाएँ",

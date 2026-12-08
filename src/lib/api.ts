@@ -494,6 +494,8 @@ export type PersonalDetails = {
 export type Dashboard = {
   /** "volunteer": a free volunteer account that has done nothing else yet, which sees a short profile. */
   access?: "volunteer" | "full";
+  /** The foundation's own account at the top of the referral tree (everyone without a code joins under it). */
+  isMainAccount?: boolean;
   account: {
     id: string;
     fullName: string;

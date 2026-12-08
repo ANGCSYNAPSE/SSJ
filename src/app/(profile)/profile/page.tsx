@@ -362,7 +362,8 @@ function DashboardView() {
     { key: "team", label: "My team & designation", short: "Team", icon: Network },
     { key: "membership", label: short ? "My card" : "My membership", short: "Card", icon: CreditCard, dot: feeDue },
     { key: "upgrade", label: "Upgrade membership", short: "Upgrade", icon: Crown },
-    { key: "referrals", label: "My referrals", short: "Refer", icon: Gift },
+    // the main account gets everyone who joins, with or without a code: its referrals and its connections
+    { key: "referrals", label: data.isMainAccount ? "My referrals & connections" : "My referrals", short: data.isMainAccount ? "Network" : "Refer", icon: Gift },
     { key: "members", label: "My members", short: "Members", icon: Users },
     { key: "points", label: "Points & rewards", short: "Points", icon: Star },
     { key: "payments", label: "Payment history", short: "Payments", icon: Wallet },
@@ -391,7 +392,7 @@ function DashboardView() {
     ...groups.filter((g) => ["overview", "details", "activities", "membership"].includes(g.key)),
     ...(more.length ? [{ key: "more", label: "More", short: "More", icon: Menu, items: more }] : []),
   ];
-  const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
+  const tag = data.isMainAccount ? "Main Account" : account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
   // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
   // made afresh whenever that data changes, so a saved detail appears at once.
   const stamp = JSON.stringify([account, data.completion, profiles.map((p) => [p.category, p.status, p.completion, p.missing.length]), data.volunteer, donations, notifications.unread]);
@@ -641,7 +642,7 @@ function DashboardView() {
 
           {shownTab === "events" && <MyEvents />}
 
-          {shownTab === "referrals" && <ReferralSection />}
+          {shownTab === "referrals" && <ReferralSection me={{ name: account.fullName, photoUrl: account.avatarUrl ?? null, main: data.isMainAccount }} />}
 
           {shownTab === "members" && <MyMembers onShare={() => choose("referrals")} />}
 
