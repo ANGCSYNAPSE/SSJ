@@ -53,15 +53,10 @@ export const RESUME_KEY = "ssj-resume-signup";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** Where administrators sign in. Admin accounts work only there, never on this website. */
-export const ADMIN_PANEL_URL = (process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://admin.shyamjagat.com").replace(/\/+$/, "");
-
+/** Admin accounts work only in the admin panel, never on this website (whose address is not shown to the public). */
 const isAdmin = (user: AuthUser) => user.role === "admin";
 
-/**
- * An administrator signed in here: end that sign-in straight away (the admin panel keeps its own, on its own address) and
- * say where to go instead.
- */
+/** An administrator signed in here: end that sign-in straight away (the admin panel keeps its own, on its own address). */
 async function refuseAdmin(): Promise<never> {
   try {
     await authApi.logout();
@@ -70,7 +65,7 @@ async function refuseAdmin(): Promise<never> {
   }
   tokenStore.set(null);
   throw new ApiError(
-    `This is an administrator account. It can be used only in the admin panel: ${ADMIN_PANEL_URL.replace(/^https?:\/\//, "")}`,
+    "This is an administrator account. It cannot be used to sign in on this website.",
     403,
   );
 }
