@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Check, Copy, CreditCard, Mail, MapPin, MessageCircle, Phone, ShieldCheck, UserPlus, X } from "lucide-react";
+import { BadgeCheck, CalendarDays, Check, Copy, CreditCard, Mail, MapPin, MessageCircle, Phone, UserPlus, X } from "lucide-react";
 import { Avatar } from "@/components/team/MemberCard";
 import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { SocialLinks } from "@/lib/api";
@@ -10,6 +10,7 @@ import { referralStore } from "@/lib/referral";
 import { metalOf, type Rank } from "@/lib/ranks";
 import RankMedal, { RankChip, rankRing } from "@/components/ranks/RankMedal";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 /** What a contact card shows: only what is safe to share (never a postal address, birthday or family). */
 export interface ContactCardData {
@@ -87,6 +88,9 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
   const [copied, setCopied] = useState(false);
   const metal = metalOf(card.rank?.tier);
   const ring = rankRing(card.rank);
+  // someone already signed in is already with us: no invitation to join
+  const { user, loading } = useAuth();
+  const invite = !loading && !user;
 
   return (
     <div
@@ -118,14 +122,12 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
               <RankMedal rank={card.rank} size={40} />
             </span>
           )}
-          {card.verified && (
-            <span title="Verified" className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#1e7b3a] text-white">
-              <ShieldCheck className="h-4 w-4" aria-hidden />
-            </span>
-          )}
         </span>
-        <h2 translate="no" className="notranslate font-serif text-[26px] font-bold leading-tight text-[#3e1815]">
-          {card.name}
+        <h2 className="flex items-center justify-center gap-1.5 font-serif text-[26px] font-bold leading-tight text-[#3e1815]">
+          <span translate="no" className="notranslate">
+            {card.name}
+          </span>
+          {card.verified && <VerifiedTick className="h-[22px] w-[22px]" />}
         </h2>
         {(card.badges.length > 0 || card.rank) && (
           <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -206,7 +208,7 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
         )}
 
         {/* join with their code: the registration opens with it filled in */}
-        {card.referralCode && (
+        {card.referralCode && invite && (
           <div className="flex w-full flex-col gap-3 rounded-2xl border border-[#f0dcc0] bg-gradient-to-br from-[#fffaf2] to-[#fff1dc] p-4">
             <div className="flex items-center justify-between gap-3">
               <span className="text-left">
@@ -243,5 +245,14 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
         )}
       </div>
     </div>
+  );
+}
+
+/** The small green tick after a verified person's name. */
+export function VerifiedTick({ className }: { className?: string }) {
+  return (
+    <span title="Verified profile" className={cn("inline-flex shrink-0 text-[#1e9e55]", className)}>
+      <BadgeCheck className="h-full w-full fill-[#1e9e55] text-white" aria-label="Verified profile" />
+    </span>
   );
 }

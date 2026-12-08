@@ -56,8 +56,20 @@ const GENDERS = [
  * Edit the things that show on a profile and card: name, city, a line about yourself, and your links. Each link must be a link
  * on its own platform; the server checks it, and its message is shown beside the field.
  */
-export default function EditProfileDialog({ account, onClose, onSaved }: { account: Dashboard["account"]; onClose: () => void; onSaved: () => void }) {
+export default function EditProfileDialog({
+  account,
+  onClose,
+  onSaved,
+}: {
+  account: Dashboard["account"];
+  onClose: () => void;
+  /** `mobileChanged`: a new mobile number was saved, so it needs verifying. */
+  onSaved: (change?: { mobileChanged: boolean }) => void;
+}) {
   const [name, setName] = useState(account.fullName);
+  const [mobile, setMobile] = useState(account.mobile ?? "");
+  const [password, setPassword] = useState("");
+  const mobileChanged = mobile !== (account.mobile ?? "");
   // The account keeps "City, State": the last part is the state.
   const parts = (account.location ?? "").split(",").map((p) => p.trim()).filter(Boolean);
   const [city, setCity] = useState(parts.length > 1 ? parts.slice(0, -1).join(", ") : (parts[0] ?? ""));
@@ -106,6 +118,11 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
       setError("Please write your name.");
       return;
     }
+    if (mobileChanged && !/^[6-9]\d{9}$/.test(mobile)) {
+      setFieldErrors({ mobile: "Enter a 10-digit mobile number." });
+      setError("Please check the highlighted fields.");
+      return;
+    }
     if (had && !waSame && !/^\d{10}$/.test(whatsapp)) {
       setFieldErrors({ whatsapp: "Enter your 10-digit WhatsApp number." });
       setError("Please check the highlighted fields.");
@@ -113,6 +130,8 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
     }
     setSaving(true);
     try {
+      // the new mobile number first: if it is taken or the password is wrong, nothing else is saved
+      if (mobileChanged) await meApi.changeMobile(mobile, password || undefined);
       await meApi.update({
         fullName: name.trim(),
         location: [city.trim(), region.trim()].filter(Boolean).join(", ") || null,
@@ -131,7 +150,7 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
           children: (hasKids ? children : []).filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), dateOfBirth: c.dateOfBirth || null, gender: c.gender ?? null })),
         }),
       });
-      onSaved();
+      onSaved({ mobileChanged });
     } catch (err) {
       if (err instanceof ApiError && err.errors?.length) {
         const map: Record<string, string> = {};
@@ -185,9 +204,38 @@ export default function EditProfileDialog({ account, onClose, onSaved }: { accou
                 </Field>
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[13px] font-semibold text-[#444]">{"Mobile number"}</span>
-                  <span className="notranslate flex h-12 items-center rounded-xl border border-[#efe6da] bg-[#fbf7f1] px-4 text-sm text-[#5b4a40]" translate="no">
-                    {account.mobile ? `+91 ${account.mobile}` : "—"}
+                  <span className={`flex h-12 items-center rounded-xl border bg-white ${fieldErrors.mobile ? "border-red-400" : "border-[#e8dccb]"} focus-within:border-[#e87722]`}>
+                    <span className="notranslate pl-4 pr-1 text-sm font-semibold text-[#5b4a40]" translate="no">
+                      {"+91"}
+                    </span>
+                    <input
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      aria-label="Mobile number"
+                      aria-invalid={Boolean(fieldErrors.mobile)}
+                      className="notranslate h-full min-w-0 flex-1 rounded-r-xl bg-transparent pr-4 text-sm text-[#3e1815] focus:outline-none"
+                      translate="no"
+                    />
                   </span>
+                  {fieldErrors.mobile && <span className="text-xs text-red-600">{fieldErrors.mobile}</span>}
+                  {mobileChanged && (
+                    <>
+                      <span className="text-[11px] text-[#8a6d3b]">{"A new number needs verifying with a code after you save."}</span>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoComplete="current-password"
+                        placeholder="Your current password"
+                        aria-label="Your current password"
+                        aria-invalid={Boolean(fieldErrors.currentPassword)}
+                        className={`${inputClass} ${fieldErrors.currentPassword ? "border-red-400" : ""}`}
+                      />
+                      {fieldErrors.currentPassword && <span className="text-xs text-red-600">{fieldErrors.currentPassword}</span>}
+                    </>
+                  )}
                   <Tick checked={waSame} onChange={setWaSame} label="This number is on WhatsApp" />
                 </div>
                 {!waSame && (

@@ -2,9 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { ArrowLeft, Award, LogOut, Menu, Settings, Wallet, X } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import RegistrationGate from "@/components/payments/RegistrationGate";
@@ -16,56 +14,6 @@ import { SITE } from "@/lib/constants";
  * and nothing else. None of the website's menu is here, so the profile feels like a place of its own, as if the person has
  * stepped out of the site into their own account.
  */
-/** The sections a phone reaches from the menu at the top, not the bottom bar. */
-const PHONE_MENU = [
-  { hash: "certificates", label: "My certificates", icon: Award },
-  { hash: "payments", label: "Payment history", icon: Wallet },
-  { hash: "settings", label: "Settings", icon: Settings },
-];
-
-/** On a phone: the menu button and its list. Each item is a link to its section of the profile (#certificates ...). */
-function PhoneMenu() {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("mousedown", away);
-      document.removeEventListener("keydown", key);
-    };
-  }, [open]);
-  return (
-    <div ref={box} className="relative lg:hidden">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close menu" : "Open menu"}
-        aria-expanded={open}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e0b94f] text-maroon transition-colors hover:bg-[#fff4d6]"
-      >
-        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-      </button>
-      {open && (
-        <div className="absolute right-0 top-11 z-50 w-56 overflow-hidden rounded-2xl border border-[#e8d7bf] bg-white p-1.5 shadow-[0_18px_40px_rgba(62,24,21,0.18)] animate-[rankRise_160ms_ease-out]">
-          {PHONE_MENU.map(({ hash, label, icon: Icon }) => (
-            // a plain link: on the profile it only changes the #section, which the page follows
-            <a key={hash} href={`/profile#${hash}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#3e1815] hover:bg-[#fff4e4]">
-              <Icon className="h-4 w-4 text-[#e87722]" aria-hidden />
-              {label}
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function ProfileShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   return (
@@ -103,7 +51,6 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
                 <span className="hidden sm:inline">{"Sign out"}</span>
               </button>
             )}
-            {user && user.access !== "volunteer" && <PhoneMenu />}
           </div>
         </div>
       </header>

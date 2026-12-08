@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, Search } from "lucide-react";
-import ContactCard from "@/components/card/ContactCard";
+import ContactCard, { VerifiedTick } from "@/components/card/ContactCard";
 import RankMedal from "@/components/ranks/RankMedal";
 import { Avatar } from "@/components/team/MemberCard";
 import { asWritten } from "@/lib/events";
@@ -11,6 +11,14 @@ import type { SocialLinks } from "@/lib/api";
 import { teamsApi, type PlacePerson, type TeamBody } from "@/lib/teams";
 
 const PAGE = 60;
+
+/** Member if they are one, Volunteer only if they registered as one, and Devotee for everyone else. */
+const kindOf = (p: PlacePerson) => p.kind ?? (p.isMember ? "Member" : p.isVolunteer ? "Volunteer" : "Devotee");
+const KIND_STYLE: Record<string, string> = {
+  Member: "bg-[#fff1dc] text-[#c2570c]",
+  Volunteer: "bg-[#eef6ef] text-[#1e7b3a]",
+  Devotee: "bg-[#f6ece0] text-[#8a5a2b]",
+};
 
 /** A small card: photo, name, town, and member or volunteer. Opens the short profile. */
 function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => void }) {
@@ -29,14 +37,17 @@ function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => voi
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span translate="no" className="notranslate block truncate text-sm font-bold text-[#3e1815] group-hover:text-primary">
-          {person.name}
+        <span className="flex min-w-0 items-center gap-1">
+          <span translate="no" className="notranslate truncate text-sm font-bold text-[#3e1815] group-hover:text-primary">
+            {person.name}
+          </span>
+          {person.verified && <VerifiedTick className="h-4 w-4" />}
         </span>
         <span className="block truncate text-xs text-[#8c8c8c]">{person.city ?? person.place ?? ""}</span>
         <span
-          className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${person.isMember ? "bg-[#fff1dc] text-[#c2570c]" : "bg-[#eef6ef] text-[#1e7b3a]"}`}
+          className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${KIND_STYLE[kindOf(person)]}`}
         >
-          {person.isMember ? "Member" : "Volunteer"}
+          {kindOf(person)}
         </span>
       </span>
     </button>
@@ -58,7 +69,8 @@ function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => v
           card={{
             name: person.name,
             photoUrl: person.photoUrl,
-            badges: [person.isMember ? "Member" : "Volunteer"],
+            badges: [kindOf(person)],
+            verified: person.verified,
             location: person.city,
             place: person.place,
             since: person.since,

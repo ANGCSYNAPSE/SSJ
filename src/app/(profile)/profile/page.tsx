@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Award, Bell, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, Crown, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, Bell, Menu, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, Crown, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
@@ -13,6 +13,7 @@ import RegistrationEditor from "@/components/profile/RegistrationEditor";
 import { DetailsCard } from "@/components/profile/ProfileDetails";
 import ProfileGallery from "@/components/profile/ProfileGallery";
 import VerifyPhoneDialog from "@/components/profile/VerifyPhoneDialog";
+import MyQrDialog from "@/components/card/MyQrDialog";
 import MemberUpgrade from "@/components/profile/MemberUpgrade";
 import RegistrationFeeCard from "@/components/payments/RegistrationFeeCard";
 import VolunteerCard from "@/components/profile/VolunteerCard";
@@ -241,11 +242,11 @@ function DashboardView() {
   const [part, setPart] = useState<Part>("details");
   // the sections visited before this one, so "Back" returns to them in turn
   const [trail, setTrail] = useState<TabKey[]>([]);
+  // the choice made on this visit, until the account has it; the card starts with the photo on the left
   const [localLayout, setLocalLayout] = useState<"left" | "right" | null>(null);
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("sj-card-layout");
-      if (saved === "left" || saved === "right") setLocalLayout(saved);
+      window.localStorage.removeItem("sj-card-layout"); // an older choice kept in the browser, shared by every account on it
     } catch {
       // nothing saved
     }
@@ -272,7 +273,9 @@ function DashboardView() {
     window.history.replaceState(null, "", `#${hash}`);
     window.setTimeout(() => document.getElementById(to.scroll ?? "")?.scrollIntoView({ behavior: "smooth", block: "start" }), 160);
   };
-  const openCard = () => openPart("my-card");
+  // the QR button on the profile opens the code in the middle of the screen
+  const [showQr, setShowQr] = useState(false);
+  const openCard = () => setShowQr(true);
 
   // The address names a section (#seva), or an older place (#registrations, #my-card, #certificate) that still works.
   useEffect(() => {
@@ -323,16 +326,10 @@ function DashboardView() {
   }
 
   /**
-   * Which side of the card the photo is on: shown at once, then saved on the account (or, until the server keeps it, in this
-   * browser).
+   * Which side of the card the photo is on: shown at once, then saved on the account.
    */
   const setLayout = (next: "left" | "right") => {
     setLocalLayout(next);
-    try {
-      window.localStorage.setItem("sj-card-layout", next);
-    } catch {
-      // private browsing: the choice lasts for this visit
-    }
     if (data?.account.personal) {
       setData((d) => (d && d.account.personal ? { ...d, account: { ...d.account, personal: { ...d.account.personal, cardLayout: next } } } : d));
       meApi.update({ cardLayout: next }).catch(() => load());
@@ -387,13 +384,13 @@ function DashboardView() {
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, items: of("notifications") },
     { key: "settings", label: "Settings", short: "Settings", icon: Settings, items: of("settings") },
   ].filter((g) => g.items.length > 0);
-  // On a phone the bar keeps to five buttons: the bell at the top opens the messages, payments sit under Rewards and the
-  // settings under My details; certificates (and payments, settings again) are in the menu at the top.
-  const phoneGroups: NavGroup<TabKey>[] = groups
-    .filter((g) => !["notifications", "payments", "settings", "certificates"].includes(g.key))
-    .map((g) =>
-      g.key === "rewards" ? { ...g, items: [...g.items, ...of("payments")] } : g.key === "details" ? { ...g, items: [...g.items, ...of("settings")] } : g,
-    );
+  // On a phone the bar has four buttons and a menu: Overview, Details, Activities, Membership, and "More" (☰) with the rest:
+  // rewards, points, certificates, payments, messages and settings.
+  const more = of("referrals", "points", "certificates", "payments", "notifications", "settings");
+  const phoneGroups: NavGroup<TabKey>[] = [
+    ...groups.filter((g) => ["overview", "details", "activities", "membership"].includes(g.key)),
+    ...(more.length ? [{ key: "more", label: "More", short: "More", icon: Menu, items: more }] : []),
+  ];
   const tag = account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
   // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
   // made afresh whenever that data changes, so a saved detail appears at once.
@@ -401,6 +398,7 @@ function DashboardView() {
 
   return (
     <div className="profile-glass pb-32 lg:pb-12 lg:pl-[280px]">
+      {showQr && <MyQrDialog onClose={() => setShowQr(false)} />}
       {verifyingPhone && (
         <VerifyPhoneDialog
           channel={verifyingPhone}
@@ -416,9 +414,11 @@ function DashboardView() {
         <EditProfileDialog
           account={account}
           onClose={() => setEditing(false)}
-          onSaved={() => {
+          onSaved={(change) => {
             setEditing(false);
             void Promise.all([load(), refreshUser()]);
+            // a new mobile number: verify it straight away
+            if (change?.mobileChanged) setVerifyingPhone("mobile");
           }}
         />
       )}

@@ -76,6 +76,12 @@ export interface PlacePerson {
   place: string | null;
   placeId: string | null;
   isMember: boolean;
+  /** Registered as a volunteer. Missing from an older server. */
+  isVolunteer?: boolean;
+  /** Member, Volunteer or Devotee. Missing from an older server. */
+  kind?: "Member" | "Volunteer" | "Devotee";
+  /** A verified profile: a small green tick after the name. */
+  verified?: boolean;
   /** When they joined. */
   since: string;
   bio: string | null;

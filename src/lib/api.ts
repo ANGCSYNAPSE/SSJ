@@ -573,6 +573,10 @@ export const meApi = {
   updateVolunteer: (patch: Partial<Pick<VolunteerRecord, "interests" | "skills" | "availability" | "city" | "state" | "about">>) =>
     request<VolunteerRecord>("/me/volunteer", { method: "PATCH", body: patch, auth: true }),
 
+  /** Changes the mobile number (then unverified until confirmed with a code). The current password, when the account has one. */
+  changeMobile: (mobile: string, currentPassword?: string) =>
+    request<unknown>("/me/account", { method: "PATCH", body: currentPassword ? { mobile, currentPassword } : { mobile }, auth: true }),
+
   /** Changes the password with the current one. Other devices are signed out; this one stays signed in. */
   changePassword: (body: { currentPassword: string; newPassword: string; confirmPassword: string }) =>
     request<unknown>("/me/password", { body, auth: true }),
