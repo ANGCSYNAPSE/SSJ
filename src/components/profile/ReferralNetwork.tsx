@@ -247,7 +247,7 @@ export interface NetworkMe {
 
 /**
  * The card at the top of the tree, framed in a gold-to-saffron-to-maroon border: a sunrise band (deep maroon into saffron and
- * gold, with a soft glow and a fine gold pattern), the photo set into it with a gold ring (and my rank's medal on my own card),
+ * gold, with a soft glow and a fine gold pattern), the photo set into it with a gold ring,
  * the name, and small counts: the main account shows only how many are in its network.
  */
 function TopCard({ name, photoUrl, label, location, direct, network, rank, onBack, main = false }: { name: string; photoUrl: string | null; label: string | null; location: string | null; direct: number; network: number; rank: Rank | null; onBack?: () => void; main?: boolean }) {
@@ -279,11 +279,6 @@ function TopCard({ name, photoUrl, label, location, direct, network, rank, onBac
             <span className="block rounded-full bg-white p-[2px]">
               <Face name={name} photoUrl={photoUrl} size={72} />
             </span>
-            {rank && (
-              <span className="absolute -bottom-2 -right-2" title={rank.name}>
-                <RankMedal rank={rank} size={30} ribbons={false} />
-              </span>
-            )}
           </span>
           <span className="notranslate mt-2.5 line-clamp-2 font-serif text-[19px] font-bold leading-tight text-[#3e1815]" translate="no">
             {name}
