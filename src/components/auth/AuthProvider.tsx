@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import {
+  ApiError,
   authApi,
   tokenStore,
   SESSION_EXPIRED_EVENT,
@@ -52,6 +53,28 @@ export const RESUME_KEY = "ssj-resume-signup";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Where administrators sign in. Admin accounts work only there, never on this website. */
+export const ADMIN_PANEL_URL = (process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://admin.shyamjagat.com").replace(/\/+$/, "");
+
+const isAdmin = (user: AuthUser) => user.role === "admin";
+
+/**
+ * An administrator signed in here: end that sign-in straight away (the admin panel keeps its own, on its own address) and
+ * say where to go instead.
+ */
+async function refuseAdmin(): Promise<never> {
+  try {
+    await authApi.logout();
+  } catch {
+    /* the sign-in is dropped here anyway */
+  }
+  tokenStore.set(null);
+  throw new ApiError(
+    `This is an administrator account. It can be used only in the admin panel: ${ADMIN_PANEL_URL.replace(/^https?:\/\//, "")}`,
+    403,
+  );
+}
+
 /** Marks a fresh sign-in, so the header can point the new user to their profile (not on a plain reload). */
 export const WELCOME_KEY = "ssj-welcome";
 function flagWelcome() {
@@ -81,6 +104,8 @@ export default function AuthProvider({
       .then((result) => {
         // null: nobody is signed in on this browser.
         if (cancelled || !result) return;
+        // An administrator's saved sign-in is not used on the website: it is ended quietly.
+        if (isAdmin(result.user)) return refuseAdmin().catch(() => undefined);
         tokenStore.set(result.accessToken);
         setUser(result.user);
       })
@@ -106,6 +131,7 @@ export default function AuthProvider({
   const login = useCallback(async (input: LoginInput) => {
     const result = await authApi.login(input);
     if ("resume" in result) throw new SignupInProgress(result.resume);
+    if (isAdmin(result.user)) return refuseAdmin();
     flagWelcome();
     tokenStore.set(result.accessToken);
     setUser(result.user);
@@ -116,6 +142,7 @@ export default function AuthProvider({
     const result = await authApi.google(credential, remember);
     if ("resume" in result) return { kind: "resume", resume: result.resume };
     if ("newAccount" in result) return { kind: "new", account: { ...result.newAccount, credential } };
+    if (isAdmin(result.user)) return refuseAdmin();
     flagWelcome();
     tokenStore.set(result.accessToken);
     setUser(result.user);
@@ -131,6 +158,11 @@ export default function AuthProvider({
   const refreshUser = useCallback(async () => {
     try {
       const { user: fresh } = await authApi.me();
+      if (isAdmin(fresh)) {
+        await refuseAdmin().catch(() => undefined);
+        setUser(null);
+        return;
+      }
       setUser(fresh);
     } catch {
       // Keep what we have; the next page load restores the session anyway.
