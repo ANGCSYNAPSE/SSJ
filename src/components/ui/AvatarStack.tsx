@@ -156,12 +156,13 @@ export default function AvatarStack({
             key={item.id ?? i}
             item={item}
             size={size}
-            style={{ zIndex: shown.length - i, marginLeft: i > 0 ? -overlap : 0 }}
+            // each face sits over the one before it, and "+N" over them all, as in a fanned hand of cards
+            style={{ zIndex: i + 1, marginLeft: i > 0 ? -overlap : 0 }}
             className={i > 0 ? "group-hover/stack:!ml-[-4px]" : undefined}
           />
         ))}
         {rest > 0 ? (
-          <span style={{ marginLeft: -overlap }} className="group-hover/stack:!ml-[-4px] transition-all duration-300">
+          <span style={{ marginLeft: -overlap, zIndex: shown.length + 1 }} className="relative transition-all duration-300 group-hover/stack:!ml-[-4px]">
             <Toggle label={`+${rest > 99 ? "99" : rest}`} title={`Show all ${count}`} onClick={toggle} size={size} open={false} dark={tone === "dark"} />
           </span>
         ) : null}
