@@ -88,7 +88,7 @@ export const authHeader = (): Record<string, string> => (accessToken ? { Authori
 
 export const SESSION_EXPIRED_EVENT = "ssj:session-expired";
 
-async function request<T>(
+export async function request<T>(
   path: string,
   { method = "POST", body, auth = false, retryOnUnauthorized = true }: RequestOptions = {},
 ): Promise<T> {
@@ -617,6 +617,8 @@ export interface MemberCardData {
   /** The seva an approved volunteer helps with. */
   seva?: string[];
   referralCode?: string | null;
+  /** Their referral rank (Bronze 3 … Arc 1). */
+  rank?: import("@/lib/ranks").Rank | null;
   contact?: { phone: string; email: string } | null;
 }
 
@@ -652,6 +654,9 @@ export interface ReferralMilestone {
   id: string;
   level: number;
   name: string;
+  /** A rank's metal and step (Silver 2 = "silver", 2); none for a plain milestone. */
+  tier?: string | null;
+  division?: number | null;
   target: number;
   points: number;
   benefits: string | null;

@@ -5,7 +5,10 @@
 const KEY = "ssj-referral";
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
-export const tidyCode = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+/** Codes are 4 to 20 letters and numbers (a name, a mobile number...). */
+export const tidyCode = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+export const MIN_CODE = 4;
+
 
 // Also held in memory, for browsers that refuse storage.
 let held = "";
@@ -30,3 +33,11 @@ export const referralStore = {
     }
   },
 };
+
+/** The code in this page's address (?ref=...), kept for later; "" when there is none. */
+export function captureFromUrl(): string {
+  if (typeof window === "undefined") return "";
+  const code = tidyCode(new URLSearchParams(window.location.search).get("ref") ?? "");
+  if (code.length >= MIN_CODE) referralStore.set(code);
+  return code.length >= MIN_CODE ? code : "";
+}

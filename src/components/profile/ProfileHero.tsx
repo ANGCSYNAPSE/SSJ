@@ -8,6 +8,8 @@ import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
 import { useHindi, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
+import { useMyRank } from "@/lib/ranks";
+import RankMedal, { RankChip, rankRing } from "@/components/ranks/RankMedal";
 
 const initialsOf = (name: string) =>
   name
@@ -77,6 +79,9 @@ export default function ProfileHero({
   const say = useHindiWords([account.fullName, account.location], hindi);
   const joined = new Date(account.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   const right = layout === "right";
+  // my referral rank: the photo's ring turns its metal and its medal is pinned on
+  const rank = useMyRank()?.rank ?? null;
+  const ring = rankRing(rank);
 
   const round = "flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/20 active:scale-95";
   const links = filledLinks(account.socialLinks);
@@ -122,7 +127,7 @@ export default function ProfileHero({
       <div className={cn("relative flex flex-col items-center gap-6 text-center sm:gap-8 lg:items-center lg:pt-6", right ? "lg:flex-row-reverse lg:text-right" : "lg:flex-row lg:text-left")}>
         {/* the photo */}
         <div className="relative h-[150px] w-[150px] shrink-0 sm:h-[180px] sm:w-[180px]">
-          <div className="h-full w-full rounded-full bg-gradient-to-br from-[#ffe08a] via-[#e0b94f] to-[#b8860b] p-[4px] shadow-[0_16px_36px_rgba(0,0,0,0.45)]">
+          <div className="h-full w-full rounded-full bg-gradient-to-br from-[#ffe08a] via-[#e0b94f] to-[#b8860b] p-[4px] shadow-[0_16px_36px_rgba(0,0,0,0.45)]" style={ring ? { background: ring, padding: 6 } : undefined}>
             {account.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={account.avatarUrl} alt={account.fullName} className="h-full w-full rounded-full object-cover" />
@@ -130,6 +135,11 @@ export default function ProfileHero({
               <div className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-5xl font-bold text-[#7a1f1f]">{initialsOf(account.fullName)}</div>
             )}
           </div>
+          {rank && (
+            <span className={cn("absolute -bottom-3", right ? "-right-3" : "-left-3")} title={`Rank: ${rank.name}`}>
+              <RankMedal rank={rank} size={56} />
+            </span>
+          )}
           {uploading && (
             <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55">
               <Loader2 className="h-8 w-8 animate-spin" aria-hidden />
@@ -171,6 +181,7 @@ export default function ProfileHero({
           </p>
 
           <div className={cn("mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-bold", right ? "lg:justify-end" : "lg:justify-start")}>
+            {rank && <RankChip rank={rank} hindi={hindi} className="py-1 text-[13px]" />}
             {account.isMember && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd66b] px-3.5 py-1.5 text-[#4a1414]">
                 <BadgeCheck className="h-4 w-4" aria-hidden /> Member

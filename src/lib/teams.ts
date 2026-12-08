@@ -85,6 +85,8 @@ export interface PlacePerson {
   referralCode?: string | null;
   /** Their shared digital card, when they share it. */
   cardCode?: string | null;
+  /** Their referral rank, for the medal on their card. */
+  rank?: import("@/lib/ranks").Rank | null;
 }
 
 export interface OpenDesignation {

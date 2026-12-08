@@ -209,7 +209,8 @@ export default function NotificationWatcher() {
       }
       // A volunteer-only account has no notifications: the check above still keeps the page up to date, but nothing pops up.
       if (user?.access === "volunteer") return;
-      for (const item of fresh.slice(0, maxToasts())) {
+      // a new rank gets its own celebration (RankCelebration), not a toast
+      for (const item of fresh.filter((n) => !/^New rank:/.test(n.title ?? "")).slice(0, maxToasts())) {
         const id = toast.show({
           tone: TONE[item.kind] ?? "info",
           title: item.title ?? undefined,

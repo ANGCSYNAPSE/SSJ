@@ -5,7 +5,7 @@ import { CheckCircle2, Gift } from "lucide-react";
 import { AuthField } from "@/components/auth/AuthShell";
 import { TextField } from "@/components/auth/TextField";
 import { ApiError, referralApi } from "@/lib/api";
-import { referralStore, tidyCode } from "@/lib/referral";
+import { captureFromUrl, MIN_CODE, referralStore, tidyCode } from "@/lib/referral";
 import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
 
 const EN = { invitedBy: "Invited by", bonus: (points: number) => `You will get ${points} points when your registration is complete.` };
@@ -22,12 +22,13 @@ export default function ReferralField({ error, onEdit }: { error?: string; onEdi
   const say = useHindiWords([owner?.name], hindi);
   const [unknown, setUnknown] = useState(false);
 
-  useEffect(() => setCode(referralStore.get()), []);
+  // the code in the link they came by wins; otherwise the one kept from earlier (this runs before the layout's own capture)
+  useEffect(() => setCode(captureFromUrl() || referralStore.get()), []);
 
   useEffect(() => {
     setOwner(null);
     setUnknown(false);
-    if (code.length < 8) return;
+    if (code.length < MIN_CODE) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       referralApi

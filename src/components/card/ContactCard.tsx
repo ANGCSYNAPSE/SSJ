@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, CalendarDays, Check, Copy, CreditCard, Mail, MapPin, MessageCircle, Phone, ShieldCheck, UserPlus, X } from "lucide-react";
 import { Avatar } from "@/components/team/MemberCard";
-import { useQr } from "@/components/card/MemberCard";
 import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { SocialLinks } from "@/lib/api";
-import { siteOrigin } from "@/lib/constants";
+import { referralStore } from "@/lib/referral";
+import { metalOf, type Rank } from "@/lib/ranks";
+import RankMedal, { RankChip, rankRing } from "@/components/ranks/RankMedal";
 import { cn } from "@/lib/utils";
 
 /** What a contact card shows: only what is safe to share (never a postal address, birthday or family). */
@@ -29,13 +30,15 @@ export interface ContactCardData {
   /** Phone and email: only when the person chose to show them. */
   contact?: { phone: string; email: string } | null;
   referralCode?: string | null;
+  /** Their referral rank: the card takes on its metal (frame, photo ring) and wears its medal. */
+  rank?: Rank | null;
 }
 
 const sinceText = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
 const digits = (phone: string) => phone.replace(/\D/g, "");
 const india = (phone: string) => (digits(phone).length === 10 ? `91${digits(phone)}` : digits(phone));
-/** The link the QR code opens: the registration page with their code already filled in. */
-export const joinLink = (code: string) => `${siteOrigin()}/signup?ref=${encodeURIComponent(code)}`;
+/** The registration page, with their code filled in. */
+export const joinPath = (code: string) => `/signup?register=user&ref=${encodeURIComponent(code)}`;
 
 /** A file a phone can add to its contacts: name, phone, email and their card. */
 function saveContact(card: ContactCardData, cardUrl?: string) {
@@ -77,35 +80,44 @@ function Row({ icon: Icon, children, href }: { icon: typeof MapPin; children: Re
 
 /**
  * A person's card, as anyone may see it: the logo on the maroon band, their photo, name and badges, where they are, their
- * phone and email when they chose to show them, their links, and a QR code that opens the registration page with their
- * referral code filled in. `onClose` makes it a dialog's content; `cardUrl` is their shared card, for "save contact".
+ * phone and email when they chose to show them, their links, and a button to join with their referral code filled in. `onClose` makes it a dialog's content; `cardUrl` is their shared card, for "save contact".
  */
 export default function ContactCard({ card, onClose, cardUrl, className }: { card: ContactCardData; onClose?: () => void; cardUrl?: string; className?: string }) {
   const links = filledLinks(card.links);
-  const join = card.referralCode ? joinLink(card.referralCode) : null;
-  const qr = useQr(join);
   const [copied, setCopied] = useState(false);
+  const metal = metalOf(card.rank?.tier);
+  const ring = rankRing(card.rank);
 
   return (
-    <div className={cn("relative flex w-full max-w-[400px] flex-col items-center overflow-hidden rounded-[28px] bg-white text-center shadow-2xl", className)}>
-      {/* the band: maroon, with the logo */}
-      <div className="relative flex h-[104px] w-full items-start justify-between bg-gradient-to-br from-[#6b1f1f] via-[#8a2a14] to-[#b5470d] px-5 pt-4">
-        <span aria-hidden className="absolute inset-0 opacity-[0.15] [background-image:radial-gradient(circle_at_1px_1px,#ffd66b_1px,transparent_0)] [background-size:16px_16px]" />
-        <span className="relative flex items-center gap-2 rounded-full bg-white/95 py-1 pl-1 pr-3 shadow">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/brand/logo.svg" alt="Shyam Jagat Foundation" className="h-8 w-8 object-contain" />
-          <span className="text-[11px] font-bold uppercase tracking-wide text-[#6b1f1f]">{"Shyam Jagat"}</span>
-        </span>
+    <div
+      className={cn("relative flex w-full max-w-[400px] flex-col items-center overflow-hidden rounded-[28px] bg-white text-center shadow-2xl", className)}
+      // a ranked card wears its metal as a frame
+      style={metal ? { boxShadow: `0 0 0 3px ${metal.mid}, 0 0 0 5px ${metal.hi}66, 0 25px 50px -12px rgba(0,0,0,0.3)` } : undefined}
+    >
+      {/* the band: maroon with a fine gold pattern, and the logo alone in its middle */}
+      <div className="relative flex h-[158px] w-full justify-center bg-gradient-to-br from-[#5a1414] via-[#7d2412] to-[#b5470d] pt-2">
+        <span aria-hidden className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(circle_at_1px_1px,#ffd66b_1px,transparent_0)] [background-size:16px_16px]" />
+        <span aria-hidden className="absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-[#ffd66b]/60 to-transparent" style={metal ? { backgroundImage: `linear-gradient(to right, transparent, ${metal.hi}, transparent)` } : undefined} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/brand/logo-footer.svg" alt="Shyam Jagat Foundation" className="relative h-[92px] w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
         {onClose && (
-          <button type="button" onClick={onClose} aria-label="Close" className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25">
+          <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25">
             <X className="h-5 w-5" />
           </button>
         )}
       </div>
 
-      <div className="-mt-14 flex w-full flex-col items-center gap-3 px-6 pb-6">
-        <span className="relative rounded-full bg-white p-1 shadow-[0_10px_24px_rgba(62,24,21,0.18)]">
-          <Avatar name={card.name} photoUrl={card.photoUrl} size={104} />
+      <div className="-mt-12 flex w-full flex-col items-center gap-3 px-6 pb-6">
+        <span className="relative rounded-full bg-white p-1 shadow-[0_10px_24px_rgba(62,24,21,0.18)]" style={ring ? { background: ring, padding: 5 } : undefined}>
+          <span className="block rounded-full bg-white">
+            <Avatar name={card.name} photoUrl={card.photoUrl} size={96} />
+          </span>
+          {/* the rank's medal, pinned to the photo */}
+          {card.rank && (
+            <span className="absolute -bottom-4 -left-4" title={card.rank.name}>
+              <RankMedal rank={card.rank} size={40} />
+            </span>
+          )}
           {card.verified && (
             <span title="Verified" className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#1e7b3a] text-white">
               <ShieldCheck className="h-4 w-4" aria-hidden />
@@ -115,8 +127,9 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
         <h2 translate="no" className="notranslate font-serif text-[26px] font-bold leading-tight text-[#3e1815]">
           {card.name}
         </h2>
-        {card.badges.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-1.5">
+        {(card.badges.length > 0 || card.rank) && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {card.rank && <RankChip rank={card.rank} className="py-1" />}
             {card.badges.map((b, i) => (
               <span key={b} className={cn("flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-white", i === 0 ? (/volunteer/i.test(b) ? "bg-[#1e7b3a]" : "bg-primary") : "bg-[#9a7a52]")}>
                 {i === 0 && <BadgeCheck className="h-3.5 w-3.5" aria-hidden />}
@@ -192,17 +205,14 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
           </div>
         )}
 
-        {/* the QR code: scanning it opens the registration with their code filled in */}
-        {join && (
-          <div className="flex w-full items-center gap-4 rounded-2xl border border-[#f0e3cc] bg-[#fffaf2] p-3 text-left">
-            {qr ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={qr} alt={`QR code to join with ${card.name}'s code`} className="h-24 w-24 shrink-0 rounded-xl border border-[#f0e3cc] bg-white p-1" />
-            ) : (
-              <span className="h-24 w-24 shrink-0 animate-pulse rounded-xl bg-[#f4ece2]" />
-            )}
-            <span className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-sm font-bold text-[#3e1815]">{"Scan to join with my code"}</span>
+        {/* join with their code: the registration opens with it filled in */}
+        {card.referralCode && (
+          <div className="flex w-full flex-col gap-3 rounded-2xl border border-[#f0dcc0] bg-gradient-to-br from-[#fffaf2] to-[#fff1dc] p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-left">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-[#9a7a52]">{"Referral code"}</span>
+                <span className="block text-xs text-[#6b6b6b]">{`Join with ${card.name.split(/\s+/)[0]}'s code`}</span>
+              </span>
               <button
                 type="button"
                 onClick={() =>
@@ -214,16 +224,21 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
                     })
                     .catch(() => undefined)
                 }
-                className="flex w-fit items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 font-mono text-sm font-bold tracking-[0.14em] text-[#6b1f1f] ring-1 ring-[#e8d7bf] hover:ring-primary"
+                className="flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-mono text-sm font-bold tracking-[0.12em] text-[#6b1f1f] ring-1 ring-[#e8d7bf] transition hover:ring-primary"
                 title="Copy code"
               >
                 <span translate="no" className="notranslate">{card.referralCode}</span>
                 {copied ? <Check className="h-3.5 w-3.5 text-[#1e7b3a]" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
               </button>
-              <Link href={`/signup?ref=${encodeURIComponent(card.referralCode!)}`} className="text-xs font-bold text-primary hover:underline">
-                {"Join Shyam Jagat Foundation →"}
-              </Link>
-            </span>
+            </div>
+            <Link
+              href={joinPath(card.referralCode)}
+              onClick={() => referralStore.set(card.referralCode!)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e47105] to-[#f08a1c] py-3 text-sm font-bold text-white shadow-[0_8px_18px_rgba(228,113,5,0.3)] transition hover:brightness-105"
+            >
+              <UserPlus className="h-4 w-4" aria-hidden />
+              {"Join Shyam Jagat Foundation"}
+            </Link>
           </div>
         )}
       </div>

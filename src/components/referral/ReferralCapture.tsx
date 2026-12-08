@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
-import { referralStore, tidyCode } from "@/lib/referral";
+import { usePathname } from "next/navigation";
+import { captureFromUrl } from "@/lib/referral";
 
-/** Notes the referral code in a link (?ref=...) on whichever page it opens. Placed once in the root layout. */
+/**
+ * Notes the referral code in a link (?ref=...) on whichever page it opens. Placed once in the root layout, and run again on
+ * every move to another page, so a link followed inside the site (a member's card → "Join") is caught too.
+ */
 export default function ReferralCapture() {
+  const pathname = usePathname();
   useEffect(() => {
-    const code = tidyCode(new URLSearchParams(window.location.search).get("ref") ?? "");
-    if (code.length >= 6) referralStore.set(code);
-  }, []);
+    captureFromUrl();
+  }, [pathname]);
   return null;
 }

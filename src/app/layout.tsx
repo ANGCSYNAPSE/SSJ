@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
 import NotificationWatcher from "@/components/notifications/NotificationWatcher";
+import RankCelebration from "@/components/ranks/RankCelebration";
 import { PolicyHost } from "@/components/legal/PolicyDialog";
 import { ToastProvider } from "@/components/ui/Toast";
 import GTranslateWidget from "@/components/i18n/GTranslateWidget";
@@ -57,6 +58,7 @@ export default async function RootLayout({
         <ToastProvider>
           <AuthProvider>
             <NotificationWatcher />
+            <RankCelebration />
             <PolicyHost />
             <SevaCatalogueProvider changes={sevaChanges}>{children}</SevaCatalogueProvider>
           </AuthProvider>

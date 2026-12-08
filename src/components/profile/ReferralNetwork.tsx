@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles } from "lucide-react";
-import { referralApi, type NetworkPerson, type PointsEntry, type ReferralSummary } from "@/lib/api";
+import { referralApi, type NetworkPerson, type PointsEntry, type ReferralMilestone, type ReferralSummary } from "@/lib/api";
+import { METALS, RANK_TIERS, metalOf, rankName, type RankTier } from "@/lib/ranks";
+import RankMedal from "@/components/ranks/RankMedal";
 import { asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +48,17 @@ const EN = {
   released: "Payment did not go through: the points stayed yours",
   notCounted: "No longer counted: the person left",
   levelTag: (n: number) => `Level ${n}`,
+  myRank: "My rank",
+  ranksText: (basis: "network" | "direct"): string =>
+    basis === "direct"
+      ? "Every metal has three steps: 3, then 2, then 1. You climb as more people join with your own code."
+      : "Every metal has three steps: 3, then 2, then 1. You climb as your whole network grows.",
+  noRank: "No rank yet. When the first person joins with your code, you become Bronze 3.",
+  toNext: (n: number, name: string) => `${n} more ${n === 1 ? "person" : "people"} to ${name}`,
+  top: "You have reached the highest rank. Jai Shri Shyam!",
+  inYourNetwork: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "person" : "people"} counted`,
+  from: (n: number) => `from ${n.toLocaleString("en-IN")}`,
+  earlier: "Earlier milestones",
 };
 
 const HI: typeof EN = {
@@ -87,6 +100,17 @@ const HI: typeof EN = {
   released: "भुगतान नहीं हुआ: पॉइंट्स आपके ही रहे",
   notCounted: "अब नहीं गिने जाते: व्यक्ति ने खाता छोड़ दिया",
   levelTag: (n) => `स्तर ${n}`,
+  myRank: "मेरी रैंक",
+  ranksText: (basis) =>
+    basis === "direct"
+      ? "हर धातु के तीन चरण हैं: 3, फिर 2, फिर 1। आपके अपने कोड से अधिक लोग जुड़ने पर आप आगे बढ़ते हैं।"
+      : "हर धातु के तीन चरण हैं: 3, फिर 2, फिर 1। आपका पूरा नेटवर्क बढ़ने पर आप आगे बढ़ते हैं।",
+  noRank: "अभी कोई रैंक नहीं। जब पहला व्यक्ति आपके कोड से जुड़ेगा, आप कांस्य 3 बनेंगे।",
+  toNext: (n, name) => `${name} तक ${n} और लोग`,
+  top: "आप सबसे ऊँची रैंक पर पहुँच गए हैं। जय श्री श्याम!",
+  inYourNetwork: (n) => `${n.toLocaleString("en-IN")} लोग गिने गए`,
+  from: (n) => `${n.toLocaleString("en-IN")} से`,
+  earlier: "पहले की उपलब्धियाँ",
 };
 
 /** The milestone names the system starts with ("Level 3") read in Hindi too; names the team writes stay as written. */
@@ -220,10 +244,98 @@ function Person({ person, depth }: { person: NetworkPerson; depth: number }) {
   );
 }
 
-/** The milestones and how close I am to each. */
+/**
+ * My rank: the medal I hold, how far to the next, and the whole ladder (seven metals, three steps each), reached steps in
+ * colour. Plain milestones (from before the ranks) follow, if I reached any.
+ */
 export function Milestones({ data }: { data: ReferralSummary }) {
   const { t, hindi } = useCopy(EN, HI);
-  const list = data.milestones ?? [];
+  const all = data.milestones ?? [];
+  const ranks = all.filter((m) => m.tier);
+  const plain = all.filter((m) => !m.tier && m.achievedAt);
+  if (!ranks.length) return <PlainMilestones data={data} list={all} />;
+  const size = data.rules?.milestoneBasis === "direct" ? data.count : data.network ?? 0;
+  const reached = ranks.filter((m) => m.achievedAt);
+  const current = reached.at(-1) ?? null;
+  const next = ranks.find((m) => !m.achievedAt && m.level > (current?.level ?? 0)) ?? null;
+  const metal = metalOf(current?.tier);
+  // the metals, in order, each with its steps
+  const tiers = RANK_TIERS.map((tier) => ({ tier, steps: ranks.filter((m) => m.tier === tier) })).filter((g) => g.steps.length);
+  const asRank = (m: ReferralMilestone) => ({ name: m.name, tier: m.tier as RankTier, division: m.division ?? null });
+
+  return (
+    <>
+      <section {...asWritten(hindi, "overflow-hidden rounded-[28px] border bg-white shadow-sm")} style={{ borderColor: metal ? metal.mid : "rgba(224,185,79,0.4)" }}>
+        {/* the medal I hold */}
+        <div className="flex flex-col items-center gap-4 px-5 py-6 text-center sm:flex-row sm:px-7 sm:text-left" style={{ background: metal ? `linear-gradient(135deg, ${metal.wash}, #fff)` : "#fffaf0" }}>
+          {current ? (
+            <RankMedal rank={asRank(current)} size={92} />
+          ) : (
+            <RankMedal rank={{ name: "Bronze 3", tier: "bronze", division: 3 }} size={92} className="opacity-30 grayscale" />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9a7a52]">{t.myRank}</p>
+            <h3 className="notranslate font-serif text-3xl font-bold" translate="no" style={{ color: metal ? metal.lo : "#6b1f1f" }}>
+              {current ? rankName(asRank(current), hindi) : "—"}
+            </h3>
+            <p className="mt-0.5 text-sm text-[#6b6b6b]">{current ? t.inYourNetwork(size) : t.noRank}</p>
+            {next ? (
+              <div className="mt-3 max-w-[420px]">
+                <div className="h-2.5 overflow-hidden rounded-full bg-[#f3e6c9]" role="progressbar" aria-valuemin={0} aria-valuemax={next.target} aria-valuenow={Math.min(size, next.target)}>
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${Math.max(3, Math.round(Math.min(1, size / next.target) * 100))}%`,
+                      background: `linear-gradient(to right, ${metalOf(next.tier)?.mid ?? "#f47700"}, ${metalOf(next.tier)?.hi ?? "#ffb347"})`,
+                    }}
+                  />
+                </div>
+                <p className="mt-1.5 text-xs font-semibold text-[#6b4f4f]">
+                  {t.toNext(Math.max(0, next.target - size), rankName(asRank(next), hindi))}
+                  {next.points > 0 ? ` · ${t.bonus(next.points)}` : ""}
+                </p>
+              </div>
+            ) : current ? (
+              <p className="mt-3 text-sm font-semibold text-[#1e7b3a]">{t.top}</p>
+            ) : null}
+            {current?.benefits && <p className="mt-2 text-xs text-[#6b4f4f]">{current.benefits}</p>}
+          </div>
+        </div>
+
+        {/* the ladder */}
+        <div className="border-t border-[#f0e2c8] px-5 py-5 sm:px-7">
+          <p className="text-sm text-[#6b6b6b]">{t.ranksText(data.rules?.milestoneBasis ?? "network")}</p>
+          <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+            {tiers.map(({ tier, steps }) => {
+              const m = METALS[tier];
+              const holds = steps.some((s) => s.achievedAt);
+              return (
+                <li key={tier} className="flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3" style={{ borderColor: holds ? m.mid : "#efe4d2", background: holds ? m.wash : "#fffdf8" }}>
+                  <span className="text-xs font-bold" style={{ color: holds ? m.lo : "#a8998a" }}>
+                    {hindi ? m.hindi : m.label}
+                  </span>
+                  <div className="flex items-end gap-0.5">
+                    {steps.map((s) => (
+                      <span key={s.id} title={`${s.name} · ${t.from(s.target)}`} className={cn("rounded-full transition", s.id === current?.id && "ring-2 ring-offset-1")} style={s.id === current?.id ? { ["--tw-ring-color" as string]: m.mid } : undefined}>
+                        <RankMedal rank={asRank(s)} size={s.id === current?.id ? 30 : 24} ribbons={false} className={cn(!s.achievedAt && "opacity-35 grayscale")} />
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-[10px] font-semibold text-[#9a7a52]">{t.from(steps[0].target)}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+      {plain.length > 0 && <PlainMilestones data={data} list={plain} title={t.earlier} />}
+    </>
+  );
+}
+
+/** Milestones without a metal (from before the ranks): the reached ones, then the next three. */
+function PlainMilestones({ data, list, title }: { data: ReferralSummary; list: ReferralMilestone[]; title?: string }) {
+  const { t, hindi } = useCopy(EN, HI);
   if (!list.length) return null;
   const size = data.rules?.milestoneBasis === "direct" ? data.count : data.network ?? 0;
   // the reached ones, then the next three
@@ -233,7 +345,7 @@ export function Milestones({ data }: { data: ReferralSummary }) {
     <section {...asWritten(hindi, "rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7")}>
       <h3 className="flex items-center gap-2 font-serif text-xl font-bold text-[#6b1f1f]">
         <Award className="h-5 w-5 text-[#e47105]" aria-hidden />
-        {t.milestones}
+        {title ?? t.milestones}
       </h3>
       <p className="mt-1 text-sm text-[#6b6b6b]">{t.milestonesText(data.rules?.milestoneBasis ?? "network")}</p>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">

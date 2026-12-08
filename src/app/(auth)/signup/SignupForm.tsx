@@ -243,11 +243,16 @@ export default function SignupForm() {
     }
     if (google || saved) arrivedMidway.current = true;
     // A link such as /signup?register=artist opens straight on that category's form, as if it had been chosen from "Register As".
-    const asked = !saved && !google ? categoryByKey(new URLSearchParams(window.location.search).get("register")) : undefined;
+    const register = !saved && !google ? new URLSearchParams(window.location.search).get("register") : null;
+    const asked = categoryByKey(register);
     if (asked) {
       arrivedMidway.current = true; // the page that sent them here is the entry before this one
       setCategoryKey(asked.key);
       setStage("wizard");
+    } else if (register === "user") {
+      // "Join" on someone's card: straight to the user form, their referral code already filled in
+      arrivedMidway.current = true;
+      setStage("member");
     }
     if (google) {
       try {

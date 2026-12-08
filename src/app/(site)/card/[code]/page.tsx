@@ -124,6 +124,7 @@ export default function SharedCardPage() {
                   links: card.links,
                   contact: card.contact ?? null,
                   referralCode: card.referralCode ?? null,
+                  rank: card.rank ?? null,
                 }}
               />
 

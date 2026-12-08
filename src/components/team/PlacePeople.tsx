@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, Search } from "lucide-react";
 import ContactCard from "@/components/card/ContactCard";
+import RankMedal from "@/components/ranks/RankMedal";
 import { Avatar } from "@/components/team/MemberCard";
 import { asWritten } from "@/lib/events";
 import type { SocialLinks } from "@/lib/api";
@@ -19,7 +20,14 @@ function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => voi
       onClick={onOpen}
       className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[rgba(212,175,55,0.3)] bg-white p-3 text-left shadow-[0_6px_16px_rgba(107,31,31,0.04)] transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_10px_22px_rgba(107,31,31,0.1)]"
     >
-      <Avatar name={person.name} photoUrl={person.photoUrl} size={44} />
+      <span className="relative shrink-0">
+        <Avatar name={person.name} photoUrl={person.photoUrl} size={44} />
+        {person.rank && (
+          <span className="absolute -bottom-1.5 -right-1.5" title={person.rank.name}>
+            <RankMedal rank={person.rank} size={20} ribbons={false} />
+          </span>
+        )}
+      </span>
       <span className="min-w-0 flex-1">
         <span translate="no" className="notranslate block truncate text-sm font-bold text-[#3e1815] group-hover:text-primary">
           {person.name}
@@ -57,6 +65,7 @@ function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => v
             bio: person.bio,
             links: person.links as SocialLinks | undefined,
             referralCode: person.referralCode ?? null,
+            rank: person.rank ?? null,
           }}
         />
         {person.cardCode && (
