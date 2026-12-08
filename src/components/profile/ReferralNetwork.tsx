@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles } from "lucide-react";
+import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles, Users } from "lucide-react";
+import AvatarStack from "@/components/ui/AvatarStack";
 import { referralApi, type NetworkPerson, type PointsEntry, type ReferralMilestone, type ReferralSummary } from "@/lib/api";
 import { METALS, RANK_TIERS, metalOf, rankName, type RankTier } from "@/lib/ranks";
 import RankMedal from "@/components/ranks/RankMedal";
@@ -19,6 +20,7 @@ const EN = {
   inNetwork: (n: number) => `${n} in their network`,
   open: "Show who they invited",
   me: "Me",
+  refs: (n: number) => (n === 0 ? "No referrals yet" : `${n} ${n === 1 ? "referral" : "referrals"}`),
   back: "Back",
   noneBelow: "No one has joined with their code yet.",
   all: (n: number) => `Show all ${n}`,
@@ -77,6 +79,7 @@ const HI: typeof EN = {
   inNetwork: (n) => `उनके नेटवर्क में ${n}`,
   open: "देखें उन्होंने किसे बुलाया",
   me: "मैं",
+  refs: (n) => (n === 0 ? "अभी कोई रेफ़रल नहीं" : `${n} रेफ़रल`),
   back: "वापस",
   noneBelow: "अभी तक कोई उनके कोड से नहीं जुड़ा।",
   all: (n) => `सभी ${n} देखें`,
@@ -313,34 +316,51 @@ function NetworkTree({ meName }: { meName: string }) {
   );
 }
 
-/** One person in the tree: their photo, name, town, when they joined and how many they invited. Opens their part of the tree. */
+/** One person in the tree: their photo, name, town, when they joined, and the faces and count of those they invited. Opens their part of the tree. */
 function PersonNode({ person, say, onOpen }: { person: NetworkPerson; say: (text: string) => string; onOpen: () => void }) {
   const { t, hindi } = useCopy(EN, HI);
   const opens = person.direct > 0;
+  const faces = (person.faces ?? []).map((f) => ({ id: f.id, name: f.name, src: f.photoUrl }));
   return (
-    <button
-      type="button"
-      onClick={opens ? onOpen : undefined}
-      disabled={!opens}
-      title={opens ? t.open : undefined}
-      className="group relative z-10 flex w-[168px] flex-col items-center gap-1.5 rounded-2xl border border-[rgba(212,175,55,0.45)] bg-white px-3 pb-3 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all enabled:hover:-translate-y-0.5 enabled:hover:border-primary enabled:hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)] disabled:cursor-default"
+    <div
+      className={cn(
+        "group relative z-10 flex w-[168px] flex-col items-center gap-1.5 rounded-2xl border border-[rgba(212,175,55,0.45)] bg-white px-3 pb-3 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all focus-within:z-30",
+        opens && "hover:z-20 hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)]",
+      )}
     >
-      <Face name={say(person.name)} photoUrl={person.photoUrl} size={48} />
-      <span className="notranslate line-clamp-2 font-serif text-[15px] font-bold leading-tight text-[#3e1815] group-enabled:group-hover:text-primary" translate="no">
+      {/* the whole card opens their part of the tree; the faces sit above it, so they can be opened on their own */}
+      {opens && <button type="button" onClick={onOpen} aria-label={`${person.name}: ${t.open}`} title={t.open} className="absolute inset-0 z-0 rounded-2xl" />}
+      <Face name={say(person.name)} photoUrl={person.photoUrl} size={48} className="pointer-events-none" />
+      <span className={cn("notranslate pointer-events-none line-clamp-2 font-serif text-[15px] font-bold leading-tight text-[#3e1815]", opens && "group-hover:text-primary")} translate="no">
         {say(person.name)}
       </span>
       {person.location && (
-        <span className="flex max-w-full items-center gap-1 text-[11px] text-[#6b4f4f]">
+        <span className="pointer-events-none flex max-w-full items-center gap-1 text-[11px] text-[#6b4f4f]">
           <MapPin className="h-3 w-3 shrink-0 text-[#e47105]" aria-hidden />
           <span className="notranslate truncate" translate="no">{say(person.location)}</span>
         </span>
       )}
-      <span className="text-[10.5px] text-[#9a7a52]">{shortDate(person.joinedAt, hindi)}</span>
-      <span className={cn("mt-0.5 flex w-full items-center justify-center gap-1 border-t border-[#f1e4cf] pt-2 text-[11px] font-bold", opens ? "text-[#e47105]" : "text-[#b3a08a]")}>
-        {t.direct(person.direct)}
-        {opens && <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
+      <span className="pointer-events-none text-[10.5px] text-[#9a7a52]">{shortDate(person.joinedAt, hindi)}</span>
+      {/* the people they invited: their faces, then how many */}
+      <span className="pointer-events-none mt-0.5 flex w-full flex-col items-center gap-1.5 border-t border-[#f1e4cf] pt-2.5">
+        {faces.length > 0 && (
+          <AvatarStack
+            items={faces}
+            total={Math.max(person.direct, faces.length)}
+            max={4}
+            size={28}
+            loadMore={() => referralApi.tree(person.id).then((rows) => rows.map((r) => ({ id: r.id, name: r.name, src: r.photoUrl })))}
+            openMax={15}
+            className="pointer-events-auto relative z-10 [--stack-panel:160px]"
+          />
+        )}
+        <span className={cn("flex items-center gap-1 text-[11px] font-bold", opens ? "text-[#e47105]" : "text-[#b3a08a]")}>
+          <Users className="h-3 w-3" aria-hidden />
+          {t.refs(person.direct)}
+          {opens && <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
+        </span>
       </span>
-    </button>
+    </div>
   );
 }
 

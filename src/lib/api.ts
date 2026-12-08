@@ -684,6 +684,8 @@ export interface NetworkPerson {
   points?: number;
   /** false = joined without a code (only under the main account). */
   viaCode?: boolean;
+  /** A few of the people they invited, for the faces on their card. */
+  faces?: { id: string; name: string; photoUrl: string | null }[];
 }
 
 /** Where my points came from: each source with how many entries and points. */

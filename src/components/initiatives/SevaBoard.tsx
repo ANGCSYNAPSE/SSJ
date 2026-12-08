@@ -62,9 +62,16 @@ function Picture({ item, className, sizes, off = false }: { item: Initiative; cl
         fill
         sizes={sizes}
         style={item.focus ? { objectPosition: item.focus } : undefined}
-        className={cn("object-cover", off ? "opacity-80 grayscale-[85%]" : "transition-transform duration-500 group-hover:scale-105")}
+        className={cn("object-cover", !off && "transition-transform duration-500 group-hover:scale-105")}
       />
-      {off && <span aria-hidden className="absolute inset-0 bg-[#3e1815]/10" />}
+      {/* a seva not started yet keeps its picture in full colour, with a small ribbon across the corner */}
+      {off && (
+        <span className="pointer-events-none absolute right-0 top-0 h-[96px] w-[96px] overflow-hidden sm:h-[120px] sm:w-[120px]">
+          <span className="absolute right-[-38px] top-[18px] w-[150px] rotate-45 bg-gradient-to-r from-[#c2570c] to-[#e87722] py-1 text-center text-[9px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_3px_8px_rgba(62,24,21,0.3)] sm:right-[-34px] sm:top-[24px] sm:text-[10.5px]">
+            {"Coming soon"}
+          </span>
+        </span>
+      )}
     </span>
   );
 }
