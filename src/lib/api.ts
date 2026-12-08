@@ -940,10 +940,14 @@ export interface MemberLevel {
   available?: boolean;
 }
 
-export type UpgradeStatus = "pending_payment" | "pending_approval" | "approved" | "rejected" | "cancelled";
+export type UpgradeStatus = "requested" | "pending_payment" | "pending_approval" | "approved" | "rejected" | "cancelled";
 
 export interface UpgradeRequest {
   id: string;
+  /** President, Vice President, General Secretary, Secretary, Trustee or Member (older requests have none) */
+  designation: string | null;
+  /** when the team approved it and set the fee (then it can be paid) */
+  acceptedAt: string | null;
   level: string;
   levelName: string;
   fromLevel: string | null;
@@ -970,6 +974,8 @@ export interface MyUpgrades {
   current: { key: string; name: string; hindi: string | null } | null;
   credit: number;
   paymentsPaused: boolean;
+  /** the posts a member can ask for */
+  designations?: string[];
   levels: MemberLevel[];
   requests: UpgradeRequest[];
   open: UpgradeRequest | null;
@@ -978,8 +984,11 @@ export interface MyUpgrades {
 
 export const upgradesApi = {
   me: () => request<MyUpgrades>("/me/upgrades", { method: "GET", auth: true }),
-  order: (body: { level: string; area?: string; note?: string; points?: number }) =>
-    request<{ request: UpgradeRequest; checkout: (Omit<PaymentOrder, "kind"> & PointsOnOrder) | null }>("/me/upgrades/order", { body, auth: true }),
+  /** Ask to serve at a place as a designation. Nothing is paid until the team approves it and sets the fee. */
+  request: (body: { level: string; area?: string; designation: string; note?: string }) => request<UpgradeRequest>("/me/upgrades/request", { body, auth: true }),
+  /** Pay the fee the team set (points can pay part of it). */
+  pay: (id: string, body: { points?: number }) =>
+    request<{ request: UpgradeRequest; checkout: (Omit<PaymentOrder, "kind"> & PointsOnOrder) | null }>(`/me/upgrades/${id}/pay`, { body, auth: true }),
   verify: (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
     request<{ confirming: boolean; request: UpgradeRequest }>("/me/upgrades/verify", { body: payload, auth: true }),
   cancel: (id: string) => request<UpgradeRequest>(`/me/upgrades/${id}/cancel`, { body: {}, auth: true }),

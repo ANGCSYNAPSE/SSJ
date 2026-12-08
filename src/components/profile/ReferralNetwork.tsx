@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles, Users } from "lucide-react";
+import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles, UserPlus, Users } from "lucide-react";
 import AvatarStack from "@/components/ui/AvatarStack";
 import { referralApi, type NetworkPerson, type PointsEntry, type ReferralMilestone, type ReferralSummary } from "@/lib/api";
 import { METALS, RANK_TIERS, metalOf, rankName, useMyRank, type Rank, type RankTier } from "@/lib/ranks";
@@ -22,8 +22,8 @@ const EN = {
   me: "Me",
   you: "You",
   mainAccount: "Main Account",
-  invitedLabel: "Invited",
-  networkLabel: "In network",
+  invitedCount: (n: number) => `${n.toLocaleString("en-IN")} invited`,
+  networkCount: (n: number) => `${n.toLocaleString("en-IN")} in network`,
   refs: (n: number) => (n === 0 ? "No referrals yet" : `${n} ${n === 1 ? "referral" : "referrals"}`),
   back: "Back",
   noneBelow: "No one has joined with their code yet.",
@@ -44,16 +44,28 @@ const EN = {
   more: "Show more",
   kind: {
     welcome: "Welcome bonus",
-    bonus: "Referral bonus",
+    bonus: "Joining bonus",
     referral: "Referral reward",
-    milestone: "Milestone",
-    adjustment: "From the team",
-    seva: "Seva",
-    network: "Platform reward",
+    milestone: "Rank reward",
+    adjustment: "Added by the team",
+    seva: "Seva reward",
+    network: "Referral reward",
     promotion: "Promotional reward",
     redemption: "Used for a discount",
-    refund: "Points given back",
+    refund: "Points returned",
   } as Record<PointsEntry["kind"], string>,
+  /** A referral from further down: someone joined through a person you invited (or someone they invited). */
+  networkReward: "Network reward",
+  /** One plain line under each entry: what it was for. */
+  why: {
+    direct: (name: string) => `${name} joined with your referral code`,
+    deeper: (name: string) => `${name} joined your network`,
+    joined: (name: string) => `${name} joined Shyam Jagat Foundation`,
+    welcome: "For joining Shyam Jagat Foundation",
+    bonus: "For joining with a referral code",
+    redemption: "Spent as a discount on a payment",
+    refund: "Given back to your wallet",
+  },
   reversed: "Taken back",
   reserved: "Held for a payment in progress",
   released: "Payment did not go through: the points stayed yours",
@@ -85,8 +97,8 @@ const HI: typeof EN = {
   me: "मैं",
   you: "आप",
   mainAccount: "मुख्य खाता",
-  invitedLabel: "बुलाए",
-  networkLabel: "नेटवर्क में",
+  invitedCount: (n) => `${n.toLocaleString("en-IN")} बुलाए`,
+  networkCount: (n) => `नेटवर्क में ${n.toLocaleString("en-IN")}`,
   refs: (n) => (n === 0 ? "अभी कोई रेफ़रल नहीं" : `${n} रेफ़रल`),
   back: "वापस",
   noneBelow: "अभी तक कोई उनके कोड से नहीं जुड़ा।",
@@ -106,15 +118,25 @@ const HI: typeof EN = {
   more: "और देखें",
   kind: {
     welcome: "स्वागत बोनस",
-    bonus: "रेफ़रल बोनस",
+    bonus: "जुड़ने का बोनस",
     referral: "रेफ़रल इनाम",
-    milestone: "उपलब्धि",
-    adjustment: "टीम द्वारा",
-    seva: "सेवा",
-    network: "प्लेटफ़ॉर्म इनाम",
+    milestone: "रैंक इनाम",
+    adjustment: "टीम द्वारा जोड़े गए",
+    seva: "सेवा इनाम",
+    network: "रेफ़रल इनाम",
     promotion: "प्रमोशनल इनाम",
     redemption: "छूट में उपयोग",
-    refund: "पॉइंट्स वापस",
+    refund: "अंक वापस",
+  },
+  networkReward: "नेटवर्क इनाम",
+  why: {
+    direct: (name) => `${name} आपके रेफ़रल कोड से जुड़े`,
+    deeper: (name) => `${name} आपके नेटवर्क में जुड़े`,
+    joined: (name) => `${name} श्याम जगत फाउंडेशन से जुड़े`,
+    welcome: "श्याम जगत फाउंडेशन से जुड़ने पर",
+    bonus: "रेफ़रल कोड से जुड़ने पर",
+    redemption: "भुगतान पर छूट में उपयोग",
+    refund: "आपके वॉलेट में वापस",
   },
   reversed: "वापस लिए गए",
   reserved: "चल रहे भुगतान के लिए रोके गए",
@@ -153,10 +175,11 @@ export function NetworkLevels({ data, me }: { data: ReferralSummary; me: Omit<Ne
       <h3 className="flex items-center gap-2 font-serif text-xl font-bold text-[#6b1f1f]">
         <Network className="h-5 w-5 text-[#e47105]" aria-hidden />
         {t.network}
-        <span className="ml-auto rounded-full bg-[#fff1d8] px-3 py-0.5 font-sans text-sm font-extrabold text-[#e47105]">{data.network ?? 0}</span>
+        {!me.main && <span className="ml-auto rounded-full bg-[#fff1d8] px-3 py-0.5 font-sans text-sm font-extrabold text-[#e47105]">{data.network ?? 0}</span>}
       </h3>
       <p className="mt-1 text-sm text-[#6b6b6b]">{t.networkText}</p>
-      {levels.length > 0 && (
+      {/* the main account has everyone below it: no level counts for it */}
+      {!me.main && levels.length > 0 && (
         <div className="mt-5 flex gap-3 overflow-x-auto pb-1">
           {levels.map((n, i) => {
             const p = pays(i + 1);
@@ -223,53 +246,66 @@ export interface NetworkMe {
 }
 
 /**
- * The card at the top of the tree: a band of the foundation's maroon with a fine gold pattern, the photo set into it with a
- * gold ring (and my rank's medal on my own card), the name, and two numbers: invited directly, and the whole network.
+ * The card at the top of the tree, framed in a gold-to-saffron-to-maroon border: a sunrise band (deep maroon into saffron and
+ * gold, with a soft glow and a fine gold pattern), the photo set into it with a gold ring (and my rank's medal on my own card),
+ * the name, and small counts: the main account shows only how many are in its network.
  */
-function TopCard({ name, photoUrl, label, location, direct, network, rank, onBack }: { name: string; photoUrl: string | null; label: string | null; location: string | null; direct: number; network: number; rank: Rank | null; onBack?: () => void }) {
+function TopCard({ name, photoUrl, label, location, direct, network, rank, onBack, main = false }: { name: string; photoUrl: string | null; label: string | null; location: string | null; direct: number; network: number; rank: Rank | null; onBack?: () => void; main?: boolean }) {
   const { t } = useCopy(EN, HI);
   const ring = rankRing(rank);
+  const total = Math.max(network, direct);
   return (
-    <div className="relative z-10 w-[min(320px,86vw)] overflow-hidden rounded-[26px] border border-[#e0b94f]/60 bg-white text-center shadow-[0_22px_44px_-14px_rgba(107,31,31,0.35)]">
-      <div className="relative h-[74px] bg-gradient-to-br from-[#5a1414] via-[#7d2412] to-[#b5470d]">
-        <span aria-hidden className="absolute inset-0 opacity-[0.16] [background-image:radial-gradient(circle_at_1px_1px,#ffd66b_1px,transparent_0)] [background-size:14px_14px]" />
-        <span aria-hidden className="absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#ffd66b]/70 to-transparent" />
-        {onBack && (
-          <button type="button" onClick={onBack} className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-white/25">
-            <ChevronRight className="h-3.5 w-3.5 rotate-180" aria-hidden />
-            {t.back}
-          </button>
-        )}
-        {label && <span className="absolute right-3 top-3 rounded-full bg-[#ffd66b] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#5a1414]">{label}</span>}
-      </div>
-      <div className="-mt-11 flex flex-col items-center px-5 pb-5">
-        <span className="relative rounded-full p-[3px] shadow-[0_10px_22px_rgba(62,24,21,0.25)]" style={{ background: ring ?? "linear-gradient(135deg,#ffe08a,#e0b94f,#b8860b)" }}>
-          <span className="block rounded-full bg-white p-[2px]">
-            <Face name={name} photoUrl={photoUrl} size={80} />
-          </span>
-          {rank && (
-            <span className="absolute -bottom-2 -right-2" title={rank.name}>
-              <RankMedal rank={rank} size={32} ribbons={false} />
+    <div className="relative z-10 w-[min(300px,86vw)] rounded-[28px] bg-gradient-to-br from-[#ffd66b] via-[#e87722] to-[#7d2412] p-[2px] shadow-[0_24px_48px_-16px_rgba(125,36,18,0.45)]">
+      <div className="overflow-hidden rounded-[26px] bg-gradient-to-b from-white to-[#fff8ee] text-center">
+        <div className="relative h-[78px]" style={{ background: "linear-gradient(118deg,#3e0d0d 0%,#7d2412 38%,#c8530e 72%,#f2a63b 100%)" }}>
+          <span aria-hidden className="absolute inset-0 opacity-[0.18] [background-image:radial-gradient(circle_at_1px_1px,#ffe9b0_1px,transparent_0)] [background-size:13px_13px]" />
+          <span aria-hidden className="absolute -top-10 left-1/2 h-28 w-48 -translate-x-1/2 rounded-full bg-[#ffd66b]/30 blur-2xl" />
+          <span aria-hidden className="absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-[#ffe9b0] to-transparent" />
+          {onBack && (
+            <button type="button" onClick={onBack} className="absolute left-3 top-3 flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm transition hover:bg-white/25">
+              <ChevronRight className="h-3.5 w-3.5 rotate-180" aria-hidden />
+              {t.back}
+            </button>
+          )}
+          {label && (
+            <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-[#fff3cf] backdrop-blur-sm">
+              <Sparkles className="h-3 w-3 text-[#ffd66b]" aria-hidden />
+              {label}
             </span>
           )}
-        </span>
-        <span className="notranslate mt-3 line-clamp-2 font-serif text-[21px] font-bold leading-tight text-[#3e1815]" translate="no">
-          {name}
-        </span>
-        {location && (
-          <span className="mt-1 flex items-center gap-1 text-xs text-[#6b4f4f]">
-            <MapPin className="h-3 w-3 text-[#e47105]" aria-hidden />
-            <span className="notranslate truncate" translate="no">{location}</span>
+        </div>
+        <div className="-mt-10 flex flex-col items-center px-5 pb-4">
+          <span className="relative rounded-full p-[3px] shadow-[0_12px_24px_rgba(125,36,18,0.3)]" style={{ background: ring ?? "conic-gradient(from 200deg,#ffe08a,#e0b94f,#e87722,#ffe08a)" }}>
+            <span className="block rounded-full bg-white p-[2px]">
+              <Face name={name} photoUrl={photoUrl} size={72} />
+            </span>
+            {rank && (
+              <span className="absolute -bottom-2 -right-2" title={rank.name}>
+                <RankMedal rank={rank} size={30} ribbons={false} />
+              </span>
+            )}
           </span>
-        )}
-        <div className="mt-4 grid w-full grid-cols-2 divide-x divide-[#f1e4cf] rounded-2xl border border-[#f1e4cf] bg-[#fffaf2] py-2.5">
-          <span className="flex flex-col">
-            <span className="text-xl font-extrabold text-[#6b1f1f]">{direct.toLocaleString("en-IN")}</span>
-            <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#9a7a52]">{t.invitedLabel}</span>
+          <span className="notranslate mt-2.5 line-clamp-2 font-serif text-[19px] font-bold leading-tight text-[#3e1815]" translate="no">
+            {name}
           </span>
-          <span className="flex flex-col">
-            <span className="text-xl font-extrabold text-[#e47105]">{Math.max(network, direct).toLocaleString("en-IN")}</span>
-            <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#9a7a52]">{t.networkLabel}</span>
+          {location && (
+            <span className="mt-0.5 flex items-center gap-1 text-[11px] text-[#6b4f4f]">
+              <MapPin className="h-3 w-3 text-[#e47105]" aria-hidden />
+              <span className="notranslate truncate" translate="no">{location}</span>
+            </span>
+          )}
+          {/* small counts: the main account has everyone below it, so only its total */}
+          <span className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+            {!main && (
+              <span className="flex items-center gap-1 rounded-full bg-[#f8e9e4] px-2.5 py-1 text-[11px] font-bold text-[#7d2412]">
+                <UserPlus className="h-3 w-3" aria-hidden />
+                {t.invitedCount(direct)}
+              </span>
+            )}
+            <span className="flex items-center gap-1 rounded-full bg-gradient-to-r from-[#fff1dc] to-[#ffe4c2] px-2.5 py-1 text-[11px] font-bold text-[#b14a08] ring-1 ring-[#f2c98a]">
+              <Users className="h-3 w-3" aria-hidden />
+              {t.networkCount(total)}
+            </span>
           </span>
         </div>
       </div>
@@ -339,6 +375,7 @@ function NetworkTree({ me }: { me: NetworkMe }) {
               direct={top ? top.direct : me.direct}
               network={top ? top.network : me.network}
               rank={top ? null : rank}
+              main={!top && Boolean(me.main)}
               onBack={top ? () => setTrail(trail.slice(0, -1)) : undefined}
             />
 
@@ -602,14 +639,24 @@ export function PointsHistory() {
             <li key={r.id} className={cn("flex items-center gap-3 py-3", !r.counts && "opacity-60")}>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-[#3e1815]">
-                  {t.kind[r.kind]}
-                  {r.kind === "referral" && r.level ? <span className="ml-2 rounded-full bg-[#fff1d8] px-2 py-0.5 text-[10px] text-[#e47105]">{t.levelTag(r.level)}</span> : null}
+                  {r.kind === "referral" && (r.level ?? 1) > 1 ? t.networkReward : t.kind[r.kind]}
+                  {r.kind === "referral" && r.level && r.level > 1 ? <span className="ml-2 rounded-full bg-[#fff1d8] px-2 py-0.5 text-[10px] text-[#e47105]">{t.levelTag(r.level)}</span> : null}
                 </p>
                 <p className="truncate text-xs text-[#6b4f4f]">
                   {(r.kind === "referral" || r.kind === "network") && r.relatedName ? (
-                    <span key={say(r.relatedName)} className="notranslate" translate="no">{say(r.relatedName)}</span>
+                    <span key={say(r.relatedName)}>
+                      {r.kind === "network" ? t.why.joined(say(r.relatedName)) : (r.level ?? 1) > 1 ? t.why.deeper(say(r.relatedName)) : t.why.direct(say(r.relatedName))}
+                    </span>
                   ) : r.kind === "milestone" && r.milestone ? (
                     milestoneName(r.milestone, hindi)
+                  ) : r.kind === "welcome" ? (
+                    t.why.welcome
+                  ) : r.kind === "bonus" ? (
+                    t.why.bonus
+                  ) : r.kind === "redemption" ? (
+                    r.reason || t.why.redemption
+                  ) : r.kind === "refund" ? (
+                    r.reason || t.why.refund
                   ) : (
                     r.reason
                   )}

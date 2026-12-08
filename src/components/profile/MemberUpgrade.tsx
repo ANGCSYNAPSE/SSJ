@@ -1,40 +1,60 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { ArrowUpCircle, BadgeCheck, Check, Clock, Crown, Loader2, MapPin, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { BadgeCheck, Check, ChevronDown, Clock, Crown, Loader2, MapPin, Send, X } from "lucide-react";
 import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
-import PlacePickerDialog from "@/components/profile/PlacePickerDialog";
-import { areaText, KIND_LABEL, type Place } from "@/lib/places";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { ApiError, upgradesApi, type MemberLevel, type MyUpgrades, type UpgradeRequest } from "@/lib/api";
+import { useDistrictPlaces } from "@/lib/placeData";
+import { INDIA, KIND_LABEL, areaText, childrenOf, type Place, type PlaceKind } from "@/lib/places";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
+import { TEAM_INTRO, type TeamKey } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
+/** The same posts at every place for now. The server sends its own list; this is used until it does. */
+const DESIGNATIONS = ["President", "Vice President", "General Secretary", "Secretary", "Trustee", "Member"];
+
+/** The member level a place gives (a tehsil is served at the town level). */
+const LEVEL_FOR: Record<PlaceKind, string> = {
+  country: "national",
+  state: "state",
+  ut: "state",
+  district: "district",
+  tehsil: "town",
+  town: "town",
+  village: "village",
+  sector: "sector",
+  colony: "colony",
+  society: "society",
+};
+
+const OTHER = "__other";
+const ALL_INDIA = "__india";
+
 const STATUS: Record<UpgradeRequest["status"], { label: string; style: string }> = {
-  pending_payment: { label: "Waiting for the fee", style: "bg-amber-50 text-amber-800" },
+  requested: { label: "Sent · with the team", style: "bg-blue-50 text-blue-800" },
+  pending_payment: { label: "Approved · fee to pay", style: "bg-amber-50 text-amber-800" },
   pending_approval: { label: "Paid · waiting for approval", style: "bg-[#fff1d8] text-[#b45309]" },
   approved: { label: "Approved", style: "bg-green-50 text-green-800" },
   rejected: { label: "Not approved", style: "bg-red-50 text-red-700" },
   cancelled: { label: "Cancelled", style: "bg-[#f3f1ee] text-[#6b6b6b]" },
 };
 
+const postOf = (r: { designation: string | null; levelName: string }) => (r.designation && r.designation !== "Member" ? `${r.designation}, ${r.levelName}` : r.levelName);
+
 /**
- * "Upgrade my membership": everyone starts as a member; here they pick a member level (National, State, District, ...
- * Village), pay its fee (points can pay part of it) and the team approves it. Their level changes only once approved; if it
- * is not approved, the money and the points go back.
+ * "Upgrade my membership": everyone starts as a member. Here they choose where they will serve, step by step (state, then a
+ * district in it, then a city, town or tehsil, then a village, or a sector and a colony or society), stopping wherever they
+ * like: the last place chosen gives the member level. They choose a designation and send the request. The team approves it
+ * and sets the fee; then they pay (points can pay part of it) and the upgrade is done.
  */
 export default function MemberUpgrade() {
   const [data, setData] = useState<MyUpgrades | null>(null);
   const [failed, setFailed] = useState(false);
-  const [picked, setPicked] = useState<MemberLevel | null>(null);
-  const [place, setPlace] = useState<Place | null>(null);
-  const [choosing, setChoosing] = useState(false);
-  const [note, setNote] = useState("");
-  const [points, setPoints] = useState<PointsChoice>(null);
-  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
 
   const load = useCallback(() => {
@@ -55,58 +75,7 @@ export default function MemberUpgrade() {
 
   if (failed || !data || data.unavailable) return null;
   const open = data.open;
-  const choices = data.levels.filter((l) => l.available);
-
-  async function submit() {
-    if (!picked) return;
-    setMessage(null);
-    if (!place) {
-      setChoosing(true);
-      return;
-    }
-    const area = areaText(place);
-    setBusy(true);
-    try {
-      const { request, checkout } = await upgradesApi.order({ level: picked.key, area, note: note.trim() || undefined, points: points?.points || undefined });
-      if (!checkout) {
-        setMessage({
-          kind: "info",
-          text: request.status === "pending_approval" ? "Your request is with the team for approval." : "Your request is saved. Online payment is paused just now, so the team will contact you to collect the fee.",
-        });
-      } else {
-        const response = await openRazorpayCheckout(checkout);
-        const result = await upgradesApi.verify(response);
-        setMessage({
-          kind: "info",
-          text: result.confirming ? "Your payment is being confirmed. It will show here shortly. Please do not pay again." : "Payment received. The team will review your upgrade and let you know.",
-        });
-      }
-      setPicked(null);
-      setPlace(null);
-      setNote("");
-      load();
-    } catch (err) {
-      if (err instanceof CheckoutDismissed) {
-        setMessage({ kind: "info", text: "The payment window was closed. Nothing was charged and your points stay yours. You can pay any time from here." });
-        load();
-      } else setMessage({ kind: "error", text: err instanceof ApiError || err instanceof Error ? err.message : "Something went wrong. Please try again." });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function cancelOpen() {
-    if (!open) return;
-    setBusy(true);
-    try {
-      await upgradesApi.cancel(open.id);
-      load();
-    } catch (err) {
-      setMessage({ kind: "error", text: err instanceof Error ? err.message : "Could not cancel it." });
-    } finally {
-      setBusy(false);
-    }
-  }
+  const past = data.requests.filter((r) => r.id !== open?.id);
 
   return (
     <section className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
@@ -119,10 +88,10 @@ export default function MemberUpgrade() {
           <p className="text-sm text-[#595656]">
             {data.current ? (
               <>
-                You are a <b className="text-maroon">{data.current.name}</b>. Move up to a bigger level: what you paid for your level counts towards it.
+                You are a <b className="text-maroon">{data.current.name}</b>. Ask to serve at a bigger place or in a post: the team approves it and tells you the fee.
               </>
             ) : (
-              "You are a member. Serve Baba Shyam's family at a bigger level: choose one, pay its fee, and the team approves it."
+              "Serve Baba Shyam's family in your area. Choose where you will serve and your post, and send the request. The team approves it and tells you the fee."
             )}
           </p>
         </div>
@@ -133,158 +102,498 @@ export default function MemberUpgrade() {
         )}
       </div>
 
-      {open && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#f1d9a8] bg-[#fffaf0] p-4">
-          <Clock className="h-5 w-5 shrink-0 text-[#d48a12]" aria-hidden />
-          <div className="min-w-0 flex-1 text-sm">
-            <p className="font-bold text-[#3e1815]">
-              {open.levelName}
-              {open.area ? ` · ${open.area}` : ""}
-            </p>
-            <p className="text-[#6b4f4f]">
-              {open.status === "pending_approval"
-                ? `Paid ${inr(open.payable)}${open.points ? ` + ${open.points} points` : ""} on ${open.paidAt ? day(open.paidAt) : "—"}. The team will approve it soon; your level changes then.`
-                : open.payMethod === "offline"
-                  ? `The fee of ${inr(open.payable)} is to be paid to the team. They will contact you.`
-                  : `The payment of ${inr(open.payable)} was not finished. Start again below, or cancel it.`}
-            </p>
-          </div>
-          {open.status === "pending_payment" && (
-            <button type="button" onClick={cancelOpen} disabled={busy} className="rounded-lg border border-[#e0c9a6] px-3 py-1.5 text-xs font-bold text-[#6b1f1f] hover:bg-white disabled:opacity-60">
-              Cancel request
-            </button>
-          )}
-        </div>
-      )}
-
-      {open?.status !== "pending_approval" && choices.length > 0 && (
-        <button
-          type="button"
-          onClick={() => {
-            setMessage(null);
-            setChoosing(true);
+      {open ? (
+        <OpenRequest
+          request={open}
+          paymentsPaused={data.paymentsPaused}
+          onDone={(text) => {
+            setMessage(text ? { kind: "info", text } : null);
+            load();
           }}
-          className="group mt-5 flex w-full items-center gap-4 rounded-2xl border-2 border-dashed border-[#e8b678] bg-gradient-to-r from-[#fff6e8] to-[#fffdf9] p-4 text-left transition hover:border-[#e87722] hover:shadow-md"
-        >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#e87722] shadow-sm ring-1 ring-[#f3d9b1]">
-            <MapPin className="h-5 w-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-bold text-[#3e1815]">Choose your team and where you will serve</span>
-            <span className="block text-[13px] text-[#6b6b6b]">Pick the National team, then your state, district, town or village, sector, colony or society. Your level follows the place.</span>
-          </span>
-          <span className="shrink-0 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-4 py-2 text-sm font-bold text-white shadow-md transition group-hover:-translate-y-0.5">Choose</span>
-        </button>
-      )}
-
-      {open?.status !== "pending_approval" && choices.length > 0 && (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {choices.map((l) => {
-            const on = picked?.key === l.key;
-            return (
-              <button
-                key={l.key}
-                type="button"
-                aria-pressed={on}
-                onClick={() => {
-                  setMessage(null);
-                  setChoosing(true);
-                }}
-                className={cn(
-                  "relative flex flex-col gap-1 rounded-2xl border-2 p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md",
-                  on ? "border-[#e87722] bg-gradient-to-br from-[#fff3e0] to-[#ffe7c2] shadow-md" : "border-[#eadfd2] bg-[#fffaf3]",
-                )}
-              >
-                {on && <Check className="absolute right-3 top-3 h-4 w-4 text-[#e87722]" aria-hidden />}
-                <ArrowUpCircle className={cn("h-5 w-5", l.rank <= 2 ? "text-[#b45309]" : "text-[#d48a12]")} aria-hidden />
-                <span className="text-[13.5px] font-bold leading-tight text-[#3e1815]">{l.name}</span>
-                {l.hindi && <span className="hindi-sub text-[11px] text-[#8a6a4a]">{l.hindi}</span>}
-                <span className="mt-1 font-serif text-lg font-bold text-maroon">{inr(l.amount ?? l.price)}</span>
-                {(l.amount ?? l.price) < l.price && <span className="text-[10.5px] text-[#8a8580] line-through">{inr(l.price)}</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {picked && (
-        <div className="gs-rise mt-5 flex flex-col gap-4 rounded-2xl border border-[#eadfd2] bg-[#fffdf9] p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-serif text-lg font-bold text-maroon">{picked.name}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setPicked(null);
-                setPlace(null);
-              }}
-              aria-label="Close" className="text-[#8a8580] hover:text-[#3e1815]">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          {picked.description && <p className="text-sm text-[#595656]">{picked.description}</p>}
-          {place && (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#f0dcae] bg-white px-4 py-3">
-              <MapPin className="h-5 w-5 shrink-0 text-[#e87722]" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold uppercase tracking-wide text-[#9a7a52]">{`${KIND_LABEL[place.kind]} you will serve`}</span>
-                <span translate="no" className="notranslate block text-sm font-bold text-[#3e1815]">
-                  {place.path.join(" › ")}
-                </span>
-              </span>
-              <button type="button" onClick={() => setChoosing(true)} className="rounded-lg border border-[#e0c9a6] px-3 py-1.5 text-xs font-bold text-[#6b1f1f] hover:bg-[#fffaf0]">
-                Change place
-              </button>
-            </div>
-          )}
-          <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#444]">
-            A line for the team <span className="text-xs font-normal text-[#8c8c8c]">(optional)</span>
-            <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 1000))} rows={2} placeholder="How you would like to serve" className="resize-none rounded-xl border border-[#e8ddd0] bg-white p-3 text-sm text-[#3e1815] focus:border-[#e87722] focus:outline-none" />
-          </label>
-          {!data.paymentsPaused && (picked.amount ?? picked.price) > 0 && <PointsRedeemer service="upgrade" price={picked.amount ?? picked.price} onChange={setPoints} disabled={busy} />}
-          {data.paymentsPaused && (picked.amount ?? picked.price) > 0 && (
-            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Online payment is paused just now. Send your request and the team will contact you to collect the fee.</p>
-          )}
-          <button
-            type="button"
-            onClick={submit}
-            disabled={busy}
-            className="flex items-center justify-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60"
-          >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {data.paymentsPaused || (picked.amount ?? picked.price) === 0 ? "Send request" : `Pay ${inr(points ? points.payable : (picked.amount ?? picked.price))}`}
-          </button>
-          <p className="text-xs text-[#8a8580]">Your level changes once the team approves it. If it is not approved, the money and any points you used come back to you.</p>
-        </div>
+          onError={(text) => setMessage({ kind: "error", text })}
+        />
+      ) : (
+        <RequestForm
+          levels={data.levels}
+          designations={data.designations?.length ? data.designations : DESIGNATIONS}
+          onSent={() => {
+            setMessage({ kind: "info", text: "Your request is sent. The team will look at it and tell you the fee. You will see it here and in your notifications." });
+            load();
+          }}
+        />
       )}
 
       {message && <p className={cn("mt-4 text-sm", message.kind === "error" ? "text-red-600" : "text-green-700")}>{message.text}</p>}
 
-      {data.requests.filter((r) => r.id !== open?.id).length > 0 && (
+      {past.length > 0 && (
         <ul className="mt-5 flex flex-col divide-y divide-[#f0dcae] border-t border-[#f0dcae]">
-          {data.requests
-            .filter((r) => r.id !== open?.id)
-            .slice(0, 5)
-            .map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
-                <span className="font-semibold text-[#3e1815]">{r.levelName}</span>
-                <span className="text-xs text-[#8a8580]">{day(r.createdAt)}</span>
-                <span className={cn("ml-auto rounded-md px-2 py-0.5 text-[11px] font-bold", STATUS[r.status].style)}>{STATUS[r.status].label}</span>
-                {r.status === "rejected" && r.adminNote && <p className="w-full text-xs text-[#6b4f4f]">{r.adminNote}</p>}
-              </li>
-            ))}
+          {past.slice(0, 5).map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
+              <span className="font-semibold text-[#3e1815]">{postOf(r)}</span>
+              {r.area && <span className="notranslate text-xs text-[#8a6a4a]" translate="no">{r.area}</span>}
+              <span className="text-xs text-[#8a8580]">{day(r.createdAt)}</span>
+              <span className={cn("ml-auto rounded-md px-2 py-0.5 text-[11px] font-bold", STATUS[r.status].style)}>{STATUS[r.status].label}</span>
+              {r.status === "rejected" && r.adminNote && <p className="w-full text-xs text-[#6b4f4f]">{r.adminNote}</p>}
+            </li>
+          ))}
         </ul>
       )}
-      {choosing && (
-        <PlacePickerDialog
-          levels={data.levels}
-          onClose={() => setChoosing(false)}
-          onPick={(level, where) => {
-            setPicked(level);
-            setPlace(where);
-            setChoosing(false);
-          }}
-        />
-      )}
     </section>
+  );
+}
+
+/* ───────── The request form ───────── */
+
+function RequestForm({ levels, designations, onSent }: { levels: MemberLevel[]; designations: string[]; onSent: () => void }) {
+  const [team, setTeam] = useState<TeamKey>("national");
+  const [state, setState] = useState("");
+  const [district, setDistrict] = useState("");
+  const [local, setLocal] = useState(""); // a town or a tehsil: "town:Name" | "tehsil:Name" | OTHER
+  const [localTyped, setLocalTyped] = useState("");
+  const [village, setVillage] = useState("");
+  const [villageTyped, setVillageTyped] = useState("");
+  const [sector, setSector] = useState("");
+  const [smallKind, setSmallKind] = useState<"colony" | "society">("colony");
+  const [small, setSmall] = useState("");
+  const [designation, setDesignation] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [tried, setTried] = useState(false);
+
+  const india = INDIA;
+  const states = useMemo(() => childrenOf(india), [india]);
+  const statePlace = states.find((s) => s.name === state) ?? null;
+  const districts = useMemo(() => (statePlace ? childrenOf(statePlace) : []), [statePlace]);
+  const districtPlace = districts.find((d) => d.name === district) ?? null;
+  const places = useDistrictPlaces(districtPlace ? statePlace?.name : null, districtPlace?.name);
+  const locals = useMemo(() => (districtPlace ? childrenOf(districtPlace, places) : []), [districtPlace, places]);
+  const towns = locals.filter((p) => p.kind === "town");
+  const tehsils = locals.filter((p) => p.kind === "tehsil");
+
+  const localPlace: Place | null = useMemo(() => {
+    if (!districtPlace || !local) return null;
+    if (local === OTHER) {
+      const name = localTyped.trim().replace(/\s+/g, " ").slice(0, 60);
+      return name.length >= 2 ? { path: [...districtPlace.path, name], name, kind: "town", custom: true } : null;
+    }
+    const [kind, ...rest] = local.split(":");
+    const name = rest.join(":");
+    return locals.find((p) => p.kind === kind && p.name === name) ?? null;
+  }, [districtPlace, local, localTyped, locals]);
+
+  const villages = useMemo(() => (localPlace?.kind === "tehsil" ? childrenOf(localPlace, places) : []), [localPlace, places]);
+  const villagePlace: Place | null = useMemo(() => {
+    if (localPlace?.kind !== "tehsil" || !village) return null;
+    if (village === OTHER) {
+      const name = villageTyped.trim().replace(/\s+/g, " ").slice(0, 60);
+      return name.length >= 2 ? { path: [...localPlace.path, name], name, kind: "village", custom: true } : null;
+    }
+    return villages.find((v) => v.name === village) ?? null;
+  }, [localPlace, village, villageTyped, villages]);
+
+  const sectorPlace: Place | null = useMemo(() => {
+    const name = sector.trim().replace(/\s+/g, " ").slice(0, 60);
+    return localPlace?.kind === "town" && name.length >= 1 ? { path: [...localPlace.path, name], name, kind: "sector", custom: true } : null;
+  }, [localPlace, sector]);
+  const smallPlace: Place | null = useMemo(() => {
+    const name = small.trim().replace(/\s+/g, " ").slice(0, 60);
+    return sectorPlace && name.length >= 2 ? { path: [...sectorPlace.path, name], name, kind: smallKind, custom: true } : null;
+  }, [sectorPlace, small, smallKind]);
+
+  // the place they will serve: the last one chosen
+  const place: Place | null = state === ALL_INDIA ? india : (smallPlace ?? villagePlace ?? sectorPlace ?? localPlace ?? districtPlace ?? statePlace);
+  const level = place ? levels.find((l) => l.key === LEVEL_FOR[place.kind]) : undefined;
+  const levelOpen = !!level && level.enabled !== false;
+
+  // choosing a bigger place clears what was chosen inside it
+  const pickState = (v: string) => {
+    setState(v);
+    setDistrict("");
+    pickLocal("");
+  };
+  const pickDistrict = (v: string) => {
+    setDistrict(v);
+    pickLocal("");
+  };
+  function pickLocal(v: string) {
+    setLocal(v);
+    setLocalTyped("");
+    setVillage("");
+    setVillageTyped("");
+    setSector("");
+    setSmall("");
+  }
+
+  async function send() {
+    setTried(true);
+    setError(null);
+    if (!place || !level || !levelOpen || !designation) return;
+    setBusy(true);
+    try {
+      await upgradesApi.request({ level: level.key, area: areaText(place), designation, note: note.trim() || undefined });
+      onSent();
+    } catch (err) {
+      setError(err instanceof ApiError || err instanceof Error ? err.message : "Could not send the request. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-5 flex flex-col gap-5">
+      {/* the team */}
+      <div role="radiogroup" aria-label="Team" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {(["national", "management", "international"] as TeamKey[]).map((t) => {
+          const on = team === t;
+          return (
+            <button
+              key={t}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setTeam(t)}
+              className={cn(
+                "flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left transition",
+                on ? "border-[#e87722] bg-gradient-to-br from-[#fff3e0] to-[#ffe7c2] shadow-sm" : "border-[#eadfd2] bg-white hover:border-[#e8b678]",
+              )}
+            >
+              <span className="text-2xl" aria-hidden>
+                {TEAM_INTRO[t].icon}
+              </span>
+              <span className="min-w-0 flex-1 text-[13.5px] font-bold leading-tight text-[#3e1815]">{TEAM_INTRO[t].title}</span>
+              {on && <Check className="h-4 w-4 shrink-0 text-[#e87722]" aria-hidden />}
+            </button>
+          );
+        })}
+      </div>
+
+      {team !== "national" ? (
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-[#eadfd2] bg-[#fffaf3] p-5">
+          <p className="text-sm text-[#595656]">
+            {team === "management"
+              ? "The Management team serves through its departments. Choose a department and a designation, and the team approves it."
+              : "The International team serves Baba's devotees outside India. Choose your country and a designation, and the team approves it."}
+          </p>
+          <Link href={`/team/join?team=${team}`} className="rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-2.5 text-sm font-bold text-white shadow-md">
+            {team === "management" ? "Choose a department" : "Choose a country"}
+          </Link>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-5 rounded-2xl border border-[#eadfd2] bg-[#fffdf9] p-4 sm:p-5">
+          <div>
+            <p className="font-serif text-lg font-bold text-maroon">Where will you serve?</p>
+            <p className="text-[13px] text-[#6b6b6b]">Choose your state, then go as far down as you like. Stop at any step to serve that whole place.</p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="State / Union Territory" step={1}>
+              <Select value={state} onChange={pickState} invalid={tried && !state}>
+                <option value="">Choose your state</option>
+                <option value={ALL_INDIA}>All of India (National level)</option>
+                <optgroup label="States">
+                  {states.filter((s) => s.kind === "state").map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Union Territories">
+                  {states.filter((s) => s.kind === "ut").map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </optgroup>
+              </Select>
+              {tried && !state && <Hint error>Choose a state, or All of India.</Hint>}
+            </Field>
+
+            {statePlace && (
+              <Field label="District" step={2} optional>
+                <Select value={district} onChange={pickDistrict}>
+                  <option value="">{`Whole of ${statePlace.name}`}</option>
+                  {districts.map((d) => (
+                    <option key={d.name} value={d.name}>
+                      {d.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
+
+            {districtPlace && (
+              <Field label="City, town or tehsil" step={3} optional>
+                <Select value={local} onChange={pickLocal}>
+                  <option value="">{`Whole of ${districtPlace.name} district`}</option>
+                  {towns.length > 0 && (
+                    <optgroup label="Cities & towns (urban)">
+                      {towns.map((t) => (
+                        <option key={t.name} value={`town:${t.name}`}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {tehsils.length > 0 && (
+                    <optgroup label="Tehsils (rural)">
+                      {tehsils.map((t) => (
+                        <option key={t.name} value={`tehsil:${t.name}`}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <option value={OTHER}>Not listed: type the name</option>
+                </Select>
+                {places === undefined && (
+                  <Hint>
+                    <Loader2 className="mr-1 inline h-3 w-3 animate-spin" aria-hidden />
+                    Loading tehsils and villages…
+                  </Hint>
+                )}
+                {local === OTHER && <TextInput value={localTyped} onChange={setLocalTyped} placeholder="Your city or town" />}
+              </Field>
+            )}
+
+            {localPlace?.kind === "tehsil" && (
+              <Field label="Village" step={4} optional>
+                <Select value={village} onChange={(v) => (setVillage(v), setVillageTyped(""))}>
+                  <option value="">{`Whole of ${localPlace.name} tehsil`}</option>
+                  {villages.map((v) => (
+                    <option key={v.name} value={v.name}>
+                      {v.name}
+                    </option>
+                  ))}
+                  <option value={OTHER}>Not listed: type the name</option>
+                </Select>
+                {village === OTHER && <TextInput value={villageTyped} onChange={setVillageTyped} placeholder="Your village" />}
+              </Field>
+            )}
+
+            {localPlace?.kind === "town" && (
+              <Field label="Sector or ward" step={4} optional>
+                <TextInput value={sector} onChange={(v) => (setSector(v), !v.trim() && setSmall(""))} placeholder={`e.g. Sector 21 or Ward 7 (leave empty for all of ${localPlace.name})`} />
+              </Field>
+            )}
+
+            {sectorPlace && (
+              <Field label="Colony or society" step={5} optional>
+                <div className="flex gap-2">
+                  <div className="w-[130px] shrink-0">
+                    <Select value={smallKind} onChange={(v) => setSmallKind(v as "colony" | "society")}>
+                      <option value="colony">Colony</option>
+                      <option value="society">Society</option>
+                    </Select>
+                  </div>
+                  <TextInput value={small} onChange={setSmall} placeholder={`Name (leave empty for all of ${sectorPlace.name})`} />
+                </div>
+              </Field>
+            )}
+          </div>
+
+          <div className="grid gap-4 border-t border-[#f0e2cc] pt-5 sm:grid-cols-2">
+            <Field label="Designation">
+              <Select value={designation} onChange={setDesignation} invalid={tried && !designation}>
+                <option value="">Choose a designation</option>
+                {designations.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </Select>
+              {tried && !designation && <Hint error>Choose the post you are asking for.</Hint>}
+            </Field>
+            <Field label="A line for the team" optional>
+              <TextInput value={note} onChange={(v) => setNote(v.slice(0, 1000))} placeholder="How you would like to serve" />
+            </Field>
+          </div>
+
+          {place && (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl bg-gradient-to-br from-[#7a1414] to-[#4a0b0b] px-4 py-3.5 text-white shadow-md">
+              <MapPin className="h-5 w-5 shrink-0 text-[#f6d48a]" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#f6d48a]">You are asking to serve as</span>
+                <span className="block font-serif text-lg font-bold leading-tight">
+                  {designation && designation !== "Member" ? `${designation}, ` : ""}
+                  {level?.name ?? "—"}
+                </span>
+                <span translate="no" className="notranslate block text-[12.5px] text-white/80">
+                  {place.kind === "country" ? "All of India" : place.path.slice(1).join(" › ")}
+                  <span className="text-white/55">{` · ${KIND_LABEL[place.kind]}`}</span>
+                </span>
+              </span>
+            </div>
+          )}
+          {place && !levelOpen && <Hint error>{`${level?.name ?? "This level"} is not open just now. Choose a bigger or smaller place.`}</Hint>}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void send()}
+              disabled={busy || (!!place && !levelOpen)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
+              Send request
+            </button>
+            <p className="text-xs text-[#8a8580]">Nothing to pay now. The team approves your request and tells you the fee.</p>
+          </div>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Field({ label, step, optional, children }: { label: string; step?: number; optional?: boolean; children: ReactNode }) {
+  return (
+    <div className="gs-rise flex flex-col gap-1.5">
+      <span className="flex items-center gap-2 text-[13px] font-semibold text-[#3e1815]">
+        {step && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#e87722] text-[11px] font-bold text-white">{step}</span>}
+        {label}
+        {optional && <span className="text-xs font-normal text-[#8c8c8c]">(optional)</span>}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function Select({ value, onChange, invalid, children }: { value: string; onChange: (v: string) => void; invalid?: boolean; children: ReactNode }) {
+  return (
+    <div className="relative">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={invalid || undefined}
+        className={cn(
+          "notranslate w-full appearance-none rounded-xl border bg-white py-2.5 pl-3.5 pr-10 text-sm text-[#3e1815] shadow-sm transition focus:border-[#e87722] focus:outline-none focus:ring-2 focus:ring-[#e87722]/20",
+          invalid ? "border-red-400" : "border-[#e8d7bf]",
+          !value && "text-[#8a8580]",
+        )}
+        translate="no"
+      >
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a7a52]" aria-hidden />
+    </div>
+  );
+}
+
+function TextInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <input
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      maxLength={200}
+      className="w-full rounded-xl border border-[#e8d7bf] bg-white px-3.5 py-2.5 text-sm text-[#3e1815] shadow-sm transition focus:border-[#e87722] focus:outline-none focus:ring-2 focus:ring-[#e87722]/20"
+    />
+  );
+}
+
+function Hint({ children, error }: { children: ReactNode; error?: boolean }) {
+  return <p className={cn("text-xs", error ? "text-red-600" : "text-[#8a8580]")}>{children}</p>;
+}
+
+/* ───────── A request that is open ───────── */
+
+function OpenRequest({
+  request: r,
+  paymentsPaused,
+  onDone,
+  onError,
+}: {
+  request: UpgradeRequest;
+  paymentsPaused: boolean;
+  onDone: (message?: string) => void;
+  onError: (message: string) => void;
+}) {
+  const [points, setPoints] = useState<PointsChoice>(null);
+  const [busy, setBusy] = useState(false);
+  const toPay = r.status === "pending_payment" && !!r.acceptedAt;
+  const offline = paymentsPaused || r.payMethod === "offline";
+
+  async function pay() {
+    setBusy(true);
+    try {
+      const { checkout } = await upgradesApi.pay(r.id, { points: points?.points || undefined });
+      if (!checkout) {
+        onDone("Online payment is paused just now. The team will contact you to collect the fee.");
+        return;
+      }
+      const response = await openRazorpayCheckout(checkout);
+      const result = await upgradesApi.verify(response);
+      onDone(result.confirming ? "Your payment is being confirmed. It will show here shortly. Please do not pay again." : `Payment received. You are now ${postOf(r)}. Jai Shri Shyam!`);
+    } catch (err) {
+      if (err instanceof CheckoutDismissed) onDone("The payment window was closed. Nothing was charged and your points stay yours. You can pay any time from here.");
+      else onError(err instanceof ApiError || err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancel() {
+    if (!window.confirm("Cancel this request?")) return;
+    setBusy(true);
+    try {
+      await upgradesApi.cancel(r.id);
+      onDone("Your request was cancelled.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Could not cancel it.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className={cn("gs-rise mt-5 flex flex-col gap-4 rounded-2xl border p-4 sm:p-5", toPay ? "border-green-200 bg-green-50/50" : "border-[#f1d9a8] bg-[#fffaf0]")}>
+      <div className="flex flex-wrap items-start gap-3">
+        {toPay ? <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-green-700" aria-hidden /> : <Clock className="mt-0.5 h-6 w-6 shrink-0 text-[#d48a12]" aria-hidden />}
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#9a7a52]">
+            {r.status === "requested" ? "Request sent" : toPay ? "Approved by the team" : r.status === "pending_approval" ? "Paid · waiting for approval" : "Waiting for the fee"}
+          </p>
+          <p className="font-serif text-lg font-bold leading-tight text-[#3e1815]">{postOf(r)}</p>
+          {r.area && (
+            <p translate="no" className="notranslate text-[13px] text-[#6b4f4f]">
+              {r.area}
+            </p>
+          )}
+          <p className="mt-1.5 text-sm text-[#6b4f4f]">
+            {r.status === "requested"
+              ? `Sent on ${day(r.createdAt)}. The team will look at it and tell you the fee. Nothing to pay until then.`
+              : toPay
+                ? offline
+                  ? `Your fee is ${inr(r.amount)}. Online payment is paused just now: the team will contact you to collect it.`
+                  : `Pay ${inr(r.amount)} to complete it. Your post starts once it is paid.`
+                : r.status === "pending_approval"
+                  ? `Paid ${inr(r.payable)}${r.points ? ` + ${r.points} points` : ""}${r.paidAt ? ` on ${day(r.paidAt)}` : ""}. The team will approve it soon.`
+                  : `The fee of ${inr(r.payable)} is to be paid to the team. They will contact you.`}
+          </p>
+          {r.adminNote && toPay && <p className="mt-1 text-[13px] italic text-[#6b4f4f]">“{r.adminNote}”</p>}
+        </div>
+        {(r.status === "requested" || r.status === "pending_payment") && (
+          <button type="button" onClick={() => void cancel()} disabled={busy} className="flex items-center gap-1 rounded-lg border border-[#e0c9a6] px-3 py-1.5 text-xs font-bold text-[#6b1f1f] hover:bg-white disabled:opacity-60">
+            <X className="h-3.5 w-3.5" aria-hidden /> Cancel request
+          </button>
+        )}
+      </div>
+
+      {toPay && !offline && r.amount > 0 && (
+        <>
+          <PointsRedeemer service="upgrade" price={r.amount} onChange={setPoints} disabled={busy} />
+          <button
+            type="button"
+            onClick={() => void pay()}
+            disabled={busy}
+            className="flex items-center justify-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60"
+          >
+            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {`Pay ${inr(points ? points.payable : r.amount)}`}
+          </button>
+        </>
+      )}
+    </div>
   );
 }
