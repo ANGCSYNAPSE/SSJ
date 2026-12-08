@@ -498,6 +498,8 @@ export type Dashboard = {
   isMainAccount?: boolean;
   /** the post held from a member upgrade while its year runs (no other upgrade until it ends) */
   upgradeTerm?: UpgradeTerm | null;
+  /** the posts they hold in the teams, the most senior first ("President" of "Shimla") */
+  posts?: { designation: string; place: string; placeType: string; team: string }[];
   account: {
     id: string;
     fullName: string;
@@ -1209,6 +1211,8 @@ export interface TeamColleague {
 
 export interface MyAppointment {
   id: string;
+  /** a post that came from a member upgrade: its fee and how it was paid */
+  upgrade?: UpgradePayment | null;
   status: AppointmentStatus;
   team: "management" | "national" | "international";
   teamName: string;
@@ -1274,8 +1278,23 @@ export interface MyTeam {
   memberLevel?: string | null;
   appointments: MyAppointment[];
   payments: { id: string; amount: number; method: string; reference: string | null; status: string; receivedAt: string }[];
-  paid: { joining: number; recorded: number; total: number };
+  paid: { joining: number; recorded: number; upgrades?: number; total: number };
+  /** fees paid for member upgrades (online, or cash the team recorded) */
+  upgradePayments?: UpgradePayment[];
   owed: number;
+}
+
+export interface UpgradePayment {
+  id: string;
+  levelName: string;
+  fee: number;
+  paid: number;
+  points: number;
+  method: "online" | "offline";
+  reference: string | null;
+  paidAt: string | null;
+  /** the fee was set but not paid yet (they went ahead while online payment was paused) */
+  toCollect: boolean;
 }
 
 export const teamApi = {

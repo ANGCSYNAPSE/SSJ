@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
-import { BadgeCheck, Calendar, Camera, HandHeart, Loader2, MapPin, PanelLeft, PanelRight, Pencil, QrCode, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Calendar, Camera, Crown, HandHeart, Loader2, MapPin, PanelLeft, PanelRight, Pencil, QrCode, ShieldCheck } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
@@ -182,6 +182,17 @@ export default function ProfileHero({
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-bold lg:justify-start">
+            {(data.posts ?? []).map((p) => (
+              <span
+                key={`${p.designation}-${p.place}`}
+                title={`${p.designation}, ${p.place} (${p.placeType})`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ffd66b] to-[#f0a030] px-3.5 py-1.5 text-[13px] text-[#4a1414] shadow-[0_4px_12px_rgba(240,160,48,0.35)]"
+              >
+                <Crown className="h-4 w-4" aria-hidden />
+                {p.designation}
+                <span className="notranslate font-semibold text-[#6b2a12]" translate="no">{`· ${p.place}`}</span>
+              </span>
+            ))}
             {rank && <RankChip rank={rank} hindi={hindi} className="py-1 text-[13px]" />}
             {account.isMember && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd66b] px-3.5 py-1.5 text-[#4a1414]">

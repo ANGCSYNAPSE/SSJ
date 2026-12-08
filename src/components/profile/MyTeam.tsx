@@ -38,6 +38,9 @@ const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "
  * "My team": my membership category, every designation I hold or applied for (with what is due), the people I serve with
  * and report to (names and designations only), and the payments the team recorded for me.
  */
+/** How an upgrade fee was paid: online, or in person as the team recorded it ("cash", a UPI reference...). */
+const upgradeMethod = (u: { method: "online" | "offline"; reference: string | null }) => (u.method === "online" ? "Online" : u.reference ? `Paid to the team (${u.reference})` : "Paid to the team");
+
 export default function MyTeam() {
   const toast = useToast();
   const [data, setData] = useState<Data | null>(null);
@@ -167,7 +170,19 @@ export default function MyTeam() {
 
             <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#595656]">
               {a.planName && <span>{`Membership: ${a.planName}`}</span>}
-              {a.complimentary ? <span className="font-semibold text-[#1e7b3a]">{"Complimentary"}</span> : <span>{`Fees: ${rupees(a.planFee + a.designationFee)}`}</span>}
+              {a.upgrade ? (
+                a.upgrade.toCollect ? (
+                  <span className="font-semibold text-[#b45309]">{`Fee ${rupees(a.upgrade.fee)} · to be paid to the team`}</span>
+                ) : (
+                  <span className="font-semibold text-[#1e7b3a]">
+                    {`Paid ${rupees(a.upgrade.paid)}${a.upgrade.points ? ` + ${a.upgrade.points} points` : ""} · ${upgradeMethod(a.upgrade)}${a.upgrade.paidAt ? ` · ${date(a.upgrade.paidAt)}` : ""}`}
+                  </span>
+                )
+              ) : a.complimentary ? (
+                <span className="font-semibold text-[#1e7b3a]">{"Complimentary"}</span>
+              ) : (
+                <span>{`Fees: ${rupees(a.planFee + a.designationFee)}`}</span>
+              )}
               {a.status === "pending_payment" && <span className="font-bold text-[#b45309]">{`Due: ${rupees(a.amountDue)}`}</span>}
               {a.status === "approved" && a.decidedAt && <span>{`Since ${date(a.decidedAt)}`}</span>}
               {a.validUntil && <span>{`Until ${date(a.validUntil)}`}</span>}

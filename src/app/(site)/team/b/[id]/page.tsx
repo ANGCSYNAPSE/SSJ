@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Loader2, MapPin, Search } from "lucide-react";
-import MemberCard, { MemberProfile } from "@/components/team/MemberCard";
+import MemberCard from "@/components/team/MemberCard";
+import MemberProfile from "@/components/team/MemberProfile";
 import OrgChart, { membersLabel, useMemberCount, useMyPlace } from "@/components/team/OrgChart";
 import PlacePeople from "@/components/team/PlacePeople";
 import { asWritten } from "@/lib/events";

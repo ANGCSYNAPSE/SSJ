@@ -48,6 +48,21 @@ export interface TeamMemberCard {
   bio: string | null;
   tags: string[];
   since: string;
+  /** Their card details (as a place's "Members in" list has them). Missing from an older server. */
+  person?: {
+    city: string | null;
+    location: string | null;
+    verified: boolean;
+    /** only for a signed-in viewer */
+    phone: string | null;
+    kind: "Member" | "Volunteer" | "Devotee";
+    joined: string;
+    about: string | null;
+    links: Partial<Record<string, string>>;
+    referralCode: string | null;
+    cardCode: string | null;
+    rank: import("@/lib/ranks").Rank | null;
+  } | null;
 }
 
 /** A face on a place's card: name and photo only. */
