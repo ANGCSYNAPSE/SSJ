@@ -79,6 +79,12 @@ export interface PlacePerson {
   /** When they joined. */
   since: string;
   bio: string | null;
+  /** The links they put on their profile (older servers send none). */
+  links?: Partial<Record<string, string>>;
+  /** Their referral code: the QR code on their card opens the registration with it filled in. */
+  referralCode?: string | null;
+  /** Their shared digital card, when they share it. */
+  cardCode?: string | null;
 }
 
 export interface OpenDesignation {

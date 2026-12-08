@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { Check, Download, Link2, Loader2, Share2 } from "lucide-react";
+import { Check, Link2, Loader2, Share2 } from "lucide-react";
 import { ApiError, cardApi, type MemberCardData } from "@/lib/api";
-import { CardPair, downloadCardPicture, shareCardLink } from "@/components/card/MemberCard";
-import HangingCards from "@/components/card/HangingCards";
-import { SocialIcons } from "@/components/profile/socialLinks";
+import { shareCardLink } from "@/components/card/MemberCard";
+import ContactCard from "@/components/card/ContactCard";
 import { siteOrigin } from "@/lib/constants";
 import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
 import AdSlot from "@/components/ui/AdSlot";
@@ -28,6 +27,8 @@ const EN = {
   noSave: "Could not save the picture. Please try again.",
   invite: "Shyam Jagat Foundation is a community of faith and seva. Join us and get your own card.",
   referral: "Referral code",
+  alsoWith: "Also with us",
+  seva: "Seva",
   join: "Join Shyam Jagat Foundation",
 };
 
@@ -47,6 +48,8 @@ const HI: typeof EN = {
   noSave: "चित्र सहेजा नहीं जा सका। कृपया फिर प्रयास करें।",
   invite: "श्याम जगत फाउंडेशन आस्था और सेवा का परिवार है। हमसे जुड़ें और अपना कार्ड पाएँ।",
   referral: "रेफ़रल कोड",
+  alsoWith: "हमारे साथ और भी",
+  seva: "सेवा",
   join: "श्याम जगत फाउंडेशन से जुड़ें",
 };
 
@@ -59,8 +62,6 @@ export default function SharedCardPage() {
   const [note, setNote] = useState<"copied" | "noCopy" | "noSave" | null>(null);
   const { t, hindi } = useCopy(EN, HI);
   const say = useHindiWords([card?.name, card?.bio], hindi);
-  const [busy, setBusy] = useState(false);
-  const exportRef = useRef<HTMLDivElement>(null);
   const url = `${siteOrigin()}/card/${code}`;
 
   useEffect(() => {
@@ -83,18 +84,6 @@ export default function SharedCardPage() {
     const result = await shareCardLink(url, card.name);
     setNote(result === "copied" ? "copied" : result === "failed" ? "noCopy" : null);
   }, [card, url]);
-
-  async function save() {
-    if (!card || !exportRef.current) return;
-    setBusy(true);
-    try {
-      await downloadCardPicture(exportRef.current, card.name);
-    } catch {
-      setNote("noSave");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <>
@@ -119,14 +108,37 @@ export default function SharedCardPage() {
                 <p key={say(card.name)} className="mt-1 text-[#595656]">{t.belongs(say(card.name))}</p>
               </div>
 
-              <div className="w-full max-w-[760px]">
-                <HangingCards card={card} url={url} />
-              </div>
+              {/* only what is safe to share: never an address, birthday or family; phone and email only if they chose to show them */}
+              <ContactCard
+                cardUrl={url}
+                className="border border-[#e0b94f]/40"
+                card={{
+                  name: card.name,
+                  photoUrl: card.photoUrl,
+                  badges: card.kinds,
+                  verified: card.verified,
+                  location: [card.city, card.state].filter(Boolean).join(", ") || card.location,
+                  memberId: card.memberId ?? null,
+                  since: card.memberSince,
+                  bio: card.bio ? say(card.bio) : null,
+                  links: card.links,
+                  contact: card.contact ?? null,
+                  referralCode: card.referralCode ?? null,
+                }}
+              />
 
-              {(card.bio || Object.keys(card.links ?? {}).length > 0) && (
-                <div className="flex max-w-[520px] flex-col items-center gap-4 rounded-2xl border border-[#d4af37]/30 bg-white px-8 py-6">
-                  {card.bio && <p key={say(card.bio)} className="font-serif text-lg italic leading-relaxed text-[#3e1815]">{say(card.bio)}</p>}
-                  <SocialIcons links={card.links} size={46} className="justify-center" />
+              {/* what else they do with us: their listings and the seva they help with */}
+              {((card.listings?.length ?? 0) > 0 || (card.seva?.length ?? 0) > 0) && (
+                <div className="flex w-full max-w-[400px] flex-col gap-2 rounded-2xl border border-[#d4af37]/30 bg-white px-5 py-4 text-left">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9a7a52]">{t.alsoWith}</p>
+                  {card.listings?.map((l) => (
+                    <p key={l.id} className="text-sm text-[#3e1815]">
+                      <strong>{l.label}</strong>
+                      {l.name && <span translate="no" className="notranslate">{` · ${l.name}`}</span>}
+                      {l.city && <span className="text-[#8c8c8c]">{` · ${l.city}`}</span>}
+                    </p>
+                  ))}
+                  {(card.seva?.length ?? 0) > 0 && <p className="text-sm text-[#3e1815]">{`${t.seva}: ${card.seva!.join(", ")}`}</p>}
                 </div>
               )}
 
@@ -134,10 +146,6 @@ export default function SharedCardPage() {
                 <button type="button" onClick={share} className="flex items-center gap-2 rounded-lg bg-[#e47105] px-5 py-3 text-sm font-bold text-white shadow transition-opacity hover:opacity-90">
                   <Share2 className="h-4 w-4" aria-hidden />
                   {t.share}
-                </button>
-                <button type="button" onClick={save} disabled={busy} className="flex items-center gap-2 rounded-lg border border-[#e47105] px-5 py-3 text-sm font-bold text-[#e47105] transition-colors hover:bg-[#e47105]/10 disabled:opacity-60">
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
-                  {t.save}
                 </button>
               </div>
               {note && (
@@ -147,24 +155,13 @@ export default function SharedCardPage() {
                 </p>
               )}
 
+              {!card.referralCode && (
               <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-[#d4af37]/30 bg-white px-8 py-7">
                 <Link2 className="h-6 w-6 text-[#e47105]" aria-hidden />
                 <p className="max-w-[420px] text-[#595656]">{t.invite}</p>
-                {card.referralCode && (
-                  <p className="text-sm text-[#6b4f4f]">
-                    {`${t.referral}: `}
-                    <strong className="notranslate tracking-[0.18em] text-[#6b1f1f]" translate="no">{card.referralCode}</strong>
-                  </p>
-                )}
-                <Link href={card.referralCode ? `/signup?ref=${card.referralCode}` : "/signup"} className="rounded-lg bg-[#e47105] px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90">{t.join}</Link>
+                <Link href="/signup" className="rounded-lg bg-[#e47105] px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90">{t.join}</Link>
               </div>
-
-              {/* Kept off-screen: this is the picture that "Save as picture" downloads. */}
-              <div aria-hidden style={{ position: "fixed", left: -10000, top: 0 }}>
-                <div ref={exportRef}>
-                  <CardPair card={card} url={url} forExport />
-                </div>
-              </div>
+              )}
             </>
           )}
         </div>

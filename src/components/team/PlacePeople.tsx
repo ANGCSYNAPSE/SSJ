@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BadgeCheck, CalendarDays, Loader2, MapPin, Search, X } from "lucide-react";
+import Link from "next/link";
+import { Loader2, Search } from "lucide-react";
+import ContactCard from "@/components/card/ContactCard";
 import { Avatar } from "@/components/team/MemberCard";
 import { asWritten } from "@/lib/events";
+import type { SocialLinks } from "@/lib/api";
 import { teamsApi, type PlacePerson, type TeamBody } from "@/lib/teams";
 
 const PAGE = 60;
-const since = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
 
 /** A small card: photo, name, town, and member or volunteer. Opens the short profile. */
 function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => void }) {
@@ -33,7 +35,7 @@ function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => voi
   );
 }
 
-/** The short profile: only what anyone may see (no address, phone or email). */
+/** The short profile, as a dialog: only what anyone may see (no address, phone or email), their links and their QR code. */
 function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -41,46 +43,26 @@ function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => v
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={person.name}
-        onClick={(e) => e.stopPropagation()}
-        className="relative flex w-full max-w-sm flex-col items-center gap-3 overflow-hidden rounded-3xl bg-white px-7 pb-7 pt-10 text-center shadow-2xl"
-      >
-        <span aria-hidden className="absolute inset-x-0 top-0 h-20 bg-gradient-to-br from-[#6b1f1f] to-[#a8410d]" />
-        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 text-white/80 hover:text-white">
-          <X className="h-5 w-5" />
-        </button>
-        <span className="relative rounded-full bg-white p-1">
-          <Avatar name={person.name} photoUrl={person.photoUrl} size={96} />
-        </span>
-        <h2 translate="no" className="notranslate font-serif text-2xl font-bold text-[#3e1815]">
-          {person.name}
-        </h2>
-        <span className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${person.isMember ? "bg-primary text-white" : "bg-[#1e7b3a] text-white"}`}>
-          <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
-          {person.isMember ? "Member" : "Volunteer"}
-        </span>
-        <div className="flex w-full flex-col gap-2 rounded-2xl bg-cream/70 px-4 py-3 text-left text-sm text-[#595656]">
-          {(person.city || person.place) && (
-            <p className="flex items-start gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#c2570c]" aria-hidden />
-              <span translate="no" className="notranslate">
-                {[person.city, person.place].filter(Boolean).join(" · ")}
-              </span>
-            </p>
-          )}
-          <p className="flex items-start gap-2">
-            <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#c2570c]" aria-hidden />
-            {`With us since ${since(person.since)}`}
-          </p>
-        </div>
-        {person.bio && (
-          <p translate={asWritten(person.bio).translate} className={`${asWritten(person.bio).className} text-[15px] leading-relaxed text-[#595656]`}>
-            {person.bio}
-          </p>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/50 p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={person.name} onClick={(e) => e.stopPropagation()} className="my-auto flex w-full flex-col items-center gap-3">
+        <ContactCard
+          onClose={onClose}
+          card={{
+            name: person.name,
+            photoUrl: person.photoUrl,
+            badges: [person.isMember ? "Member" : "Volunteer"],
+            location: person.city,
+            place: person.place,
+            since: person.since,
+            bio: person.bio,
+            links: person.links as SocialLinks | undefined,
+            referralCode: person.referralCode ?? null,
+          }}
+        />
+        {person.cardCode && (
+          <Link href={`/card/${person.cardCode}`} className="rounded-full bg-white/95 px-5 py-2 text-sm font-bold text-[#6b1f1f] shadow-lg transition hover:bg-white">
+            {"Open their digital card →"}
+          </Link>
         )}
       </div>
     </div>

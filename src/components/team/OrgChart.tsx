@@ -113,34 +113,50 @@ function facesFor(team: TeamMemberCard[], living: { id: string; name: string; ph
   return out;
 }
 
-/** One place in the chart: its name, kind, the faces of those there as a stack, and how many they are. */
+/** Everyone who lives in a place, as faces, for opening its stack. */
+const loadFaces = (bodyId: string) => () => teamsApi.people(bodyId).then((rows) => rows.map((p) => ({ id: p.id, name: p.name, src: p.photoUrl })));
+
+/**
+ * One place in the chart: its name, kind, the faces of those there as a stack, and how many they are. The whole card opens the
+ * place (a link stretched over it); the stack sits above that link, so its "+" and "−" can be tapped on their own.
+ */
 function PlaceNode({ body, total, faces, mine, here }: { body: TeamBody; total: number; faces: StackItem[]; mine: boolean; here: boolean }) {
   const name = asWritten(body.name);
   return (
-    <Link
-      href={`/team/b/${body.id}`}
+    <div
       className={cn(
-        "group relative z-10 flex w-[176px] flex-col items-center gap-2 rounded-2xl border bg-white px-3 pb-3.5 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)]",
+        "group relative z-10 flex w-[176px] flex-col items-center gap-2 rounded-2xl border bg-white px-3 pb-3.5 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)] focus-within:z-30 hover:z-20",
         mine ? "border-[#1e7b3a] ring-2 ring-[#1e7b3a]/25" : "border-[rgba(212,175,55,0.45)]",
       )}
     >
-      {mine && <span className="absolute -top-2.5 rounded-full bg-[#1e7b3a] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{here ? "You are here" : "Your place"}</span>}
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff1dc] text-[#c2570c]">
+      <Link href={`/team/b/${body.id}`} aria-label={body.name} className="absolute inset-0 z-0 rounded-2xl" />
+      {mine && <span className="pointer-events-none absolute -top-2.5 rounded-full bg-[#1e7b3a] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{here ? "You are here" : "Your place"}</span>}
+      <span className="pointer-events-none flex h-9 w-9 items-center justify-center rounded-full bg-[#fff1dc] text-[#c2570c]">
         <MapPin className="h-4 w-4" aria-hidden />
       </span>
-      <span translate={name.translate} className={cn(name.className, "line-clamp-2 font-serif text-[15px] font-bold leading-tight text-[#3e1815] group-hover:text-primary")}>
+      <span translate={name.translate} className={cn(name.className, "pointer-events-none line-clamp-2 font-serif text-[15px] font-bold leading-tight text-[#3e1815] group-hover:text-primary")}>
         {body.name}
       </span>
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-[#9a7a52]">{body.type}</span>
+      <span className="pointer-events-none text-[11px] font-semibold uppercase tracking-wide text-[#9a7a52]">{body.type}</span>
       {/* the people there: their faces, then how many */}
-      <span className="mt-0.5 flex w-full flex-col items-center gap-1.5 border-t border-[#f1e4cf] pt-2.5">
-        {faces.length > 0 && <AvatarStack items={faces} total={Math.max(total, faces.length)} max={4} size={30} />}
+      <span className="pointer-events-none mt-0.5 flex w-full flex-col items-center gap-1.5 border-t border-[#f1e4cf] pt-2.5">
+        {faces.length > 0 && (
+          <AvatarStack
+            items={faces}
+            total={Math.max(total, faces.length)}
+            max={4}
+            size={30}
+            loadMore={loadFaces(body.id)}
+            openMax={15}
+            className="pointer-events-auto relative z-10 [--stack-panel:168px]"
+          />
+        )}
         <span className={cn("flex items-center gap-1 text-[11px] font-bold", total > 0 ? "text-[#6b4f4f]" : "text-[#b3a08a]")}>
           <Users className="h-3 w-3" aria-hidden />
           {total > 0 ? membersLabel(total) : "No members yet"}
         </span>
       </span>
-    </Link>
+    </div>
   );
 }
 
@@ -207,7 +223,7 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
   for (let i = 0; i < shown.length; i += cols) rows.push(shown.slice(i, i + cols));
 
   return (
-    <div ref={box} className="org-tree overflow-hidden rounded-3xl border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-white to-[#fffaf2] px-4 py-8">
+    <div ref={box} className="org-tree overflow-x-clip rounded-3xl border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-white to-[#fffaf2] px-4 py-8">
       <ul>
         <li>
           {/* the top of the tree: this place and those who lead it */}
@@ -239,7 +255,7 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
             )}
             {(living[body.id]?.length ?? 0) > 0 && (
               <span className="mt-1 flex items-center gap-2.5 rounded-full bg-black/15 py-1 pl-1.5 pr-3.5">
-                <AvatarStack items={facesFor([], living[body.id])} total={count(body)} max={5} size={30} />
+                <AvatarStack items={facesFor([], living[body.id])} total={count(body)} max={5} size={30} tone="dark" loadMore={loadFaces(body.id)} openMax={30} className="[--stack-panel:420px]" />
                 <span className="text-[11px] font-semibold text-[#ffe9b0]">{"Members here"}</span>
               </span>
             )}
