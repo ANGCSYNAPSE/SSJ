@@ -173,7 +173,7 @@ export default function ForgotPasswordForm() {
           <p className="text-sm text-muted-foreground">{"Now choose a new password for your account."}</p>
         </div>
 
-        <form onSubmit={savePassword} noValidate className="mt-6 flex flex-col gap-4">
+        <form onSubmit={savePassword} method="post" noValidate className="mt-6 flex flex-col gap-4">
           <AuthField label={"New password"} htmlFor="password" error={fieldErrors.password}>
             <PasswordField
               id="password"

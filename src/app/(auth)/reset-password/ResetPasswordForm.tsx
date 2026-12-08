@@ -93,7 +93,7 @@ export default function ResetPasswordForm() {
         <p className="text-sm text-muted-foreground">{"Choose a password you have not used before."}</p>
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-4">
+      <form onSubmit={onSubmit} method="post" noValidate className="mt-6 flex flex-col gap-4">
         <AuthField label={"New password"} htmlFor="password" error={errors.password}>
           <PasswordField
             id="password"

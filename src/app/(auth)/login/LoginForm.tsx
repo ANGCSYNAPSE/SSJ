@@ -118,6 +118,10 @@ export default function LoginForm() {
         setErrors(
           Object.fromEntries(err.errors.map((f) => [f.field, f.message])),
         );
+      } else if (err instanceof ApiError && (err.status === 401 || err.status === 404)) {
+        // wrong details: said under the field it is about (most often the password)
+        const aboutEmail = /email|account|registered|not found/i.test(err.message) && !/password/i.test(err.message);
+        setErrors(aboutEmail ? { email: err.message } : { password: err.message });
       } else {
         setErrors({
           form:
@@ -154,7 +158,8 @@ export default function LoginForm() {
         </p>
       )}
 
-      <form onSubmit={onSubmit} noValidate className="mt-5 flex flex-col gap-4">
+      {/* method="post": should the form ever be sent before the page has loaded, the password still never goes into the address */}
+      <form onSubmit={onSubmit} method="post" action="/login" noValidate className="mt-5 flex flex-col gap-4">
         <div className="flex flex-col gap-3">
           <AuthField label={"Email Address"} htmlFor="email" error={errors.email}>
             <TextField

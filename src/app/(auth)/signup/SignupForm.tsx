@@ -661,7 +661,7 @@ export default function SignupForm() {
         <p className="text-xs text-muted-foreground">{"Create your account and begin your journey of seva."}</p>
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="mt-3 flex flex-col gap-3">
+      <form onSubmit={onSubmit} method="post" noValidate className="mt-3 flex flex-col gap-3">
         <BackButton onClick={() => window.history.back()} />
 
         <div className="flex flex-col gap-5">

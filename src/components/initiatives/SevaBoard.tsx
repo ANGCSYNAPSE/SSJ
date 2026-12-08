@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Image from "next/image";
-import { ArrowRight, Power } from "lucide-react";
+import { ArrowRight, Hourglass } from "lucide-react";
 import { useHindi } from "@/lib/hindi";
 import InitiativeDialog from "@/components/initiatives/InitiativeDialog";
 import { ACTIVE_ROWS, initiativesBySlug, isLive, upcomingInitiatives, type Initiative } from "@/lib/data/initiatives";
@@ -10,6 +10,16 @@ import { cn } from "@/lib/utils";
 
 /** Said under a switched-off card and over the boards: the sevas begin one after another. */
 export const STEP_BY_STEP = "चरणबद्ध तरीके से";
+
+/** Under a card whose seva has not started yet: it will begin soon, in the reader's language. */
+function StartingSoon() {
+  const hindi = useHindi();
+  return (
+    <span key={String(hindi)} className="notranslate" translate="no">
+      {hindi ? "जल्द शुरू होगा" : "Will start soon"}
+    </span>
+  );
+}
 
 /** "Step by step", in the reader's language: English words in English, the Hindi phrase in Hindi (kept as written). */
 function StepByStep({ end = "", capital = false }: { end?: string; capital?: boolean }) {
@@ -40,8 +50,8 @@ function Words({ item, large = false, off = false }: { item: Initiative; large?:
       <span className={cn("leading-relaxed", off ? "text-[#8a8078]" : "text-[#595656]", large ? "max-w-[460px] text-[13px] sm:text-base" : "line-clamp-3 text-[12px] sm:line-clamp-none sm:text-sm")}>{large ? item.intro : item.desc}</span>
       {off ? (
         <span className="mt-auto flex items-center gap-1.5 pt-1 text-xs font-bold text-[#8a8078] sm:text-sm">
-          <Power className="h-3.5 w-3.5" aria-hidden />
-          <StepByStep capital />
+          <Hourglass className="h-3.5 w-3.5" aria-hidden />
+          <StartingSoon />
         </span>
       ) : (
         <span className="mt-auto flex items-center gap-1.5 pt-1 text-xs font-bold text-[#e47105] sm:text-sm">
@@ -80,7 +90,7 @@ function Picture({ item, className, sizes, off = false }: { item: Initiative; cl
 function Card({ item, onOpen, className, children }: { item: Initiative; onOpen: (i: Initiative) => void; className: string; children: (off: boolean) => React.ReactNode }) {
   const off = !isLive(item.slug);
   return off ? (
-    <div className={cn(offShell, className)} aria-label={`${item.title}: not started yet, step by step`}>
+    <div className={cn(offShell, className)} aria-label={`${item.title}: will start soon`}>
       {children(true)}
     </div>
   ) : (
@@ -203,8 +213,8 @@ export function UpcomingSeva({ more = [] }: { more?: { title: string; hindi: str
                 {item.hindi}
               </p>
               <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-[#8a8078]">
-                <Power className="h-3.5 w-3.5" aria-hidden />
-                <StepByStep capital />
+                <Hourglass className="h-3.5 w-3.5" aria-hidden />
+                <StartingSoon />
               </p>
             </div>
           </div>
