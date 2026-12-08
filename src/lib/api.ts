@@ -992,6 +992,8 @@ export const upgradesApi = {
   verify: (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
     request<{ confirming: boolean; request: UpgradeRequest }>("/me/upgrades/verify", { body: payload, auth: true }),
   cancel: (id: string) => request<UpgradeRequest>(`/me/upgrades/${id}/cancel`, { body: {}, auth: true }),
+  /** While online payment is paused: complete an approved request now; the team collects the fee later. */
+  skipPayment: (id: string) => request<UpgradeRequest>(`/me/upgrades/${id}/skip-payment`, { body: {}, auth: true }),
 };
 
 export const paymentsApi = {

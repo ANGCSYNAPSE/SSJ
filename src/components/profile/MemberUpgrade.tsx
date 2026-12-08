@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, Check, ChevronDown, Clock, Crown, Loader2, MapPin, Send, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { BadgeCheck, Check, ChevronDown, Clock, Crown, Loader2, MapPin, Send, Wallet, X } from "lucide-react";
 import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { ApiError, upgradesApi, type MemberLevel, type MyUpgrades, type UpgradeRequest } from "@/lib/api";
@@ -509,29 +510,17 @@ function OpenRequest({
   onDone: (message?: string) => void;
   onError: (message: string) => void;
 }) {
-  const [points, setPoints] = useState<PointsChoice>(null);
   const [busy, setBusy] = useState(false);
   const toPay = r.status === "pending_payment" && !!r.acceptedAt;
-  const offline = paymentsPaused || r.payMethod === "offline";
-
-  async function pay() {
-    setBusy(true);
-    try {
-      const { checkout } = await upgradesApi.pay(r.id, { points: points?.points || undefined });
-      if (!checkout) {
-        onDone("Online payment is paused just now. The team will contact you to collect the fee.");
-        return;
-      }
-      const response = await openRazorpayCheckout(checkout);
-      const result = await upgradesApi.verify(response);
-      onDone(result.confirming ? "Your payment is being confirmed. It will show here shortly. Please do not pay again." : `Payment received. You are now ${postOf(r)}. Jai Shri Shyam!`);
-    } catch (err) {
-      if (err instanceof CheckoutDismissed) onDone("The payment window was closed. Nothing was charged and your points stay yours. You can pay any time from here.");
-      else onError(err instanceof ApiError || err instanceof Error ? err.message : "Something went wrong. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
+  // the payment window opens by itself the first time they see an approved request (once per visit)
+  const [paying, setPaying] = useState(false);
+  useEffect(() => {
+    if (!toPay) return;
+    const key = `upgrade-pay-shown:${r.id}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    setPaying(true);
+  }, [toPay, r.id]);
 
   async function cancel() {
     if (!window.confirm("Cancel this request?")) return;
@@ -564,9 +553,7 @@ function OpenRequest({
             {r.status === "requested"
               ? `Sent on ${day(r.createdAt)}. The team will look at it and tell you the fee. Nothing to pay until then.`
               : toPay
-                ? offline
-                  ? `Your fee is ${inr(r.amount)}. Online payment is paused just now: the team will contact you to collect it.`
-                  : `Pay ${inr(r.amount)} to complete it. Your post starts once it is paid.`
+                ? `Your fee is ${inr(r.amount)}. Complete it to start your post.`
                 : r.status === "pending_approval"
                   ? `Paid ${inr(r.payable)}${r.points ? ` + ${r.points} points` : ""}${r.paidAt ? ` on ${day(r.paidAt)}` : ""}. The team will approve it soon.`
                   : `The fee of ${inr(r.payable)} is to be paid to the team. They will contact you.`}
@@ -580,20 +567,170 @@ function OpenRequest({
         )}
       </div>
 
-      {toPay && !offline && r.amount > 0 && (
-        <>
-          <PointsRedeemer service="upgrade" price={r.amount} onChange={setPoints} disabled={busy} />
-          <button
-            type="button"
-            onClick={() => void pay()}
-            disabled={busy}
-            className="flex items-center justify-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60"
-          >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {`Pay ${inr(points ? points.payable : r.amount)}`}
-          </button>
-        </>
+      {toPay && (
+        <button
+          type="button"
+          onClick={() => setPaying(true)}
+          className="flex items-center justify-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5"
+        >
+          <Wallet className="h-4 w-4" aria-hidden />
+          {paymentsPaused ? "Complete my request" : `Pay ${inr(r.amount)}`}
+        </button>
+      )}
+
+      {paying && toPay && (
+        <PayDialog
+          request={r}
+          paymentsPaused={paymentsPaused}
+          onClose={() => setPaying(false)}
+          onDone={(text) => {
+            setPaying(false);
+            onDone(text);
+          }}
+          onError={onError}
+        />
       )}
     </div>
+  );
+}
+
+/**
+ * Opens once the team has approved a request: what was approved, the fee, and paying it (points can pay part of it). While
+ * online payment is paused they can go ahead without paying: the post starts now and the team collects the fee later.
+ */
+function PayDialog({
+  request: r,
+  paymentsPaused,
+  onClose,
+  onDone,
+  onError,
+}: {
+  request: UpgradeRequest;
+  paymentsPaused: boolean;
+  onClose: () => void;
+  onDone: (message?: string) => void;
+  onError: (message: string) => void;
+}) {
+  const [points, setPoints] = useState<PointsChoice>(null);
+  const [busy, setBusy] = useState<"pay" | "skip" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose, busy]);
+
+  async function pay() {
+    setBusy("pay");
+    setError(null);
+    try {
+      const { checkout } = await upgradesApi.pay(r.id, { points: points?.points || undefined });
+      if (!checkout) {
+        onDone("Online payment is paused just now. The team will contact you to collect the fee.");
+        return;
+      }
+      const response = await openRazorpayCheckout(checkout);
+      const result = await upgradesApi.verify(response);
+      onDone(result.confirming ? "Your payment is being confirmed. It will show here shortly. Please do not pay again." : `Payment received. You are now ${postOf(r)}. Jai Shri Shyam!`);
+    } catch (err) {
+      if (err instanceof CheckoutDismissed) setError("The payment window was closed. Nothing was charged and your points stay yours.");
+      else setError(err instanceof ApiError || err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function skip() {
+    setBusy("skip");
+    setError(null);
+    try {
+      await upgradesApi.skipPayment(r.id);
+      onDone(`Done. You are now ${postOf(r)}. Your post shows in the team, on your profile and on your card. The team will collect the fee later. Jai Shri Shyam!`);
+    } catch (err) {
+      const text = err instanceof ApiError || err instanceof Error ? err.message : "Could not complete it. Please try again.";
+      setError(text);
+      onError(text);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return createPortal(
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={() => !busy && onClose()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Complete your request"
+        onClick={(e) => e.stopPropagation()}
+        className="gs-rise flex max-h-[94vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+      >
+        <div className="relative bg-gradient-to-br from-[#5a1414] via-[#7d2412] to-[#b5470d] px-6 pb-6 pt-6 text-white">
+          <button type="button" onClick={onClose} disabled={!!busy} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25">
+            <X className="h-5 w-5" />
+          </button>
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#ffd66b]">
+            <BadgeCheck className="h-4 w-4" aria-hidden /> Approved by the team
+          </p>
+          <h2 className="mt-1.5 font-serif text-2xl font-bold leading-tight">{postOf(r)}</h2>
+          {r.area && (
+            <p translate="no" className="notranslate mt-1 flex items-center gap-1 text-[13px] text-white/80">
+              <MapPin className="h-3.5 w-3.5" aria-hidden /> {r.area}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-4 overflow-y-auto p-6">
+          <div className="flex items-end justify-between gap-3 rounded-2xl border border-[#f0dcae] bg-[#fffaf0] px-4 py-3">
+            <span className="text-sm font-semibold text-[#6b4f4f]">Fee set by the team</span>
+            <span className="font-serif text-2xl font-bold text-maroon">{inr(r.amount)}</span>
+          </div>
+          {r.adminNote && <p className="text-[13px] italic text-[#6b4f4f]">“{r.adminNote}”</p>}
+
+          {paymentsPaused ? (
+            <>
+              <p className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-900">
+                Online payment is paused just now. You can go ahead without paying: your post starts now, and the team will collect the fee from you later.
+              </p>
+              <button
+                type="button"
+                onClick={() => void skip()}
+                disabled={!!busy}
+                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-60"
+              >
+                {busy === "skip" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
+                Continue without paying now
+              </button>
+              <button type="button" disabled className="flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#e8d7bf] py-2.5 text-sm font-bold text-[#b3a99c]">
+                <Wallet className="h-4 w-4" aria-hidden /> Pay online (paused)
+              </button>
+            </>
+          ) : (
+            <>
+              {r.amount > 0 && <PointsRedeemer service="upgrade" price={r.amount} onChange={setPoints} disabled={!!busy} />}
+              <button
+                type="button"
+                onClick={() => void pay()}
+                disabled={!!busy}
+                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-60"
+              >
+                {busy === "pay" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Wallet className="h-4 w-4" aria-hidden />}
+                {`Pay ${inr(points ? points.payable : r.amount)}`}
+              </button>
+            </>
+          )}
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <button type="button" onClick={onClose} disabled={!!busy} className="text-sm font-semibold text-[#8a8580] hover:text-[#3e1815]">
+            Later
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
