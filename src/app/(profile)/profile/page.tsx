@@ -342,7 +342,7 @@ function DashboardView() {
   const { account, profiles, notifications, donations } = data;
   // A volunteer who has not yet paid, given or registered for anything else: a short profile. Doing any of those opens all of it.
   const short = data.access === "volunteer";
-  const shownTab: TabKey = short && !SHORT_TABS.includes(tab) ? "overview" : tab;
+  const shownTab: TabKey = short && !SHORT_TABS.includes(tab) ? "overview" : tab === "upgrade" && data.upgradeTerm ? "team" : tab;
   const goOverview = (t: string) => choose(FROM_OVERVIEW[t] ?? "overview", t === "registrations" ? "registrations" : t === "profile" ? "details" : undefined);
   const registered = new Set(profiles.map((p) => p.category));
   const others = CATEGORIES.filter((c) => !registered.has(c.key) && !(c.key === "volunteer" && data.volunteer));
@@ -371,7 +371,8 @@ function DashboardView() {
     { key: "reviews", label: "Reviews & feedback", short: "Reviews", icon: MessageSquareText },
     { key: "settings", label: "Settings", short: "Settings", icon: Settings },
   ];
-  const tabs = short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs;
+  // while a post from an upgrade runs (a year), there is no upgrading: the section is not shown
+  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm));
   // the sections under a few headings, so the list stays short; a heading left with nothing in it is not shown
   const of = (...keys: TabKey[]) => keys.map((k) => tabs.find((t) => t.key === k)).filter((t): t is NavTab<TabKey> => Boolean(t));
   const groups: NavGroup<TabKey>[] = [

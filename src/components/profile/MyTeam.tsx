@@ -116,7 +116,7 @@ export default function MyTeam() {
           </Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Stat label="Membership" value={data.membership?.name ?? "—"} />
+          <Stat label="Membership" value={data.membership?.name ?? data.memberLevel ?? "—"} />
           <Stat label="Paid (verified)" value={rupees(data.paid.total)} />
           <Stat label="Still to pay" value={rupees(data.owed)} warn={data.owed > 0} />
         </div>

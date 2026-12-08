@@ -103,7 +103,21 @@ export default function MemberUpgrade() {
         )}
       </div>
 
-      {open ? (
+      {data.term && !open ? (
+        <div className="gs-rise mt-5 flex flex-wrap items-start gap-3 rounded-2xl border border-green-200 bg-green-50/50 p-4 sm:p-5">
+          <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-green-700" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#9a7a52]">Your post</p>
+            <p className="font-serif text-lg font-bold leading-tight text-[#3e1815]">{postOf({ designation: data.term.designation, levelName: data.term.levelName })}</p>
+            {data.term.area && (
+              <p translate="no" className="notranslate text-[13px] text-[#6b4f4f]">
+                {data.term.area}
+              </p>
+            )}
+            <p className="mt-1.5 text-sm text-[#6b4f4f]">{`Your term runs until ${day(data.term.until)}. You can ask for another upgrade after that.`}</p>
+          </div>
+        </div>
+      ) : open ? (
         <OpenRequest
           request={open}
           paymentsPaused={data.paymentsPaused}

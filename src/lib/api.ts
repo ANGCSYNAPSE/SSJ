@@ -496,6 +496,8 @@ export type Dashboard = {
   access?: "volunteer" | "full";
   /** The foundation's own account at the top of the referral tree (everyone without a code joins under it). */
   isMainAccount?: boolean;
+  /** the post held from a member upgrade while its year runs (no other upgrade until it ends) */
+  upgradeTerm?: UpgradeTerm | null;
   account: {
     id: string;
     fullName: string;
@@ -970,7 +972,18 @@ export interface UpgradeRequest {
   createdAt: string;
 }
 
+export interface UpgradeTerm {
+  id: string;
+  designation: string | null;
+  levelName: string;
+  area: string | null;
+  since: string;
+  until: string;
+}
+
 export interface MyUpgrades {
+  /** the post held now from an upgrade, while its year runs: no new request until it ends */
+  term?: UpgradeTerm | null;
   current: { key: string; name: string; hindi: string | null } | null;
   credit: number;
   paymentsPaused: boolean;
@@ -1257,6 +1270,8 @@ export interface TeamCheckout {
 export interface MyTeam {
   statement?: TeamStatement | null;
   membership: { id: string; name: string; fee: number; benefits: string[] } | null;
+  /** the member level from an upgrade (National ... Village member), if any */
+  memberLevel?: string | null;
   appointments: MyAppointment[];
   payments: { id: string; amount: number; method: string; reference: string | null; status: string; receivedAt: string }[];
   paid: { joining: number; recorded: number; total: number };
