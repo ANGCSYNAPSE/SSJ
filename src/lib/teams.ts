@@ -82,6 +82,8 @@ export interface PlacePerson {
   kind?: "Member" | "Volunteer" | "Devotee";
   /** A verified profile: a small green tick after the name. */
   verified?: boolean;
+  /** Their phone number, only for a signed-in viewer. */
+  phone?: string | null;
   /** When they joined. */
   since: string;
   bio: string | null;

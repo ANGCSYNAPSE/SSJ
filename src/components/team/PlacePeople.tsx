@@ -71,6 +71,7 @@ function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => v
             photoUrl: person.photoUrl,
             badges: [kindOf(person)],
             verified: person.verified,
+            phone: person.phone ?? null,
             location: person.city,
             place: person.place,
             since: person.since,

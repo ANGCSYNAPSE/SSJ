@@ -124,9 +124,10 @@ export default function ProfileHero({
         </div>
       </div>
 
-      <div className={cn("relative flex flex-col items-center gap-6 text-center sm:gap-8 lg:items-center lg:pt-6", right ? "lg:flex-row-reverse lg:text-right" : "lg:flex-row lg:text-left")}>
+      <div className={cn("relative flex flex-col items-center gap-6 text-center sm:gap-8 lg:items-center lg:pt-6", "lg:flex-row lg:text-left")}>
+        {/* Photo right: the name and the links stay as they are, only the photo moves to the far right */}
         {/* the photo */}
-        <div className="relative h-[150px] w-[150px] shrink-0 sm:h-[180px] sm:w-[180px]">
+        <div className={cn("relative h-[150px] w-[150px] shrink-0 sm:h-[180px] sm:w-[180px]", right && "lg:order-3")}>
           <div className="h-full w-full rounded-full bg-gradient-to-br from-[#ffe08a] via-[#e0b94f] to-[#b8860b] p-[4px] shadow-[0_16px_36px_rgba(0,0,0,0.45)]" style={ring ? { background: ring, padding: 6 } : undefined}>
             {account.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -162,11 +163,11 @@ export default function ProfileHero({
         </div>
 
         {/* the name and the rest */}
-        <div className={cn("flex w-full min-w-0 flex-1 flex-col items-center", right ? "lg:items-end" : "lg:items-start")}>
+        <div className="flex w-full min-w-0 flex-1 flex-col items-center lg:items-start">
           <p className="text-sm font-semibold tracking-wide text-[#ffd66b]">{"|| Jai Shri Shyam ||"}</p>
-          <FitName text={say(account.fullName)} align={right ? "right" : "left"} />
-          <span aria-hidden className={cn("mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r", right ? "from-transparent to-[#ffd66b]" : "from-[#ffd66b] to-transparent")} />
-          <p className={cn("mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80", right ? "lg:justify-end" : "lg:justify-start")}>
+          <FitName text={say(account.fullName)} />
+          <span aria-hidden className="mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r from-[#ffd66b] to-transparent" />
+          <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80 lg:justify-start">
             {account.location && (
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-[#ffd66b]" aria-hidden />
@@ -180,7 +181,7 @@ export default function ProfileHero({
             </span>
           </p>
 
-          <div className={cn("mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-bold", right ? "lg:justify-end" : "lg:justify-start")}>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-bold lg:justify-start">
             {rank && <RankChip rank={rank} hindi={hindi} className="py-1 text-[13px]" />}
             {account.isMember && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd66b] px-3.5 py-1.5 text-[#4a1414]">
@@ -214,8 +215,8 @@ export default function ProfileHero({
           {photoError && <p className="mt-3 rounded-lg bg-red-500/25 px-3 py-2 text-sm text-white">{photoError}</p>}
         </div>
 
-        {/* the links, on the side away from the photo: a quiet list set off by a thin gold line */}
-        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[#ffd66b]/25 pt-5 lg:w-[210px] lg:self-center lg:border-t-0 lg:py-2", right ? "lg:items-start lg:border-r lg:pr-6" : "lg:items-start lg:border-l lg:pl-6")}>
+        {/* the links, after the name (and before the photo when it is on the right): a quiet list set off by a thin gold line */}
+        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[#ffd66b]/25 pt-5 lg:w-[210px] lg:self-center lg:border-t-0 lg:py-2", "lg:items-start lg:border-l lg:pl-6", right && "lg:order-2 lg:mr-2")}>
           {/* wide letter spacing suits capitals; it pulls Hindi letters and their matras apart, so Hindi keeps its own spacing */}
           <p
             className={cn(

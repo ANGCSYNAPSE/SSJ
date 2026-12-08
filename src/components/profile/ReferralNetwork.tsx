@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles } from "lucide-react";
 import { referralApi, type NetworkPerson, type PointsEntry, type ReferralMilestone, type ReferralSummary } from "@/lib/api";
 import { METALS, RANK_TIERS, metalOf, rankName, type RankTier } from "@/lib/ranks";
@@ -18,6 +18,11 @@ const EN = {
   direct: (n: number) => (n === 1 ? "1 invited" : `${n} invited`),
   inNetwork: (n: number) => `${n} in their network`,
   open: "Show who they invited",
+  me: "Me",
+  back: "Back",
+  noneBelow: "No one has joined with their code yet.",
+  all: (n: number) => `Show all ${n}`,
+  fewer: "Show fewer",
   close: "Hide",
   loading: "Loading",
   failed: "Could not load this. Please try again.",
@@ -71,6 +76,11 @@ const HI: typeof EN = {
   direct: (n) => `${n} को बुलाया`,
   inNetwork: (n) => `उनके नेटवर्क में ${n}`,
   open: "देखें उन्होंने किसे बुलाया",
+  me: "मैं",
+  back: "वापस",
+  noneBelow: "अभी तक कोई उनके कोड से नहीं जुड़ा।",
+  all: (n) => `सभी ${n} देखें`,
+  fewer: "कम दिखाएँ",
   close: "छिपाएँ",
   loading: "खुल रहा है",
   failed: "यह खुल नहीं सका। कृपया फिर प्रयास करें।",
@@ -119,7 +129,7 @@ const milestoneName = (name: string, hindi: boolean) => (hindi ? name.replace(/^
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 
 /** How many are at each level below me, and what each level pays. */
-export function NetworkLevels({ data }: { data: ReferralSummary }) {
+export function NetworkLevels({ data, meName = "" }: { data: ReferralSummary; meName?: string }) {
   const { t, hindi } = useCopy(EN, HI);
   const levels = data.levels ?? [];
   const pays = (level: number) => {
@@ -150,97 +160,187 @@ export function NetworkLevels({ data }: { data: ReferralSummary }) {
         </div>
       )}
       <div className="mt-5">
-        <Branch depth={0} />
+        <NetworkTree meName={meName} />
       </div>
     </section>
   );
 }
 
-/** One level of my tree, opened a person at a time. Only my own network: the server refuses anyone else's. */
-function Branch({ parent, depth }: { parent?: string; depth: number }) {
-  const { t } = useCopy(EN, HI);
+/** How many people fit side by side in the tree; the rest go on further rows, joined to the top by one trunk. */
+function useColumns(box: React.RefObject<HTMLDivElement | null>, width = 184) {
+  const [cols, setCols] = useState(4);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setCols(Math.max(1, Math.floor((el.clientWidth - 32) / width)));
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [box, width]);
+  return cols;
+}
+
+function Face({ name, photoUrl, size, className }: { name: string; photoUrl: string | null; size: number; className?: string }) {
+  return photoUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={photoUrl} alt="" className={cn("shrink-0 rounded-full object-cover", className)} style={{ width: size, height: size }} />
+  ) : (
+    <span
+      className={cn("notranslate flex shrink-0 items-center justify-center rounded-full bg-[#fdf0d5] font-serif font-bold text-[#7a1f1f]", className)}
+      style={{ width: size, height: size, fontSize: size * 0.36 }}
+      translate="no"
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+/**
+ * My network as a tree, like the Teams tree: me (or the person I opened) at the top, and below, joined by lines, the people
+ * they invited. Opening a person makes them the top, so I can go down my network a step at a time, and back up by the path.
+ * Only my own network: the server refuses anyone else's.
+ */
+function NetworkTree({ meName }: { meName: string }) {
+  const { t, hindi } = useCopy(EN, HI);
+  const [trail, setTrail] = useState<NetworkPerson[]>([]);
   const [people, setPeople] = useState<NetworkPerson[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const cols = useColumns(box);
+  const top = trail[trail.length - 1];
+  const say = useHindiWords([meName, top?.name, top?.location, ...(people ?? []).flatMap((p) => [p.name, p.location])], hindi);
 
   useEffect(() => {
     let cancelled = false;
+    setPeople(null);
+    setFailed(false);
+    setShowAll(false);
     referralApi
-      .tree(parent)
+      .tree(top?.id)
       .then((rows) => !cancelled && setPeople(rows))
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
-  }, [parent]);
+  }, [top?.id]);
 
-  if (failed) return <p className="py-2 text-sm text-[#8b1d12]">{t.failed}</p>;
-  if (!people)
-    return (
-      <p className="flex items-center gap-2 py-2 text-sm text-[#8a8580]">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        {t.loading}
-      </p>
-    );
-  if (!people.length)
-    return depth === 0 ? <p className="rounded-2xl border border-dashed border-[#d4af37]/50 px-4 py-6 text-center text-sm text-[#8a8580]">{t.empty}</p> : null;
+  const LIMIT = 12;
+  const shown = people ? (showAll ? people : people.slice(0, LIMIT)) : [];
+  const rows: NetworkPerson[][] = [];
+  for (let i = 0; i < shown.length; i += cols) rows.push(shown.slice(i, i + cols));
 
   return (
-    <ul className={cn("flex flex-col gap-2", depth > 0 && "ml-4 mt-2 border-l-2 border-[#f0dcae] pl-3 sm:ml-6")}>
-      {people.map((person) => (
-        <Person key={person.id} person={person} depth={depth} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      {/* the path from me down to the person open at the top */}
+      {trail.length > 0 && (
+        <nav aria-label="Path" className="flex flex-wrap items-center gap-1 text-xs font-semibold text-[#9a7a52]">
+          <button type="button" onClick={() => setTrail([])} className="rounded-full px-2 py-1 hover:bg-[#fff1d8] hover:text-[#e47105]">
+            {t.me}
+          </button>
+          {trail.map((p, i) => (
+            <span key={p.id} className="flex items-center gap-1">
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+              <button type="button" onClick={() => setTrail(trail.slice(0, i + 1))} disabled={i === trail.length - 1} className="notranslate rounded-full px-2 py-1 hover:bg-[#fff1d8] hover:text-[#e47105] disabled:text-[#6b1f1f] disabled:hover:bg-transparent" translate="no">
+                {say(p.name)}
+              </button>
+            </span>
+          ))}
+        </nav>
+      )}
+
+      <div ref={box} className="org-tree overflow-x-clip rounded-3xl border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-white to-[#fffaf2] px-4 py-8">
+        <ul>
+          <li>
+            {/* the top of the tree: me, or the person I opened */}
+            <div className="relative flex max-w-[420px] flex-col items-center gap-2 rounded-3xl bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] px-6 py-4 text-center text-white shadow-[0_18px_40px_rgba(107,31,31,0.25)]">
+              {top ? (
+                <>
+                  <Face name={say(top.name)} photoUrl={top.photoUrl} size={56} className="ring-2 ring-[#ffd66b]" />
+                  <span className="notranslate font-serif text-xl font-bold text-[#ffe9b0]" translate="no">
+                    {say(top.name)}
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
+                    {t.direct(top.direct)}
+                    {top.network > top.direct ? ` · ${t.inNetwork(top.network)}` : ""}
+                  </span>
+                  <button type="button" onClick={() => setTrail(trail.slice(0, -1))} className="mt-1 flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white hover:bg-white/25">
+                    <ChevronRight className="h-3.5 w-3.5 rotate-180" aria-hidden />
+                    {t.back}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Face name={say(meName)} photoUrl={null} size={56} className="ring-2 ring-[#ffd66b]" />
+                  <span className="notranslate font-serif text-xl font-bold text-[#ffe9b0]" translate="no">
+                    {say(meName)}
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{t.me}</span>
+                </>
+              )}
+            </div>
+
+            {rows.map((row, i) => (
+              <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>
+                {row.map((person) => (
+                  <li key={person.id}>
+                    <PersonNode person={person} say={say} onOpen={() => setTrail([...trail, person])} />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </li>
+        </ul>
+
+        {failed && <p className="pt-6 text-center text-sm text-[#8b1d12]">{t.failed}</p>}
+        {!failed && !people && (
+          <p className="flex items-center justify-center gap-2 pt-6 text-sm text-[#8a8580]">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+            {t.loading}
+          </p>
+        )}
+        {people && people.length === 0 && <p className="pt-6 text-center text-sm text-[#8a8580]">{top ? t.noneBelow : t.empty}</p>}
+        {people && people.length > LIMIT && (
+          <div className="mt-6 flex justify-center">
+            <button type="button" onClick={() => setShowAll((v) => !v)} className="rounded-full border border-[#e0b94f] bg-white px-4 py-2 text-xs font-bold text-[#6b1f1f] hover:bg-[#fff4d6]">
+              {showAll ? t.fewer : t.all(people.length)}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
-function Person({ person, depth }: { person: NetworkPerson; depth: number }) {
+/** One person in the tree: their photo, name, town, when they joined and how many they invited. Opens their part of the tree. */
+function PersonNode({ person, say, onOpen }: { person: NetworkPerson; say: (text: string) => string; onOpen: () => void }) {
   const { t, hindi } = useCopy(EN, HI);
-  const say = useHindiWords([person.name, person.location], hindi);
-  const [open, setOpen] = useState(false);
+  const opens = person.direct > 0;
   return (
-    <li>
-      <div className="flex items-center gap-3 rounded-2xl border border-[#e0b94f]/30 bg-[#fffdf8] px-3 py-2.5">
-        {person.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={person.photoUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span className="notranslate flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdf0d5] font-serif font-bold text-[#7a1f1f]" translate="no">
-            {initials(say(person.name))}
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <p key={say(person.name)} className="notranslate truncate text-[15px] font-bold text-[#4a0e0e]" translate="no">
-            {say(person.name)}
-          </p>
-          <p className="flex flex-wrap items-center gap-x-3 text-xs text-[#6b4f4f]">
-            {person.location && (
-              <span className="flex min-w-0 items-center gap-1">
-                <MapPin className="h-3 w-3 shrink-0 text-[#e47105]" aria-hidden />
-                <span key={say(person.location)} className="notranslate truncate" translate="no">{say(person.location)}</span>
-              </span>
-            )}
-            <span>{shortDate(person.joinedAt, hindi)}</span>
-          </p>
-        </div>
-        <div className="hidden shrink-0 text-right text-[11px] text-[#9a7a52] sm:block">
-          <p>{t.direct(person.direct)}</p>
-          {person.network > person.direct && <p>{t.inNetwork(person.network)}</p>}
-        </div>
-        {person.direct > 0 && (
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-label={open ? t.close : t.open}
-            title={open ? t.close : t.open}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-[#e47105]"
-          >
-            <ChevronRight className={cn("h-4 w-4 transition-transform", open && "rotate-90")} aria-hidden />
-          </button>
-        )}
-      </div>
-      {open && <Branch parent={person.id} depth={depth + 1} />}
-    </li>
+    <button
+      type="button"
+      onClick={opens ? onOpen : undefined}
+      disabled={!opens}
+      title={opens ? t.open : undefined}
+      className="group relative z-10 flex w-[168px] flex-col items-center gap-1.5 rounded-2xl border border-[rgba(212,175,55,0.45)] bg-white px-3 pb-3 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all enabled:hover:-translate-y-0.5 enabled:hover:border-primary enabled:hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)] disabled:cursor-default"
+    >
+      <Face name={say(person.name)} photoUrl={person.photoUrl} size={48} />
+      <span className="notranslate line-clamp-2 font-serif text-[15px] font-bold leading-tight text-[#3e1815] group-enabled:group-hover:text-primary" translate="no">
+        {say(person.name)}
+      </span>
+      {person.location && (
+        <span className="flex max-w-full items-center gap-1 text-[11px] text-[#6b4f4f]">
+          <MapPin className="h-3 w-3 shrink-0 text-[#e47105]" aria-hidden />
+          <span className="notranslate truncate" translate="no">{say(person.location)}</span>
+        </span>
+      )}
+      <span className="text-[10.5px] text-[#9a7a52]">{shortDate(person.joinedAt, hindi)}</span>
+      <span className={cn("mt-0.5 flex w-full items-center justify-center gap-1 border-t border-[#f1e4cf] pt-2 text-[11px] font-bold", opens ? "text-[#e47105]" : "text-[#b3a08a]")}>
+        {t.direct(person.direct)}
+        {opens && <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
+      </span>
+    </button>
   );
 }
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Check, Copy, CreditCard, Mail, MapPin, MessageCircle, Phone, UserPlus, X } from "lucide-react";
+import { BadgeCheck, CalendarDays, Check, Copy, Mail, MapPin, MessageCircle, Phone, UserPlus, X } from "lucide-react";
 import { Avatar } from "@/components/team/MemberCard";
 import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { SocialLinks } from "@/lib/api";
@@ -30,6 +30,8 @@ export interface ContactCardData {
   links?: SocialLinks | null;
   /** Phone and email: only when the person chose to show them. */
   contact?: { phone: string; email: string } | null;
+  /** Their phone number on its own (shown to signed-in members in the directory). */
+  phone?: string | null;
   referralCode?: string | null;
   /** Their referral rank: the card takes on its metal (frame, photo ring) and wears its medal. */
   rank?: Rank | null;
@@ -48,7 +50,7 @@ function saveContact(card: ContactCardData, cardUrl?: string) {
     "VERSION:3.0",
     `FN:${card.name}`,
     "ORG:Shyam Jagat Foundation",
-    card.contact?.phone && `TEL;TYPE=CELL:+${india(card.contact.phone)}`,
+    (card.contact?.phone || card.phone) && `TEL;TYPE=CELL:+${india((card.contact?.phone || card.phone)!)}`,
     card.contact?.email && `EMAIL:${card.contact.email}`,
     card.location && `ADR;TYPE=HOME:;;;${card.location};;;`,
     cardUrl && `URL:${cardUrl}`,
@@ -91,6 +93,7 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
   // someone already signed in is already with us: no invitation to join
   const { user, loading } = useAuth();
   const invite = !loading && !user;
+  const phone = card.contact?.phone || card.phone || null;
 
   return (
     <div
@@ -151,9 +154,9 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
               </span>
             </Row>
           )}
-          {card.contact?.phone && (
-            <Row icon={Phone} href={`tel:+${india(card.contact.phone)}`}>
-              <span translate="no" className="notranslate">{`+91 ${digits(card.contact.phone).slice(-10).replace(/(\d{5})(\d{5})/, "$1 $2")}`}</span>
+          {phone && (
+            <Row icon={Phone} href={`tel:+${india(phone)}`}>
+              <span translate="no" className="notranslate">{`+91 ${digits(phone).slice(-10).replace(/(\d{5})(\d{5})/, "$1 $2")}`}</span>
             </Row>
           )}
           {card.contact?.email && (
@@ -161,21 +164,16 @@ export default function ContactCard({ card, onClose, cardUrl, className }: { car
               <span translate="no" className="notranslate">{card.contact.email}</span>
             </Row>
           )}
-          {card.memberId && (
-            <Row icon={CreditCard}>
-              <span translate="no" className="notranslate">{card.memberId}</span>
-            </Row>
-          )}
           {card.since && <Row icon={CalendarDays}>{`With us since ${sinceText(card.since)}`}</Row>}
         </div>
 
         {/* ways to reach them */}
-        {card.contact && (
+        {phone && (
           <div className="grid w-full grid-cols-3 gap-2">
-            <a href={`tel:+${india(card.contact.phone)}`} className="flex flex-col items-center gap-1 rounded-xl border border-[#e8d7bf] py-2.5 text-[11px] font-bold text-[#6b1f1f] transition hover:border-primary">
+            <a href={`tel:+${india(phone)}`} className="flex flex-col items-center gap-1 rounded-xl border border-[#e8d7bf] py-2.5 text-[11px] font-bold text-[#6b1f1f] transition hover:border-primary">
               <Phone className="h-4 w-4" aria-hidden /> {"Call"}
             </a>
-            <a href={`https://wa.me/${india(card.contact.phone)}`} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 rounded-xl border border-[#e8d7bf] py-2.5 text-[11px] font-bold text-[#1e7b3a] transition hover:border-[#1e7b3a]">
+            <a href={`https://wa.me/${india(phone)}`} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 rounded-xl border border-[#e8d7bf] py-2.5 text-[11px] font-bold text-[#1e7b3a] transition hover:border-[#1e7b3a]">
               <MessageCircle className="h-4 w-4" aria-hidden /> {"WhatsApp"}
             </a>
             <button type="button" onClick={() => saveContact(card, cardUrl)} className="flex flex-col items-center gap-1 rounded-xl border border-[#e8d7bf] py-2.5 text-[11px] font-bold text-[#6b1f1f] transition hover:border-primary">

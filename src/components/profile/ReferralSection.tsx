@@ -11,6 +11,7 @@ import { siteOrigin } from "@/lib/constants";
 import { asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { Milestones, NetworkLevels, PointsHistory } from "@/components/profile/ReferralNetwork";
 import ReferralCodeEditor from "@/components/profile/ReferralCodeEditor";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 const KIND: Record<string, string> = { artist: "Artist", dancer: "Dancer", musician: "Musician", temple: "Temple", dharamshala: "Dharamshala", mandal: "Mandal" };
 
@@ -342,6 +343,7 @@ function CodeRow({ label, code, copied, onCopy, onEdit, copyLabel, editLabel }: 
 /** The Referrals tab: the rewards, my code and link, my points, and a card for each person who joined with my code. */
 export default function ReferralSection() {
   const { data, failed, loading, retry } = useReferrals();
+  const { user } = useAuth();
   const { t, hindi } = useCopy(EN, HI);
   const reward = rewardsOf(data);
   const { copied, copy, share, whatsapp } = useShare(data?.code ?? "", t.message(data?.code ?? "", reward.joiner));
@@ -508,7 +510,7 @@ export default function ReferralSection() {
         </p>
       )}
 
-      {data?.ledger && <NetworkLevels data={data} />}
+      {data?.ledger && <NetworkLevels data={data} meName={user?.fullName ?? ""} />}
       {data?.ledger && <Milestones data={data} />}
 
       <HowItWorks joiner={reward.joiner} owner={reward.owner} />
