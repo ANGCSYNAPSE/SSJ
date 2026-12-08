@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Loader2, MapPin, Search } from "lucide-react";
 import MemberCard, { MemberProfile } from "@/components/team/MemberCard";
 import OrgChart, { membersLabel, useMemberCount, useMyPlace } from "@/components/team/OrgChart";
+import PlacePeople from "@/components/team/PlacePeople";
 import { asWritten } from "@/lib/events";
 import { useDistrictPlaces } from "@/lib/placeData";
 import { TEAM_INTRO, teamsApi, useTeamDirectory, type TeamBody, type TeamMemberCard } from "@/lib/teams";
@@ -308,6 +309,9 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
               </div>
             )}
 
+            {/* everyone who lives here, from their profiles */}
+            <PlacePeople body={body} total={count(body)} />
+
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-serif text-2xl font-bold text-[#3e1815]">{"Team members"}</h2>
@@ -342,7 +346,7 @@ export default function TeamBodyPage({ params }: { params: { id: string } }) {
                 </p>
               ) : members.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[#d4af37]/50 bg-white px-6 py-10 text-center">
-                  <p className="text-sm text-[#6b6b6b]">{query ? "Nobody matches this search." : "No members here yet."}</p>
+                  <p className="text-sm text-[#6b6b6b]">{query ? "Nobody matches this search." : "No one has been appointed to this team yet."}</p>
                 </div>
               ) : (
                 <>

@@ -50,6 +50,22 @@ export interface TeamMemberCard {
   since: string;
 }
 
+/** Someone who lives in a place, as anyone may see them: never an address, phone number or email. */
+export interface PlacePerson {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  /** The town or city from their profile. */
+  city: string | null;
+  /** Where in the tree: "Uttarakhand / Uttarkashi". */
+  place: string | null;
+  placeId: string | null;
+  isMember: boolean;
+  /** When they joined. */
+  since: string;
+  bio: string | null;
+}
+
 export interface OpenDesignation {
   id: string;
   name: string;
@@ -97,6 +113,13 @@ export const teamsApi = {
   designations: (bodyId: string) => get<OpenDesignation[]>(`/teams/bodies/${bodyId}/designations`),
   /** How many people live in each place (from their profiles), everyone below it included. */
   places: () => get<{ counts: Record<string, number>; total: number }>("/teams/places"),
+  /** The people who live in a place and below it (from their profiles): short cards only. */
+  people: (bodyId: string, opts: { q?: string; offset?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (opts.q) params.set("q", opts.q);
+    if (opts.offset) params.set("offset", String(opts.offset));
+    return get<PlacePerson[]>(`/teams/bodies/${bodyId}/people${params.size ? `?${params}` : ""}`);
+  },
   /** My own place in the National Team's tree, from my profile: the path of body ids from the country down. */
   myPlace: () => get<{ path: string[] }>("/teams/my-place", true),
 };
