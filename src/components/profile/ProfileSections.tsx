@@ -35,11 +35,14 @@ export function OverviewFacts({
   syncKey,
   onGo,
   whatsapp,
+  onVerify,
 }: {
   syncKey?: string;
   onGo: (tab: "membership" | "upgrade" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings" | "personal") => void;
   /** Where their WhatsApp is: on the mobile number (verified with it) or on another number. Left out by an older server. */
   whatsapp?: { same: boolean; number: string | null };
+  /** Opens the code check for the mobile or WhatsApp number. */
+  onVerify?: (channel: "mobile" | "whatsapp") => void;
 }) {
   const { data, failed } = useOverview(syncKey);
   if (failed) return null;
@@ -132,16 +135,18 @@ export function OverviewFacts({
             ) : (
               [
                 { label: "Email", ok: data.verification.email },
-                { label: "Mobile", ok: data.verification.mobile },
-                // WhatsApp on the mobile number is verified with it; another number is only noted (it has no code check yet)
+                { label: "Mobile", ok: data.verification.mobile, verify: "mobile" as const },
+                // WhatsApp on the mobile number is verified with it; another number has its own code check
                 ...(whatsapp
                   ? [
                       whatsapp.same
-                        ? { label: "WhatsApp", ok: data.verification.mobile }
-                        : { label: "WhatsApp", ok: false, note: whatsapp.number ? "Number added" : undefined, go: "personal" as const, action: whatsapp.number ? undefined : "Add number" },
+                        ? { label: "WhatsApp", ok: data.verification.mobile, verify: "mobile" as const }
+                        : whatsapp.number
+                          ? { label: "WhatsApp", ok: Boolean(data.verification.whatsapp), verify: "whatsapp" as const }
+                          : { label: "WhatsApp", ok: false, go: "personal" as const, action: "Add number" },
                     ]
                   : []),
-              ].map((v: { label: string; ok: boolean; note?: string; go?: "personal"; action?: string }) => (
+              ].map((v: { label: string; ok: boolean; note?: string; go?: "personal"; action?: string; verify?: "mobile" | "whatsapp" }) => (
                 <div key={v.label} className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm font-semibold text-[#3e1815]">
                     {v.ok ? <BadgeCheck className="h-4 w-4 text-[#1e7b3a]" aria-hidden /> : <CircleAlert className="h-4 w-4 text-[#b45309]" aria-hidden />}
@@ -152,7 +157,7 @@ export function OverviewFacts({
                   ) : v.note ? (
                     <span className="rounded-full bg-[#f1ece5] px-2.5 py-0.5 text-[11px] font-bold text-[#6b6b6b]">{v.note}</span>
                   ) : (
-                    <button type="button" onClick={() => onGo(v.go ?? "settings")} className="whitespace-nowrap rounded-full bg-[#fff1d8] px-2.5 py-0.5 text-[11px] font-bold text-[#b45309] hover:bg-[#ffe6b8]">
+                    <button type="button" onClick={() => (v.verify && onVerify ? onVerify(v.verify) : onGo(v.go ?? "personal"))} className="whitespace-nowrap rounded-full bg-[#fff1d8] px-2.5 py-0.5 text-[11px] font-bold text-[#b45309] hover:bg-[#ffe6b8]">
                       {v.action ?? "Verify now"}
                     </button>
                   )}
@@ -322,8 +327,8 @@ export function MyReviews({ onEvents }: { onEvents: () => void }) {
   );
 }
 
-/** "Account settings": the account's details, verification, the name on certificates, the password and signing out. */
-export function AccountSettings({ onVerifyPhone, phoneVerified }: { onVerifyPhone: () => void; phoneVerified: boolean }) {
+/** "Account settings": the password. (Mobile and WhatsApp are verified from the overview, in their own dialog.) */
+export function AccountSettings() {
   const [changing, setChanging] = useState(false);
   const row = "flex w-full items-center gap-4 rounded-2xl border border-[#d4af37]/30 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md";
   const icon = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-primary";
@@ -332,19 +337,8 @@ export function AccountSettings({ onVerifyPhone, phoneVerified }: { onVerifyPhon
       {changing && <ChangePasswordDialog onClose={() => setChanging(false)} />}
       <div>
         <h2 className="font-serif text-2xl font-bold text-maroon">{"Settings"}</h2>
-        <p className="mt-1 text-sm text-[#595656]">{"Your sign-in and your mobile number."}</p>
+        <p className="mt-1 text-sm text-[#595656]">{"Your sign-in and password."}</p>
       </div>
-      {!phoneVerified && (
-        <button type="button" onClick={onVerifyPhone} className={row}>
-          <span className={icon}>
-            <Phone className="h-5 w-5" aria-hidden />
-          </span>
-          <span className="flex-1">
-            <span className="block font-bold text-[#3e1815]">{"Verify my mobile number"}</span>
-            <span className="block text-xs text-[#6b6b6b]">{"A code is sent by SMS."}</span>
-          </span>
-        </button>
-      )}
       <button type="button" onClick={() => setChanging(true)} className={row}>
         <span className={icon}>
           <KeyRound className="h-5 w-5" aria-hidden />

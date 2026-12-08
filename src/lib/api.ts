@@ -562,10 +562,10 @@ export const meApi = {
   update: (patch: { fullName?: string; location?: string | null; avatarUrl?: string | null; bio?: string | null; address?: string | null; socialLinks?: Partial<Record<LinkKey, string | null>> } & Partial<PersonalDetails>) =>
     request<unknown>("/me", { method: "PATCH", body: patch, auth: true }),
 
-  /** Texts a 6-digit code to the account's mobile number. */
-  sendMobileOtp: () =>
-    request<{ sent?: boolean; alreadyVerified?: boolean; mobile?: string; minutes?: number; resendAfterSeconds?: number }>("/me/mobile/send-otp", {
-      body: {},
+  /** A 6-digit code for the mobile or WhatsApp number. With our own codes (no SMS service yet) the code comes back in `code`. */
+  sendMobileOtp: (channel: "mobile" | "whatsapp" = "mobile") =>
+    request<{ sent?: boolean; alreadyVerified?: boolean; mobile?: string; minutes?: number; resendAfterSeconds?: number; code?: string }>("/me/mobile/send-otp", {
+      body: channel === "mobile" ? {} : { channel },
       auth: true,
     }),
 
@@ -578,7 +578,8 @@ export const meApi = {
     request<unknown>("/me/password", { body, auth: true }),
 
   /** Confirms the code; the phone is then marked verified. */
-  verifyMobileOtp: (code: string) => request<{ verified: boolean }>("/me/mobile/verify-otp", { body: { code }, auth: true }),
+  verifyMobileOtp: (code: string, channel: "mobile" | "whatsapp" = "mobile") =>
+    request<{ verified: boolean }>("/me/mobile/verify-otp", { body: channel === "mobile" ? { code } : { code, channel }, auth: true }),
 };
 
 /** An approved listing of the card's owner (their temple, their art ...). */
@@ -1328,7 +1329,8 @@ export interface ProfileOverview {
   location: string | null;
   avatarUrl: string | null;
   joinedAt: string;
-  verification: { account: boolean; email: boolean; mobile: boolean };
+  /** `whatsapp`: verified with the mobile number, or on its own when it is another number (left out by an older server). */
+  verification: { account: boolean; email: boolean; mobile: boolean; whatsapp?: boolean };
   membership: { validFrom: string; validUntil: string; active: boolean } | null;
   category: { name: string; slug: string } | null;
   team: { id: string; status: string; validUntil: string | null; designation: string; body: string; team: "management" | "national" | "international" }[];

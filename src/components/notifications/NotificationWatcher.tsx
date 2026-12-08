@@ -211,17 +211,18 @@ export default function NotificationWatcher() {
       if (user?.access === "volunteer") return;
       // a new rank gets its own celebration (RankCelebration), not a toast
       for (const item of fresh.filter((n) => !/^New rank:/.test(n.title ?? "")).slice(0, maxToasts())) {
+        // one short line, gone in a second: the whole message stays in the bell
         const id = toast.show({
           tone: TONE[item.kind] ?? "info",
           title: item.title ?? undefined,
           message: item.message,
-          meta: sentAt(item.createdAt),
+          brief: true,
+          href: item.link ?? undefined,
           actions: actionsFor(item, (message) => {
-            toast.show({ tone: "success", message });
+            toast.show({ tone: "success", message, brief: true });
             void refreshUser();
             window.dispatchEvent(new Event(ACCOUNT_CHANGED));
           }),
-          duration: 0,
           onClose: (reason) => {
             if (reason !== "timeout") {
               void notificationsApi.markRead([item.id]).then(() => window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED))).catch(() => {});

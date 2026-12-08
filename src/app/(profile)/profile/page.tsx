@@ -233,7 +233,7 @@ function DashboardView() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const [verifyingPhone, setVerifyingPhone] = useState(false);
+  const [verifyingPhone, setVerifyingPhone] = useState<"mobile" | "whatsapp" | null>(null);
   const [uploading, setUploading] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [cropping, setCropping] = useState<File | null>(null);
@@ -388,9 +388,9 @@ function DashboardView() {
     { key: "settings", label: "Settings", short: "Settings", icon: Settings, items: of("settings") },
   ].filter((g) => g.items.length > 0);
   // On a phone the bar keeps to five buttons: the bell at the top opens the messages, payments sit under Rewards and the
-  // settings under My details.
+  // settings under My details; certificates (and payments, settings again) are in the menu at the top.
   const phoneGroups: NavGroup<TabKey>[] = groups
-    .filter((g) => !["notifications", "payments", "settings"].includes(g.key))
+    .filter((g) => !["notifications", "payments", "settings", "certificates"].includes(g.key))
     .map((g) =>
       g.key === "rewards" ? { ...g, items: [...g.items, ...of("payments")] } : g.key === "details" ? { ...g, items: [...g.items, ...of("settings")] } : g,
     );
@@ -403,9 +403,10 @@ function DashboardView() {
     <div className="profile-glass pb-32 lg:pb-12 lg:pl-[280px]">
       {verifyingPhone && (
         <VerifyPhoneDialog
-          onClose={() => setVerifyingPhone(false)}
+          channel={verifyingPhone}
+          onClose={() => setVerifyingPhone(null)}
           onVerified={() => {
-            setVerifyingPhone(false);
+            setVerifyingPhone(null);
             void Promise.all([load(), refreshUser()]);
           }}
         />
@@ -450,7 +451,7 @@ function DashboardView() {
             <>
               <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} layout={account.personal?.cardLayout ?? localLayout ?? "left"} onLayout={setLayout} />
               {data.volunteer && <VolunteerCard key={`volunteer-${stamp}`} volunteer={data.volunteer} />}
-              <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
               <div className="grid gap-6 sm:gap-8">
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
                   <button type="button" onClick={() => openPart("my-card")} className="group flex items-center gap-4 rounded-2xl border border-[#e0b94f]/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
@@ -465,7 +466,7 @@ function DashboardView() {
                   </button>
                 </div>
               </div>
-              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} />
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
               <VolunteerUpgrade onRegistrations={() => choose("personal", "registrations")} />
             </>
           )}
@@ -487,9 +488,9 @@ function DashboardView() {
 
               <ReferralStrip onOpen={() => choose("referrals")} />
 
-              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} />
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
 
-              <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
 
               <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
                 <SevaChart key={`chart-${stamp}`} monthly={donations.monthly ?? []} />
@@ -542,7 +543,7 @@ function DashboardView() {
 
           {shownTab === "personal" && part === "details" && (
             <>
-              <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone(true)} />
+              <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
               {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
             </>
           )}
@@ -634,7 +635,7 @@ function DashboardView() {
 
           {shownTab === "reviews" && <MyReviews onEvents={() => choose("events")} />}
 
-          {shownTab === "settings" && <AccountSettings onVerifyPhone={() => setVerifyingPhone(true)} phoneVerified={Boolean(account.mobileVerified)} />}
+          {shownTab === "settings" && <AccountSettings />}
 
           {shownTab === "team" && <MyTeam />}
 

@@ -29,8 +29,14 @@ export interface ToastOptions {
   actions?: { label: string; run?: () => Promise<void> | void; href?: string; plain?: boolean }[];
   /** A small line under the message: when it was sent, what it is about. */
   meta?: string;
-  /** Milliseconds until it disappears on its own. 0 keeps it until dismissed. Default 6000. */
+  /** Milliseconds until it disappears on its own. 0 keeps it until dismissed. Default 6000 (1000 when brief). */
   duration?: number;
+  /**
+   * One small line (title and a short message) that is gone in a second: for news that is also kept in the bell. Pointing at
+   * it pauses it. Only the first of `actions` is offered, and a tap opens `href`.
+   */
+  brief?: boolean;
+  href?: string;
   /** Fires when the toast is closed — by the person, by its button, or by timing out. */
   onClose?: (reason: "dismissed" | "action" | "timeout") => void;
 }
@@ -58,6 +64,8 @@ const TONES: Record<ToastTone, { icon: LucideIcon; bar: string; iconColor: strin
 
 /** On a phone a toast is small and quick: one second each, so it never sits over the page. Touching it holds it. */
 const PHONE_MS = 1000;
+/** A brief toast is gone in a second. */
+const BRIEF_MS = 1000;
 
 function usePhone() {
   const [phone, setPhone] = useState(false);
@@ -86,7 +94,7 @@ function ToastCard({
   const { icon: Icon, bar, iconColor } = TONES[toast.tone];
   // the person touched or pointed at it: it stays until they act or close it
   const [held, setHeld] = useState(false);
-  const wanted = toast.duration ?? 6000;
+  const wanted = toast.duration ?? (toast.brief ? BRIEF_MS : 6000);
   const duration = held ? 0 : compact ? PHONE_MS : wanted;
   const [busy, setBusy] = useState<number | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -108,6 +116,51 @@ function ToastCard({
     const timer = window.setTimeout(() => onClose("timeout"), duration);
     return () => window.clearTimeout(timer);
   }, [duration, running, onClose]);
+
+  if (toast.brief) {
+    const first = toast.actions?.[0];
+    const text = (
+      <>
+        {toast.title && <b className="font-bold text-maroon">{toast.title}</b>}
+        {toast.title && toast.message ? <span className="text-muted-foreground">{" · "}</span> : null}
+        <span className="text-foreground/80">{toast.message}</span>
+      </>
+    );
+    return (
+      <div
+        role={toast.tone === "error" ? "alert" : "status"}
+        // pointing at it pauses it; moving away lets it go
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        className="gs-toast-in pointer-events-auto flex w-full items-center gap-2 overflow-hidden rounded-full border border-border bg-white py-1.5 pl-1.5 pr-2 shadow-[0_8px_22px_rgba(107,31,31,0.15)]"
+      >
+        <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#fbf6ee]")}>
+          <Icon className={cn("h-4 w-4", iconColor)} aria-hidden />
+        </span>
+        {toast.href ? (
+          <Link href={toast.href} onClick={() => onClose("action")} className="min-w-0 flex-1 truncate text-[13px] hover:underline">
+            {text}
+          </Link>
+        ) : (
+          <p className="min-w-0 flex-1 truncate text-[13px]">{text}</p>
+        )}
+        {first &&
+          (first.href ? (
+            <Link href={first.href} onClick={() => onClose("action")} className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-90">
+              {first.label}
+            </Link>
+          ) : first.run ? (
+            <button type="button" disabled={busy !== null} onClick={() => void run(0, first.run!)} className="flex shrink-0 items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-60">
+              {busy === 0 && <Loader2 className="h-3 w-3 animate-spin" aria-hidden />}
+              {first.label}
+            </button>
+          ) : null)}
+        <button type="button" onClick={() => onClose("dismissed")} aria-label="Dismiss" className="shrink-0 text-muted-foreground transition-colors hover:text-maroon">
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div
