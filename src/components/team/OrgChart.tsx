@@ -204,6 +204,12 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
   }, [body.id]);
 
   const kids = dir.children(body.id);
+  // the top card's faces: who holds a post here (tap for their profile, the post shows on hover), then the people who live here
+  const leaderIds = new Set((leaders ?? []).map((m) => m.userId));
+  const topFaces: StackItem[] = [
+    ...(leaders ?? []).filter((m, i, all) => all.findIndex((x) => x.userId === m.userId) === i).map((m) => ({ id: m.userId, name: m.name, src: m.photoUrl, subtitle: m.designation, onOpen: () => onOpenMember(m) })),
+    ...(living[body.id] ?? []).filter((p) => !leaderIds.has(p.id)).map((p) => ({ id: p.id, name: p.name, src: p.photoUrl, movedTo: p.movedTo })),
+  ];
   // the faces under each place below, from the members already loaded
   const facesOf = useMemo(() => {
     const map = new Map<string, TeamMemberCard[]>();
@@ -235,30 +241,16 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">
               {body.type} · {membersLabel(count(body))}
             </span>
-            {leaders === null ? null : leaders.length > 0 ? (
-              <span className="flex flex-wrap justify-center gap-2.5 pt-1">
-                {leaders.slice(0, 8).map((m) => (
-                  <button key={m.id} type="button" onClick={() => onOpenMember(m)} className="flex items-center gap-2 rounded-full bg-white/12 py-1 pl-1 pr-3 text-left transition-colors hover:bg-white/20">
-                    <Face member={m} size={32} className="ring-[#ffd66b]" />
-                    <span className="leading-tight">
-                      <span className="notranslate block text-[13px] font-bold" translate="no">
-                        {m.name}
-                      </span>
-                      <span className="block text-[10.5px] text-[#ffe9b0]">{m.designation}</span>
-                    </span>
-                  </button>
-                ))}
-                {leaders.length > 8 && <span className="self-center text-xs font-bold text-[#ffe9b0]">{`+${leaders.length - 8} more`}</span>}
-              </span>
-            ) : (
-              <span className="text-xs text-white/60">{"No one appointed here yet"}</span>
-            )}
-            {(living[body.id]?.length ?? 0) > 0 && (
-              <span className="mt-1 flex items-center gap-2.5 rounded-full bg-black/15 py-1 pl-1.5 pr-3.5">
-                <AvatarStack items={facesFor([], living[body.id])} total={count(body)} max={5} size={30} tone="dark" loadMore={loadFaces(body.id)} openMax={30} className="[--stack-panel:420px]" />
-                <span className="text-[11px] font-semibold text-[#ffe9b0]">{"Members here"}</span>
-              </span>
-            )}
+            {/* everyone here as round faces, as on every place: those who hold a post here first (tap one for their profile) */}
+            {leaders !== null &&
+              (topFaces.length > 0 ? (
+                <span className="flex items-center gap-2.5 rounded-full bg-black/15 py-1.5 pl-1.5 pr-4">
+                  <AvatarStack items={topFaces} total={Math.max(count(body), topFaces.length)} max={6} size={36} tone="dark" loadMore={loadFaces(body.id)} openMax={30} className="[--stack-panel:420px]" />
+                  <span className="text-[11px] font-semibold text-[#ffe9b0]">{membersLabel(Math.max(count(body), topFaces.length))}</span>
+                </span>
+              ) : (
+                <span className="text-xs text-white/60">{"No members yet"}</span>
+              ))}
           </div>
 
           {/* the places inside it */}
