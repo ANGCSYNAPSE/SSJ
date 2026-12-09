@@ -65,7 +65,7 @@ export default function AboutPage() {
           <h1 className="font-serif text-4xl text-balance font-bold text-white sm:text-7xl">
             {"About Shyam Jagat Foundation"}
           </h1>
-          <p className="text-lg text-balance font-light text-white/90 sm:text-[22px]">
+          <p className="text-lg text-balance font-semibold text-[#ffe08f] sm:text-[24px]">
             {"सहयोग, सेवा और समर्पण"}
           </p>
         </div>
