@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BadgeCheck, Download, Eye, FileText, HandHeart, Loader2, ReceiptText } from "lucide-react";
+import { BadgeCheck, Crown, Download, Eye, FileText, HandHeart, Loader2, ReceiptText } from "lucide-react";
 import DocumentPreview from "@/components/payments/DocumentPreview";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { ApiError, meApi, paymentsApi, type Transaction, type Transactions as Statement } from "@/lib/api";
@@ -21,6 +21,7 @@ const EN = {
   all: "Total given",
   seva: "Seva",
   fee: "Registration fee",
+  upgrade: "Membership upgrade",
   refunded: "Refunded",
   filterAll: "All",
   statement: "Download statement",
@@ -50,6 +51,7 @@ const HI: typeof EN = {
   all: "कुल अर्पित",
   seva: "सेवा",
   fee: "पंजीकरण शुल्क",
+  upgrade: "सदस्यता उन्नयन",
   refunded: "वापस मिली राशि",
   filterAll: "सभी",
   statement: "पूरा विवरण डाउनलोड करें",
@@ -82,7 +84,7 @@ const STATUS_STYLE: Record<Transaction["status"], string> = {
 
 const PAGE = 8;
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-type Kind = "all" | "seva" | "fee";
+type Kind = "all" | "seva" | "fee" | "upgrade";
 
 /** What a person gave before the full list is available from the server: fee payments with receipts, and recent sevas. */
 async function fromOlderServer(recent: RecentSeva[], sevaTotal: number): Promise<Statement> {
@@ -119,7 +121,7 @@ function saveStatement(items: Transaction[]) {
   };
   const rows = [
     ["Date", "Type", "Details", "Amount (INR)", "Refunded (INR)", "Status", "Paid by", "Reference", "Receipt no"],
-    ...items.map((i) => [new Date(i.date).toLocaleDateString("en-CA"), i.type === "fee" ? "Registration fee" : "Seva", i.title, i.amount, i.refunded, EN.status[i.status], EN.method[i.method] ?? i.method, i.reference, i.receiptNo]),
+    ...items.map((i) => [new Date(i.date).toLocaleDateString("en-CA"), i.type === "fee" ? "Registration fee" : i.type === "upgrade" ? "Membership upgrade" : "Seva", i.title, i.amount, i.refunded, EN.status[i.status], EN.method[i.method] ?? i.method, i.reference, i.receiptNo]),
   ];
   save(new Blob([`﻿${rows.map((r) => r.map(cell).join(",")).join("\r\n")}`], { type: "text/csv;charset=utf-8" }), `Shyam-Jagat-Statement-${new Date().toLocaleDateString("en-CA")}.csv`);
 }
@@ -176,6 +178,7 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
 
   const titleOf = (i: Transaction) => {
     if (i.type === "fee") return t.fee;
+    if (i.type === "upgrade") return `${t.upgrade}: ${i.title}`;
     const seva = find(i.sevaType);
     // the title as recorded; the seva's Hindi name when the title is just the card's own name (now or before a renaming)
     if (hindi && seva && (i.title === seva.title || i.title === usualSeva(i.sevaType)?.title)) return seva.hindi;
@@ -246,12 +249,13 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
         {data && (
           <>
             {/* what has been given; the figures are keyed so that a new amount is drawn afresh */}
-            <dl className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+            <dl className={cn("mt-4 grid gap-2 sm:gap-3", data.totals.upgrade ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
               {(
                 [
                   [t.all, data.totals.all],
                   [t.seva, data.totals.seva],
                   [t.fee, data.totals.fee],
+                  ...(data.totals.upgrade ? ([[t.upgrade, data.totals.upgrade]] as const) : []),
                 ] as const
               ).map(([label, value], i) => (
                 <div key={label} className={cn("flex flex-col rounded-xl px-3 py-2.5", i === 0 ? "bg-gradient-to-br from-[#6b1f1f] to-[#4a0e0e] text-white" : "bg-[#fff8ec]")}>
@@ -278,6 +282,7 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
                       ["all", t.filterAll],
                       ["seva", t.seva],
                       ["fee", t.fee],
+                      ...(data.items.some((i) => i.type === "upgrade") ? ([["upgrade", t.upgrade]] as const) : []),
                     ] as const
                   ).map(([key, label]) => (
                     <button
@@ -304,7 +309,7 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
                 ) : (
                   <ul key={kind} className="mt-2 divide-y divide-[#d4af37]/20">
                     {items.slice(0, count).map((i) => {
-                      const Icon = i.type === "fee" ? BadgeCheck : HandHeart;
+                      const Icon = i.type === "fee" ? BadgeCheck : i.type === "upgrade" ? Crown : HandHeart;
                       return (
                         <li key={`${i.type}-${i.id}`} className="py-3.5">
                           <div className="flex items-start gap-3">

@@ -538,7 +538,8 @@ export const contactApi = {
 /** One payment of the signed-in person: a part of the registration fee, or a seva. */
 export interface Transaction {
   id: string;
-  type: "fee" | "seva";
+  /** fee: the registration fee; upgrade: a member upgrade's fee */
+  type: "fee" | "seva" | "upgrade";
   title: string;
   sevaType: string | null;
   dedicatedTo: string | null;
@@ -556,7 +557,7 @@ export interface Transaction {
 
 export interface Transactions {
   items: Transaction[];
-  totals: { all: number; fee: number; seva: number; refunded: number };
+  totals: { all: number; fee: number; seva: number; upgrade?: number; refunded: number };
 }
 
 export const meApi = {
@@ -1211,6 +1212,8 @@ export interface TeamColleague {
 
 export interface MyAppointment {
   id: string;
+  /** the people appointed in the places inside theirs (their team below them) */
+  under?: { userId: string; name: string; photoUrl: string | null; designation: string; place: string }[];
   /** a post that came from a member upgrade: its fee and how it was paid */
   upgrade?: UpgradePayment | null;
   status: AppointmentStatus;

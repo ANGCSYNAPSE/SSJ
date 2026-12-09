@@ -41,6 +41,84 @@ export const shortDate = (iso: string, hindi: boolean) => new Date(iso).toLocale
 
 const LATIN = /[A-Za-z]/;
 const DEVANAGARI = /[ऀ-ॿ]/;
+
+/* ───────── Names in Hindi, without the page translation ───────── */
+
+// longest first, so "chh" is read before "ch" and "c"
+const CONSONANTS: [string, string][] = (
+  [
+    ["chh", "छ"], ["ksh", "क्ष"], ["shr", "श्र"], ["kh", "ख"], ["gh", "घ"], ["ch", "च"], ["jh", "झ"], ["th", "थ"], ["dh", "ध"], ["ph", "फ"],
+    ["bh", "भ"], ["sh", "श"], ["gy", "ज्ञ"], ["tr", "त्र"], ["k", "क"], ["g", "ग"], ["c", "क"], ["j", "ज"], ["t", "त"], ["d", "द"], ["n", "न"],
+    ["p", "प"], ["b", "ब"], ["m", "म"], ["y", "य"], ["r", "र"], ["l", "ल"], ["v", "व"], ["w", "व"], ["s", "स"], ["h", "ह"], ["f", "फ़"],
+    ["z", "ज़"], ["q", "क"], ["x", "क्स"],
+  ] as [string, string][]
+).sort((a, b) => b[0].length - a[0].length);
+// common words of names, spelled as people write them
+const NAME_WORDS: Record<string, string> = {
+  dr: "डॉ", mr: "श्री", shri: "श्री", sri: "श्री", mrs: "श्रीमती", smt: "श्रीमती", ms: "सुश्री", ji: "जी",
+  singh: "सिंह", kumar: "कुमार", kumari: "कुमारी", devi: "देवी", lal: "लाल", ram: "राम", shyam: "श्याम", krishna: "कृष्ण",
+  radha: "राधा", agarwal: "अग्रवाल", aggarwal: "अग्रवाल", agrawal: "अग्रवाल", gupta: "गुप्ता", verma: "वर्मा", sharma: "शर्मा",
+  jain: "जैन", yadav: "यादव", chauhan: "चौहान", thakur: "ठाकुर", mishra: "मिश्रा", pandey: "पांडे", joshi: "जोशी", rawat: "रावत",
+  gyan: "ज्ञान", baba: "बाबा", jagat: "जगत", khatu: "खाटू", prakash: "प्रकाश", chand: "चंद", prasad: "प्रसाद", nath: "नाथ", rani: "रानी",
+};
+// [Latin, letter on its own, sign after a consonant]
+const VOWELS: [string, string, string][] = [
+  ["aa", "आ", "ा"], ["ai", "ऐ", "ै"], ["au", "औ", "ौ"], ["ee", "ई", "ी"], ["ii", "ई", "ी"], ["oo", "ऊ", "ू"], ["ou", "औ", "ौ"],
+  ["a", "अ", ""], ["i", "इ", "ि"], ["u", "उ", "ु"], ["e", "ए", "े"], ["o", "ओ", "ो"],
+];
+
+/**
+ * A Latin name written in Devanagari by its sounds ("Gitesh Negi" → "गितेश नेगी", "Shyam" → "श्याम"). It is a good guess,
+ * not a dictionary: used where the page translation is not running (a certificate set to Hindi on an English page), and only
+ * until the translation's own spelling arrives.
+ */
+export function namesInHindi(text: string): string {
+  return text.replace(/[A-Za-z]+/g, (raw) => {
+    const w = raw.toLowerCase();
+    if (NAME_WORDS[w]) return NAME_WORDS[w];
+    let out = "";
+    let i = 0;
+    let afterConsonant = false;
+    while (i < w.length) {
+      const vowel = VOWELS.find(([l]) => w.startsWith(l, i));
+      if (vowel) {
+        let [latin, alone, sign] = vowel;
+        const end = i + latin.length >= w.length;
+        // a name that ends in -a, -i or -u is said long: Sharma, Negi, Guru
+        if (end && afterConsonant && latin === "a" && w.length > 3) sign = "ा";
+        if (end && afterConsonant && latin === "i") sign = "ी";
+        if (end && afterConsonant && latin === "u") sign = "ू";
+        // after a joined "y" the a is long: Shyam → श्याम, Gyan → ग्यान
+        if (afterConsonant && latin === "a" && out.endsWith("्य")) sign = "ा";
+        out += afterConsonant ? sign : alone;
+        afterConsonant = false;
+        i += latin.length;
+        continue;
+      }
+      const consonant = CONSONANTS.find(([l]) => w.startsWith(l, i));
+      if (!consonant) {
+        out += raw[i];
+        afterConsonant = false;
+        i += 1;
+        continue;
+      }
+      const [latin, letter] = consonant;
+      const next = i + latin.length;
+      const nextIsConsonant = next < w.length && !VOWELS.some(([l]) => w.startsWith(l, next)) && /[a-z]/.test(w[next]);
+      // n or m before another consonant is a nasal mark: Sanjay → संजय, Shambhu → शंभू
+      if ((latin === "n" || latin === "m") && nextIsConsonant && !afterConsonant && out) {
+        out += "ं";
+        i = next;
+        continue;
+      }
+      if (afterConsonant) out += "्";
+      out += letter;
+      afterConsonant = true;
+      i = next;
+    }
+    return out;
+  });
+}
 // Remembered for the visit, so a name is only asked for once. Everyone showing words is told when a new spelling arrives,
 // whichever of them asked for it (the card is drawn several times over, and each copy must change).
 const spelled = new Map<string, string>();
@@ -130,8 +208,8 @@ function askFor(texts: string[]) {
 }
 
 /**
- * Hindi spellings of `texts`. Returns a function giving the Hindi for a text, or the text itself while it is not known yet
- * (or when Hindi is off, or the translation is blocked).
+ * Hindi spellings of `texts`. Returns a function giving the Hindi for a text: the page translation's spelling once it has
+ * one, until then a spelling by its sounds (namesInHindi); the text itself when Hindi is off.
  */
 export function useHindiWords(texts: readonly (string | null | undefined)[], on: boolean) {
   const [found, setFound] = useState(0);
@@ -147,7 +225,8 @@ export function useHindiWords(texts: readonly (string | null | undefined)[], on:
   }, [wanted, on]);
 
   return useMemo(
-    () => (text: string) => (on ? (spelled.get(text) ?? text) : text),
+    // the translation's spelling when it has one, else a spelling by the name's sounds
+    () => (text: string) => (on ? (spelled.get(text) ?? (LATIN.test(text) ? namesInHindi(text) : text)) : text),
     // `found` makes a new function (and so a new picture of the card or certificate) when more spellings arrive.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [on, found],

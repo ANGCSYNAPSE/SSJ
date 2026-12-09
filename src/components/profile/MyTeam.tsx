@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpDown, CreditCard, Loader2, UserPlus, Users } from "lucide-react";
+import { CreditCard, Loader2, UserPlus, Users } from "lucide-react";
 import { Avatar } from "@/components/team/MemberCard";
 import { ApiError, teamApi, type AppointmentStatus, type MyAppointment, type MyTeam as Data, type TeamChange, type TeamColleague, type TeamFeeQuote } from "@/lib/api";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
 import { useToast } from "@/components/ui/Toast";
-import { teamsApi, type OpenDesignation } from "@/lib/teams";
 import { asWritten } from "@/lib/events";
 import { rupees } from "@/lib/teams";
 import { cn } from "@/lib/utils";
@@ -46,7 +45,6 @@ export default function MyTeam() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [changing, setChanging] = useState<MyAppointment | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -212,21 +210,26 @@ export default function MyTeam() {
             )}
             {a.benefits.length > 0 && <p className="text-sm text-[#595656]">{a.benefits.join(" · ")}</p>}
 
-            {a.status === "approved" && (a.reportsTo.length > 0 || a.colleagues.length > 0) && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {a.reportsTo.length > 0 && <People title="Reports to" people={a.reportsTo} />}
-                {a.colleagues.length > 0 && <People title="Serving with you" people={a.colleagues} />}
+            {a.status === "approved" && (
+              <div className="flex flex-col gap-4 rounded-xl border border-[#f0e2cc] bg-[#fffdf9] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-serif text-base font-bold text-maroon">{`My team in ${a.path.at(-1)?.name ?? a.teamName}`}</p>
+                  <Link href={`/team/b/${a.bodyId}`} className="text-xs font-bold text-primary hover:underline">
+                    {"Open the team page →"}
+                  </Link>
+                </div>
+                {a.reportsTo.length + a.colleagues.length + (a.under?.length ?? 0) === 0 ? (
+                  <p className="text-sm text-[#6b6b6b]">
+                    {`No one else is appointed in ${a.path.at(-1)?.name ?? "your place"} yet. Everyone who joins your team here, or in the places inside it, will show here.`}
+                  </p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    {a.reportsTo.length > 0 && <People title={`Above you · ${a.path.at(-2)?.name ?? ""}`} people={a.reportsTo} />}
+                    {a.colleagues.length > 0 && <People title="Serving with you" people={a.colleagues} />}
+                    {(a.under?.length ?? 0) > 0 && <People title="Your team below you" people={a.under ?? []} />}
+                  </div>
+                )}
               </div>
-            )}
-
-            {a.status === "approved" && !(data.statement?.changes ?? []).some((c) => c.appointmentId === a.id && ["offered", "awaiting_payment", "awaiting_approval"].includes(c.status)) && (
-              <button
-                type="button"
-                onClick={() => setChanging(a)}
-                className="flex w-fit items-center gap-1.5 text-sm font-bold text-primary hover:underline"
-              >
-                <ArrowUpDown className="h-4 w-4" aria-hidden /> {"Ask to change my designation"}
-              </button>
             )}
 
             {(a.status === "pending_payment" || a.status === "pending_approval") && (
@@ -244,23 +247,6 @@ export default function MyTeam() {
       )}
 
       {data.statement && (data.statement.payments.length > 0 || data.statement.balance.total > 0) && <Account statement={data.statement} />}
-      {changing && (
-        <ChangeForm
-          appointment={changing}
-          onClose={() => setChanging(null)}
-          onSend={(input) =>
-            act(
-              "change",
-              async () => {
-                await teamApi.requestChange(changing.id, input);
-                setChanging(null);
-              },
-              "Request sent.",
-            )
-          }
-          busy={busy === "change"}
-        />
-      )}
     </>
   );
 }
@@ -274,7 +260,7 @@ function Stat({ label, value, warn }: { label: string; value: string; warn?: boo
   );
 }
 
-function People({ title, people }: { title: string; people: TeamColleague[] }) {
+function People({ title, people }: { title: string; people: (TeamColleague & { place?: string })[] }) {
   return (
     <div>
       <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase text-[#9a7a52]">
@@ -288,7 +274,10 @@ function People({ title, people }: { title: string; people: TeamColleague[] }) {
               <span translate="no" className="notranslate block truncate text-sm font-bold text-[#3e1815]">
                 {p.name}
               </span>
-              <span className="text-xs text-[#6b6b6b]">{p.designation}</span>
+              <span className="text-xs text-[#6b6b6b]">
+                {p.designation}
+                {p.place ? ` · ${p.place}` : ""}
+              </span>
             </span>
           </li>
         ))}
@@ -366,65 +355,6 @@ function ChangeCard({ change, online, busy, onAccept, onDecline, onPay }: { chan
 }
 
 /** Ask for another designation, in the same body. The price, less what is already paid, is shown once it is sent. */
-function ChangeForm({ appointment, onClose, onSend, busy }: { appointment: MyAppointment; onClose: () => void; onSend: (input: { toDesignationId: string; reason?: string }) => void; busy: boolean }) {
-  const [options, setOptions] = useState<OpenDesignation[] | null>(null);
-  const [choice, setChoice] = useState("");
-  const [reason, setReason] = useState("");
-  useEffect(() => {
-    teamsApi
-      .designations(appointment.bodyId)
-      .then((rows) => setOptions(rows.filter((d) => d.name !== appointment.designation)))
-      .catch(() => setOptions([]));
-  }, [appointment.bodyId, appointment.designation]);
-  const chosen = options?.find((d) => d.id === choice);
-  return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Change my designation" onClick={(e) => e.stopPropagation()} className="flex w-full max-w-md flex-col gap-4 rounded-3xl bg-white p-6 shadow-2xl">
-        <h3 className="font-serif text-2xl font-bold text-[#3e1815]">{"Change my designation"}</h3>
-        <p className="text-sm text-[#6b6b6b]">{`Now: ${appointment.designation}, ${appointment.path.map((b) => b.name).join(" / ")}`}</p>
-        {!options ? (
-          <p className="flex items-center gap-2 text-sm text-[#8c8c8c]">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {"Loading…"}
-          </p>
-        ) : options.length === 0 ? (
-          <p className="text-sm text-[#595656]">{"No other designation is open here at the moment."}</p>
-        ) : (
-          <div className="flex max-h-[300px] flex-col gap-2 overflow-y-auto">
-            {options.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setChoice(d.id)}
-                className={cn("flex justify-between rounded-xl border px-4 py-2.5 text-left text-sm", choice === d.id ? "border-primary bg-cream" : "border-[#e8d7bf]")}
-              >
-                <span className="font-bold text-[#3e1815]">{d.name}</span>
-                <span className="font-semibold text-primary">{d.fee ? rupees(d.fee) : "No fee"}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        {chosen && <p className="text-xs text-[#8c8c8c]">{"What you have already paid is taken off. The exact amount is shown after you send this; you can still decline then."}</p>}
-        <textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value.slice(0, 1000))} placeholder="Why (optional)" className="resize-none rounded-xl border border-[#e8d7bf] px-4 py-3 text-sm focus:border-primary focus:outline-none" />
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={onClose} className="rounded-lg px-5 py-2.5 text-sm font-bold text-[#6b6b6b]">
-            {"Cancel"}
-          </button>
-          <button
-            type="button"
-            disabled={!choice || busy}
-            onClick={() => onSend({ toDesignationId: choice, ...(reason.trim() ? { reason: reason.trim() } : {}) })}
-            className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
-          >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {"Send request"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** My account: what everything comes to, what I paid (and got back), and what each payment paid for. */
 function Account({ statement }: { statement: NonNullable<Data["statement"]> }) {
   const b = statement.balance;
   const CHARGE = { membership: "Membership", designation: "Designation", credit: "Credit on your account" };
