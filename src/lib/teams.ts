@@ -70,6 +70,8 @@ export interface PlaceFace {
   id: string;
   name: string;
   photoUrl: string | null;
+  /** They live here but now serve in another place: "Executive Member · Goa / North Goa / Bardez". */
+  movedTo?: string | null;
 }
 
 /** For every place: how many people live there (everyone below it included) and a few of their faces. */
@@ -90,6 +92,8 @@ export interface PlacePerson {
   /** Where in the tree: "Uttarakhand / Uttarkashi". */
   place: string | null;
   placeId: string | null;
+  /** They live here but now serve in another place: "Executive Member · Goa / North Goa / Bardez". */
+  movedTo?: string | null;
   isMember: boolean;
   /** Registered as a volunteer. Missing from an older server. */
   isVolunteer?: boolean;

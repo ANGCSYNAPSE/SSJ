@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ArrowRightLeft, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface StackItem {
   id?: string;
   name: string;
   src?: string | null;
+  /** They moved to serve in another place: "Executive Member · Goa / North Goa / Bardez" (shows a small transfer mark). */
+  movedTo?: string | null;
 }
 
 const initials = (name: string) =>
@@ -22,7 +24,7 @@ const initials = (name: string) =>
 function Face({ item, size, style, className }: { item: StackItem; size: number; style?: React.CSSProperties; className?: string }) {
   return (
     <span
-      aria-label={item.name}
+      aria-label={item.movedTo ? `${item.name}, now serving as ${item.movedTo}` : item.name}
       className={cn(
         "group/face relative block shrink-0 rounded-full bg-white p-[2px] shadow-[0_2px_6px_rgba(62,24,21,0.18)] ring-1 ring-[#e8d7bf] transition-all duration-300 ease-out hover:z-20 hover:-translate-y-1 hover:scale-110 hover:ring-[#d48a12]",
         className,
@@ -43,7 +45,18 @@ function Face({ item, size, style, className }: { item: StackItem; size: number;
         className="notranslate pointer-events-none absolute bottom-full left-1/2 z-40 mb-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-lg bg-[#3e1815] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-lg transition-all duration-150 group-hover/face:translate-y-0 group-hover/face:opacity-100"
       >
         {item.name}
+        {item.movedTo && <span className="block text-[10px] font-medium text-[#ffe9b0]">{`Now serving: ${item.movedTo}`}</span>}
       </span>
+      {/* moved to serve in another place: a small transfer mark on the photo */}
+      {item.movedTo && (
+        <span
+          aria-hidden
+          className="absolute -bottom-0.5 -right-0.5 z-10 flex items-center justify-center rounded-full bg-[#1d6fb8] text-white ring-2 ring-white"
+          style={{ width: Math.max(13, Math.round(size * 0.44)), height: Math.max(13, Math.round(size * 0.44)) }}
+        >
+          <ArrowRightLeft style={{ width: Math.max(8, Math.round(size * 0.26)), height: Math.max(8, Math.round(size * 0.26)) }} strokeWidth={2.75} />
+        </span>
+      )}
     </span>
   );
 }

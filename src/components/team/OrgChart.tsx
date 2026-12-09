@@ -105,16 +105,16 @@ export const membersLabel = (n: number) => (n === 1 ? "1 member" : `${n.toLocale
  * The faces to show for a place: those appointed to its team first, then the people who live there (with a photo first, as
  * the server sends them), each person once.
  */
-function facesFor(team: TeamMemberCard[], living: { id: string; name: string; photoUrl: string | null }[] = []): StackItem[] {
+function facesFor(team: TeamMemberCard[], living: { id: string; name: string; photoUrl: string | null; movedTo?: string | null }[] = []): StackItem[] {
   const seen = new Set<string>();
   const out: StackItem[] = [];
   for (const m of team) if (!seen.has(m.userId)) seen.add(m.userId), out.push({ id: m.userId, name: m.name, src: m.photoUrl });
-  for (const p of living) if (!seen.has(p.id)) seen.add(p.id), out.push({ id: p.id, name: p.name, src: p.photoUrl });
+  for (const p of living) if (!seen.has(p.id)) seen.add(p.id), out.push({ id: p.id, name: p.name, src: p.photoUrl, movedTo: p.movedTo });
   return out;
 }
 
 /** Everyone who lives in a place, as faces, for opening its stack. */
-const loadFaces = (bodyId: string) => () => teamsApi.people(bodyId).then((rows) => rows.map((p) => ({ id: p.id, name: p.name, src: p.photoUrl })));
+const loadFaces = (bodyId: string) => () => teamsApi.people(bodyId).then((rows) => rows.map((p) => ({ id: p.id, name: p.name, src: p.photoUrl, movedTo: p.movedTo })));
 
 /**
  * One place in the chart: its name, kind, the faces of those there as a stack, and how many they are. The whole card opens the

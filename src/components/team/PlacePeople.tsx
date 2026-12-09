@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Search } from "lucide-react";
+import { ArrowRightLeft, Loader2, Search } from "lucide-react";
 import ContactCard, { VerifiedTick } from "@/components/card/ContactCard";
 import RankMedal from "@/components/ranks/RankMedal";
 import { Avatar } from "@/components/team/MemberCard";
@@ -35,6 +35,12 @@ function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => voi
             <RankMedal rank={person.rank} size={20} ribbons={false} />
           </span>
         )}
+        {/* moved to serve in another place: a small transfer mark */}
+        {person.movedTo && (
+          <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#1d6fb8] text-white ring-2 ring-white" title={`Now serving: ${person.movedTo}`}>
+            <ArrowRightLeft className="h-3 w-3" strokeWidth={2.75} aria-hidden />
+          </span>
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-1">
@@ -44,6 +50,7 @@ function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => voi
           {person.verified && <VerifiedTick className="h-4 w-4" />}
         </span>
         <span className="block truncate text-xs text-[#8c8c8c]">{person.city ?? person.place ?? ""}</span>
+        {person.movedTo && <span className="block truncate text-[11px] font-semibold text-[#1d6fb8]">{`Now serving: ${person.movedTo}`}</span>}
         <span
           className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${KIND_STYLE[kindOf(person)]}`}
         >
