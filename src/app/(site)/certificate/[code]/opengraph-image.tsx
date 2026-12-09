@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: { code: string } }) {
           <div style={{ fontSize: 68, marginTop: 28, color: "#6b1414" }}>Certificate of Appreciation</div>
           <div style={{ fontSize: shown && shown.length > 24 ? 46 : 60, marginTop: 40 }}>{shown ?? "Presented to our member"}</div>
           <div style={{ width: 420, height: 5, marginTop: 20, background: "#b8860b" }} />
-          <div style={{ fontSize: 28, marginTop: 32, color: "#6b4a3a" }}>Faith · Service · Humanity</div>
+          <div style={{ fontSize: 28, marginTop: 32, color: "#6b4a3a" }}>Sahyog · Seva · Samarpan</div>
         </div>
       </div>
     ),

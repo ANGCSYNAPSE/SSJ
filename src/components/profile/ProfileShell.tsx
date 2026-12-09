@@ -60,7 +60,7 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
       </main>
 
       <footer className="relative border-t border-white/60 bg-white/50 px-4 py-5 backdrop-blur-xl text-center text-xs text-[#8a8580]">
-        &copy; {new Date().getFullYear()} {SITE.name} · {"Faith, Service, Humanity"}
+        &copy; {new Date().getFullYear()} {SITE.name} · {"सहयोग, सेवा और समर्पण"}
       </footer>
     </div>
   );

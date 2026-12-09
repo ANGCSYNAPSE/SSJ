@@ -16,7 +16,7 @@ import { loadSevaChanges } from "@/lib/sevaChanges";
 
 export const metadata: Metadata = {
   title: {
-    default: "Shyam Jagat Foundation — Faith, Service, Humanity",
+    default: "Shyam Jagat Foundation — सहयोग, सेवा और समर्पण",
     template: "%s | Shyam Jagat Foundation",
   },
   description:

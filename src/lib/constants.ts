@@ -1,6 +1,6 @@
 export const SITE = {
   name: "Shyam Jagat Foundation",
-  description: "Shyam Jagat Foundation — Faith, Service, Humanity",
+  description: "Shyam Jagat Foundation — सहयोग, सेवा और समर्पण",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 } as const;
 

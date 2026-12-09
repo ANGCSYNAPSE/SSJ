@@ -161,7 +161,6 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { english: "Where to stay", from: ["कहाँ रहा जाए", "कहां रहा जाए", "कहाँ रहें"], to: "कहाँ ठहरें", exact: true },
 
   // ── Words that mean something else in Hindi ──
-  { english: "Faith, Service, Humanity", from: ["आस्था, सेवा, आस्था"], to: "आस्था, सेवा, मानवता" },
   { english: "on Shyam Jagat Foundation", from: ["श्याम जगत फाउंडेशन के दिन"], to: "श्याम जगत फाउंडेशन पर" },
   { english: "Fair compensation", from: ["उचित मुआवजा", "उचित मुआवज़ा"], to: "उचित पारिश्रमिक" },
   { english: "Fundraising", from: ["धन उगाही"], to: "धन संग्रह" },

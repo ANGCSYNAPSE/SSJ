@@ -66,7 +66,7 @@ export default function AboutPage() {
             {"About Shyam Jagat Foundation"}
           </h1>
           <p className="text-lg text-balance font-light text-white/90 sm:text-[22px]">
-            {"Serving Humanity with Faith, Compassion, and Purpose"}
+            {"सहयोग, सेवा और समर्पण"}
           </p>
         </div>
       </section>

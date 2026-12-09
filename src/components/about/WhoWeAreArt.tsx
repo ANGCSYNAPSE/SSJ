@@ -1,18 +1,18 @@
-import { HandHeart, Heart, Users } from "lucide-react";
+import { HandHeart, Handshake, Heart } from "lucide-react";
 import NaamRings from "@/components/profile/NaamRings";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import SevaPetals, { Diya } from "@/components/seva/SevaPetals";
 
 const PILLARS = [
-  { icon: Heart, hi: "भक्ति", title: "Devotion", line: "Faith is where we begin.", tone: "#e47105" },
-  { icon: HandHeart, hi: "सेवा", title: "Seva", line: "Service is how it shows.", tone: "#9b2335" },
-  { icon: Users, hi: "समाज", title: "Community", line: "One family, together.", tone: "#0f766e" },
+  { icon: Handshake, hi: "सहयोग", title: "Sahyog", line: "Hand in hand, we help each other.", tone: "#e47105" },
+  { icon: HandHeart, hi: "सेवा", title: "Seva", line: "Service is how faith shows.", tone: "#9b2335" },
+  { icon: Heart, hi: "समर्पण", title: "Samarpan", line: "All we do, we offer to Baba Shyam.", tone: "#0f766e" },
 ];
 
 /**
  * The picture for "Who We Are": no stock photographs, but the three things the words describe. A deep maroon disc holds a slowly
  * turning mandala, rings of "श्री श्याम" and a lit lamp (the faith everything starts from); under it stand three arch-topped cards,
- * Devotion, Seva and Community (the way that faith is put to work among people). All of it is drawn in CSS and SVG.
+ * Sahyog, Seva and Samarpan, the foundation's tagline "सहयोग, सेवा और समर्पण". All of it is drawn in CSS and SVG.
  */
 export default function WhoWeAreArt({ className = "" }: { className?: string }) {
   return (
