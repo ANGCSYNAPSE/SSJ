@@ -113,7 +113,7 @@ const SERIF = '"Noto Serif Devanagari", Georgia, "Times New Roman", serif';
 /** Every fixed word on the card, in both languages. A Hindi card carries no English. */
 const WORDS = {
   en: {
-    title: "Membership Identity Card",
+    title: "",
     memberId: "Member ID",
     city: "City",
     state: "State",
@@ -230,14 +230,15 @@ function Head({ height, theme, id }: { height: number; theme: { deep: string; ma
   );
 }
 
-/** The Shyam Jagat Foundation logo on a light plate, so it reads clearly on the coloured head. */
+/** The Shyam Jagat Foundation logo, straight on the coloured head (its light version, made for dark backgrounds). */
 function LogoPlate({ top, height }: { top: number; height: number }) {
+  // the drawing fills about the middle three quarters of its square, so it is drawn larger and lifted to fill the same space
+  // the plate used to take (from `top`, about `height` + 8 tall)
+  const size = Math.round((height + 8) / 0.74);
   return (
-    <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: height + 8, padding: "0 16px", borderRadius: 999, background: IVORY, border: `1.5px solid ${GOLD}`, boxShadow: "0 4px 10px rgba(0,0,0,.25)" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/brand/logo-mark.png" alt="" style={{ height, width: "auto", maxWidth: "none" }} />
-      </div>
+    <div style={{ position: "absolute", top: top - Math.round(size * 0.13), left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/brand/logo-footer.svg" alt="" style={{ height: size, width: size, maxWidth: "none", filter: "drop-shadow(0 2px 4px rgba(0,0,0,.3))" }} />
     </div>
   );
 }
@@ -339,9 +340,9 @@ export function CardFront({ card }: { card: MemberCardData }) {
         </div>
       )}
 
+      {/* the foundation's tagline, as on the home page */}
       <Foot theme={theme}>
-        <p style={{ margin: 0, fontSize: 11.5, fontWeight: 700, lineHeight: 1.4, color: "#ffe08f" }}>|| जय श्री श्याम ||</p>
-        <p style={{ margin: 0, fontSize: 8.5, letterSpacing: 1.2, color: "#fff1cf" }}>{CONTACT.website}</p>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 800, lineHeight: 1.4, color: "#ffe08f" }}>सहयोग, सेवा और समर्पण</p>
       </Foot>
     </div>
   );
@@ -421,8 +422,8 @@ export function CardBack({ card, qr, locked = false }: { card: MemberCardData; u
       </div>
 
       <Foot theme={theme}>
-        <p style={{ margin: 0, fontSize: 10, letterSpacing: hindi ? 0 : 1.6, lineHeight: 1.5, color: "#ffe08f", fontWeight: 700 }}>{words.motto}</p>
-        <p style={{ margin: 0, fontSize: 7.5, lineHeight: 1.5, color: "#fff1cf", maxWidth: "94%", ...oneLine }}>{words.belongs}</p>
+        <p style={{ margin: 0, fontSize: 11.5, fontWeight: 700, lineHeight: 1.4, color: "#ffe08f" }}>|| जय श्री श्याम ||</p>
+        <p style={{ margin: 0, fontSize: 8.5, letterSpacing: 1.2, color: "#fff1cf" }}>{CONTACT.website}</p>
       </Foot>
     </div>
   );
