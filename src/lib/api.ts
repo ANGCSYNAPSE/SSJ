@@ -743,7 +743,6 @@ export interface ReferralSummary {
     levelPoints: number[];
     deeperPoints: number;
     milestoneBasis: "network" | "direct";
-    rootPoints?: number;
     welcomePoints?: number;
     referralBonusPoints?: number;
     /** Offer numbers a code may end with: ROHIT300 gives whoever joins 300 points instead of the usual bonus. */
