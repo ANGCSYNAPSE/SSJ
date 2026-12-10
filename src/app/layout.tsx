@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   },
   description:
     "Shyam Jagat Foundation is a platform dedicated to spreading devotion and serving humanity.",
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: { url: "/images/brand/logo.svg", type: "image/svg+xml" } },
 };
 
 /**

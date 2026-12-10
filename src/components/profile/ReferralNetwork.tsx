@@ -1,5 +1,6 @@
 "use client";
 
+import { useHorizontalTreePan } from "@/components/ui/useHorizontalTreePan";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles, UserPlus, Users } from "lucide-react";
 import AvatarStack from "@/components/ui/AvatarStack";
@@ -325,10 +326,6 @@ function NetworkTree({ me }: { me: NetworkMe }) {
   const [failed, setFailed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const tree = useRef<HTMLUListElement>(null);
-  const drag = useRef<{ id: number; x: number; scroll: number; moved: boolean } | null>(null);
-  const blockClick = useRef(false);
-  const [canPan, setCanPan] = useState(false);
   const { cols, compact } = useColumns(box);
   const top = trail[trail.length - 1];
   const say = useHindiWords([me.name, top?.name, top?.location, ...(people ?? []).flatMap((p) => [p.name, p.location])], hindi);
@@ -352,19 +349,7 @@ function NetworkTree({ me }: { me: NetworkMe }) {
   const rows: NetworkPerson[][] = [];
   for (let i = 0; i < shown.length; i += cols) rows.push(shown.slice(i, i + cols));
 
-  const branchSize = rows[0]?.length ?? 0;
-  useEffect(() => {
-    const viewport = box.current;
-    const content = tree.current;
-    if (!viewport || !content) return;
-    const measure = () => setCanPan(viewport.scrollWidth > viewport.clientWidth);
-    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
-    const observer = new ResizeObserver(measure);
-    observer.observe(viewport);
-    observer.observe(content);
-    measure();
-    return () => observer.disconnect();
-  }, [top?.id, branchSize]);
+  const { tree, canPan, panHandlers } = useHorizontalTreePan(box, top?.id, rows[0]?.length ?? 0);
 
   return (
     <div className="flex flex-col gap-3">
@@ -393,31 +378,7 @@ function NetworkTree({ me }: { me: NetworkMe }) {
           aria-label={t.panTree}
           tabIndex={canPan ? 0 : undefined}
           className={cn("no-scrollbar overflow-x-auto overscroll-x-contain rounded-3xl", canPan && "cursor-grab active:cursor-grabbing")}
-          onPointerDown={(event) => {
-            blockClick.current = false;
-            if (!canPan || event.pointerType !== "mouse" || event.button !== 0) return;
-            drag.current = { id: event.pointerId, x: event.clientX, scroll: event.currentTarget.scrollLeft, moved: false };
-          }}
-          onPointerMove={(event) => {
-            const start = drag.current;
-            if (!start || start.id !== event.pointerId || !(event.buttons & 1)) return;
-            const delta = event.clientX - start.x;
-            if (!start.moved && Math.abs(delta) < 6) return;
-            if (!start.moved) event.currentTarget.setPointerCapture(event.pointerId);
-            start.moved = true;
-            blockClick.current = true;
-            event.currentTarget.scrollLeft = start.scroll - delta;
-          }}
-          onPointerLeave={() => { if (!drag.current?.moved) drag.current = null; }}
-          onPointerUp={() => { drag.current = null; }}
-          onPointerCancel={() => { drag.current = null; }}
-          onDragStart={(event) => { if (canPan) event.preventDefault(); }}
-          onClickCapture={(event) => {
-            if (!blockClick.current || event.detail === 0) return;
-            blockClick.current = false;
-            event.preventDefault();
-            event.stopPropagation();
-          }}
+          {...panHandlers}
         >
           <div className="org-tree referral-tree w-max min-w-full select-none px-2 py-4 sm:px-4 sm:py-8">
             <ul ref={tree}>

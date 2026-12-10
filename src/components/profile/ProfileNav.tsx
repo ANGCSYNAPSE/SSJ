@@ -107,7 +107,7 @@ export function ProfileSidebar<K extends string>({
   const [state, setState] = useState<{ at: string | null; open: string | null }>({ at: current, open: current });
   const open = state.at === current ? state.open : current;
   return (
-    <aside aria-label="Profile sections" className="fixed bottom-4 left-4 top-[120px] z-30 hidden w-[252px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#4d1313]/95 via-[#3a0f0f]/95 to-[#240707]/95 text-white shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
+    <aside aria-label="Profile sections" className="fixed bottom-4 left-4 top-32 z-30 hidden w-[252px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#4d1313]/95 via-[#3a0f0f]/95 to-[#240707]/95 text-white shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
       <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-[#f6dc8c]/10" />
 
       {/* the person */}

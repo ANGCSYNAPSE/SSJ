@@ -37,9 +37,9 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
       </div>
       <TopBar />
       <header className="fixed inset-x-0 top-10 z-50 border-b border-white/60 bg-white/80 shadow-[0_6px_24px_rgba(107,31,31,0.06)] backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 xl:px-20">
-          <Link href="/" className="relative block h-10 w-10 shrink-0 sm:h-12 sm:w-12" aria-label="Shyam Jagat home">
-            <Image src="/images/brand/logo.svg" alt="" fill unoptimized className="object-contain" />
+        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-6 xl:px-20">
+          <Link href="/" className="relative block h-[72px] w-[72px] shrink-0" aria-label="Shyam Jagat home">
+            <Image src="/images/brand/logo.svg" alt="" fill unoptimized className="object-cover" />
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -86,7 +86,7 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[#e0b94f] via-[#ffe08a] to-[#e0b94f]" />
       </header>
 
-      <main className="relative flex-1 pt-24 sm:pt-[104px]">
+      <main className="relative flex-1 pt-[112px]">
         <ProfileAvatarContext.Provider value={setAvatar}>
           <RegistrationGate>{children}</RegistrationGate>
         </ProfileAvatarContext.Provider>

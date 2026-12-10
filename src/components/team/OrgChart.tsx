@@ -6,6 +6,7 @@ import { ChevronDown, MapPin, Users } from "lucide-react";
 import { asWritten } from "@/lib/events";
 import { overviewApi } from "@/lib/api";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useHorizontalTreePan } from "@/components/ui/useHorizontalTreePan";
 import AvatarStack, { type StackItem } from "@/components/ui/AvatarStack";
 import { teamsApi, usePlaceCounts, usePlaces, type TeamBody, type TeamMemberCard, type useTeamDirectory } from "@/lib/teams";
 import { cn } from "@/lib/utils";
@@ -178,7 +179,7 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const measure = () => setCols(Math.max(1, Math.floor((el.clientWidth - 32) / 192)));
+    const measure = () => setCols(Math.max(4, Math.floor((el.clientWidth - 32) / 192)));
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el);
@@ -228,45 +229,58 @@ export default function OrgChart({ dir, body, myPlace, onOpenMember }: { dir: Di
   const rows: TeamBody[][] = [];
   for (let i = 0; i < shown.length; i += cols) rows.push(shown.slice(i, i + cols));
 
-  return (
-    <div ref={box} className="org-tree overflow-x-clip rounded-3xl border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-white to-[#fffaf2] px-4 py-8">
-      <ul>
-        <li>
-          {/* the top of the tree: this place and those who lead it */}
-          <div className={cn("relative flex max-w-[560px] flex-col items-center gap-3 rounded-3xl bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] px-6 py-5 text-center text-white shadow-[0_18px_40px_rgba(107,31,31,0.25)]", myPlace.includes(body.id) && "ring-4 ring-[#1e7b3a]/40")}>
-            {myPlace.includes(body.id) && <span className="absolute -top-2.5 rounded-full bg-[#1e7b3a] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{"Your place"}</span>}
-            <span translate={name.translate} className={cn(name.className, "font-serif text-2xl font-bold text-[#ffe9b0]")}>
-              {body.name}
-            </span>
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">
-              {body.type} · {membersLabel(count(body))}
-            </span>
-            {/* everyone here as round faces, as on every place: those who hold a post here first (tap one for their profile) */}
-            {leaders !== null &&
-              (topFaces.length > 0 ? (
-                <span className="flex items-center gap-2.5 rounded-full bg-black/15 py-1.5 pl-1.5 pr-4">
-                  <AvatarStack items={topFaces} total={Math.max(count(body), topFaces.length)} max={6} size={36} tone="dark" loadMore={loadFaces(body.id)} openMax={30} className="[--stack-panel:420px]" />
-                  <span className="text-[11px] font-semibold text-[#ffe9b0]">{membersLabel(Math.max(count(body), topFaces.length))}</span>
-                </span>
-              ) : (
-                <span className="text-xs text-white/60">{"No members yet"}</span>
-              ))}
-          </div>
+  const { tree, canPan, panHandlers } = useHorizontalTreePan(box, body.id, rows[0]?.length ?? 0);
 
-          {/* the places inside it */}
-          {rows.map((row, i) => (
-            <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>
-              {row.map((k) => (
-                <li key={k.id}>
-                  <PlaceNode body={k} total={count(k)} faces={facesFor(facesOf.get(k.id) ?? [], living[k.id])} mine={myPlace.includes(k.id)} here={myPlace[myPlace.length - 1] === k.id} />
-                </li>
+  return (
+    <div className="min-w-0 rounded-3xl border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-white to-[#fffaf2]">
+      <div
+        ref={box}
+        role="region"
+        aria-label="Team hierarchy"
+        tabIndex={canPan ? 0 : undefined}
+        className={cn("no-scrollbar overflow-x-auto overscroll-x-contain rounded-3xl", canPan && "cursor-grab active:cursor-grabbing")}
+        {...panHandlers}
+      >
+        <div className="org-tree w-max min-w-full select-none px-4 py-8">
+          <ul ref={tree}>
+            <li>
+              {/* the top of the tree: this place and those who lead it */}
+              <div className={cn("relative flex max-w-[560px] flex-col items-center gap-3 rounded-3xl bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] px-6 py-5 text-center text-white shadow-[0_18px_40px_rgba(107,31,31,0.25)]", myPlace.includes(body.id) && "ring-4 ring-[#1e7b3a]/40")}>
+                {myPlace.includes(body.id) && <span className="absolute -top-2.5 rounded-full bg-[#1e7b3a] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{"Your place"}</span>}
+                <span translate={name.translate} className={cn(name.className, "font-serif text-2xl font-bold text-[#ffe9b0]")}>
+                  {body.name}
+                </span>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">
+                  {body.type} · {membersLabel(count(body))}
+                </span>
+                {/* everyone here as round faces, as on every place: those who hold a post here first (tap one for their profile) */}
+                {leaders !== null &&
+                  (topFaces.length > 0 ? (
+                    <span className="flex items-center gap-2.5 rounded-full bg-black/15 py-1.5 pl-1.5 pr-4">
+                      <AvatarStack items={topFaces} total={Math.max(count(body), topFaces.length)} max={6} size={36} tone="dark" loadMore={loadFaces(body.id)} openMax={30} className="[--stack-panel:420px]" />
+                      <span className="text-[11px] font-semibold text-[#ffe9b0]">{membersLabel(Math.max(count(body), topFaces.length))}</span>
+                    </span>
+                  ) : (
+                    <span className="text-xs text-white/60">{"No members yet"}</span>
+                  ))}
+              </div>
+
+              {/* the places inside it */}
+              {rows.map((row, i) => (
+                <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>
+                  {row.map((k) => (
+                    <li key={k.id}>
+                      <PlaceNode body={k} total={count(k)} faces={facesFor(facesOf.get(k.id) ?? [], living[k.id])} mine={myPlace.includes(k.id)} here={myPlace[myPlace.length - 1] === k.id} />
+                    </li>
+                  ))}
+                </ul>
               ))}
-            </ul>
-          ))}
-        </li>
-      </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
       {ordered.length > LIMIT && (
-        <div className="mt-6 flex justify-center">
+        <div className="flex justify-center px-4 pb-6">
           <button type="button" onClick={() => setShowAll((v) => !v)} className="flex items-center gap-1.5 rounded-full border border-[#e0b94f] bg-white px-4 py-2 text-xs font-bold text-[#6b1f1f] hover:bg-[#fff4d6]">
             <ChevronDown className={cn("h-4 w-4 transition-transform", showAll && "rotate-180")} aria-hidden />
             {showAll ? "Show fewer places" : `Show all ${ordered.length} places`}
