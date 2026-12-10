@@ -100,7 +100,9 @@ export function ProfileSidebar<K extends string>({
   /** The section with the member upgrade (National ... Village member): a call to it at the foot, with the level held now. */
   upgrade?: { key: K; level?: string | null };
 }) {
-  const say = useHindiWords([name], useHindi());
+  const hindi = useHindi();
+  const say = useHindiWords([name], hindi);
+  const displayName = say(name);
   const word = useWord();
   // one group open at a time; the group of the section on screen opens by itself
   const current = groups.find((g) => g.items.some((t) => t.key === tab))?.key ?? null;
@@ -121,8 +123,8 @@ export function ProfileSidebar<K extends string>({
               <span className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f]">{initialsOf(name)}</span>
             )}
           </span>
-          <span className="min-w-0">
-            <span key={say(name)} className="notranslate block truncate font-serif text-[17px] font-bold leading-tight" translate="no">{say(name)}</span>
+          <span className="min-w-0 flex-1">
+            <span key={displayName} lang={hindi ? "hi" : undefined} className="notranslate block [overflow-wrap:anywhere] font-serif text-[17px] font-bold leading-normal" translate="no">{displayName}</span>
             <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffd66b]">{tag}</span>
           </span>
         </div>

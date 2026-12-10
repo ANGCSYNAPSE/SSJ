@@ -63,7 +63,6 @@ export default function NotificationBell({ className }: { className?: string }) 
     const onVisible = () => document.visibilityState === "visible" && void refreshCount();
     const onChanged = () => {
       void refreshCount();
-      setItems(null);
     };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener(NOTIFICATIONS_CHANGED, onChanged);
@@ -75,7 +74,11 @@ export default function NotificationBell({ className }: { className?: string }) 
   }, [user, refreshCount]);
 
   useEffect(() => {
-    if (open) void loadLatest();
+    if (!open) return;
+    const refresh = () => void loadLatest();
+    refresh();
+    window.addEventListener(NOTIFICATIONS_CHANGED, refresh);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED, refresh);
   }, [open, loadLatest]);
 
   useEffect(() => {

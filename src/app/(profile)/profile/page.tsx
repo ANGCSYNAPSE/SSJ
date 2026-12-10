@@ -1,12 +1,14 @@
 "use client";
 
+import { notificationsApi } from "@/lib/api";
+import NotificationInbox from "@/components/notifications/NotificationInbox";
 import { useProfileHeaderAvatar } from "@/components/profile/ProfileShell";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Award, Bell, Menu, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, Crown, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import RequireAuth from "@/components/auth/RequireAuth";
-import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
+import { ACCOUNT_CHANGED, NOTIFICATIONS_CHANGED } from "@/components/notifications/NotificationBell";
 import EditProfileDialog from "@/components/profile/EditProfileDialog";
 import ProfileHero from "@/components/profile/ProfileHero";
 import { ActivityList, SevaChart } from "@/components/profile/ProfileOverview";
@@ -46,7 +48,6 @@ const STATUS_STYLE: Record<string, string> = {
 const isBlank = (v: unknown) =>
   v === undefined || v === null || (typeof v === "string" && v.trim() === "") || (Array.isArray(v) && v.length === 0);
 
-const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 /** One stored value as something readable. */
 function Value({ field, value }: { field: Field; value: unknown }) {
@@ -228,7 +229,6 @@ const LEGACY: Record<string, { tab: TabKey; part?: Part; scroll?: string }> = {
 };
 
 /** Where the overview's own links (written for the older sections) now go. */
-const FROM_OVERVIEW: Record<string, TabKey> = { profile: "personal", registrations: "personal", payments: "payments", messages: "notifications" };
 
 function DashboardView() {
   const { user, refreshUser } = useAuth();
@@ -264,7 +264,18 @@ function DashboardView() {
     load();
     // A payment, refund or review message arrived: the numbers on this page refresh without a reload.
     window.addEventListener(ACCOUNT_CHANGED, load);
-    return () => window.removeEventListener(ACCOUNT_CHANGED, load);
+    let active = true;
+    const refreshUnread = () => {
+      void notificationsApi.count().then(({ unread }) => {
+        if (active) setData((current) => current ? { ...current, notifications: { ...current.notifications, unread } } : current);
+      }).catch(() => {});
+    };
+    window.addEventListener(NOTIFICATIONS_CHANGED, refreshUnread);
+    return () => {
+      active = false;
+      window.removeEventListener(ACCOUNT_CHANGED, load);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, refreshUnread);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -345,7 +356,6 @@ function DashboardView() {
   // A volunteer who has not yet paid, given or registered for anything else: a short profile. Doing any of those opens all of it.
   const short = data.access === "volunteer";
   const shownTab: TabKey = short && !SHORT_TABS.includes(tab) ? "overview" : tab === "upgrade" && data.upgradeTerm ? "team" : tab;
-  const goOverview = (t: string) => choose(FROM_OVERVIEW[t] ?? "overview", t === "registrations" ? "registrations" : t === "profile" ? "details" : undefined);
   const registered = new Set(profiles.map((p) => p.category));
   const others = CATEGORIES.filter((c) => !registered.has(c.key) && !(c.key === "volunteer" && data.volunteer));
   const kinds = profiles.map((p) => categoryByKey(p.category)?.label).filter((k): k is string => Boolean(k));
@@ -413,10 +423,14 @@ function DashboardView() {
           }}
         />
       )}
-      {cropping && <PhotoCropDialog file={cropping} onCancel={() => setCropping(null)} onDone={(f) => void savePhoto(f)} />}
+      {cropping && <PhotoCropDialog allowMirror file={cropping} onCancel={() => setCropping(null)} onDone={(f) => void savePhoto(f)} />}
       {editing && (
         <EditProfileDialog
           account={account}
+          onPhoto={changePhoto}
+          cropping={Boolean(cropping)}
+          uploading={uploading}
+          photoError={photoError}
           onClose={() => setEditing(false)}
           onSaved={(change) => {
             setEditing(false);
@@ -500,9 +514,9 @@ function DashboardView() {
                 <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
               </div>
 
-              <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
+              <div className="grid min-w-0 grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
                 <SevaChart key={`chart-${stamp}`} monthly={donations.monthly ?? []} />
-                <ActivityList key={`activity-${stamp}`} data={data} onGo={goOverview} />
+                <ActivityList key={`activity-${stamp}`} data={data} />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -653,24 +667,7 @@ function DashboardView() {
 
           {shownTab === "members" && <MyMembers onShare={() => choose("referrals")} />}
 
-          {shownTab === "notifications" && (
-            <section className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
-              <h2 className="font-serif text-2xl font-bold text-maroon">Notifications</h2>
-              {notifications.recent.length === 0 ? (
-                <p className="mt-3 text-sm text-[#8a8580]">No new messages. You are all caught up.</p>
-              ) : (
-                <ul className="mt-4 flex flex-col gap-3">
-                  {notifications.recent.map((n) => (
-                    <li key={n.id} className="rounded-xl bg-[#fff8ec] p-4">
-                      {n.title && <p className="text-sm font-bold text-maroon">{n.title}</p>}
-                      <p className="text-sm text-[#3e1815]">{n.message}</p>
-                      <p className="mt-1 text-[11px] text-[#8a8580]">{date(n.createdAt)}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
+          {shownTab === "notifications" && <NotificationInbox embedded />}
         </div>
         {/* one slim ad at the foot of the account's pages; the card and certificate are left clear */}
         {shownTab !== "membership" && shownTab !== "certificates" && (

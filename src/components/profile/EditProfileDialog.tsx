@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { openPicker } from "@/lib/utils";
-import { Check, Loader2, X } from "lucide-react";
+import { Camera, Check, Loader2, X } from "lucide-react";
 import { PLATFORMS, handleOf, linkFrom } from "@/components/profile/socialLinks";
 import { ApiError, meApi, type Dashboard, type FamilyPerson, type LinkKey, type PersonalDetails } from "@/lib/api";
 
@@ -60,8 +60,16 @@ export default function EditProfileDialog({
   account,
   onClose,
   onSaved,
+  onPhoto,
+  cropping,
+  uploading,
+  photoError,
 }: {
   account: Dashboard["account"];
+  onPhoto: (file: File) => void;
+  cropping: boolean;
+  uploading: boolean;
+  photoError: string | null;
   onClose: () => void;
   /** `mobileChanged`: a new mobile number was saved, so it needs verifying. */
   onSaved: (change?: { mobileChanged: boolean }) => void;
@@ -99,17 +107,20 @@ export default function EditProfileDialog({
   const first = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !saving && onClose();
-    document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     first.current?.focus();
     return () => {
-      document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (cropping || saving) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [cropping, saving, onClose]);
 
   async function save() {
     setError(null);
@@ -180,6 +191,24 @@ export default function EditProfileDialog({
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+          <div className="mb-5">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e8ddd0] px-4 py-2 text-sm font-semibold text-maroon focus-within:ring-2 focus-within:ring-primary">
+              <Camera className="size-4" aria-hidden />
+              {uploading ? "Uploading photo…" : "Change profile photo"}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                disabled={uploading || cropping || saving}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) onPhoto(file);
+                }}
+              />
+            </label>
+            {photoError && <p role="alert" className="mt-2 text-sm text-red-800">{photoError}</p>}
+          </div>
           <Part title="Basic details" />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" optional={false}>

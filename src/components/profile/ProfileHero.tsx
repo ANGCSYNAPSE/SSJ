@@ -20,11 +20,11 @@ const initialsOf = (name: string) =>
     .map((w) => w[0]?.toUpperCase())
     .join("");
 
-/** The name on one line, however long: the letters get smaller until it fits the space it has. */
-function FitName({ text, align = "left" }: { text: string; align?: "left" | "right" }) {
+/** The name on one line, when there is room, with a wrap for unusually long names. */
+function FitName({ text, hindi, align = "left" }: { text: string; hindi: boolean; align?: "left" | "right" }) {
   return (
-    <h1 className={cn("notranslate mt-1 w-full min-w-0 text-center font-serif text-[26px] font-bold leading-[1.15] sm:text-[38px] xl:text-[46px]", align === "right" ? "lg:text-right" : "lg:text-left")} translate="no">
-      <FitLine text={text} min={12} />
+    <h1 className={cn("notranslate mt-1 w-full min-w-0 text-center font-serif text-[26px] font-bold leading-[1.3] sm:text-[38px] xl:text-[46px]", align === "right" ? "lg:text-right" : "lg:text-left")} translate="no" lang={hindi ? "hi" : undefined}>
+      <FitLine text={text} min={16} wrap />
     </h1>
   );
 }
@@ -93,11 +93,9 @@ export default function ProfileHero({
       <span aria-hidden className="absolute inset-x-16 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffd66b] to-transparent" />
       <span aria-hidden className="absolute inset-x-16 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffd66b]/70 to-transparent" />
 
-      {/* the switch and the round buttons, across the top */}
-      <div className={cn("absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2 sm:inset-x-6 sm:top-5", right && "flex-row-reverse")}>
-        <div className="hidden lg:block" />
-        {toggle ?? <span />}
-        <div className="ml-auto flex gap-2 lg:ml-0">
+      <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-center justify-end sm:inset-x-6 sm:top-5">
+        <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2">{toggle}</div>
+        <div className="pointer-events-auto flex shrink-0 gap-2">
           <button type="button" onClick={onCard} aria-label="My digital card" title="My digital card" className={round}>
             <QrCode className="h-[18px] w-[18px]" aria-hidden />
           </button>
@@ -120,7 +118,7 @@ export default function ProfileHero({
             )}
           </div>
           {rank && (
-            <span className={cn("absolute -bottom-1 -left-2 sm:-bottom-3", right ? "sm:-right-3 sm:left-auto" : "sm:-left-3")} title={`Rank: ${rank.name}`}>
+            <span className={cn("absolute -bottom-1 -left-2 sm:-bottom-3", right ? "sm:-left-3 lg:-right-3 lg:left-auto" : "sm:-left-3")} title={`Rank: ${rank.name}`}>
               <RankMedal rank={rank} size={56} className="h-auto w-8 sm:w-14" />
             </span>
           )}
@@ -129,7 +127,7 @@ export default function ProfileHero({
               <Loader2 className="h-8 w-8 animate-spin" aria-hidden />
             </div>
           )}
-          <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label="Change profile photo" title="Change photo" className={cn("absolute bottom-0 flex h-9 w-9 sm:bottom-1 sm:h-10 sm:w-10 items-center justify-center rounded-full border-[3px] border-[#3a0f0f] bg-[#f47700] text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-60", right ? "left-1" : "right-1")}>
+          <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label="Change profile photo" title="Change photo" className={cn("absolute bottom-0 flex h-9 w-9 sm:bottom-1 sm:h-10 sm:w-10 items-center justify-center rounded-full border-[3px] border-[#3a0f0f] bg-[#f47700] text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-60", right ? "right-1 lg:left-1 lg:right-auto" : "right-1")}>
             <Camera className="h-[18px] w-[18px]" aria-hidden />
           </button>
           <input
@@ -148,7 +146,7 @@ export default function ProfileHero({
         {/* the name and the rest */}
         <div className="flex w-full min-w-0 flex-1 flex-col items-center lg:items-start">
           <p className="text-sm font-semibold tracking-wide text-[#ffd66b]">{"|| Jai Shri Shyam ||"}</p>
-          <FitName text={say(account.fullName)} />
+          <FitName text={say(account.fullName)} hindi={hindi} />
           <span aria-hidden className="mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r from-[#ffd66b] to-transparent" />
           <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80 lg:justify-start">
             {account.location && (

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, RotateCw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, FlipHorizontal2, RotateCw, X, ZoomIn, ZoomOut } from "lucide-react";
 
 /** The size of the round window the photo is framed in, and of the picture that is saved. */
 const FRAME = 280;
@@ -12,11 +12,13 @@ const OUTPUT = 640;
  * After a photo is chosen: it opens here to be framed before it is used. Drag it to move it, zoom in or out, and turn it a
  * quarter at a time; what is inside the circle is saved as a square picture.
  */
-export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjust your photo" }: { file: File; onCancel: () => void; onDone: (cropped: File) => void; title?: string }) {
+export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjust your photo", allowMirror = false }: { file: File; onCancel: () => void; onDone: (cropped: File) => void; title?: string; allowMirror?: boolean }) {
   const [src, setSrc] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
   const [turn, setTurn] = useState(0); // quarter turns, clockwise
+  const [mirrored, setMirrored] = useState(false);
+  const [error, setError] = useState(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -64,22 +66,31 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
   async function save() {
     if (!img) return;
     setSaving(true);
+    setError(false);
     const canvas = document.createElement("canvas");
     canvas.width = OUTPUT;
     canvas.height = OUTPUT;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return onDone(file);
+    if (!ctx) {
+      setSaving(false);
+      setError(true);
+      return;
+    }
     const k = OUTPUT / FRAME;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, OUTPUT, OUTPUT);
     ctx.translate(OUTPUT / 2 + offset.x * k, OUTPUT / 2 + offset.y * k);
+    ctx.scale(mirrored ? -1 : 1, 1);
     ctx.rotate((turn * Math.PI) / 2);
     const s = scale * k;
     ctx.drawImage(img, (-img.naturalWidth * s) / 2, (-img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
     canvas.toBlob(
       (blob) => {
         setSaving(false);
-        if (!blob) return onDone(file);
+        if (!blob) {
+          setError(true);
+          return;
+        }
         const name = file.name.replace(/\.[^.]+$/, "") || "photo";
         onDone(new File([blob], `${name}.jpg`, { type: "image/jpeg" }));
       },
@@ -90,18 +101,18 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="gs-rise flex w-full max-w-[420px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div role="dialog" aria-modal="true" aria-label={title} className="gs-rise flex max-h-[100dvh] w-full max-w-[420px] flex-col overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
         <header className="flex items-center justify-between gap-3 border-b border-[#f0e6d9] px-5 py-4">
           <div>
             <h2 className="font-serif text-xl font-bold text-[#6b1f1f]">{title}</h2>
-            <p className="text-xs text-[#6b6b6b]">{"Drag to move it. Zoom and turn until it looks right."}</p>
+            <p className="text-xs text-[#6b6b6b]">{"Drag to move the photo. Use the controls to adjust it."}</p>
           </div>
           <button type="button" onClick={onCancel} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdf6ec] text-[#3e1815] hover:bg-[#f3e3c3]">
             <X className="h-5 w-5" />
           </button>
         </header>
 
-        <div className="flex flex-col items-center gap-4 bg-[#1d0b0b] px-5 py-6">
+        <div className="flex flex-col items-center gap-4 bg-[#1d0b0b] px-3 py-6">
           <div
             className="relative touch-none select-none overflow-hidden rounded-full ring-4 ring-[#e0b94f] ring-offset-4 ring-offset-[#1d0b0b]"
             style={{ width: FRAME, height: FRAME, cursor: drag.current ? "grabbing" : "grab" }}
@@ -127,17 +138,17 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
                 style={{
                   width: img.naturalWidth * scale,
                   height: img.naturalHeight * scale,
-                  transform: `translate(-50%, -50%) translate(${offset.x}px, ${offset.y}px) rotate(${turn * 90}deg)`,
+                  transform: `translate(-50%, -50%) translate(${offset.x}px, ${offset.y}px) scaleX(${mirrored ? -1 : 1}) rotate(${turn * 90}deg)`,
                 }}
               />
             )}
           </div>
 
-          <div className="flex w-full max-w-[300px] items-center gap-3 text-white">
+          <div className="flex w-full max-w-[300px] items-center gap-1.5 text-white sm:gap-3">
             <button type="button" onClick={() => setZoomTo(zoom - 0.25)} aria-label="Zoom out" className="rounded-full p-1.5 hover:bg-white/10">
               <ZoomOut className="h-5 w-5" />
             </button>
-            <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => setZoomTo(Number(e.target.value))} aria-label="Zoom" className="flex-1 accent-[#f47700]" />
+            <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => setZoomTo(Number(e.target.value))} aria-label="Zoom" className="min-w-0 flex-1 accent-[#f47700]" />
             <button type="button" onClick={() => setZoomTo(zoom + 0.25)} aria-label="Zoom in" className="rounded-full p-1.5 hover:bg-white/10">
               <ZoomIn className="h-5 w-5" />
             </button>
@@ -153,9 +164,25 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
             >
               <RotateCw className="h-5 w-5" />
             </button>
+            {allowMirror && (
+              <button
+                type="button"
+                aria-label="Mirror photo"
+                aria-pressed={mirrored}
+                title="Mirror photo"
+                onClick={() => {
+                  setMirrored((value) => !value);
+                  setOffset((value) => ({ x: -value.x, y: value.y }));
+                }}
+                className={`flex shrink-0 items-center gap-1 rounded-full p-1.5 text-xs font-semibold ${mirrored ? "bg-white text-maroon" : "hover:bg-white/10"}`}
+              >
+                <FlipHorizontal2 className="size-5" aria-hidden /> {"Mirror"}
+              </button>
+            )}
           </div>
         </div>
 
+        {error && <p role="alert" className="px-5 pt-3 text-sm text-red-800">{"Could not save the adjusted photo. Please try again."}</p>}
         <footer className="flex items-center justify-end gap-3 px-5 py-4">
           <button type="button" onClick={onCancel} className="rounded-full px-5 py-2.5 text-sm font-semibold text-[#6b1f1f] hover:bg-[#fdf6ec]">
             {"Cancel"}

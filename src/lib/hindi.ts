@@ -57,6 +57,7 @@ const CONSONANTS: [string, string][] = (
 const NAME_WORDS: Record<string, string> = {
   dr: "डॉ", mr: "श्री", shri: "श्री", sri: "श्री", mrs: "श्रीमती", smt: "श्रीमती", ms: "सुश्री", ji: "जी",
   singh: "सिंह", kumar: "कुमार", kumari: "कुमारी", devi: "देवी", lal: "लाल", ram: "राम", shyam: "श्याम", krishna: "कृष्ण",
+  puneet: "पुनीत", punit: "पुनीत", aggarwaal: "अग्रवाल", agarwaal: "अग्रवाल",
   radha: "राधा", agarwal: "अग्रवाल", aggarwal: "अग्रवाल", agrawal: "अग्रवाल", gupta: "गुप्ता", verma: "वर्मा", sharma: "शर्मा",
   jain: "जैन", yadav: "यादव", chauhan: "चौहान", thakur: "ठाकुर", mishra: "मिश्रा", pandey: "पांडे", joshi: "जोशी", rawat: "रावत",
   gyan: "ज्ञान", baba: "बाबा", jagat: "जगत", khatu: "खाटू", prakash: "प्रकाश", chand: "चंद", prasad: "प्रसाद", nath: "नाथ", rani: "रानी",
@@ -207,13 +208,17 @@ function askFor(texts: string[]) {
   timer = window.setTimeout(again, RETRY_MS);
 }
 
+function hasKnownSpelling(text: string) {
+  const words = text.match(/[A-Za-z]+/g);
+  return Boolean(words?.length && words.every((word) => Object.prototype.hasOwnProperty.call(NAME_WORDS, word.toLowerCase())));
+}
+
 /**
- * Hindi spellings of `texts`. Returns a function giving the Hindi for a text: the page translation's spelling once it has
- * one, until then a spelling by its sounds (namesInHindi); the text itself when Hindi is off.
+ * Use the known Hindi spelling when available. For other names, use the page translation with a phonetic fallback.
  */
 export function useHindiWords(texts: readonly (string | null | undefined)[], on: boolean) {
   const [found, setFound] = useState(0);
-  const wanted = JSON.stringify([...new Set(texts.filter((t): t is string => Boolean(t) && LATIN.test(t as string)))]);
+  const wanted = JSON.stringify([...new Set(texts.filter((t): t is string => Boolean(t) && LATIN.test(t as string) && !hasKnownSpelling(t as string)))]);
 
   useEffect(() => {
     if (!on) return;
@@ -225,8 +230,11 @@ export function useHindiWords(texts: readonly (string | null | undefined)[], on:
   }, [wanted, on]);
 
   return useMemo(
-    // the translation's spelling when it has one, else a spelling by the name's sounds
-    () => (text: string) => (on ? (spelled.get(text) ?? (LATIN.test(text) ? namesInHindi(text) : text)) : text),
+    () => (text: string) => {
+      if (!on || !LATIN.test(text)) return text;
+      if (hasKnownSpelling(text)) return namesInHindi(text);
+      return spelled.get(text) ?? namesInHindi(text);
+    },
     // `found` makes a new function (and so a new picture of the card or certificate) when more spellings arrive.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [on, found],

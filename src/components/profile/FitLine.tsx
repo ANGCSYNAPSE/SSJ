@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-export default function FitLine({ text, className, min = 10 }: { text: string; className?: string; min?: number }) {
+export default function FitLine({ text, className, min = 10, wrap = false }: { text: string; className?: string; min?: number; wrap?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
@@ -11,20 +11,27 @@ export default function FitLine({ text, className, min = 10 }: { text: string; c
     if (!line) return;
     const fit = () => {
       line.style.removeProperty("font-size");
+      if (wrap) line.style.whiteSpace = "nowrap";
       const preferred = parseFloat(getComputedStyle(line).fontSize);
       if (line.scrollWidth > line.clientWidth && line.clientWidth > 0) {
-        line.style.fontSize = `${Math.max(min, Math.floor(preferred * line.clientWidth / line.scrollWidth))}px`;
+        line.style.fontSize = `${Math.max(min, Math.floor(preferred * (line.clientWidth - 2) / line.scrollWidth))}px`;
       }
+      if (wrap) line.style.removeProperty("white-space");
     };
     fit();
-    const observer = new ResizeObserver(fit);
+    let width = line.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (width === line.clientWidth) return;
+      width = line.clientWidth;
+      fit();
+    });
     if (line.parentElement) observer.observe(line.parentElement);
     document.fonts.addEventListener("loadingdone", fit);
     return () => {
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", fit);
     };
-  }, [text, min]);
+  }, [text, min, wrap]);
 
-  return <span ref={ref} title={text} className={cn("block min-w-0 truncate", className)}>{text}</span>;
+  return <span ref={ref} title={text} className={cn("block min-w-0", wrap ? "[overflow-wrap:anywhere]" : "truncate", className)}>{text}</span>;
 }
