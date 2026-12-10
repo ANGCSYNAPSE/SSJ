@@ -115,7 +115,7 @@ export function SevaStepNote() {
         <span className="h-2 w-2 rounded-full bg-[#1e7b3a]" aria-hidden />
         {"Annadan is running now."}
       </span>
-      <span>{"The other sevas will be started one by one,"}</span>
+      <span>{"The other sevas will be started,"}</span>
       <span className="font-bold text-[#c2570c]">
         <StepByStep end="." />
       </span>
