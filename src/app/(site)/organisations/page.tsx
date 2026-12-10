@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
 import ListingBrowser from "@/components/directory/ListingBrowser";
+import LatestPosts from "@/components/blog/LatestPosts";
 
 export default function OrganisationDirectoryPage() {
   return (
@@ -54,6 +55,8 @@ export default function OrganisationDirectoryPage() {
       />
 
       <AdSlot size="leaderboard" />
+
+      <LatestPosts />
 
       {/* CTA */}
       <AdSlot />

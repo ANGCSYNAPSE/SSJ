@@ -32,7 +32,9 @@ import DevoteeSevas from "@/components/seva/DevoteeSevas";
 import InitiativesGalleryButton from "@/components/initiatives/InitiativesGalleryButton";
 import { Mandala, SEVA_ICONS } from "@/components/seva/DharmaIcons";
 import { Eyebrow, HighlightWord, PhotoFrame } from "@/components/ui/Flourish";
-import { CONTACT, HOME_HERO, telHref } from "@/lib/constants";
+import { HOME_HERO, telHref } from "@/lib/constants";
+import { useContact } from "@/lib/useContact";
+import LatestPosts from "@/components/blog/LatestPosts";
 import HeroGateway from "@/components/home/HeroGateway";
 import HeroParda from "@/components/home/HeroParda";
 import StoriesSoon from "@/components/home/StoriesSoon";
@@ -47,6 +49,7 @@ function CtaArrow({ src, className = "" }: { src: string; className?: string }) 
 }
 
 export default function HomePage() {
+  const contact = useContact();
   const [openFaq, setOpenFaq] = useState(0);
   const [formData, setFormData] = useState({
     firstName: "",
@@ -186,7 +189,7 @@ export default function HomePage() {
                 { icon: Landmark, title: "Find a Temple", text: "Browse temples", href: "/temple-directory" },
                 { icon: CalendarDays, title: "Upcoming Events", text: "Join a satsang near you", href: "/events" },
                 { icon: HeartHandshake, title: "Seva Initiatives", text: "Serve with devotion", href: "/initiatives" },
-                { icon: Heart, title: "Donate", text: "Support our mission", href: "/donation" },
+                { icon: Heart, title: "Give Seva", text: "Support our mission", href: "/seva" },
               ].map((q) => (
                 <Link
                   key={q.href}
@@ -587,6 +590,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <LatestPosts />
+
       {/* CONTACT SECTION */}
       <section className="bg-white px-6 py-6 lg:px-[108px] lg:py-8">
         <div className="mx-auto max-w-[1440px] overflow-hidden rounded-2xl border border-[#d4af37]/25 shadow-[0_12px_30px_rgba(139,0,0,0.07)]">
@@ -608,13 +613,13 @@ export default function HomePage() {
                 {"We're here to help."}
               </h2>
               <p className="max-w-[500px] text-base leading-relaxed text-[#4b5563]">
-                {"We are always here to help you. Whether you have a question, want to volunteer, make a donation, or need assistance - our helpdesk is here for you."}
+                {"We are always here to help you. Whether you have a question, want to volunteer, give seva, or need assistance - our helpdesk is here for you."}
               </p>
               <div className="flex flex-col gap-4">
                 {[
-                  { icon: Mail, text: CONTACT.email, href: `mailto:${CONTACT.email}` },
-                  { icon: Phone, text: CONTACT.phone, href: telHref(CONTACT.phone) },
-                  { icon: MapPin, text: "Jaipur, Rajasthan, India", href: undefined },
+                  { icon: Mail, text: contact.email, href: `mailto:${contact.email}` },
+                  { icon: Phone, text: contact.phone, href: telHref(contact.phone) },
+                  { icon: MapPin, text: contact.office, href: undefined },
                   { icon: Clock, text: "Mon-Sat : 9 AM - 6 PM", href: undefined },
                 ].map((row) => (
                   <div key={row.text} className="flex items-center gap-3">

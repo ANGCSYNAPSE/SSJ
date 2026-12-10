@@ -29,7 +29,7 @@ function actionLabel(href: string): string {
   if (href.startsWith("/events")) return "View event";
   if (href.startsWith("/initiatives")) return "See initiative";
   if (href.startsWith("/blog")) return "Read more";
-  if (href.startsWith("/donation")) return "Donate";
+  if (href.startsWith("/donation") || href.startsWith("/seva")) return "Give Seva";
   if (href.startsWith("/profile")) return "Open my profile";
   return "Open";
 }

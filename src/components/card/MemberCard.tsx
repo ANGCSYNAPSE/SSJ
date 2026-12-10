@@ -7,6 +7,7 @@ import { BadgeCheck } from "lucide-react";
 import type { MemberCardData } from "@/lib/api";
 import { hindiNumber } from "@/lib/certificate";
 import { CONTACT } from "@/lib/constants";
+import { useContact } from "@/lib/useContact";
 import { kindName, shortDate, useHindi, useHindiWords } from "@/lib/hindi";
 import { canvasToJpeg, fileSlug, makePdf, saveFile, type PdfPicture } from "@/lib/pdf";
 
@@ -120,6 +121,7 @@ const WORDS = {
     since: "Member since",
     mobile: "Mobile",
     paid: "Paid member",
+    active: "Active member",
     validUpto: "Valid up to",
     ended: "Membership ended",
     verify: "Scan to verify this card",
@@ -132,7 +134,6 @@ const WORDS = {
     belongs: "Property of Shyam Jagat Foundation · Not transferable",
     motto: "FAITH · SERVICE · HUMANITY",
     verified: "Verified",
-    office: CONTACT.office,
   },
   hi: {
     title: "सदस्य पहचान पत्र",
@@ -142,6 +143,7 @@ const WORDS = {
     since: "सदस्य कब से",
     mobile: "मोबाइल",
     paid: "सशुल्क सदस्य",
+    active: "सक्रिय सदस्य",
     validUpto: "वैधता",
     ended: "सदस्यता समाप्त",
     verify: "सत्यापन के लिए स्कैन करें",
@@ -154,7 +156,6 @@ const WORDS = {
     belongs: "श्याम जगत फाउंडेशन की संपत्ति · अहस्तांतरणीय",
     motto: "आस्था · सेवा · मानवता",
     verified: "सत्यापित",
-    office: "श्याम जगत फाउंडेशन ट्रस्ट, सेक्टर 3, विद्याधर नगर, जयपुर, राजस्थान - 302039",
   },
 };
 
@@ -275,11 +276,12 @@ function placeOf(card: MemberCardData) {
 
 /** What the card needs to write itself in the reader's language. */
 function useCardWords(card: MemberCardData) {
+  const { name: org, office, phone } = useContact();
   const hindi = useHindi();
   const listing = card.listings?.[0];
   const { city, state } = placeOf(card);
-  const say = useHindiWords([card.name, city, state, card.address, listing?.name, listing?.detail], hindi);
-  return { hindi, say, words: hindi ? WORDS.hi : WORDS.en, city, state, listing };
+  const say = useHindiWords([card.name, city, state, card.address, listing?.name, listing?.detail, org, office], hindi);
+  return { hindi, say, words: hindi ? WORDS.hi : WORDS.en, city, state, listing, org, office, phone };
 }
 
 /** The front of the identity card: logo, photo, name, the basic details, and how long a paid membership is valid. */
@@ -298,8 +300,9 @@ export function CardFront({ card }: { card: MemberCardData }) {
     [words.mobile, card.contact?.phone ? `+91 ${card.contact.phone}` : null],
     [listing ? kindName(listing.label, hindi) : "", specialty && say(specialty)],
   ];
-  const validity = card.membership;
-  const ended = Boolean(validity && new Date(validity.validUntil).getTime() < Date.now());
+  // the paid year or the term of their post, whichever runs longer
+  const until = [card.membership?.validUntil, card.postUntil].filter((d): d is string => Boolean(d)).sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
+  const ended = Boolean(until && new Date(until).getTime() < Date.now());
   // An identity card is printed and shown as it is, so it is kept out of the automatic translation. It is made afresh when
   // its words change, so an older word never stays on it.
   return (
@@ -333,10 +336,10 @@ export function CardFront({ card }: { card: MemberCardData }) {
         ))}
       </div>
 
-      {validity && (
+      {until && (
         <div style={{ position: "absolute", bottom: 49, left: 16, right: 16, height: 32, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "0 11px", borderRadius: 10, boxSizing: "border-box", background: ended ? "#fdecec" : "linear-gradient(90deg,#fff1c4,#ffe39a,#fff1c4)", border: `1.5px solid ${ended ? "#c53030" : "#b8860b"}`, color: ended ? "#9b1c1c" : "#4a2a00" }}>
-          <span style={{ fontSize: 10, fontWeight: 800, ...oneLine }}>{ended ? words.ended : `★ ${words.paid}`}</span>
-          <span style={{ fontSize: 10.5, fontWeight: 800, whiteSpace: "nowrap" }}>{ended ? shortDate(validity.validUntil, hindi) : `${words.validUpto}: ${shortDate(validity.validUntil, hindi)}`}</span>
+          <span style={{ fontSize: 10, fontWeight: 800, ...oneLine }}>{ended ? words.ended : `★ ${card.membership ? words.paid : words.active}`}</span>
+          <span style={{ fontSize: 10.5, fontWeight: 800, whiteSpace: "nowrap" }}>{`${words.validUpto}: ${shortDate(until, hindi)}`}</span>
         </div>
       )}
 
@@ -367,13 +370,13 @@ const clampTwo: React.CSSProperties = { display: "-webkit-box", WebkitLineClamp:
  */
 export function CardBack({ card, qr, locked = false }: { card: MemberCardData; url: string; qr: string | null; locked?: boolean }) {
   const theme = themeOf(card);
-  const { hindi, say, words, city, state } = useCardWords(card);
+  const { hindi, say, words, city, state, org, office, phone } = useCardWords(card);
   // The city and state are added only where the typed address does not already name them.
   const named = (part: string | null) => Boolean(part && card.address?.toLowerCase().includes(part.toLowerCase()));
   const address = [card.address, named(city) ? null : city, named(state) ? null : state].filter((p): p is string => Boolean(p)).map(say).join(", ");
   const contact = [card.contact?.phone && `+91 ${card.contact.phone}`, card.contact?.email].filter(Boolean) as string[];
   return (
-    <div key={`${hindi}-${address}`} style={frame} className="notranslate" translate="no">
+    <div key={`${hindi}-${address}-${org}-${office}-${phone}`} style={frame} className="notranslate" translate="no">
       <Watermark y={372} color={theme.main} />
       <Head height={108} theme={theme} id={`head-back-${card.code}`} />
       <Eyelet />
@@ -416,8 +419,8 @@ export function CardBack({ card, qr, locked = false }: { card: MemberCardData; u
           </Block>
         )}
         <Block title={words.found} color={theme.accent}>
-          <p style={{ ...small, ...clampTwo }}>{words.office}</p>
-          <p style={small}>{CONTACT.phone}</p>
+          <p style={{ ...small, ...clampTwo, WebkitLineClamp: 3 }}>{`${say(org)}, ${say(office)}`}</p>
+          <p style={small}>{phone}</p>
         </Block>
       </div>
 

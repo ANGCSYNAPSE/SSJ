@@ -121,6 +121,9 @@ const CATEGORY_WORDS: Record<string, string[]> = {
   "Meditation Retreats": ["meditation", "yoga", "retreat", "shivir", "pranayam"],
 };
 
+/** The search bar appears once there are more events than this. */
+const SEARCH_ABOVE = 10;
+
 /** Does the event take place at any time within the chosen period? */
 function inPeriod(event: SiteEvent, dateIndex: number): boolean {
   if (dateIndex === 0) return true;
@@ -223,6 +226,7 @@ export default function EventsPage() {
             {"Discover and participate in upcoming spiritual gatherings, grand festivals, temple ceremonies, and traditional cultural programs dedicated to Baba Shyam and the service of Dharma."}
           </p>
 
+          {events.length > SEARCH_ABOVE && (
           <div className="flex w-full max-w-[1000px] flex-col gap-3 rounded-xl bg-white p-3 shadow-[0px_8px_12px_rgba(0,0,0,0.13)] lg:flex-row lg:items-center">
             <FilterSelect icon={Calendar} options={DATE_OPTIONS} selectedIndex={dateIndex} onChange={setDateIndex} />
             <FilterSelect
@@ -245,6 +249,7 @@ export default function EventsPage() {
               {"FIND EVENTS"}
             </button>
           </div>
+          )}
         </div>
       </section>
 
@@ -280,6 +285,12 @@ export default function EventsPage() {
                 {"Show all events"}
               </button>
             </div>
+          )}
+
+          {state === "ready" && isFiltered && shownUpcoming.length + shownLive.length + shownPast.length > 0 && (
+            <button type="button" onClick={clearFilters} className="self-center rounded-lg border border-primary px-6 py-3 text-sm font-bold text-primary transition hover:bg-cream">
+              {"Show all events"}
+            </button>
           )}
 
           {/* coming up: one large card each, the soonest first */}

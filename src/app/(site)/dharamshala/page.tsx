@@ -1,5 +1,6 @@
 import AdSlot from "@/components/ui/AdSlot";
 import ListingBrowser from "@/components/directory/ListingBrowser";
+import LatestPosts from "@/components/blog/LatestPosts";
 import ListingArt from "@/components/directory/ListingArt";
 import { themeFor } from "@/lib/listingThemes";
 
@@ -38,6 +39,8 @@ export default function DharamshalaDirectoryPage() {
       />
 
       <AdSlot size="leaderboard" />
+
+      <LatestPosts />
     </>
   );
 }

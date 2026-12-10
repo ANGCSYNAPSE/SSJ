@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, EyeOff, Link2, Loader2, Lock, Printer, Share2 } from "lucide-react";
-import { ApiError, cardApi, type MyCard } from "@/lib/api";
+import { ApiError, cardApi, overviewApi, type MemberCardData, type MyCard } from "@/lib/api";
 import { CardPair, downloadCardPicture, downloadCardPrint, shareCardLink } from "@/components/card/MemberCard";
 import HangingCards from "@/components/card/HangingCards";
 import { Mandala } from "@/components/seva/DharmaIcons";
@@ -81,6 +81,7 @@ const HI: typeof EN = {
  */
 export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: string; onEdit?: () => void }) {
   const [data, setData] = useState<MyCard | null>(null);
+  const [postUntil, setPostUntil] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
   const [busy, setBusy] = useState(false);
   // Messages are kept as keys, so they follow the language; a sentence from the server is shown as it came.
@@ -94,6 +95,11 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
       .me()
       .then(setData)
       .catch(() => setMessage({ kind: "error", key: "noLoad" }));
+    // the card's "Valid up to" also counts the term of a post in a team
+    overviewApi
+      .get()
+      .then((o) => setPostUntil(o.team.filter((a) => a.status === "approved" && a.validUntil).map((a) => a.validUntil as string).sort().at(-1) ?? null))
+      .catch(() => undefined);
   }, []);
 
   // The page says something on the card changed (name, photo, links...): fetch the card again so it matches at once.
@@ -138,6 +144,7 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
   const said = message ? (message.key ? t[message.key] : message.text) : null;
   if (!data) return message ? <p key={said} {...asWritten(hindi, "text-sm text-red-600")}>{said}</p> : null;
 
+  const card: MemberCardData = { ...data.card, postUntil };
   const link = `${origin || new URL(data.url).origin}/card/${data.card.code}`;
   // What the card could still show, if the person added it.
   const missing = [
@@ -213,7 +220,7 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
 
       {/* the card, hanging from its rail */}
       <div className="mt-4 rounded-3xl bg-gradient-to-b from-[#f7e7c6]/70 to-[#fbf1da]/60 px-3 pb-8 pt-5 shadow-[inset_0_2px_16px_rgba(107,31,31,0.08)] sm:px-6">
-        <HangingCards card={data.card} url={link} locked={!data.enabled} />
+        <HangingCards card={card} url={link} locked={!data.enabled} />
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -243,7 +250,7 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
       {/* Kept off-screen: the picture that "Save as picture" downloads. */}
       <div aria-hidden style={{ position: "fixed", left: -10000, top: 0 }}>
         <div ref={exportRef}>
-          <CardPair card={data.card} url={link} forExport />
+          <CardPair card={card} url={link} forExport />
         </div>
       </div>
     </section>

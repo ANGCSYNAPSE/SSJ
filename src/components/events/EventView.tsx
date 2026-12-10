@@ -9,7 +9,8 @@ import EventExtras from "@/components/events/EventExtras";
 import EventJoinCard from "@/components/events/EventJoinCard";
 import { useEventDetail } from "@/lib/eventDetail";
 import BackButton from "@/components/ui/BackButton";
-import { CONTACT, telHref } from "@/lib/constants";
+import { telHref } from "@/lib/constants";
+import { useContact } from "@/lib/useContact";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import {
   EVENT_STATUS_LABEL,
@@ -53,6 +54,7 @@ const phoneNumbers = (value?: string | null) =>
 
 /** The page of an event published from the admin panel. */
 export default function EventView({ event: listed, others }: { event: SiteEvent; others: SiteEvent[] }) {
+  const contact = useContact();
   const slug = listed.slug || listed.id;
   const { detail, reload, signedIn } = useEventDetail(slug);
   // the event as its own page knows it (newest), else as the list had it
@@ -165,7 +167,7 @@ export default function EventView({ event: listed, others }: { event: SiteEvent;
               </div>
               <p className="text-xs leading-[1.5] text-[#6b6b6b]">
                 {"Questions about Shyam Jagat Foundation? Call us on "}
-                <a href={telHref(CONTACT.phone)} className="font-bold text-primary">{CONTACT.phone}</a>
+                <a href={telHref(contact.phone)} className="font-bold text-primary">{contact.phone}</a>
                 {"."}
               </p>
             </div>

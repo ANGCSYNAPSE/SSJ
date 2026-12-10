@@ -5,14 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Search,
-  Flower2,
-  Landmark,
-  HeartHandshake,
-  ScrollText,
-  Mic2,
-  HandHelping,
-  MapPin,
-  XCircle,
   ArrowRight,
   ArrowDown,
   BookOpen,
@@ -79,49 +71,6 @@ function CoverPlaceholder({ className }: { className?: string }) {
     </div>
   );
 }
-
-const categories = [
-  {
-    icon: Flower2,
-    title: "Spiritual Journeys",
-    desc: "Personal stories of transformation, inner peace, and discovery under the grace of Baba Shyam.",
-  },
-  {
-    icon: Landmark,
-    title: "Temple Events & News",
-    desc: "Updates on upcoming Melas, major festivals, special Darshans, and development works.",
-  },
-  {
-    icon: HeartHandshake,
-    title: "Devotional Stories",
-    desc: "Tales of pure faith, miraculous intervention, and deep devotee experiences from Khatu and beyond.",
-  },
-  {
-    icon: ScrollText,
-    title: "Cultural Heritage",
-    desc: "Deep dives into Vedic traditions, sacred rituals, bhajan traditions, and regional art forms.",
-  },
-  {
-    icon: Mic2,
-    title: "Artist Spotlights",
-    desc: "Interviews with renowned bhajan singers, traditional painters, and local temple artisans.",
-  },
-  {
-    icon: HandHelping,
-    title: "Community Impact",
-    desc: "Highlighting our non-profit initiatives: education help, free food distribution (Annadan), and health camps.",
-  },
-  {
-    icon: MapPin,
-    title: "Sacred Places",
-    desc: "Comprehensive travel guides, historical maps, and spiritual routes across Rajasthan and India.",
-  },
-  {
-    icon: XCircle,
-    title: "Meditation & Wellness",
-    desc: "Daily tips on keeping your mind calm, simple meditation practices, and traditional yoga methods.",
-  },
-];
 
 export default function BlogPage() {
   const [search, setSearch] = useState("");
@@ -206,40 +155,6 @@ export default function BlogPage() {
 
       <AdSlot size="leaderboard" />
 
-      {/* Categories */}
-      <section className="flex flex-col items-center gap-12 bg-white px-6 py-16 lg:px-[108px] lg:py-24">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <h2 className="font-serif text-3xl font-bold text-maroon sm:text-4xl lg:text-[44px]">
-            Explore Sacred Knowledge
-          </h2>
-          <p className="max-w-[700px] text-base text-[#595656]">
-            Select a category to discover tailored content written by devotees,
-            priests, and social volunteers.
-          </p>
-        </div>
-
-        <div className="cards-2 grid w-full max-w-[1280px] gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => (
-            <div
-              key={category.title}
-              className="flex flex-col gap-4 rounded-2xl border border-[rgba(212,175,55,0.25)] bg-white p-6 shadow-[0px_8px_12px_rgba(139,0,0,0.03)]"
-            >
-              <div className="flex size-12 items-center justify-center rounded-full bg-cream">
-                <category.icon className="h-[22px] w-[22px] text-primary" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <h3 className="font-serif text-[22px] font-bold text-maroon">
-                  {category.title}
-                </h3>
-                <p className="text-[13px] leading-5 text-[#595656]">{category.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <AdSlot size="rectangle" />
-
       {/* Featured post */}
       <section className="bg-white px-6 py-16 lg:px-[108px] lg:py-24">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-14">
@@ -313,7 +228,8 @@ export default function BlogPage() {
         </div>
       </section>
 
-      {/* Recent posts */}
+      {/* Recent posts: the ones after the featured post */}
+      {recentPosts.length > 0 && (
       <section className="flex flex-col items-center gap-12 bg-cream px-6 py-16 lg:px-[108px] lg:py-24">
         <div className="flex flex-col items-center gap-4 text-center">
           <h2 className="font-serif text-3xl font-bold text-maroon sm:text-4xl lg:text-[44px]">
@@ -387,48 +303,7 @@ export default function BlogPage() {
           </button>
         )}
       </section>
-
-      {/* Write a Blog CTA */}
-      <section className="bg-cream px-6 py-16 lg:px-[108px] lg:py-24">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-12 lg:flex-row lg:items-start lg:gap-16">
-          <div className="flex flex-1 flex-col items-start gap-6">
-            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold uppercase text-primary">
-              Share Your Light
-            </span>
-            <h2 className="font-serif text-3xl font-bold leading-[1.1] text-maroon sm:text-4xl lg:text-[48px] lg:leading-[54px]">
-              Has Baba Shyam Blessed Your Life? Write and Share Your Devotion
-            </h2>
-            <p className="text-base leading-[26px] text-[#595656]">
-              Shyam Jagat Foundation is a platform of, by, and for the global devotee
-              family. We invite you to document your spiritual growth, submit
-              local temple news, or highlight acts of compassion in your town.
-            </p>
-            <div className="flex flex-col items-center gap-4 sm:flex-row">
-              <Link
-                href="#"
-                className="rounded-lg bg-[#e47105] px-7 py-3.5 text-base font-bold text-white shadow-[0px_8px_8px_rgba(232,119,34,0.2)] transition hover:bg-primary-dark"
-              >
-                Start Writing Today →
-              </Link>
-              <Link
-                href="#"
-                className="rounded-lg border border-maroon px-6 py-3.5 text-base font-semibold text-maroon transition hover:bg-maroon hover:text-white"
-              >
-                Submission Guidelines
-              </Link>
-            </div>
-          </div>
-          <div className="relative h-[280px] w-full overflow-hidden rounded-[24px] shadow-[0px_16px_16px_rgba(62,24,21,0.1)] lg:sticky lg:top-32 lg:h-[400px] lg:flex-1">
-            <Image
-              src="/images/blog/write-blog-cta.png"
-              alt=""
-              fill
-              className="object-cover"
-              sizes="(min-width: 1024px) 40vw, 100vw"
-            />
-          </div>
-        </div>
-      </section>
+      )}
 
       {/* Newsletter */}
       <section className="flex flex-col items-center gap-8 border-y border-[rgba(212,175,55,0.25)] bg-white px-6 py-16 text-center lg:px-[108px]">

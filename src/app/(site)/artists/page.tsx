@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
 import ListingBrowser from "@/components/directory/ListingBrowser";
+import LatestPosts from "@/components/blog/LatestPosts";
 
 export default function ArtistsPage() {
   return (
@@ -40,13 +41,13 @@ export default function ArtistsPage() {
         words={{
           plural: "Artists",
           searchPlaceholder: "Search by name, art or city...",
-          emptyTitle: "Our first artists are on their way",
-          emptyText: "Every artist, dancer and musician who registers on Shyam Jagat Foundation appears here once our team has approved the registration.",
           register: { href: "/signup?register=artist", label: "Register as Artist" },
         }}
       />
 
       <AdSlot size="leaderboard" />
+
+      <LatestPosts />
 
       <AdSlot size="banner" />
 

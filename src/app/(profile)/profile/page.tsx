@@ -620,7 +620,7 @@ function DashboardView() {
             </>
           )}
 
-          {shownTab === "upgrade" && <MemberUpgrade />}
+          {shownTab === "upgrade" && <MemberUpgrade applicant={{ name: account.fullName, mobile: account.mobile, email: account.email, occupation: account.personal?.occupation, bio: account.bio }} />}
 
           {shownTab === "certificates" && (
             <>
@@ -639,7 +639,7 @@ function DashboardView() {
 
           {shownTab === "settings" && <AccountSettings />}
 
-          {shownTab === "team" && <MyTeam />}
+          {shownTab === "team" && <MyTeam onJoin={data.upgradeTerm ? undefined : () => choose("upgrade")} />}
 
           {shownTab === "events" && <MyEvents />}
 

@@ -2,12 +2,14 @@
 import Say from "@/components/i18n/Say";
 
 import { useState } from "react";
-import { CONTACT, telHref } from "@/lib/constants";
+import { telHref } from "@/lib/constants";
+import { useContact } from "@/lib/useContact";
 import Image from "next/image";
 import Link from "next/link";
 import { Building2, Star, ArrowRight } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
 import ListingBrowser from "@/components/directory/ListingBrowser";
+import LatestPosts from "@/components/blog/LatestPosts";
 
 const services = [
   {
@@ -54,30 +56,6 @@ const steps = [
   },
 ];
 
-const blogPosts = [
-  {
-    date: "Jul 2026",
-    tag: "Temple News",
-    title: "Khatu Shyam Temple Renovations Complete — New Darshan Hall Opens",
-    desc: "The newly renovated darshan hall welcomes devotees with improved facilities and shorter wait times.",
-    image: "/images/temple-directory/blog-darshan-hall.png",
-  },
-  {
-    date: "Jun 2026",
-    tag: "Seva Updates",
-    title: "How Shyam Jagat Foundation Served 50,000 Meals in Falgun Mela 2026",
-    desc: "A record-breaking Annadan seva during this year's Falgun Mela, serving thousands of weary pilgrims.",
-    image: "/images/temple-directory/blog-annadan-seva.png",
-  },
-  {
-    date: "Jun 2026",
-    tag: "Spiritual Guidance",
-    title: "5 Practices for Deepening Your Daily Devotion to Baba Shyam",
-    desc: "Simple yet powerful ways to strengthen your spiritual connection and bring peace to your home.",
-    image: "/images/temple-directory/blog-daily-devotion.png",
-  },
-];
-
 const testimonials = [
   {
     quote:
@@ -119,6 +97,7 @@ const faqsRight: Faq[] = [
 ];
 
 export default function TempleDirectoryPage() {
+  const contact = useContact();
   const [openFaq, setOpenFaq] = useState<string | null>("left-0");
 
   return (
@@ -244,54 +223,8 @@ export default function TempleDirectoryPage() {
         </div>
       </section>
 
-      {/* Blog */}
-      <section className="bg-cream px-6 py-16 lg:px-20 lg:py-20">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[2px] text-primary">
-                UPDATES &amp; BLOG
-              </p>
-              <h2 className="mt-4 font-serif text-3xl font-semibold text-maroon sm:text-4xl">
-                Latest from the Community
-              </h2>
-            </div>
-            <Link href="/blog" className="flex shrink-0 items-center gap-1.5 text-base font-semibold text-primary">
-              View All <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="cards-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {blogPosts.map((post) => (
-              <div
-                key={post.title}
-                className="overflow-hidden rounded-2xl bg-white shadow-[0px_8px_16px_rgba(0,0,0,0.03)]"
-              >
-                <div className="relative h-[200px] w-full">
-                  <Image
-                    src={post.image}
-                    alt={post.title}
-                    fill
-                    className="object-cover"
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  />
-                  <span className="absolute left-4 top-4 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white">
-                    {post.date}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-3 p-6">
-                  <p className="text-xs font-semibold uppercase text-primary">{post.tag}</p>
-                  <h3 className="font-serif text-xl font-bold text-maroon">{post.title}</h3>
-                  <p className="text-sm leading-[22px] text-[#595656]">{post.desc}</p>
-                  <Link href="/blog" className="flex items-center gap-1.5 pt-2 text-sm font-semibold text-primary">
-                    Read More <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* shown once there is a blog post */}
+      <LatestPosts />
 
       {/* Testimonials */}
       <section className="bg-white px-6 py-16 lg:px-20 lg:py-20">
@@ -398,9 +331,9 @@ export default function TempleDirectoryPage() {
           </div>
           <p className="text-[13px] text-[#8c8c8c]">
             {"Questions? Call "}
-            <a href={telHref(CONTACT.phone)} className="hover:text-[#e47105] hover:underline">{CONTACT.phone}</a>
+            <a href={telHref(contact.phone)} className="hover:text-[#e47105] hover:underline">{contact.phone}</a>
             {" • "}
-            <a href={`mailto:${CONTACT.email}`} className="hover:text-[#e47105] hover:underline">{CONTACT.email}</a>
+            <a href={`mailto:${contact.email}`} className="hover:text-[#e47105] hover:underline">{contact.email}</a>
           </p>
         </div>
       </section>

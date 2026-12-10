@@ -10,7 +10,13 @@ const nextConfig = {
   reactStrictMode: true,
   async redirects() {
     // Older links and the signup form used /privacy; the page lives at /privacy-policy.
-    return [{ source: "/privacy", destination: "/privacy-policy", permanent: true }];
+    return [
+      { source: "/privacy", destination: "/privacy-policy", permanent: true },
+      // The Donation page is hidden for now and Give Seva takes its place. Its code stays in app/(site)/donation: delete this line to bring it back.
+      { source: "/donation", destination: "/seva", permanent: false },
+      // Joining a team is done from the profile now ("Upgrade membership"); old links to the form go there.
+      { source: "/team/join", destination: "/profile#upgrade", permanent: true },
+    ];
   },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${BACKEND}/api/v1/:path*` }];

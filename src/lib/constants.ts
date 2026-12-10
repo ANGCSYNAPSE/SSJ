@@ -21,8 +21,8 @@ export function siteOrigin(): string {
 export const CONTACT = {
   email: "shyamjagatindia@gmail.com",
   phone: "+91 99900 53600",
-  /** The central office, as the Contact page gives it (also printed on the back of the membership card). */
-  office: "Shyam Jagat Foundation Trust, Sector 3, Vidhyadhar Nagar, Jaipur, Rajasthan - 302039",
+  /** The central office, used until the admin's own address (Settings) arrives: see lib/useContact.ts. */
+  office: "First Floor, Plot No. 70, Pace City II, Sector 37, Gurugram, Haryana 122004",
   website: "www.shyamjagat.com",
 } as const;
 
@@ -44,7 +44,7 @@ export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/baba-shyam", label: "Baba Shyam" },
-  { href: "/mandir", label: "Mandir" },
+  { href: "/mandir", label: "Khatu Mandir" },
   { href: "/initiatives", label: "Our Initiatives" },
   { href: "/events", label: "Events" },
   { href: "/team", label: "Team" },
@@ -62,6 +62,7 @@ export const MORE_LINKS = [
   // { href: "/artist-registration", label: "Artist Registration" },
   // { href: "/gallery", label: "Gallery" },
   // { href: "/faq", label: "FAQ" },
-  { href: "/donation", label: "Donation" },
+  // { href: "/donation", label: "Donation" }, // hidden for now: /donation sends visitors to Give Seva (next.config.mjs)
+  { href: "/seva", label: "Give Seva" },
   { href: "/contact", label: "Contact Us" },
 ] as const;

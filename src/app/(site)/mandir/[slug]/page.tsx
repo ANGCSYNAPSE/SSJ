@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarHeart, Clock, ExternalLink, Landmark, MapPin, Navigation, Sparkles, Train } from "lucide-react";
-import MandirCard, { MandirArt } from "@/components/mandir/MandirCard";
+import { CalendarHeart, Clock, ExternalLink, Landmark, MapPin, Navigation, Sparkles, Train } from "lucide-react";
+import MandirBanner from "@/components/mandir/MandirBanner";
+import MandirCard from "@/components/mandir/MandirCard";
 import { MANDIRS, mandirBySlug, mapsUrl } from "@/lib/mandirs";
 
 export function generateStaticParams() {
@@ -47,20 +48,7 @@ export default function MandirDetailPage({ params }: { params: { slug: string } 
 
   return (
     <>
-      {/* the top: the mandir's picture with its name over it */}
-      <section className="relative -mt-[112px] overflow-hidden pt-[112px]">
-        <MandirArt mandir={m} sizes="large" fill />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/45 to-black/75" />
-        <div className="relative mx-auto flex min-h-[420px] max-w-[1200px] flex-col justify-end gap-3 px-6 pb-12 pt-16 lg:px-10">
-          <Link href="/mandir" className="flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> {"All mandirs"}
-          </Link>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#ffd98a]">{`${m.district} · ${m.state}`}</p>
-          <h1 className="font-serif text-4xl font-bold text-white drop-shadow sm:text-6xl">{m.name}</h1>
-          <p className="text-xl font-semibold text-[#ffe9b0]">{m.hindi}</p>
-          <p className="max-w-[720px] text-base text-white/90">{m.tagline}</p>
-        </div>
-      </section>
+      <MandirBanner mandir={m} />
 
       <section className="bg-cream px-6 py-12 lg:px-10 lg:py-16">
         <div className="mx-auto grid max-w-[1200px] gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">

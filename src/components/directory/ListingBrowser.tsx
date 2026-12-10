@@ -2,18 +2,20 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, ChevronRight, Grid3X3, List, Loader2, MapPin, Search, SlidersHorizontal, Tag, X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, Grid3X3, List, Loader2, MapPin, Search, SlidersHorizontal, Tag, X } from "lucide-react";
 import ListingCard from "@/components/directory/ListingCard";
 import { KIND_LABEL, useListings, type Listing, type ListingKind } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 12;
+/** The search and the filters appear once there are more listings than this. */
+const SEARCH_ABOVE = 5;
 const SORTS = { newest: "Newest first", name: "Name (A to Z)" } as const;
 type Sort = keyof typeof SORTS;
 
 function Select({ icon: Icon, label, value, onChange, options }: { icon: typeof Tag; label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
   return (
-    <label className="relative flex min-w-0 items-center rounded-lg border border-[rgba(212,175,55,0.35)] bg-cream-light lg:w-[210px]">
+    <label className="relative flex min-w-0 items-center rounded-full border border-[rgba(212,175,55,0.35)] bg-cream-light">
       <Icon className="pointer-events-none absolute left-3.5 h-4 w-4 text-maroon" aria-hidden />
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none bg-transparent py-3 pl-10 pr-9 text-sm font-medium text-maroon focus:outline-none">
         {options.map((o) => (
@@ -33,8 +35,9 @@ export interface BrowserWords {
   /** "Artists", "Temples" ... */
   plural: string;
   searchPlaceholder: string;
-  emptyTitle: string;
-  emptyText: string;
+  /** What to say while nothing is listed; left out, the whole list stays hidden until something is. */
+  emptyTitle?: string;
+  emptyText?: string;
   register: { href: string; label: string };
 }
 
@@ -51,6 +54,7 @@ export default function ListingBrowser({ kinds, words, lift = false }: { kinds: 
   const [sort, setSort] = useState<Sort>("newest");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [page, setPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
   const restored = useRef(false);
   const top = useRef<HTMLDivElement>(null);
 
@@ -87,7 +91,10 @@ export default function ListingBrowser({ kinds, words, lift = false }: { kinds: 
   const tags = useMemo(() => unique(ofKind.map((i) => i.tag)), [ofKind]);
   const regions = useMemo(() => unique(items.map((i) => i.state)), [items]);
 
+  const searchable = items.length > SEARCH_ABOVE;
+
   const found = useMemo(() => {
+    if (!searchable) return items; // with no search on the page, an old link's search must not hide anything
     const q = query.trim().toLowerCase();
     const matches = ofKind.filter(
       (i: Listing) =>
@@ -96,12 +103,13 @@ export default function ListingBrowser({ kinds, words, lift = false }: { kinds: 
         (!q || [i.name, i.tag, i.location, i.deity, i.about].some((v) => v?.toLowerCase().includes(q))),
     );
     return sort === "name" ? [...matches].sort((a, b) => a.name.localeCompare(b.name)) : matches;
-  }, [ofKind, tag, region, query, sort]);
+  }, [searchable, items, ofKind, tag, region, query, sort]);
 
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const shown = found.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const filtering = Boolean(query) || kind !== "all" || tag !== "all" || region !== "all";
+  const filters = [kind, tag, region].filter((v) => v !== "all").length;
+  const filtering = searchable && (Boolean(query) || filters > 0);
 
   const change = (set: (v: string) => void) => (value: string) => {
     set(value);
@@ -121,30 +129,47 @@ export default function ListingBrowser({ kinds, words, lift = false }: { kinds: 
 
   return (
     <>
-      <div className={cn("relative z-10 px-6 lg:px-20", lift ? "-mt-10" : "pt-8")}>
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-3 rounded-2xl border border-[rgba(212,175,55,0.25)] bg-white p-4 shadow-[0px_14px_30px_rgba(62,24,21,0.1)] lg:flex-row lg:items-center">
-          <label className="flex flex-1 items-center gap-2.5 rounded-lg border border-[rgba(212,175,55,0.35)] bg-cream-light px-4 py-3">
-            <Search className="h-4 w-4 shrink-0 text-[#6b4a4a]" aria-hidden />
-            <input type="search" value={query} onChange={(e) => change(setQuery)(e.target.value)} placeholder={words.searchPlaceholder} aria-label={words.searchPlaceholder} className="w-full bg-transparent text-sm text-[#3e1815] placeholder:text-[#6b4a4a] focus:outline-none" />
-          </label>
-          {kinds.length > 1 && (
-            <Select
-              icon={SlidersHorizontal}
-              label="Kind"
-              value={kind}
-              onChange={(v) => {
-                change(setKind)(v);
-                setTag("all");
-              }}
-              options={[{ value: "all", label: "Everyone" }, ...kinds.map((k) => ({ value: k, label: `${KIND_LABEL[k]}s` }))]}
-            />
+      {searchable && (
+        <div className={cn("relative z-10 px-6 lg:px-20", lift ? "-mt-7" : "pt-8")}>
+          <div className="mx-auto flex max-w-[640px] items-center gap-3">
+            <label className="flex h-14 min-w-0 flex-1 items-center gap-3 rounded-full bg-[#1c1a19] px-5 shadow-[0_12px_28px_rgba(62,24,21,0.28)] ring-primary focus-within:ring-2">
+              <Search className="h-5 w-5 shrink-0 text-white" aria-hidden />
+              <input type="search" value={query} onChange={(e) => change(setQuery)(e.target.value)} placeholder={words.searchPlaceholder} aria-label={words.searchPlaceholder} className="w-full min-w-0 bg-transparent text-[15px] text-white placeholder:text-white/70 focus:outline-none" />
+            </label>
+            <button
+              type="button"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              aria-label="Filters"
+              className={cn("relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white shadow-[0_12px_28px_rgba(62,24,21,0.28)] transition", showFilters ? "bg-primary" : "bg-[#3a3736] hover:bg-[#4a4645]")}
+            >
+              <SlidersHorizontal className="h-5 w-5" aria-hidden />
+              {filters > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-primary text-[10px] font-bold">{filters}</span>}
+            </button>
+          </div>
+          {showFilters && (
+            <div className={cn("mx-auto mt-3 grid max-w-[900px] gap-3 rounded-3xl border border-[rgba(212,175,55,0.25)] bg-white p-4 shadow-[0px_14px_30px_rgba(62,24,21,0.1)] sm:grid-cols-2", kinds.length > 1 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+              {kinds.length > 1 && (
+                <Select
+                  icon={SlidersHorizontal}
+                  label="Kind"
+                  value={kind}
+                  onChange={(v) => {
+                    change(setKind)(v);
+                    setTag("all");
+                  }}
+                  options={[{ value: "all", label: "Everyone" }, ...kinds.map((k) => ({ value: k, label: `${KIND_LABEL[k]}s` }))]}
+                />
+              )}
+              <Select icon={Tag} label="Type" value={tags.includes(tag) ? tag : "all"} onChange={change(setTag)} options={[{ value: "all", label: "All types" }, ...tags.map((t) => ({ value: t, label: t }))]} />
+              <Select icon={MapPin} label="State" value={regions.includes(region) ? region : "all"} onChange={change(setRegion)} options={[{ value: "all", label: "All India" }, ...regions.map((r) => ({ value: r, label: r }))]} />
+              <Select icon={ArrowUpDown} label="Order" value={sort} onChange={(v) => change(() => setSort(v as Sort))(v)} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} />
+            </div>
           )}
-          <Select icon={Tag} label="Type" value={tags.includes(tag) ? tag : "all"} onChange={change(setTag)} options={[{ value: "all", label: "All types" }, ...tags.map((t) => ({ value: t, label: t }))]} />
-          <Select icon={MapPin} label="State" value={regions.includes(region) ? region : "all"} onChange={change(setRegion)} options={[{ value: "all", label: "All India" }, ...regions.map((r) => ({ value: r, label: r }))]} />
-          <Select icon={ChevronDown} label="Order" value={sort} onChange={(v) => change(() => setSort(v as Sort))(v)} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} />
         </div>
-      </div>
+      )}
 
+      {!(state === "ready" && items.length === 0 && !words.emptyTitle) && (
       <section ref={top} className="scroll-mt-28 bg-white px-6 py-12 lg:px-20 lg:py-16">
         <div className="mx-auto max-w-[1280px]">
           {state === "ready" && items.length > 0 && (
@@ -229,6 +254,7 @@ export default function ListingBrowser({ kinds, words, lift = false }: { kinds: 
           )}
         </div>
       </section>
+      )}
     </>
   );
 }

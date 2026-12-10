@@ -108,10 +108,10 @@ export default function InitiativesPage() {
               {"Join as Volunteer"}
             </Link>
             <Link
-              href="/donation"
+              href="/seva"
               className="rounded-lg border border-[#e47105] px-6 py-3 text-base font-semibold text-[#e47105] transition-colors hover:bg-[#e47105]/10"
             >
-              {"Make a Donation"}
+              {"Give Seva"}
             </Link>
           </div>
         </div>

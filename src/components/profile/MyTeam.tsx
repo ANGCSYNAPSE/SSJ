@@ -40,7 +40,7 @@ const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "
 /** How an upgrade fee was paid: online, or in person as the team recorded it ("cash", a UPI reference...). */
 const upgradeMethod = (u: { method: "online" | "offline"; reference: string | null }) => (u.method === "online" ? "Online" : u.reference ? `Paid to the team (${u.reference})` : "Paid to the team");
 
-export default function MyTeam() {
+export default function MyTeam({ onJoin }: { /** opens the application form; left out while they cannot apply */ onJoin?: () => void }) {
   const toast = useToast();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -112,9 +112,11 @@ export default function MyTeam() {
             <h2 className="font-serif text-2xl font-bold text-maroon">{"My team"}</h2>
             <p className="text-sm text-[#6b6b6b]">{"Your membership and your place in Shyam Jagat Foundation's teams."}</p>
           </div>
-          <Link href="/team/join" className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white">
-            <UserPlus className="h-4 w-4" aria-hidden /> {"Join a team"}
-          </Link>
+          {onJoin && (
+            <button type="button" onClick={onJoin} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white">
+              <UserPlus className="h-4 w-4" aria-hidden /> {"Join a team"}
+            </button>
+          )}
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <Stat label="Membership" value={data.membership?.name ?? data.memberLevel ?? "—"} />
@@ -140,7 +142,7 @@ export default function MyTeam() {
 
       {data.appointments.length === 0 ? (
         <section className="flex flex-col items-start gap-3 rounded-2xl border border-[#d4af37]/30 bg-white p-6">
-          <p className="text-sm text-[#595656]">{"You are not part of a team yet. Join the national, international or management team in your place."}</p>
+          <p className="text-sm text-[#595656]">{"You are not part of a team yet. Join the national or international team in your place."}</p>
           <Link href="/team" className="text-sm font-bold text-primary hover:underline">
             {"Explore Our Team →"}
           </Link>
