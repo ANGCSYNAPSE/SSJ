@@ -1,7 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import Image from "next/image";
+import FitLine from "@/components/profile/FitLine";
 import { BadgeCheck, Calendar, Camera, Crown, HandHeart, Loader2, MapPin, PanelLeft, PanelRight, Pencil, QrCode, ShieldCheck } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { filledLinks, handleOf } from "@/components/profile/socialLinks";
@@ -21,27 +22,9 @@ const initialsOf = (name: string) =>
 
 /** The name on one line, however long: the letters get smaller until it fits the space it has. */
 function FitName({ text, align = "left" }: { text: string; align?: "left" | "right" }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const fit = () => {
-      const largest = window.innerWidth >= 640 ? 46 : 32;
-      let size = largest;
-      el.style.fontSize = `${size}px`;
-      while (el.scrollWidth > el.clientWidth && size > 16) {
-        size -= 1;
-        el.style.fontSize = `${size}px`;
-      }
-    };
-    fit();
-    const watch = new ResizeObserver(fit);
-    watch.observe(el.parentElement ?? el);
-    return () => watch.disconnect();
-  }, [text]);
   return (
-    <h1 ref={ref} className={cn("notranslate mt-1 w-full overflow-hidden whitespace-nowrap text-center font-serif font-bold leading-[1.15]", align === "right" ? "lg:text-right" : "lg:text-left")} translate="no" title={text}>
-      {text}
+    <h1 className={cn("notranslate mt-1 w-full min-w-0 text-center font-serif text-[26px] font-bold leading-[1.15] sm:text-[38px] xl:text-[46px]", align === "right" ? "lg:text-right" : "lg:text-left")} translate="no">
+      <FitLine text={text} min={12} />
     </h1>
   );
 }
@@ -99,7 +82,7 @@ export default function ProfileHero({
   );
 
   return (
-    <section className="relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/40 px-5 pb-7 pt-16 text-white shadow-[0_22px_54px_rgba(58,15,15,0.25)] sm:px-9 lg:py-9">
+    <section className="relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/40 px-4 pb-5 pt-14 sm:pb-7 sm:pt-16 text-white shadow-[0_22px_54px_rgba(58,15,15,0.25)] sm:px-9 lg:py-9">
       {/* the background: the temple at dusk, a warm wash, a mandala behind the photo, a fine gold pattern and a double gold frame */}
       <Image src="/images/baba-shyam/abode/evening.png" alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="-z-30 object-cover object-[50%_30%] opacity-45" />
       <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-br from-[#2a0b0b]/95 via-[#5a1a14]/90 to-[#2a0b0b]/95" />
@@ -124,21 +107,21 @@ export default function ProfileHero({
         </div>
       </div>
 
-      <div className={cn("relative flex flex-col items-center gap-6 text-center sm:gap-8 lg:items-center lg:pt-6", "lg:flex-row lg:text-left")}>
+      <div className={cn("relative flex flex-col items-center gap-4 text-center sm:gap-8 lg:items-center lg:pt-6", "lg:flex-row lg:text-left")}>
         {/* Photo right: the name and the links stay as they are, only the photo moves to the far right */}
         {/* the photo */}
-        <div className={cn("relative h-[150px] w-[150px] shrink-0 sm:h-[180px] sm:w-[180px]", right && "lg:order-3")}>
+        <div className={cn("relative h-28 w-28 shrink-0 sm:h-[180px] sm:w-[180px]", right && "lg:order-3")}>
           <div className="h-full w-full rounded-full bg-gradient-to-br from-[#ffe08a] via-[#e0b94f] to-[#b8860b] p-[4px] shadow-[0_16px_36px_rgba(0,0,0,0.45)]" style={ring ? { background: ring, padding: 6 } : undefined}>
             {account.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={account.avatarUrl} alt={account.fullName} className="h-full w-full rounded-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-5xl font-bold text-[#7a1f1f]">{initialsOf(account.fullName)}</div>
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-4xl font-bold text-[#7a1f1f] sm:text-5xl">{initialsOf(account.fullName)}</div>
             )}
           </div>
           {rank && (
-            <span className={cn("absolute -bottom-3", right ? "-right-3" : "-left-3")} title={`Rank: ${rank.name}`}>
-              <RankMedal rank={rank} size={56} />
+            <span className={cn("absolute -bottom-1 -left-2 sm:-bottom-3", right ? "sm:-right-3 sm:left-auto" : "sm:-left-3")} title={`Rank: ${rank.name}`}>
+              <RankMedal rank={rank} size={56} className="h-auto w-8 sm:w-14" />
             </span>
           )}
           {uploading && (
@@ -146,7 +129,7 @@ export default function ProfileHero({
               <Loader2 className="h-8 w-8 animate-spin" aria-hidden />
             </div>
           )}
-          <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label="Change profile photo" title="Change photo" className={cn("absolute bottom-1 flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-[#3a0f0f] bg-[#f47700] text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-60", right ? "left-1" : "right-1")}>
+          <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label="Change profile photo" title="Change photo" className={cn("absolute bottom-0 flex h-9 w-9 sm:bottom-1 sm:h-10 sm:w-10 items-center justify-center rounded-full border-[3px] border-[#3a0f0f] bg-[#f47700] text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-60", right ? "left-1" : "right-1")}>
             <Camera className="h-[18px] w-[18px]" aria-hidden />
           </button>
           <input
@@ -217,7 +200,9 @@ export default function ProfileHero({
           </div>
 
           {account.bio ? (
-            <p className="mt-4 max-w-[560px] font-serif text-lg italic leading-relaxed text-white/90">&ldquo;{account.bio}&rdquo;</p>
+            <p className="mt-4 w-full max-w-[560px] font-serif text-sm italic leading-relaxed text-white/90 sm:text-lg">
+              <FitLine text={`“${account.bio}”`} min={9} />
+            </p>
           ) : (
             <button type="button" onClick={onEdit} className="mt-4 text-sm font-semibold text-[#ffd66b] underline-offset-4 hover:underline">
               {"+ Write a line about yourself"}
@@ -242,14 +227,14 @@ export default function ProfileHero({
               {"+ Add my links"}
             </button>
           ) : (
-            <ul className="grid w-full max-w-[420px] grid-cols-2 gap-x-3 gap-y-1 lg:max-w-none lg:grid-cols-1">
+            <ul className="flex w-full max-w-[420px] flex-wrap justify-center gap-2 sm:grid sm:grid-cols-2 sm:gap-x-3 sm:gap-y-1 lg:max-w-none lg:grid-cols-1">
               {links.map((p) => (
                 <li key={p.key}>
-                  <a href={p.href} target="_blank" rel="noopener noreferrer nofollow" title={p.label} className="group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-white/[0.08]">
+                  <a href={p.href} target="_blank" rel="noopener noreferrer nofollow" title={p.label} aria-label={p.label} className="group flex items-center gap-3 rounded-xl p-1 sm:px-2 sm:py-1.5 transition-colors hover:bg-white/[0.08]">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)] ring-2 ring-white/15 transition-transform group-hover:scale-110" style={{ background: p.colour }}>
                       <p.icon size={15} />
                     </span>
-                    <span className="min-w-0 flex-1 leading-tight">
+                    <span className="hidden min-w-0 flex-1 leading-tight sm:block">
                       <span className={cn("block truncate font-semibold uppercase text-white/50", hindi ? "text-[11px]" : "text-[10px] tracking-wider")}>{p.label}</span>
                       <span className="notranslate block truncate text-[13.5px] font-semibold text-white/95 group-hover:text-[#ffd66b]" translate="no">
                         {handleOf(p, p.href) || p.label}

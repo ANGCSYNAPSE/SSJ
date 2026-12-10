@@ -9,7 +9,7 @@ import { useAuth, WELCOME_KEY } from "@/components/auth/AuthProvider";
 import { NAV_LINKS, MORE_LINKS, SITE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { categoryByKey } from "@/components/auth/signup/categories";
-import type { UserProfileSummary } from "@/lib/api";
+import { meApi, type UserProfileSummary } from "@/lib/api";
 import NotificationBell from "@/components/notifications/NotificationBell";
 
 /** First name only — the header has room for one word. */
@@ -54,8 +54,33 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileAccountOpen, setMobileAccountOpen] = useState(false);
+  const [accountPhoto, setAccountPhoto] = useState<{ id: string; url: string | null } | null>(null);
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+  const mobileAccountButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const { user, loading, logout } = useAuth();
+  const accountId = user?.id;
+  const photoUrl = accountPhoto?.id === accountId ? accountPhoto?.url : null;
+
+  useEffect(() => {
+    if (!accountId) return;
+    let active = true;
+    const mobile = window.matchMedia("(max-width: 1023px)");
+    const loadPhoto = () => {
+      if (!mobile.matches) return;
+      void meApi.dashboard().then(({ account }) => {
+        if (active) setAccountPhoto({ id: accountId, url: account.avatarUrl });
+      }).catch(() => undefined);
+    };
+    loadPhoto();
+    mobile.addEventListener("change", loadPhoto);
+    return () => {
+      active = false;
+      mobile.removeEventListener("change", loadPhoto);
+    };
+  }, [accountId, pathname]);
+
   const moreRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const pending = pendingDetails(user?.profiles, user?.registrationFee);
@@ -114,6 +139,7 @@ export default function Header() {
     setOpen(false);
     setMoreOpen(false);
     setUserMenuOpen(false);
+    setMobileAccountOpen(false);
   }, [pathname]);
 
   // Close the user menu on outside click.
@@ -128,7 +154,7 @@ export default function Header() {
 
   return (
     <header className="fixed inset-x-0 top-10 z-50 h-[72px] border-b border-[#d4af37]/25 bg-white">
-      <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between px-6 xl:px-20">
+      <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between px-3 sm:px-6 xl:px-20">
         <Link
           href="/"
           aria-label={`${SITE.name}: home`}
@@ -256,7 +282,7 @@ export default function Header() {
                     className="group/item relative flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-maroon transition-colors hover:bg-[#fde9c8] hover:font-semibold"
                   >
                     <UserRound className="h-4 w-4 text-[#e87722]" aria-hidden />
-                    {"View profile"}
+                    {"My profile"}
                     {pending.total > 0 && (
                       <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">
                         {pending.total}
@@ -377,6 +403,51 @@ export default function Header() {
             </Link>
           )}
           {!loading && user && user.access !== "volunteer" && <NotificationBell />}
+          {!loading && user && (
+            <div
+              className="relative"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setMobileAccountOpen(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && mobileAccountOpen) {
+                  setMobileAccountOpen(false);
+                  mobileAccountButton.current?.focus();
+                }
+              }}
+            >
+              <button
+                ref={mobileAccountButton}
+                type="button"
+                aria-label="Profile options"
+                aria-expanded={mobileAccountOpen}
+                onClick={() => {
+                  setOpen(false);
+                  setMobileAccountOpen((open) => !open);
+                }}
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#d4af37]/30 bg-[#fff8ec] text-maroon"
+              >
+                {photoUrl && failedPhoto !== photoUrl ? (
+                  <Image src={photoUrl} alt="" width={32} height={32} unoptimized onError={() => setFailedPhoto(photoUrl)} className="size-8 rounded-full object-cover" />
+                ) : (
+                  <UserRound className="h-4 w-4" aria-hidden />
+                )}
+                {pending.total > 0 && <span aria-label={`${pending.total} profile details left`} className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-white bg-red-500" />}
+              </button>
+              {mobileAccountOpen && (
+                <div className="absolute right-0 top-full z-10 mt-2 w-40 rounded-xl border border-[#d4af37]/30 bg-white p-1 shadow-lg">
+                  <Link href="/profile" onClick={() => setMobileAccountOpen(false)} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-maroon hover:bg-[#fff1d8]">
+                    <UserRound className="size-4 shrink-0" aria-hidden />
+                    {"View profile"}
+                  </Link>
+                  <button type="button" onClick={() => { setMobileAccountOpen(false); void logout(); }} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-semibold text-maroon hover:bg-[#fff1d8]">
+                    <LogOut className="size-4 shrink-0" aria-hidden />
+                    {"Sign out"}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -424,66 +495,26 @@ export default function Header() {
               </Link>
             ))}
 
-            <div className="mt-2 flex flex-col gap-3 border-t border-[#d4af37]/25 py-4">
-              {!loading &&
-                (user ? (
-                  <>
-                  <Link
-                    href="/profile"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-center gap-2 rounded-md bg-[#fff8ec] py-2.5 text-[15px] font-semibold text-maroon"
-                  >
-                    <UserRound className="h-4 w-4" aria-hidden />
-                    {"View profile"}
-                    {pending.total > 0 && (
-                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">
-                        {pending.total}
-                      </span>
-                    )}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpen(false);
-                      logout();
-                    }}
-                    className="flex items-center justify-center gap-2 rounded-md border border-[#d4af37]/25 py-2.5 text-[15px] font-semibold text-maroon"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden />
-                    {"Sign out"} ({firstName(user.fullName)})
-                  </button>
-                </>
-                ) : (
-                  <>
-                  <Link
-                    href="/login"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-center gap-2 rounded-md border border-[#e87722] py-2.5 text-[15px] font-semibold text-[#e87722]"
-                  >
-                    <CircleUserRound className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden />
-                    {"Login"}
-                  </Link>
-                  <Link
-                    href="/signup"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-center gap-2 rounded-md bg-[#e87722] py-2.5 text-[15px] font-semibold text-white"
-                  >
-                    <UserPlus className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden />
-                    {"Sign Up"}
-                  </Link>
-                  </>
-                ))}
-              {/* REGISTRATION button (mobile menu) — hidden for now
-              <Link
-                href="/register"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-md bg-[#8b0000] py-2.5 text-[15px] font-semibold text-white"
-              >
-                <UserPlus className="h-4 w-4" aria-hidden />
-                {"REGISTRATION"}
-              </Link>
-              */}
-            </div>
+            {!loading && !user && (
+              <div className="mt-2 flex flex-col gap-3 border-t border-[#d4af37]/25 py-4">
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-md border border-[#e87722] py-2.5 text-[15px] font-semibold text-[#e87722]"
+                >
+                  <CircleUserRound className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden />
+                  {"Login"}
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-md bg-[#e87722] py-2.5 text-[15px] font-semibold text-white"
+                >
+                  <UserPlus className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden />
+                  {"Sign Up"}
+                </Link>
+              </div>
+            )}
           </div>
         </nav>
       )}

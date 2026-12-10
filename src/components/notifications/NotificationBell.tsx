@@ -126,7 +126,7 @@ export default function NotificationBell({ className }: { className?: string }) 
         aria-expanded={open}
         aria-haspopup="dialog"
         className={cn(
-          "relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af37]/30 bg-[#fff8ec] text-maroon transition-all duration-200 hover:border-[#e87722]/50 hover:bg-[#fde9c8] hover:shadow-sm",
+          "relative flex h-10 w-10 items-center justify-center rounded-full border border-[#d4af37]/30 bg-[#fff8ec] text-maroon transition-all duration-200 hover:border-[#e87722]/50 hover:bg-[#fde9c8] hover:shadow-sm",
           open && "border-[#e87722]/50 bg-[#fde9c8]",
         )}
       >

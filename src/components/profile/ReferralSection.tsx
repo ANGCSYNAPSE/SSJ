@@ -10,6 +10,7 @@ import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { siteOrigin } from "@/lib/constants";
 import { asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { Milestones, NetworkLevels, PointsHistory } from "@/components/profile/ReferralNetwork";
+import FitLine from "@/components/profile/FitLine";
 import ReferralCodeEditor from "@/components/profile/ReferralCodeEditor";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -244,17 +245,19 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
   const [editing, setEditing] = useState(false);
   if (!data) return null;
   return (
-    <section key={`${hindi}-${data.points}-${data.count}`} {...asWritten(hindi, "relative flex flex-wrap items-center gap-x-8 gap-y-4 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#6b1f1f] via-[#8a2a1a] to-[#b24a0c] p-5 text-white shadow-[0_16px_40px_rgba(107,31,31,0.25)] sm:px-8")}>
+    <section key={`${hindi}-${data.points}-${data.count}`} {...asWritten(hindi, "relative flex flex-col gap-3 overflow-hidden sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 rounded-[28px] bg-gradient-to-r from-[#6b1f1f] via-[#8a2a1a] to-[#b24a0c] p-4 text-white shadow-[0_16px_40px_rgba(107,31,31,0.25)] sm:p-6")}>
       <Mandala className="gs-spin-slow pointer-events-none absolute -right-16 -top-20 h-64 w-64 text-[#ffd66b]/15" />
       <div className="relative">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd66b]">{t.strip}</p>
-        <p className="font-serif text-4xl font-bold leading-tight">{data.points}</p>
+        <p className="font-serif text-3xl font-bold leading-tight sm:text-4xl">{data.points}</p>
         <p className="text-xs text-white/80">{t.people(data.count)}</p>
       </div>
-      <div className="relative min-w-[200px] flex-1">
+      <div className="relative min-w-0 sm:flex-[1_1_18rem]">
         <p className="text-sm text-white/90">{t.stripText(reward.joiner, reward.owner)}</p>
         <div className="mt-1.5 flex items-center gap-2">
-          <p className="notranslate text-2xl font-extrabold tracking-[0.28em] text-[#ffe08f]" translate="no">{data.code}</p>
+          <p className="notranslate min-w-0 flex-1 font-extrabold text-[#ffe08f]" translate="no">
+            <FitLine text={data.code} className="text-base tracking-[0.1em] sm:text-xl" />
+          </p>
           <button
             type="button"
             onClick={() => setEditing((v) => !v)}
@@ -268,12 +271,12 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
         </div>
         {data.codeOffer ? <p className="mt-1 text-xs font-bold text-[#ffe08f]">{t.offerBadge(data.codeOffer)}</p> : null}
       </div>
-      <div className="relative flex flex-wrap gap-2.5">
-        <button type="button" onClick={share} className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#6b1f1f] transition-transform hover:-translate-y-0.5">
+      <div className="relative flex max-w-full flex-wrap gap-2">
+        <button type="button" onClick={share} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold sm:px-4 sm:text-sm text-[#6b1f1f] transition-transform hover:-translate-y-0.5">
           {copied === "link" ? <Check className="h-4 w-4" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
           <span key={String(copied)}>{copied === "link" ? t.copied : t.invite}</span>
         </button>
-        <button type="button" onClick={onOpen} className="flex items-center gap-2 rounded-xl border border-white/50 px-4 py-2.5 text-sm font-bold transition-colors hover:bg-white/10">
+        <button type="button" onClick={onOpen} className="flex items-center gap-2 rounded-xl border border-white/50 px-3 py-2.5 text-xs font-bold sm:px-4 sm:text-sm transition-colors hover:bg-white/10">
           {t.seeAll}
           <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
@@ -323,11 +326,11 @@ function HowItWorks({ joiner, owner }: { joiner: number; owner: number }) {
 /** One of my codes: what it is, the code, and buttons to copy and change it. */
 function CodeRow({ label, code, copied, onCopy, onEdit, copyLabel, editLabel }: { label: string; code: string; copied: boolean; onCopy: () => void; onEdit: () => void; copyLabel: string; editLabel: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-2xl border border-[#eadfcd] bg-[#fffaf2] py-3 pl-4 pr-2">
+    <div className="flex items-center gap-1 rounded-2xl border border-[#eadfcd] bg-[#fffaf2] py-3 pl-3 pr-1 sm:gap-2 sm:pl-4 sm:pr-2">
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#a08b76]">{label}</p>
-        <p className="notranslate truncate text-2xl font-extrabold tracking-[0.14em] text-[#6b1f1f]" translate="no">
-          {code}
+        <p className="notranslate font-extrabold text-[#6b1f1f]" translate="no">
+          <FitLine text={code} className="text-sm tracking-wide sm:text-xl sm:tracking-[0.1em]" />
         </p>
       </div>
       <button type="button" onClick={onCopy} title={copyLabel} aria-label={copyLabel} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#b8860b] transition-colors hover:bg-[#f6e9d2]">
@@ -401,7 +404,7 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
                 { who: t.friendGets, value: reward.joiner, icon: UserPlus },
                 { who: t.youGet, value: reward.owner, icon: Gift },
               ].map((side) => (
-                <div key={side.who} className="flex items-center gap-3 rounded-2xl bg-[#fff6e8] px-4 py-3">
+                <div key={side.who} className="flex min-w-0 flex-col items-start gap-2 rounded-2xl bg-[#fff6e8] p-3 sm:flex-row sm:items-center sm:gap-3 sm:px-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#e47105] shadow-sm">
                     <side.icon className="h-5 w-5" aria-hidden />
                   </span>
@@ -452,18 +455,18 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
 
               <p className="notranslate break-all text-xs text-[#a39a92]" translate="no">{linkFor(data.code)}</p>
 
-              <div className="mt-1 grid grid-cols-3 gap-2">
-                <button type="button" onClick={whatsapp} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1faa53] px-2 text-sm font-bold text-white transition-opacity hover:opacity-90">
+              <div className="mt-1 flex flex-wrap gap-2">
+                <button type="button" onClick={whatsapp} className="flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl bg-[#1faa53] px-2 text-[11px] sm:px-3 sm:text-sm font-bold text-white transition-opacity hover:opacity-90">
                   <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
-                  <span className="truncate">{t.whatsappShort}</span>
+                  <span className="whitespace-nowrap">{t.whatsappShort}</span>
                 </button>
-                <button type="button" onClick={share} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#e47105] px-2 text-sm font-bold text-white transition-opacity hover:opacity-90">
+                <button type="button" onClick={share} className="flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl bg-[#e47105] px-2 text-[11px] sm:px-3 sm:text-sm font-bold text-white transition-opacity hover:opacity-90">
                   <Share2 className="h-4 w-4 shrink-0" aria-hidden />
-                  <span className="truncate">{t.share}</span>
+                  <span className="whitespace-nowrap">{t.share}</span>
                 </button>
-                <button type="button" onClick={() => copy("link")} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#e0b94f] px-2 text-sm font-bold text-[#6b1f1f] transition-colors hover:bg-[#fff4d6]">
+                <button type="button" onClick={() => copy("link")} className="flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl border border-[#e0b94f] px-2 text-[11px] sm:px-3 sm:text-sm font-bold text-[#6b1f1f] transition-colors hover:bg-[#fff4d6]">
                   {copied === "link" ? <Check className="h-4 w-4 shrink-0" aria-hidden /> : <Link2 className="h-4 w-4 shrink-0" aria-hidden />}
-                  <span key={String(copied)} className="truncate">{copied === "link" ? t.copied : t.copyLink}</span>
+                  <span key={String(copied)} className="whitespace-nowrap">{copied === "link" ? t.copied : t.copyLink}</span>
                 </button>
               </div>
             </div>

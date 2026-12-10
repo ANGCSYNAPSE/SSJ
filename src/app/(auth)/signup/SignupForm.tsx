@@ -630,14 +630,14 @@ export default function SignupForm() {
                   if (googlePick) setGoogleNew({ ...googlePick, mobile: googleAccount?.mobile ?? googlePick.mobile, category: key });
                   else setStage("wizard");
                 }}
-                className="flex items-center gap-3 rounded-xl border-[1.5px] border-primary/40 bg-primary/5 px-3.5 py-2.5 text-left transition-colors hover:border-primary hover:bg-primary/10"
+                className="flex w-full min-w-0 items-center gap-2.5 rounded-xl border-[1.5px] border-primary/40 bg-primary/5 px-3 py-2.5 sm:gap-3 sm:px-3.5 text-left transition-colors hover:border-primary hover:bg-primary/10"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary sm:h-10 sm:w-10">
                   <Icon className="h-5 w-5 text-white" aria-hidden />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-base font-bold leading-tight text-maroon">{label}</span>
-                  <span className="text-[13px] leading-snug text-muted-foreground">{blurb}</span>
+                  <span className="[overflow-wrap:anywhere] text-sm font-bold leading-tight text-maroon sm:text-base">{label}</span>
+                  <span className="[overflow-wrap:anywhere] text-xs leading-snug text-muted-foreground sm:text-[13px]">{blurb}</span>
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
               </button>

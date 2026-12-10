@@ -29,6 +29,7 @@ const EN = {
   noneBelow: "No one has joined with their code yet.",
   all: (n: number) => `Show all ${n}`,
   fewer: "Show fewer",
+  panTree: "Drag or swipe to see more of the tree",
   close: "Hide",
   loading: "Loading",
   failed: "Could not load this. Please try again.",
@@ -104,6 +105,7 @@ const HI: typeof EN = {
   noneBelow: "अभी तक कोई उनके कोड से नहीं जुड़ा।",
   all: (n) => `सभी ${n} देखें`,
   fewer: "कम दिखाएँ",
+  panTree: "पूरा नेटवर्क देखने के लिए दाएँ या बाएँ खिसकाएँ",
   close: "छिपाएँ",
   loading: "खुल रहा है",
   failed: "यह खुल नहीं सका। कृपया फिर प्रयास करें।",
@@ -201,18 +203,25 @@ export function NetworkLevels({ data, me }: { data: ReferralSummary; me: Omit<Ne
 }
 
 /** How many people fit side by side in the tree; the rest go on further rows, joined to the top by one trunk. */
-function useColumns(box: React.RefObject<HTMLDivElement | null>, width = 184) {
+function useColumns(box: React.RefObject<HTMLDivElement | null>) {
   const [cols, setCols] = useState(4);
+  const [compact, setCompact] = useState(false);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const measure = () => setCols(Math.max(1, Math.floor((el.clientWidth - 32) / width)));
+    const measure = () => {
+      const mobile = window.matchMedia("(max-width: 639px)").matches;
+      setCompact(mobile);
+      const padding = mobile ? 16 : 32;
+      const nodeWidth = mobile ? 148 : 184;
+      setCols(Math.max(4, Math.floor((el.clientWidth - padding) / nodeWidth)));
+    };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el);
     return () => watch.disconnect();
-  }, [box, width]);
-  return cols;
+  }, [box]);
+  return { cols, compact };
 }
 
 function Face({ name, photoUrl, size, className }: { name: string; photoUrl: string | null; size: number; className?: string }) {
@@ -255,9 +264,9 @@ function TopCard({ name, photoUrl, label, location, direct, network, rank, onBac
   const ring = rankRing(rank);
   const total = Math.max(network, direct);
   return (
-    <div className="relative z-10 w-[min(300px,86vw)] rounded-[28px] bg-gradient-to-br from-[#ffd66b] via-[#e87722] to-[#7d2412] p-[2px] shadow-[0_24px_48px_-16px_rgba(125,36,18,0.45)]">
+    <div className="relative z-10 w-full max-w-[216px] sm:max-w-[300px] rounded-[28px] bg-gradient-to-br from-[#ffd66b] via-[#e87722] to-[#7d2412] p-[2px] shadow-[0_24px_48px_-16px_rgba(125,36,18,0.45)]">
       <div className="overflow-hidden rounded-[26px] bg-gradient-to-b from-white to-[#fff8ee] text-center">
-        <div className="relative h-[78px]" style={{ background: "linear-gradient(118deg,#3e0d0d 0%,#7d2412 38%,#c8530e 72%,#f2a63b 100%)" }}>
+        <div className="relative h-14 sm:h-[78px]" style={{ background: "linear-gradient(118deg,#3e0d0d 0%,#7d2412 38%,#c8530e 72%,#f2a63b 100%)" }}>
           <span aria-hidden className="absolute inset-0 opacity-[0.18] [background-image:radial-gradient(circle_at_1px_1px,#ffe9b0_1px,transparent_0)] [background-size:13px_13px]" />
           <span aria-hidden className="absolute -top-10 left-1/2 h-28 w-48 -translate-x-1/2 rounded-full bg-[#ffd66b]/30 blur-2xl" />
           <span aria-hidden className="absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-[#ffe9b0] to-transparent" />
@@ -274,13 +283,13 @@ function TopCard({ name, photoUrl, label, location, direct, network, rank, onBac
             </span>
           )}
         </div>
-        <div className="-mt-10 flex flex-col items-center px-5 pb-4">
+        <div className="-mt-6 flex flex-col items-center px-2 pb-3 sm:-mt-10 sm:px-5 sm:pb-4">
           <span className="relative rounded-full p-[3px] shadow-[0_12px_24px_rgba(125,36,18,0.3)]" style={{ background: ring ?? "conic-gradient(from 200deg,#ffe08a,#e0b94f,#e87722,#ffe08a)" }}>
             <span className="block rounded-full bg-white p-[2px]">
-              <Face name={name} photoUrl={photoUrl} size={72} />
+              <Face name={name} photoUrl={photoUrl} size={72} className="!size-11 sm:!size-[72px]" />
             </span>
           </span>
-          <span className="notranslate mt-2.5 line-clamp-2 font-serif text-[19px] font-bold leading-tight text-[#3e1815]" translate="no">
+          <span className="notranslate mt-2.5 line-clamp-2 font-serif text-sm font-bold sm:text-[19px] leading-tight text-[#3e1815]" translate="no">
             {name}
           </span>
           {location && (
@@ -316,7 +325,11 @@ function NetworkTree({ me }: { me: NetworkMe }) {
   const [failed, setFailed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const cols = useColumns(box);
+  const tree = useRef<HTMLUListElement>(null);
+  const drag = useRef<{ id: number; x: number; scroll: number; moved: boolean } | null>(null);
+  const blockClick = useRef(false);
+  const [canPan, setCanPan] = useState(false);
+  const { cols, compact } = useColumns(box);
   const top = trail[trail.length - 1];
   const say = useHindiWords([me.name, top?.name, top?.location, ...(people ?? []).flatMap((p) => [p.name, p.location])], hindi);
 
@@ -339,6 +352,20 @@ function NetworkTree({ me }: { me: NetworkMe }) {
   const rows: NetworkPerson[][] = [];
   for (let i = 0; i < shown.length; i += cols) rows.push(shown.slice(i, i + cols));
 
+  const branchSize = rows[0]?.length ?? 0;
+  useEffect(() => {
+    const viewport = box.current;
+    const content = tree.current;
+    if (!viewport || !content) return;
+    const measure = () => setCanPan(viewport.scrollWidth > viewport.clientWidth);
+    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(content);
+    measure();
+    return () => observer.disconnect();
+  }, [top?.id, branchSize]);
+
   return (
     <div className="flex flex-col gap-3">
       {/* the path from me down to the person open at the top */}
@@ -358,44 +385,80 @@ function NetworkTree({ me }: { me: NetworkMe }) {
         </nav>
       )}
 
-      <div ref={box} className="org-tree overflow-x-clip rounded-3xl border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-white to-[#fffaf2] px-4 py-8">
-        <ul>
-          <li>
-            {/* the top of the tree: me, or the person I opened */}
-            <TopCard
-              name={say(top ? top.name : me.name)}
-              photoUrl={top ? top.photoUrl : me.photoUrl}
-              label={top ? null : me.main ? t.mainAccount : t.you}
-              location={top?.location ? say(top.location) : null}
-              direct={top ? top.direct : me.direct}
-              network={top ? top.network : me.network}
-              rank={top ? null : rank}
-              main={!top && Boolean(me.main)}
-              onBack={top ? () => setTrail(trail.slice(0, -1)) : undefined}
-            />
+      {canPan && <p className="text-xs text-[#6b4f4f]">{t.panTree}</p>}
+      <div className="min-w-0 rounded-3xl border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-white to-[#fffaf2]">
+        <div
+          ref={box}
+          role="region"
+          aria-label={t.panTree}
+          tabIndex={canPan ? 0 : undefined}
+          className={cn("no-scrollbar overflow-x-auto overscroll-x-contain rounded-3xl", canPan && "cursor-grab active:cursor-grabbing")}
+          onPointerDown={(event) => {
+            blockClick.current = false;
+            if (!canPan || event.pointerType !== "mouse" || event.button !== 0) return;
+            drag.current = { id: event.pointerId, x: event.clientX, scroll: event.currentTarget.scrollLeft, moved: false };
+          }}
+          onPointerMove={(event) => {
+            const start = drag.current;
+            if (!start || start.id !== event.pointerId || !(event.buttons & 1)) return;
+            const delta = event.clientX - start.x;
+            if (!start.moved && Math.abs(delta) < 6) return;
+            if (!start.moved) event.currentTarget.setPointerCapture(event.pointerId);
+            start.moved = true;
+            blockClick.current = true;
+            event.currentTarget.scrollLeft = start.scroll - delta;
+          }}
+          onPointerLeave={() => { if (!drag.current?.moved) drag.current = null; }}
+          onPointerUp={() => { drag.current = null; }}
+          onPointerCancel={() => { drag.current = null; }}
+          onDragStart={(event) => { if (canPan) event.preventDefault(); }}
+          onClickCapture={(event) => {
+            if (!blockClick.current || event.detail === 0) return;
+            blockClick.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        >
+          <div className="org-tree referral-tree w-max min-w-full select-none px-2 py-4 sm:px-4 sm:py-8">
+            <ul ref={tree}>
+              <li className="w-full min-w-0">
+                {/* the top of the tree: me, or the person I opened */}
+                <TopCard
+                  name={say(top ? top.name : me.name)}
+                  photoUrl={top ? top.photoUrl : me.photoUrl}
+                  label={top ? null : me.main ? t.mainAccount : t.you}
+                  location={top?.location ? say(top.location) : null}
+                  direct={top ? top.direct : me.direct}
+                  network={top ? top.network : me.network}
+                  rank={top ? null : rank}
+                  main={!top && Boolean(me.main)}
+                  onBack={top ? () => setTrail(trail.slice(0, -1)) : undefined}
+                />
 
-            {rows.map((row, i) => (
-              <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>
-                {row.map((person) => (
-                  <li key={person.id}>
-                    <PersonNode person={person} say={say} onOpen={() => setTrail([...trail, person])} />
-                  </li>
+                {rows.map((row, i) => (
+                  <ul key={i} className={i < rows.length - 1 ? "org-trunk" : undefined}>
+                    {row.map((person) => (
+                      <li key={person.id}>
+                        <PersonNode person={person} compact={compact} say={say} onOpen={() => setTrail([...trail, person])} />
+                      </li>
+                    ))}
+                  </ul>
                 ))}
-              </ul>
-            ))}
-          </li>
-        </ul>
+              </li>
+            </ul>
 
-        {failed && <p className="pt-6 text-center text-sm text-[#8b1d12]">{t.failed}</p>}
+          </div>
+        </div>
+        {failed && <p className="px-3 pb-4 text-center text-sm text-[#8b1d12]">{t.failed}</p>}
         {!failed && !people && (
-          <p className="flex items-center justify-center gap-2 pt-6 text-sm text-[#8a8580]">
+          <p className="flex items-center justify-center gap-2 px-3 pb-4 text-sm text-[#8a8580]">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             {t.loading}
           </p>
         )}
-        {people && people.length === 0 && <p className="pt-6 text-center text-sm text-[#8a8580]">{top ? t.noneBelow : t.empty}</p>}
+        {people && people.length === 0 && <p className="px-3 pb-4 text-center text-sm text-[#8a8580]">{top ? t.noneBelow : t.empty}</p>}
         {people && people.length > LIMIT && (
-          <div className="mt-6 flex justify-center">
+          <div className="flex justify-center px-3 pb-4">
             <button type="button" onClick={() => setShowAll((v) => !v)} className="rounded-full border border-[#e0b94f] bg-white px-4 py-2 text-xs font-bold text-[#6b1f1f] hover:bg-[#fff4d6]">
               {showAll ? t.fewer : t.all(people.length)}
             </button>
@@ -407,21 +470,21 @@ function NetworkTree({ me }: { me: NetworkMe }) {
 }
 
 /** One person in the tree: their photo, name, town, when they joined, and the faces and count of those they invited. Opens their part of the tree. */
-function PersonNode({ person, say, onOpen }: { person: NetworkPerson; say: (text: string) => string; onOpen: () => void }) {
+function PersonNode({ person, compact, say, onOpen }: { person: NetworkPerson; compact: boolean; say: (text: string) => string; onOpen: () => void }) {
   const { t, hindi } = useCopy(EN, HI);
   const opens = person.direct > 0;
   const faces = (person.faces ?? []).map((f) => ({ id: f.id, name: f.name, src: f.photoUrl }));
   return (
     <div
       className={cn(
-        "group relative z-10 flex w-[168px] flex-col items-center gap-1.5 rounded-2xl border border-[rgba(212,175,55,0.45)] bg-white px-3 pb-3 pt-4 text-center shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all focus-within:z-30",
+        "group relative z-10 flex w-[140px] flex-col items-center gap-1 sm:w-[168px] sm:gap-1.5 rounded-2xl border border-[rgba(212,175,55,0.45)] bg-white px-1 pb-2 pt-2 text-center sm:px-3 sm:pb-3 sm:pt-4 shadow-[0_8px_20px_rgba(107,31,31,0.07)] transition-all focus-within:z-30",
         opens && "hover:z-20 hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_14px_28px_rgba(107,31,31,0.12)]",
       )}
     >
       {/* the whole card opens their part of the tree; the faces sit above it, so they can be opened on their own */}
       {opens && <button type="button" onClick={onOpen} aria-label={`${person.name}: ${t.open}`} title={t.open} className="absolute inset-0 z-0 rounded-2xl" />}
-      <Face name={say(person.name)} photoUrl={person.photoUrl} size={48} className="pointer-events-none" />
-      <span className={cn("notranslate pointer-events-none line-clamp-2 font-serif text-[15px] font-bold leading-tight text-[#3e1815]", opens && "group-hover:text-primary")} translate="no">
+      <Face name={say(person.name)} photoUrl={person.photoUrl} size={48} className="pointer-events-none !size-8 sm:!size-12" />
+      <span className={cn("notranslate pointer-events-none line-clamp-2 font-serif text-[11px] font-bold leading-tight sm:text-[15px] text-[#3e1815]", opens && "group-hover:text-primary")} translate="no">
         {say(person.name)}
       </span>
       {person.location && (
@@ -432,16 +495,16 @@ function PersonNode({ person, say, onOpen }: { person: NetworkPerson; say: (text
       )}
       <span className="pointer-events-none text-[10.5px] text-[#9a7a52]">{shortDate(person.joinedAt, hindi)}</span>
       {/* the people they invited: their faces, then how many */}
-      <span className="pointer-events-none mt-0.5 flex w-full flex-col items-center gap-1.5 border-t border-[#f1e4cf] pt-2.5">
+      <span className="pointer-events-none mt-0.5 flex w-full flex-col items-center gap-1 border-t border-[#f1e4cf] pt-1.5 sm:gap-1.5 sm:pt-2.5">
         {faces.length > 0 && (
           <AvatarStack
             items={faces}
             total={Math.max(person.direct, faces.length)}
-            max={4}
-            size={28}
+            max={compact ? 2 : 4}
+            size={compact ? 20 : 28}
             loadMore={() => referralApi.tree(person.id).then((rows) => rows.map((r) => ({ id: r.id, name: r.name, src: r.photoUrl })))}
             openMax={15}
-            className="pointer-events-auto relative z-10 [--stack-panel:160px]"
+            className="pointer-events-auto relative z-10 [--stack-panel:140px] sm:[--stack-panel:160px]"
           />
         )}
         <span className={cn("flex items-center gap-1 text-[11px] font-bold", opens ? "text-[#e47105]" : "text-[#b3a08a]")}>
@@ -469,6 +532,8 @@ export function Milestones({ data }: { data: ReferralSummary }) {
   const current = reached.at(-1) ?? null;
   const next = ranks.find((m) => !m.achievedAt && m.level > (current?.level ?? 0)) ?? null;
   const metal = metalOf(current?.tier);
+  const platinumIndex = RANK_TIERS.indexOf("platinum");
+  const unlockedHigherTiers = RANK_TIERS.slice(platinumIndex).some((tier) => reached.some((step) => step.tier === tier));
   // the metals, in order, each with its steps
   const tiers = RANK_TIERS.map((tier) => ({ tier, steps: ranks.filter((m) => m.tier === tier) })).filter((g) => g.steps.length);
   const asRank = (m: ReferralMilestone) => ({ name: m.name, tier: m.tier as RankTier, division: m.division ?? null });
@@ -520,7 +585,7 @@ export function Milestones({ data }: { data: ReferralSummary }) {
               const m = METALS[tier];
               const holds = steps.some((s) => s.achievedAt);
               return (
-                <li key={tier} className="flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3" style={{ borderColor: holds ? m.mid : "#efe4d2", background: holds ? m.wash : "#fffdf8" }}>
+                <li key={tier} className={cn("flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3", !unlockedHigherTiers && RANK_TIERS.indexOf(tier) > platinumIndex && "max-sm:hidden")} style={{ borderColor: holds ? m.mid : "#efe4d2", background: holds ? m.wash : "#fffdf8" }}>
                   <span className="text-xs font-bold" style={{ color: holds ? m.lo : "#a8998a" }}>
                     {hindi ? m.hindi : m.label}
                   </span>
@@ -598,6 +663,7 @@ export function PointsHistory() {
   const { t, hindi } = useCopy(EN, HI);
   const [rows, setRows] = useState<PointsEntry[] | null>(null);
   const [more, setMore] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const say = useHindiWords(rows?.map((r) => r.relatedName) ?? [], hindi);
@@ -630,8 +696,8 @@ export function PointsHistory() {
         <p className="mt-4 text-sm text-[#8a8580]">{t.historyEmpty}</p>
       ) : (
         <ul className="mt-4 flex flex-col divide-y divide-[#f0dcae]">
-          {rows.map((r) => (
-            <li key={r.id} className={cn("flex items-center gap-3 py-3", !r.counts && "opacity-60")}>
+          {rows.map((r, index) => (
+            <li key={r.id} className={cn("flex items-center gap-3 py-3", !r.counts && "opacity-60", !expanded && index >= 4 && "max-sm:hidden")}>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-[#3e1815]">
                   {r.kind === "referral" && (r.level ?? 1) > 1 ? t.networkReward : t.kind[r.kind]}
@@ -676,12 +742,17 @@ export function PointsHistory() {
           ))}
         </ul>
       )}
+      {rows && rows.length > 4 && (
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded((open) => !open)} className="mt-3 min-h-10 rounded-xl border border-[#e47105] px-4 py-2 text-sm font-bold text-[#a84908] sm:hidden">
+          {expanded ? t.fewer : t.more}
+        </button>
+      )}
       {more && rows && (
         <button
           type="button"
           disabled={busy}
           onClick={() => load(rows[rows.length - 1].createdAt)}
-          className="mt-3 rounded-xl border border-[#e47105] px-4 py-2 text-sm font-bold text-[#e47105] disabled:opacity-60"
+          className={cn("mt-3 rounded-xl border border-[#e47105] px-4 py-2 text-sm font-bold text-[#e47105] disabled:opacity-60", !expanded && "max-sm:hidden")}
         >
           {t.more}
         </button>

@@ -443,6 +443,21 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   border-left: 2px solid #e0b94f;
 }
 
+/* Leave room for the referral tree branches between compact cards. */
+@media (max-width: 639px) {
+  .referral-tree > ul > li > ul { padding-top: 14px; }
+  .referral-tree > ul > li > ul > li { padding: 14px 4px 0; }
+  .referral-tree > ul > li > ul::before,
+  .referral-tree > ul > li > ul > li::before,
+  .referral-tree > ul > li > ul > li::after { height: 14px; }
+  .referral-tree ul.org-trunk::after { top: 14px; }
+}
+.referral-tree > ul > li > ul > li:only-child::after {
+  display: block;
+  border-top: 0;
+  border-left: 2px solid #e0b94f;
+}
+
 /* an avatar stack opening into a row of faces */
 @keyframes stackOpen {
   from {

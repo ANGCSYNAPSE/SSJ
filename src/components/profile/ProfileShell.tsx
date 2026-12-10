@@ -2,20 +2,31 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, LogOut } from "lucide-react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { LogOut, UserRound } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import RegistrationGate from "@/components/payments/RegistrationGate";
-import LanguageMenu from "@/components/i18n/LanguageMenu";
+import TopBar from "@/components/layout/TopBar";
 import { SITE } from "@/lib/constants";
 
-/**
- * The frame around the profile page: a slim header with the logo, a way back to the website, the notification bell and sign out,
- * and nothing else. None of the website's menu is here, so the profile feels like a place of its own, as if the person has
- * stepped out of the site into their own account.
- */
+const ProfileAvatarContext = createContext<(url: string | null) => void>(() => {});
+
+export function useProfileHeaderAvatar(url: string | null) {
+  const setAvatar = useContext(ProfileAvatarContext);
+  useEffect(() => {
+    setAvatar(url);
+    return () => setAvatar(null);
+  }, [url, setAvatar]);
+}
+
 export default function ProfileShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
+  const accountButton = useRef<HTMLButtonElement>(null);
+
   return (
     <div className="relative flex min-h-screen flex-col bg-gradient-to-br from-[#fff4e4] via-[#fffaf1] to-[#fdecd8]">
       {/* soft light behind the glass: saffron, maroon and gold, kept still while the page scrolls */}
@@ -24,39 +35,61 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
         <div className="absolute -right-32 top-[28%] h-[560px] w-[560px] rounded-full bg-[#6b1f1f]/[0.14] blur-[130px]" />
         <div className="absolute -bottom-40 left-[30%] h-[480px] w-[480px] rounded-full bg-[#e0b94f]/25 blur-[120px]" />
       </div>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/60 bg-white/65 shadow-[0_6px_24px_rgba(107,31,31,0.06)] backdrop-blur-xl">
-        <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-[88px]">
-          <Link href="/profile" className="flex min-w-0 items-center gap-3" aria-label="My profile">
-            <span className="relative block h-11 w-11 shrink-0">
-              <Image src="/images/brand/logo.svg" alt="" fill unoptimized className="object-contain" />
-            </span>
-            <span className="hidden min-w-0 leading-tight sm:block">
-              <span className="notranslate block max-w-[38vw] truncate font-serif text-lg font-bold text-maroon" translate="no">
-                {user?.fullName ?? "My profile"}
-              </span>
-            </span>
+      <TopBar />
+      <header className="fixed inset-x-0 top-10 z-50 border-b border-white/60 bg-white/80 shadow-[0_6px_24px_rgba(107,31,31,0.06)] backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 xl:px-20">
+          <Link href="/" className="relative block h-10 w-10 shrink-0 sm:h-12 sm:w-12" aria-label="Shyam Jagat home">
+            <Image src="/images/brand/logo.svg" alt="" fill unoptimized className="object-contain" />
           </Link>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <LanguageMenu />
-            <Link href="/" aria-label="Back to website" className="flex items-center gap-1.5 rounded-full border border-[#e0b94f] px-3 py-2 text-xs font-bold text-maroon transition-all hover:-translate-y-0.5 hover:bg-[#fff4d6] sm:px-4">
-              <ArrowLeft className="h-4 w-4" aria-hidden />
-              <span className="hidden sm:inline">{"Back to website"}</span>
-            </Link>
+          <div className="flex items-center gap-2 sm:gap-3">
             {user && user.access !== "volunteer" && <NotificationBell />}
             {user && (
-              <button type="button" onClick={() => void logout()} className="flex items-center gap-1.5 rounded-full bg-[#fff1d8] px-3 py-2 text-xs font-bold text-maroon transition-colors hover:bg-[#fde0b0] sm:px-4">
-                <LogOut className="h-4 w-4 text-[#e87722]" aria-hidden />
-                <span className="hidden sm:inline">{"Sign out"}</span>
-              </button>
+              <div
+                className="relative"
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && accountOpen) {
+                    setAccountOpen(false);
+                    accountButton.current?.focus();
+                  }
+                }}
+              >
+                <button
+                  ref={accountButton}
+                  type="button"
+                  aria-label="Profile options"
+                  aria-expanded={accountOpen}
+                  onClick={() => setAccountOpen((open) => !open)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d4af37]/30 bg-[#fff8ec] text-maroon hover:bg-[#fde9c8]"
+                >
+                  {avatar && avatar !== failedAvatar ? (
+                    <Image src={avatar} alt="" width={32} height={32} unoptimized onError={() => setFailedAvatar(avatar)} className="h-8 w-8 rounded-full object-cover" />
+                  ) : (
+                    <UserRound className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
+                  )}
+                </button>
+                {accountOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-40 rounded-xl border border-[#d4af37]/30 bg-white p-1 shadow-lg">
+                    <button type="button" onClick={() => { setAccountOpen(false); void logout(); }} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-semibold text-maroon hover:bg-[#fff1d8]">
+                      <LogOut className="h-4 w-4 shrink-0 text-[#e87722]" aria-hidden />
+                      {"Sign out"}
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[#e0b94f] via-[#ffe08a] to-[#e0b94f]" />
       </header>
 
-      <main className="relative flex-1 pt-16">
-        <RegistrationGate>{children}</RegistrationGate>
+      <main className="relative flex-1 pt-24 sm:pt-[104px]">
+        <ProfileAvatarContext.Provider value={setAvatar}>
+          <RegistrationGate>{children}</RegistrationGate>
+        </ProfileAvatarContext.Provider>
       </main>
 
       <footer className="relative border-t border-white/60 bg-white/50 px-4 py-5 backdrop-blur-xl text-center text-xs text-[#8a8580]">

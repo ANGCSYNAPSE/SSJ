@@ -33,11 +33,13 @@ function useOverview(syncKey?: string) {
  */
 export function OverviewFacts({
   syncKey,
+  showPoints = true,
   onGo,
   whatsapp,
   onVerify,
 }: {
   syncKey?: string;
+  showPoints?: boolean;
   onGo: (tab: "membership" | "upgrade" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings" | "personal") => void;
   /** Where their WhatsApp is: on the mobile number (verified with it) or on another number. Left out by an older server. */
   whatsapp?: { same: boolean; number: string | null };
@@ -65,9 +67,9 @@ export function OverviewFacts({
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {tiles.map((t) => (
-          <button key={t.key} type="button" onClick={() => onGo(t.key)} className="flex flex-col items-start gap-1 rounded-2xl border border-[#d4af37]/30 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+      <div className={cn("grid grid-cols-2 gap-2 sm:gap-3", showPoints ? "sm:grid-cols-3 xl:grid-cols-5" : "md:grid-cols-4")}>
+        {tiles.filter((tile) => showPoints || tile.key !== "points").map((t) => (
+          <button key={t.key} type="button" onClick={() => onGo(t.key)} className="flex flex-col items-start gap-1 rounded-2xl border border-[#d4af37]/30 bg-white p-3 text-left shadow-sm sm:p-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
             <t.icon className="h-5 w-5 text-primary" aria-hidden />
             <span className="text-2xl font-extrabold text-[#3e1815]">{t.value}</span>
             <span className="text-[11px] font-semibold text-[#8a8580]">{t.label}</span>
@@ -77,7 +79,7 @@ export function OverviewFacts({
 
       <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {/* membership, as a card: the ID large, category and validity, and the way to a bigger level */}
-        <div className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br md:col-span-2 2xl:col-span-1 from-[#6b1f1f] via-[#7e2617] to-[#a8410d] p-5 text-white shadow-[0_16px_36px_rgba(107,31,31,0.25)]">
+        <div className="relative flex min-w-0 flex-col items-start overflow-hidden rounded-3xl bg-gradient-to-br md:col-span-2 2xl:col-span-1 from-[#6b1f1f] via-[#7e2617] to-[#a8410d] p-4 text-white sm:p-5 shadow-[0_16px_36px_rgba(107,31,31,0.25)]">
           <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border-[18px] border-[#ffd66b]/10" />
           <span aria-hidden className="pointer-events-none absolute -bottom-14 -left-8 h-32 w-32 rounded-full bg-[#ffd66b]/10 blur-2xl" />
           <div className="relative flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd66b]">
@@ -85,16 +87,16 @@ export function OverviewFacts({
             {"Membership"}
           </div>
           <p className="relative mt-3 text-[11px] font-semibold text-white/60">{"Membership ID"}</p>
-          <p translate="no" className="notranslate relative whitespace-nowrap font-mono text-2xl font-extrabold tracking-wider text-[#ffe08f]">{data.memberId ?? "–"}</p>
+          <p translate="no" className="notranslate relative max-w-full [overflow-wrap:anywhere] font-mono text-xl sm:text-2xl font-extrabold tracking-wider text-[#ffe08f]">{data.memberId ?? "–"}</p>
           <div className="relative mt-4 flex flex-wrap gap-2">
             <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{data.category?.name ?? "No category yet"}</span>
             <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", data.membership?.active ? "bg-[#1e7b3a]/80" : "bg-white/15")}>
               {data.membership ? `${data.membership.active ? "Valid until" : "Ended on"} ${eventDate(data.membership.validUntil)}` : "No paid membership yet"}
             </span>
           </div>
-          <div className="relative mt-auto flex flex-wrap gap-2 pt-5">
-            <button type="button" onClick={() => onGo("upgrade")} className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] px-3.5 py-2 text-xs font-bold text-[#6b1f1f] shadow transition-transform hover:-translate-y-0.5">
-              <Crown className="h-4 w-4" aria-hidden />
+          <div className="relative mt-auto flex w-full flex-wrap items-start gap-2 pt-4">
+            <button type="button" onClick={() => onGo("upgrade")} className="flex max-w-full items-center gap-1.5 rounded-xl text-left bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] px-3.5 py-2 text-xs font-bold text-[#6b1f1f] shadow transition-transform hover:-translate-y-0.5">
+              <Crown className="h-4 w-4 shrink-0" aria-hidden />
               {"Upgrade membership"}
             </button>
             <button type="button" onClick={() => onGo("membership")} className="flex items-center gap-1 rounded-xl border border-white/40 px-3.5 py-2 text-xs font-bold transition-colors hover:bg-white/10">
@@ -234,28 +236,30 @@ export function PointsRewards({ onReferrals, onSeva }: { onReferrals: () => void
             : "Points come from joining, bringing others in, reaching milestones and verified seva."}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-r from-[#6b1f1f] to-[#3d0a0a] p-5 text-white shadow">
-        <Star className="h-10 w-10 text-[#ffd66b]" aria-hidden />
-        <div className="flex-1">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-4 rounded-2xl bg-gradient-to-r from-[#6b1f1f] to-[#3d0a0a] p-4 text-white shadow sm:flex sm:flex-wrap sm:gap-4 sm:p-5">
+        <Star className="h-8 w-8 shrink-0 text-[#ffd66b] sm:h-10 sm:w-10" aria-hidden />
+        <div className="min-w-0 flex-1">
           {/* made afresh when the number arrives: the page translation would otherwise keep showing the old text */}
           <p key={String(wallet?.available ?? data?.points)} translate="no" className="notranslate text-3xl font-extrabold">
             {wallet ? n(wallet.available) : (data?.points ?? "…")}
           </p>
           <p className="text-xs text-white/80">{wallet ? `Points to spend · worth ₹${n(wallet.availableValue)}` : "Total points"}</p>
         </div>
-        <button type="button" onClick={onReferrals} className="rounded-lg bg-white/15 px-4 py-2 text-sm font-bold hover:bg-white/25">
-          {"Earn by referring"}
-        </button>
-        <button type="button" onClick={onSeva} className="rounded-lg bg-[#ffd66b] px-4 py-2 text-sm font-bold text-[#3d0a0a]">
-          {"Earn by seva"}
-        </button>
+        <div className="col-span-2 flex flex-wrap gap-2">
+          <button type="button" onClick={onReferrals} className="min-h-10 flex-1 rounded-lg bg-white/15 px-3 py-2 text-xs font-bold hover:bg-white/25 sm:text-sm">
+            {"Earn by referring"}
+          </button>
+          <button type="button" onClick={onSeva} className="min-h-10 flex-1 rounded-lg bg-[#ffd66b] px-3 py-2 text-xs font-bold text-[#3d0a0a] sm:text-sm">
+            {"Earn by seva"}
+          </button>
+        </div>
       </div>
       {wallet && (
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.map((s) => (
             <div key={s.label} className="rounded-2xl border border-[#d4af37]/30 bg-white p-4 shadow-sm">
               <dt className="text-xs font-semibold text-[#8a8580]">{s.label}</dt>
-              <dd translate="no" className="notranslate mt-1 text-2xl font-extrabold text-[#3e1815]">{s.value}</dd>
+              <dd translate="no" className="notranslate mt-1 [overflow-wrap:anywhere] text-lg font-extrabold sm:text-2xl text-[#3e1815]">{s.value}</dd>
               <p className="text-[11px] text-[#a39a92]">{s.hint}</p>
             </div>
           ))}

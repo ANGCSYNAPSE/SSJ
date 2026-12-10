@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Headphones, Instagram, Linkedin, Smartphone, Twitter } from "lucide-react";
+import { Phone, Instagram, Linkedin, Smartphone, Twitter } from "lucide-react";
 import LanguageMenu from "@/components/i18n/LanguageMenu";
 import { useLocale } from "@/lib/useLocale";
 import { telHref } from "@/lib/constants";
@@ -53,11 +53,11 @@ export default function TopBar() {
             className="hidden items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white xl:flex"
             aria-label={`Call 24x7 support on ${contact.phone}`}
           >
-            <Headphones className="h-3.5 w-3.5" aria-hidden />
+            <Phone className="h-3.5 w-3.5" aria-hidden />
             {"24x7 Support"} · {contact.phone}
           </a>
           <a href={telHref(contact.phone)} aria-label={`Call support on ${contact.phone}`} className="text-white/80 transition-colors hover:text-white xl:hidden">
-            <Headphones className="h-4 w-4" aria-hidden />
+            <Phone className="h-4 w-4" aria-hidden />
           </a>
 
           <div className="flex items-center gap-3">

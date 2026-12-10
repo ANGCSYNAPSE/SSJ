@@ -107,7 +107,7 @@ export function ProfileSidebar<K extends string>({
   const [state, setState] = useState<{ at: string | null; open: string | null }>({ at: current, open: current });
   const open = state.at === current ? state.open : current;
   return (
-    <aside aria-label="Profile sections" className="fixed bottom-4 left-4 top-20 z-30 hidden w-[252px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#4d1313]/95 via-[#3a0f0f]/95 to-[#240707]/95 text-white shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
+    <aside aria-label="Profile sections" className="fixed bottom-4 left-4 top-[120px] z-30 hidden w-[252px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#4d1313]/95 via-[#3a0f0f]/95 to-[#240707]/95 text-white shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
       <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-[#f6dc8c]/10" />
 
       {/* the person */}
@@ -244,13 +244,13 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
   const word = useWord();
   useEffect(() => setMenu(null), [tab]);
   return (
-    <nav aria-label="Profile sections" className="fixed inset-x-3 bottom-3 z-40 lg:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
+    <nav aria-label="Profile sections" className="fixed inset-x-2 bottom-2 z-40 lg:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
       {opened && <button type="button" aria-label="Close" onClick={() => setMenu(null)} className="fixed inset-0 -z-10 cursor-default bg-black/10" />}
       {/* every group's list is on the page (only hidden), so the page translation reaches it too */}
       {groups
         .filter((g) => g.items.length > 1)
         .map((g) => (
-          <div key={g.key} hidden={menu !== g.key} className="mx-auto mb-2 max-w-[440px] flex-col gap-1 rounded-[22px] border border-[#e0b94f]/50 bg-white/95 p-2 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl [&:not([hidden])]:flex">
+          <div key={g.key} hidden={menu !== g.key} className="mx-auto mb-2 max-h-[calc(100dvh-11rem)] max-w-[440px] flex-col gap-1 overflow-y-auto rounded-[22px] border border-[#e0b94f]/50 bg-white/95 p-2 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl [&:not([hidden])]:flex">
             <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b8860b]">
               <Label text={word(g.label)} />
             </p>
@@ -265,7 +265,7 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
                     onChoose(t.key);
                   }}
                   aria-current={on ? "page" : undefined}
-                  className={cn("flex items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-bold", on ? "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white" : "text-[#3e1815] active:bg-[#fff1d8]")}
+                  className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-xs font-bold sm:text-sm", on ? "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white" : "text-[#3e1815] active:bg-[#fff1d8]")}
                 >
                   <t.icon className="h-5 w-5 shrink-0" aria-hidden />
                   <Label text={word(t.label)} className="flex-1" />
@@ -277,12 +277,12 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
           </div>
         ))}
       <div className="mx-auto max-w-[440px] rounded-[26px] border border-[#e0b94f]/50 bg-white/90 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl">
-        <div className="relative grid p-1.5" style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}>
+        <div className="relative grid p-1" style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}>
           <span
             aria-hidden
             hidden={index < 0}
-            className="absolute bottom-1.5 left-1.5 top-1.5 rounded-[20px] bg-gradient-to-br from-[#f47700] to-[#ff9d2e] shadow-[0_8px_18px_rgba(244,119,0,0.4)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
-            style={{ width: `calc((100% - 0.75rem) / ${groups.length})`, transform: `translateX(${index * 100}%)` }}
+            className="absolute bottom-1 left-1 top-1 rounded-2xl bg-gradient-to-br from-[#f47700] to-[#ff9d2e] shadow-[0_8px_18px_rgba(244,119,0,0.4)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+            style={{ width: `calc((100% - 0.5rem) / ${groups.length})`, transform: `translateX(${index * 100}%)` }}
           />
           {groups.map((g, i) => {
             const on = i === index;
@@ -295,14 +295,14 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
                 onClick={() => (single ? onChoose(g.items[0].key) : setMenu(menu === g.key ? null : g.key))}
                 aria-current={on ? "page" : undefined}
                 aria-expanded={single ? undefined : menu === g.key}
-                className="relative z-10 flex flex-col items-center gap-0.5 rounded-[20px] px-1 py-2 transition-transform active:scale-95"
+                className="relative z-10 flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-maroon"
               >
                 <span className="relative">
-                  <g.icon className={cn("h-[22px] w-[22px] transition-all duration-300", on ? "scale-110 text-white" : "text-[#8a7a6a]")} aria-hidden />
+                  <g.icon className={cn("h-4 w-4 sm:h-[18px] sm:w-[18px]", on ? "text-white" : "text-[#8a7a6a]")} aria-hidden />
                   {waiting ? <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">{waiting}</span> : null}
                   {dotOf(g) && <span aria-label="Something is due" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />}
                 </span>
-                <Label text={word(single ? g.items[0].short : g.short)} className={cn("text-[10.5px] font-bold transition-colors duration-300", on ? "text-white" : "text-[#8a7a6a]")} />
+                <Label text={word(single ? g.items[0].short : g.short)} className={cn("max-w-full [overflow-wrap:anywhere] text-center text-[9px] font-bold leading-tight sm:text-[10px]", on ? "text-white" : "text-[#8a7a6a]")} />
               </button>
             );
           })}

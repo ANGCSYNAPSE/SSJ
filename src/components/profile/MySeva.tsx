@@ -93,19 +93,19 @@ export default function MySeva() {
       </div>
 
       {/* made afresh when the numbers change: the page translation would otherwise keep showing the old ones */}
-      <div key={JSON.stringify(totals)} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div key={JSON.stringify(totals)} className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
         {[
           { label: "Verified seva", value: totals.verified, icon: HandHeart },
           { label: "Waiting", value: totals.waiting, icon: Clock },
           { label: "Hours given", value: Math.round(totals.hours * 10) / 10, icon: CalendarDays },
           { label: "Points from seva", value: totals.points, icon: Star },
         ].map((t) => (
-          <div key={t.label} className="flex items-center gap-3 rounded-2xl border border-[#d4af37]/30 bg-white p-4 shadow-sm">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-primary">
+          <div key={t.label} className="flex min-w-0 items-center gap-2 rounded-2xl border border-[#d4af37]/30 bg-white p-2.5 shadow-sm sm:p-3 xl:gap-3 xl:p-4">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-primary xl:h-10 xl:w-10">
               <t.icon className="h-5 w-5" aria-hidden />
             </span>
-            <span>
-              <span className="block text-xl font-extrabold text-[#3e1815]">{t.value}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <span className="block text-lg font-extrabold text-[#3e1815] sm:text-xl">{t.value}</span>
               <span className="block text-[11px] font-semibold text-[#8a8580]">{t.label}</span>
             </span>
           </div>

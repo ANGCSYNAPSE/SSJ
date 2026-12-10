@@ -57,7 +57,7 @@ type ListKey = (typeof LISTS)[number]["key"];
 export default function MyEvents() {
   const [events, setEvents] = useState<MyEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<ListKey>("upcoming");
+  const [filter, setFilter] = useState<ListKey>("all");
 
   const load = useCallback(() => {
     setError(null);
@@ -65,9 +65,6 @@ export default function MyEvents() {
       .mine()
       .then((mine) => {
         setEvents(mine);
-        // open on the first list that has something: what is coming, then what is on, then everything
-        const first = (["upcoming", "live", "registered"] as const).find((k) => mine.some(LISTS.find((l) => l.key === k)!.test));
-        setFilter(first ?? "all");
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load your events."));
   }, []);
@@ -105,7 +102,10 @@ export default function MyEvents() {
             <h2 className="font-serif text-2xl font-bold text-maroon">{"My events"}</h2>
             <p className="text-sm text-[#6b6b6b]">{"The events you joined, and how each went."}</p>
           </div>
-          <div className="flex flex-wrap gap-1 rounded-2xl bg-cream p-1">
+          <select aria-label="Filter my events" value={filter} onChange={(event) => setFilter(event.target.value as ListKey)} className="min-h-11 w-full rounded-xl border border-[#d4af37]/40 bg-[#fff8ec] px-3 text-sm font-semibold text-maroon sm:hidden">
+            {LISTS.map(({ key, label, test }) => <option key={key} value={key}>{label} ({events.filter(test).length})</option>)}
+          </select>
+          <div className="hidden flex-wrap gap-1 rounded-2xl bg-cream p-1 sm:flex">
             {LISTS.map(({ key, label, test }) => {
               const count = events.filter(test).length;
               return (

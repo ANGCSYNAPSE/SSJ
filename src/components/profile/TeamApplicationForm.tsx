@@ -225,7 +225,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
   }
 
   return (
-    <div ref={top} tabIndex={-1} className="mt-6 flex scroll-mt-28 flex-col gap-6 focus:outline-none">
+    <div ref={top} tabIndex={-1} className="mt-6 flex scroll-mt-32 flex-col gap-6 focus:outline-none">
       <Stepper step={step} canOpen={(s) => s !== step && !busy && reach(s) === s && !skips(s)} onOpen={goTo} />
 
       <div key={step} className="gs-rise relative z-10">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useProfileHeaderAvatar } from "@/components/profile/ProfileShell";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Award, Bell, Menu, CalendarCheck, Gift, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, Crown, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
@@ -232,6 +233,7 @@ const FROM_OVERVIEW: Record<string, TabKey> = { profile: "personal", registratio
 function DashboardView() {
   const { user, refreshUser } = useAuth();
   const [data, setData] = useState<Dashboard | null>(null);
+  useProfileHeaderAvatar(data?.account.avatarUrl ?? null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [verifyingPhone, setVerifyingPhone] = useState<"mobile" | "whatsapp" | null>(null);
@@ -428,7 +430,7 @@ function DashboardView() {
       {/* the way round the account: a panel down the left on a computer, a floating bar at the foot on a phone */}
       <ProfileSidebar key={stamp} groups={groups} tab={shownTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={data.completion.percent} tag={tag} upgrade={tabs.some((t) => t.key === "upgrade") ? { key: "upgrade" } : undefined} />
 
-      <div className="mx-auto max-w-[1080px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">
+      <div className="mx-auto max-w-[1080px] px-3 pt-4 sm:px-6 lg:px-8 lg:pt-8">
         {/* back to the section seen before (from the overview: back to the page before the profile) */}
         <button
           type="button"
@@ -443,17 +445,19 @@ function DashboardView() {
             else if (window.history.length > 1) window.history.back();
             else window.location.assign("/");
           }}
-          className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#e0b94f]/70 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-maroon shadow-sm backdrop-blur transition-all hover:-translate-x-0.5 hover:bg-[#fff4d6]"
+          className="mb-4 hidden items-center md:inline-flex gap-1.5 rounded-full border border-[#e0b94f]/70 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-maroon shadow-sm backdrop-blur transition-all hover:-translate-x-0.5 hover:bg-[#fff4d6]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
           {"Back"}
         </button>
-        <div key={shownTab} role="tabpanel" className="gs-slide flex flex-col gap-6 sm:gap-8">
+        <div key={shownTab} role="tabpanel" className="gs-slide flex min-w-0 flex-col gap-4 sm:gap-8">
           {shownTab === "overview" && short && (
             <>
               <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} layout={account.personal?.cardLayout ?? localLayout ?? "left"} onLayout={setLayout} />
               {data.volunteer && <VolunteerCard key={`volunteer-${stamp}`} volunteer={data.volunteer} />}
-              <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
+              <div className="hidden md:block">
+                <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
+              </div>
               <div className="grid gap-6 sm:gap-8">
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
                   <button type="button" onClick={() => openPart("my-card")} className="group flex items-center gap-4 rounded-2xl border border-[#e0b94f]/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
@@ -490,9 +494,11 @@ function DashboardView() {
 
               <ReferralStrip onOpen={() => choose("referrals")} />
 
-              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
+              <OverviewFacts showPoints={false} key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
 
-              <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
+              <div className="hidden md:block">
+                <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
+              </div>
 
               <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
                 <SevaChart key={`chart-${stamp}`} monthly={donations.monthly ?? []} />
@@ -526,7 +532,7 @@ function DashboardView() {
                 <h2 className="font-serif text-2xl font-bold text-maroon">{"My details"}</h2>
                 <p className="mt-1 text-sm text-[#595656]">{"Your details, your registrations and the photos you shared."}</p>
               </div>
-              <div className="flex rounded-full bg-[#fff1d8] p-1" role="group" aria-label="Part of personal information">
+              <div className="flex w-full max-w-full flex-wrap items-stretch gap-0.5 rounded-2xl bg-[#fff1d8] p-1 sm:w-auto sm:rounded-full" role="group" aria-label="Part of personal information">
                 {(
                   [
                     ["details", "My details"],
@@ -534,7 +540,7 @@ function DashboardView() {
                     ["gallery", "My gallery"],
                   ] as const
                 ).map(([key, text]) => (
-                  <button key={key} type="button" onClick={() => setPart(key)} aria-pressed={part === key} className={cn("rounded-full px-4 py-1.5 text-sm font-bold", part === key ? "bg-[#e47105] text-white shadow" : "text-[#6b1f1f]")}>
+                  <button key={key} type="button" onClick={() => setPart(key)} aria-pressed={part === key} className={cn("min-h-10 flex-auto rounded-xl px-2 py-1.5 text-xs font-bold sm:min-h-0 sm:rounded-full sm:px-4 sm:text-sm", part === key ? "bg-[#e47105] text-white shadow" : "text-[#6b1f1f]")}>
                     {text}
                     {key === "registrations" && incomplete ? <span className="ml-1.5 rounded-full bg-white/80 px-1.5 text-[10px] text-[#8b1d12]">{incomplete}</span> : null}
                   </button>
@@ -576,15 +582,15 @@ function DashboardView() {
                   </p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {others.map((c) => (
-                      <Link key={c.key} href="/register" className="group flex items-center gap-3 rounded-xl border border-[#d4af37]/30 bg-white px-3.5 py-3 transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
+                      <Link key={c.key} href="/register" className="group flex items-center min-w-0 gap-2.5 rounded-xl border border-[#d4af37]/30 bg-white px-3 py-2.5 transition-colors hover:border-primary/60">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary sm:h-9 sm:w-9 text-white">
                           <c.icon className="h-[18px] w-[18px]" aria-hidden />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-bold text-maroon">{c.label}</span>
-                          <span className="block truncate text-[11px] text-[#8a8580]">{c.blurb}</span>
+                          <span className="block [overflow-wrap:anywhere] text-[11px] leading-snug text-[#8a8580]">{c.blurb}</span>
                         </span>
-                        <ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-1" aria-hidden />
+                        <ArrowRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1" aria-hidden />
                       </Link>
                     ))}
                   </div>
@@ -614,7 +620,7 @@ function DashboardView() {
             <>
               {/* Registration fee: pending with the two plans, or paid. A volunteer sees an optional "become a member" version. */}
               <RegistrationFeeCard />
-              <div id="my-card" className="scroll-mt-24">
+              <div id="my-card" className="scroll-mt-32">
                 <DigitalCardSection syncKey={cardKey} onEdit={() => setEditing(true)} />
               </div>
             </>
@@ -625,7 +631,7 @@ function DashboardView() {
           {shownTab === "certificates" && (
             <>
               <MyCertificates />
-              <div id="my-certificate" className="scroll-mt-24">
+              <div id="my-certificate" className="scroll-mt-32">
                 <CertificateSection syncKey={cardKey} />
               </div>
             </>
@@ -675,7 +681,7 @@ function DashboardView() {
       </div>
 
       {/* the round "give seva" button, on a phone (on a computer it is in the panel at the left) */}
-      <Link href="/seva#give-seva" aria-label="Give seva" title="Give seva" className="gs-glow fixed bottom-[92px] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white shadow-[0_14px_30px_rgba(244,119,0,0.5)] transition-transform active:scale-95 lg:hidden">
+      <Link href="/seva#give-seva" aria-label="Give seva" title="Give seva" className="gs-glow fixed bottom-[calc(68px+env(safe-area-inset-bottom))] right-3 z-40 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white shadow-[0_14px_30px_rgba(244,119,0,0.5)] transition-transform active:scale-95 lg:hidden">
         <HandHeart className="h-6 w-6" aria-hidden />
       </Link>
 
