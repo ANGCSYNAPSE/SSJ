@@ -8,7 +8,7 @@ import { Mandala } from "@/components/seva/DharmaIcons";
 import { referralApi, type ReferralSummary, type ReferredPerson } from "@/lib/api";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import { siteOrigin } from "@/lib/constants";
-import { asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { Milestones, NetworkLevels, PointsHistory } from "@/components/profile/ReferralNetwork";
 import FitLine from "@/components/profile/FitLine";
 import ReferralCodeEditor from "@/components/profile/ReferralCodeEditor";
@@ -191,7 +191,7 @@ function useShare(code: string, message: string) {
 /** One person who joined with the code: a small card like their digital card, with nothing private on it. */
 function PersonCard({ person }: { person: ReferredPerson }) {
   const { t, hindi } = useCopy(EN, HI);
-  const say = useHindiWords([person.name, person.location], hindi);
+  const say = useHindiWords([person.location], hindi);
   const kinds = [person.isMember && "Member", person.isVolunteer && "Volunteer", ...person.types.map((k) => KIND[k] ?? k)].filter(Boolean) as string[];
   return (
     <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#e0b94f]/50 bg-[#fffaf0] shadow-[0_10px_24px_rgba(107,31,31,0.1)] transition-transform hover:-translate-y-1">
@@ -205,11 +205,11 @@ function PersonCard({ person }: { person: ReferredPerson }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={person.photoUrl} alt="" className="h-full w-full rounded-full object-cover" />
           ) : (
-            <span className="notranslate flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f]" translate="no">{initials(say(person.name))}</span>
+            <span className="notranslate flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f]" translate="no">{initials(displayPersonName(person.name, hindi))}</span>
           )}
         </span>
         <p className="notranslate flex max-w-full items-center gap-1 font-serif text-[17px] font-bold text-[#4a0e0e]" translate="no">
-          <span key={say(person.name)} className="truncate">{say(person.name)}</span>
+          <span key={displayPersonName(person.name, hindi)} className="truncate">{displayPersonName(person.name, hindi)}</span>
           {person.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#b8860b]" aria-label={t.verified} />}
         </p>
         <div className="flex flex-wrap justify-center gap-1.5">
@@ -350,7 +350,6 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
   const { t, hindi } = useCopy(EN, HI);
   const reward = rewardsOf(data);
   const { copied, copy, share, whatsapp } = useShare(data?.code ?? "", t.message(data?.code ?? "", reward.joiner));
-  const say = useHindiWords([data?.invitedBy?.name ?? null], hindi);
   // the referral link as a QR code (with the logo in its centre), to print or show on a phone
   const qr = useQr(data?.code ? linkFor(data.code) : null);
   const [editingSlot, setEditingSlot] = useState<1 | 2 | null>(null);
@@ -505,7 +504,7 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
           {data.invitedBy.name ? (
             <span>
               {`${t.invitedBy}: `}
-              <strong key={say(data.invitedBy.name)} className="notranslate" translate="no">{say(data.invitedBy.name)}</strong>
+              <strong key={displayPersonName(data.invitedBy.name, hindi)} className="notranslate" translate="no">{displayPersonName(data.invitedBy.name, hindi)}</strong>
             </span>
           ) : (
             <span>{t.invitedCode}</span>

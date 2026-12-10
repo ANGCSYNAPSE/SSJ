@@ -6,7 +6,7 @@ import { AuthField } from "@/components/auth/AuthShell";
 import { TextField } from "@/components/auth/TextField";
 import { ApiError, referralApi } from "@/lib/api";
 import { captureFromUrl, MIN_CODE, referralStore, tidyCode } from "@/lib/referral";
-import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, asWritten, useCopy } from "@/lib/hindi";
 
 const EN = { invitedBy: "Invited by", bonus: (points: number) => `You will get ${points} points when your registration is complete.` };
 const HI: typeof EN = { invitedBy: "आपको बुलाने वाले", bonus: (points) => `पंजीकरण पूरा होने पर आपको ${points} अंक मिलेंगे।` };
@@ -19,7 +19,6 @@ export default function ReferralField({ error, onEdit }: { error?: string; onEdi
   const [code, setCode] = useState("");
   const [owner, setOwner] = useState<{ name: string; points?: number } | null>(null);
   const { t, hindi } = useCopy(EN, HI);
-  const say = useHindiWords([owner?.name], hindi);
   const [unknown, setUnknown] = useState(false);
 
   // the code in the link they came by wins; otherwise the one kept from earlier (this runs before the layout's own capture)
@@ -65,11 +64,11 @@ export default function ReferralField({ error, onEdit }: { error?: string; onEdi
         />
       </AuthField>
       {owner && !error && (
-        <div key={`${hindi}-${say(owner.name)}`} {...asWritten(hindi, "flex items-start gap-1.5 text-xs font-semibold text-green-700")}>
+        <div key={`${hindi}-${displayPersonName(owner.name, hindi)}`} {...asWritten(hindi, "flex items-start gap-1.5 text-xs font-semibold text-green-700")}>
           <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>
             {`${t.invitedBy}: `}
-            <span className="notranslate" translate="no">{say(owner.name)}</span>
+            <span className="notranslate" translate="no">{displayPersonName(owner.name, hindi)}</span>
             {owner.points ? <span className="block font-medium">{t.bonus(owner.points)}</span> : null}
           </span>
         </div>

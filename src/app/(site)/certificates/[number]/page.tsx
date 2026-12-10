@@ -9,7 +9,7 @@ import { CERT_H, CERT_W } from "@/lib/certificate";
 import { dateFor, drawIssued, languagesOf, nameIn, startLanguage } from "@/lib/issuedCertificate";
 import { canvasToBlob, canvasToJpeg, fileSlug, makePdf, saveFile } from "@/lib/pdf";
 import { cn } from "@/lib/utils";
-import { useHindiWords } from "@/lib/hindi";
+import { displayPersonName } from "@/lib/hindi";
 import { useLocale } from "@/lib/useLocale";
 
 const STATE: Record<VerifiedCertificate["status"], { tone: "good" | "wait" | "bad" }> = {
@@ -57,11 +57,10 @@ export default function CertificatePage({ params }: { params: { number: string }
     if (found && languagesOf(found).some((l) => l.code === site)) setLang(site);
   }, [site, found]);
 
-  // In Hindi the holder's name is written in Hindi too, spelled by the page translation (a spelling the holder saved wins).
-  const say = useHindiWords([found?.holder], lang === "hi" && Boolean(found && !found.holderNames?.hi?.trim()));
+  // In Hindi the holder's name is written in Hindi too, using the spelling the holder saved when available.
   const certificate = useMemo(
-    () => (found && lang === "hi" && !found.holderNames?.hi?.trim() && say(found.holder) !== found.holder ? { ...found, holderNames: { ...found.holderNames, hi: say(found.holder) } } : found),
-    [found, lang, say],
+    () => (found && lang === "hi" && !found.holderNames?.hi?.trim() && displayPersonName(found.holder, true) !== found.holder ? { ...found, holderNames: { ...found.holderNames, hi: displayPersonName(found.holder, true) } } : found),
+    [found, lang],
   );
   const languages = useMemo(() => (certificate ? languagesOf(certificate) : []), [certificate]);
 

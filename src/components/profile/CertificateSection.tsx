@@ -10,7 +10,7 @@ import { cardApi, type MyCard } from "@/lib/api";
 import { type CertificateLang } from "@/lib/certificate";
 import { useCertificateDesign } from "@/lib/useSiteSettings";
 import { siteOrigin } from "@/lib/constants";
-import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, asWritten, useCopy } from "@/lib/hindi";
 
 /** Who receives a certificate: everyone with an account (a devotee, volunteer or member), paid or not. */
 export const hasCertificate = (kinds: string[]) => kinds.length > 0;
@@ -72,8 +72,7 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
   const close = useCallback(() => setOpen(false), []);
 
   const card = data?.card;
-  const say = useHindiWords([card?.name], lang === "hi");
-  const name = card ? say(card.name) : "";
+  const name = card ? displayPersonName(card.name, lang === "hi") : "";
   const certificate = useMemo(() => (card ? { name, memberId: memberIdOf(card), since: card.memberSince, city: card.city ?? card.location } : null), [card, name]);
 
   if (!data || !card) {

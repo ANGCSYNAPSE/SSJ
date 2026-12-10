@@ -7,7 +7,7 @@ import { BadgeCheck, Calendar, Camera, Crown, HandHeart, Loader2, MapPin, PanelL
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
-import { useHindi, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, useHindi, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 import { useMyRank } from "@/lib/ranks";
 import RankMedal, { RankChip, rankRing } from "@/components/ranks/RankMedal";
@@ -59,7 +59,7 @@ export default function ProfileHero({
   const { account } = data;
   const input = useRef<HTMLInputElement>(null);
   const hindi = useHindi();
-  const say = useHindiWords([account.fullName, account.location], hindi);
+  const say = useHindiWords([account.location], hindi);
   const joined = new Date(account.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   const right = layout === "right";
   // my referral rank: the photo's ring turns its metal and its medal is pinned on
@@ -146,7 +146,7 @@ export default function ProfileHero({
         {/* the name and the rest */}
         <div className="flex w-full min-w-0 flex-1 flex-col items-center lg:items-start">
           <p className="text-sm font-semibold tracking-wide text-[#ffd66b]">{"|| Jai Shri Shyam ||"}</p>
-          <FitName text={say(account.fullName)} hindi={hindi} />
+          <FitName text={displayPersonName(account.fullName, hindi)} hindi={hindi} />
           <span aria-hidden className="mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r from-[#ffd66b] to-transparent" />
           <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80 lg:justify-start">
             {account.location && (

@@ -8,6 +8,7 @@ import { Menu, X, UserPlus, CircleUserRound, ChevronDown, LogOut, UserRound, Poi
 import { useAuth, WELCOME_KEY } from "@/components/auth/AuthProvider";
 import { NAV_LINKS, MORE_LINKS, SITE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { displayPersonName, useHindi } from "@/lib/hindi";
 import { categoryByKey } from "@/components/auth/signup/categories";
 import { meApi, type UserProfileSummary } from "@/lib/api";
 import NotificationBell from "@/components/notifications/NotificationBell";
@@ -59,6 +60,7 @@ export default function Header() {
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const mobileAccountButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const hindi = useHindi();
   const { user, loading, logout } = useAuth();
   const accountId = user?.id;
   const photoUrl = accountPhoto?.id === accountId ? accountPhoto?.url : null;
@@ -261,7 +263,7 @@ export default function Header() {
                   userMenuOpen && "border-[#e87722]/50 bg-[#fde9c8]",
                 )}
               >
-                <span className="max-w-[140px] truncate font-medium text-maroon">{firstName(user.fullName)}</span>
+                <span className="notranslate max-w-[140px] truncate font-medium text-maroon" translate="no">{displayPersonName(firstName(user.fullName), hindi)}</span>
                 {pending.total > 0 && (
                   <span
                     aria-label={`${pending.total} profile details left`}

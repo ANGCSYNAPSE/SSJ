@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Crown, Gift, Loader2, MapPin, Star, Users } fro
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useReferrals } from "@/components/profile/ReferralSection";
 import { referralApi, type NetworkPerson } from "@/lib/api";
-import { asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
 /** How many cards a branch shows at first. */
@@ -196,7 +196,7 @@ function Children({ parent }: { parent?: string }) {
 
 function Card({ person, self = false, isMain = false, open = false, onToggle }: { person: NetworkPerson; self?: boolean; isMain?: boolean; open?: boolean; onToggle?: () => void }) {
   const { t, hindi } = useCopy(EN, HI);
-  const say = useHindiWords([person.name, person.location], hindi);
+  const say = useHindiWords([person.location], hindi);
   return (
     <div
       className={cn(
@@ -215,11 +215,11 @@ function Card({ person, self = false, isMain = false, open = false, onToggle }: 
         <img src={person.photoUrl} alt="" loading="lazy" className="h-12 w-12 rounded-full object-cover ring-2 ring-[#f0dcae]" />
       ) : (
         <span className="notranslate flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f] ring-2 ring-[#f0dcae]" translate="no">
-          {initials(say(person.name))}
+          {initials(displayPersonName(person.name, hindi))}
         </span>
       )}
-      <p key={say(person.name)} className="notranslate w-full truncate text-sm font-bold text-[#4a0e0e]" translate="no" title={say(person.name)}>
-        {say(person.name)}
+      <p key={displayPersonName(person.name, hindi)} className="notranslate w-full truncate text-sm font-bold text-[#4a0e0e]" translate="no" title={displayPersonName(person.name, hindi)}>
+        {displayPersonName(person.name, hindi)}
       </p>
       {person.location && (
         <p className="flex w-full items-center justify-center gap-1 text-[11px] text-[#6b4f4f]">

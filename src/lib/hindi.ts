@@ -76,7 +76,7 @@ const VOWELS: [string, string, string][] = [
 export function namesInHindi(text: string): string {
   return text.replace(/[A-Za-z]+/g, (raw) => {
     const w = raw.toLowerCase();
-    if (NAME_WORDS[w]) return NAME_WORDS[w];
+    if (Object.prototype.hasOwnProperty.call(NAME_WORDS, w)) return NAME_WORDS[w];
     let out = "";
     let i = 0;
     let afterConsonant = false;
@@ -206,6 +206,11 @@ function askFor(texts: string[]) {
   tries = 0;
   window.clearTimeout(timer);
   timer = window.setTimeout(again, RETRY_MS);
+}
+
+/** Personal names follow their written sounds and never go through sentence translation. */
+export function displayPersonName(name: string, hindi: boolean): string {
+  return hindi ? namesInHindi(name) : name;
 }
 
 function hasKnownSpelling(text: string) {

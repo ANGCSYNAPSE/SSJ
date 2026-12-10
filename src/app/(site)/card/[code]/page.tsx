@@ -8,7 +8,7 @@ import { ApiError, cardApi, type MemberCardData } from "@/lib/api";
 import { shareCardLink } from "@/components/card/MemberCard";
 import ContactCard from "@/components/card/ContactCard";
 import { siteOrigin } from "@/lib/constants";
-import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, asWritten, useCopy, useHindiWords } from "@/lib/hindi";
 import AdSlot from "@/components/ui/AdSlot";
 
 const EN = {
@@ -61,7 +61,7 @@ export default function SharedCardPage() {
   const [state, setState] = useState<"loading" | "missing" | "error" | "ready">("loading");
   const [note, setNote] = useState<"copied" | "noCopy" | "noSave" | null>(null);
   const { t, hindi } = useCopy(EN, HI);
-  const say = useHindiWords([card?.name, card?.bio], hindi);
+  const say = useHindiWords([card?.bio], hindi);
   const url = `${siteOrigin()}/card/${code}`;
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export default function SharedCardPage() {
             <>
               <div>
                 <h1 className="font-serif text-3xl font-bold text-[#3e1815]">{t.title}</h1>
-                <p key={say(card.name)} className="mt-1 text-[#595656]">{t.belongs(say(card.name))}</p>
+                <p key={displayPersonName(card.name, hindi)} className="notranslate mt-1 text-[#595656]" translate="no">{t.belongs(displayPersonName(card.name, hindi))}</p>
               </div>
 
               {/* only what is safe to share: never an address, birthday or family; phone and email only if they chose to show them */}

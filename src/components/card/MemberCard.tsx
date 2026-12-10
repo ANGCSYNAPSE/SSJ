@@ -8,7 +8,7 @@ import type { MemberCardData } from "@/lib/api";
 import { hindiNumber } from "@/lib/certificate";
 import { CONTACT } from "@/lib/constants";
 import { useContact } from "@/lib/useContact";
-import { kindName, shortDate, useHindi, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, kindName, shortDate, useHindi, useHindiWords } from "@/lib/hindi";
 import { canvasToJpeg, fileSlug, makePdf, saveFile, type PdfPicture } from "@/lib/pdf";
 
 /**
@@ -280,7 +280,7 @@ function useCardWords(card: MemberCardData) {
   const hindi = useHindi();
   const listing = card.listings?.[0];
   const { city, state } = placeOf(card);
-  const say = useHindiWords([card.name, city, state, card.address, listing?.name, listing?.detail, org, office], hindi);
+  const say = useHindiWords([city, state, card.address, listing?.name, listing?.detail, org, office], hindi);
   return { hindi, say, words: hindi ? WORDS.hi : WORDS.en, city, state, listing, org, office, phone };
 }
 
@@ -289,7 +289,7 @@ export function CardFront({ card }: { card: MemberCardData }) {
   const theme = themeOf(card);
   const { hindi, say, words, city, state, listing } = useCardWords(card);
   const role = card.kinds.slice(0, 3).map((k) => kindName(k, hindi)).join("  •  ");
-  const name = say(card.name);
+  const name = displayPersonName(card.name, hindi);
   const specialty = listing ? (listing.name ?? listing.detail) : null;
   const month = new Date(card.memberSince).toLocaleDateString(hindi ? "hi-IN" : "en-IN", { month: "short", year: "numeric" });
   const details: [string, string | null | undefined][] = [
@@ -385,7 +385,7 @@ export function CardBack({ card, qr, locked = false }: { card: MemberCardData; u
       <div style={{ position: "absolute", top: 86, left: "50%", width: 122, height: 122, marginLeft: -61, background: "#fff", borderRadius: 14, padding: 6, boxSizing: "border-box", border: `2px solid ${GOLD}`, boxShadow: "0 6px 14px rgba(60,10,10,.2)" }}>
         {qr ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={qr} alt={words.qrAlt(say(card.name))} style={{ width: "100%", height: "100%", display: "block", filter: locked ? "blur(4px) grayscale(.7) opacity(.5)" : undefined }} />
+          <img src={qr} alt={words.qrAlt(displayPersonName(card.name, hindi))} style={{ width: "100%", height: "100%", display: "block", filter: locked ? "blur(4px) grayscale(.7) opacity(.5)" : undefined }} />
         ) : (
           <div style={{ width: "100%", height: "100%", background: "#f3f3f3", borderRadius: 6 }} />
         )}

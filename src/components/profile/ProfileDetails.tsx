@@ -3,7 +3,7 @@
 import { BadgeCheck, CircleDashed, Link2, Mail, Phone, Plus, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 import { PLATFORMS, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
-import { useHindi, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, useHindi, useHindiWords } from "@/lib/hindi";
 
 function CardShell({ title, hint, action, children, className = "", compact = false }: { title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; compact?: boolean }) {
   return (
@@ -83,7 +83,8 @@ function Group({ icon: Icon, title, children }: { icon: typeof Mail; title: stri
  * small marks that say how much of the account has been checked. Everything is edited in one place (the Edit button).
  */
 export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashboard["account"]; onEdit: () => void; onVerifyPhone: () => void }) {
-  const say = useHindiWords([account.fullName, account.location], useHindi());
+  const hindi = useHindi();
+  const say = useHindiWords([account.location], hindi);
   const me = account.personal;
   const married = me?.maritalStatus === "married" || me?.maritalStatus === "widowed";
   const links = PLATFORMS.filter((p) => account.socialLinks?.[p.key]);
@@ -91,7 +92,7 @@ export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashb
     <CardShell title="My details" action={<EditButton onClick={onEdit} />} compact>
       <div className="grid gap-3 md:grid-cols-2">
         <Group icon={UserRound} title="Basic details">
-          <Row label="Full name" value={say(account.fullName)} />
+          <Row label="Full name" value={displayPersonName(account.fullName, hindi)} />
           {me && (
             <>
               <Row label="Date of birth" value={fmtDay(me.dateOfBirth)} onAdd={onEdit} />

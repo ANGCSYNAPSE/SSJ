@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronDown, Crown, HandHeart, type LucideIcon } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
-import { useHindi, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, useHindi } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
 export type NavTab<K extends string = string> = { key: K; label: string; short: string; icon: LucideIcon; badge?: number; dot?: boolean };
@@ -101,8 +101,7 @@ export function ProfileSidebar<K extends string>({
   upgrade?: { key: K; level?: string | null };
 }) {
   const hindi = useHindi();
-  const say = useHindiWords([name], hindi);
-  const displayName = say(name);
+  const displayName = displayPersonName(name, hindi);
   const word = useWord();
   // one group open at a time; the group of the section on screen opens by itself
   const current = groups.find((g) => g.items.some((t) => t.key === tab))?.key ?? null;

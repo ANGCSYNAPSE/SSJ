@@ -10,7 +10,7 @@ import { hasCertificate } from "@/components/profile/CertificateSection";
 import { ApiError, cardApi, type MemberCardData } from "@/lib/api";
 import { type CertificateLang } from "@/lib/certificate";
 import { useCertificateDesign } from "@/lib/useSiteSettings";
-import { asWritten, useCopy, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, asWritten, useCopy } from "@/lib/hindi";
 import { hindiNumber } from "@/lib/certificate";
 import AdSlot from "@/components/ui/AdSlot";
 
@@ -49,7 +49,6 @@ export default function CertificatePage({ code }: { code: string }) {
   const { t, hindi } = useCopy(EN, HI);
   const [picked, setLang] = useState<CertificateLang>("en");
   const lang: CertificateLang = hindi ? "hi" : picked;
-  const say = useHindiWords([card?.name], lang === "hi");
   // The design the admin chose for every certificate.
   const design = useCertificateDesign();
 
@@ -92,7 +91,7 @@ export default function CertificatePage({ code }: { code: string }) {
                 <h1 className="font-serif text-3xl font-bold text-[#3e1815]">{t.title}</h1>
                 <p className="text-[#595656]">
                   {`${t.issued} `}
-                  <strong key={say(card.name)} className="notranslate" translate="no">{hindi ? say(card.name) : card.name}</strong>
+                  <strong key={displayPersonName(card.name, lang === "hi")} className="notranslate" translate="no">{hindi ? displayPersonName(card.name, lang === "hi") : card.name}</strong>
                   {" · "}
                   <span className="notranslate" translate="no">{hindi ? hindiNumber(memberIdOf(card)) : memberIdOf(card)}</span>
                 </p>
@@ -100,7 +99,7 @@ export default function CertificatePage({ code }: { code: string }) {
               <LanguageSwitch value={lang} onChange={setLang} />
               {design && (
                 <div className="w-full overflow-hidden rounded-xl shadow-[0_18px_44px_rgba(61,10,10,0.22)]">
-                  <CertificatePreview lang={lang} design={design} data={{ name: lang === "hi" ? say(card.name) : card.name, memberId: memberIdOf(card), since: card.memberSince, city: card.city ?? card.location }} />
+                  <CertificatePreview lang={lang} design={design} data={{ name: lang === "hi" ? displayPersonName(card.name, lang === "hi") : card.name, memberId: memberIdOf(card), since: card.memberSince, city: card.city ?? card.location }} />
                 </div>
               )}
               <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#d4af37]/30 bg-white px-8 py-6">

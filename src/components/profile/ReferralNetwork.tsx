@@ -7,7 +7,7 @@ import AvatarStack from "@/components/ui/AvatarStack";
 import { referralApi, type NetworkPerson, type PointsEntry, type ReferralMilestone, type ReferralSummary } from "@/lib/api";
 import { METALS, RANK_TIERS, metalOf, rankName, useMyRank, type Rank, type RankTier } from "@/lib/ranks";
 import RankMedal, { rankRing } from "@/components/ranks/RankMedal";
-import { asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
+import { displayPersonName, asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
 const EN = {
@@ -328,7 +328,7 @@ function NetworkTree({ me }: { me: NetworkMe }) {
   const box = useRef<HTMLDivElement>(null);
   const { cols, compact } = useColumns(box);
   const top = trail[trail.length - 1];
-  const say = useHindiWords([me.name, top?.name, top?.location, ...(people ?? []).flatMap((p) => [p.name, p.location])], hindi);
+  const say = useHindiWords([top?.location, ...(people ?? []).map((p) => p.location)], hindi);
 
   useEffect(() => {
     let cancelled = false;
@@ -363,7 +363,7 @@ function NetworkTree({ me }: { me: NetworkMe }) {
             <span key={p.id} className="flex items-center gap-1">
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
               <button type="button" onClick={() => setTrail(trail.slice(0, i + 1))} disabled={i === trail.length - 1} className="notranslate rounded-full px-2 py-1 hover:bg-[#fff1d8] hover:text-[#e47105] disabled:text-[#6b1f1f] disabled:hover:bg-transparent" translate="no">
-                {say(p.name)}
+                {displayPersonName(p.name, hindi)}
               </button>
             </span>
           ))}
@@ -385,7 +385,7 @@ function NetworkTree({ me }: { me: NetworkMe }) {
               <li className="w-full min-w-0">
                 {/* the top of the tree: me, or the person I opened */}
                 <TopCard
-                  name={say(top ? top.name : me.name)}
+                  name={displayPersonName(top ? top.name : me.name, hindi)}
                   photoUrl={top ? top.photoUrl : me.photoUrl}
                   label={top ? null : me.main ? t.mainAccount : t.you}
                   location={top?.location ? say(top.location) : null}
@@ -444,9 +444,9 @@ function PersonNode({ person, compact, say, onOpen }: { person: NetworkPerson; c
     >
       {/* the whole card opens their part of the tree; the faces sit above it, so they can be opened on their own */}
       {opens && <button type="button" onClick={onOpen} aria-label={`${person.name}: ${t.open}`} title={t.open} className="absolute inset-0 z-0 rounded-2xl" />}
-      <Face name={say(person.name)} photoUrl={person.photoUrl} size={48} className="pointer-events-none !size-8 sm:!size-12" />
+      <Face name={displayPersonName(person.name, hindi)} photoUrl={person.photoUrl} size={48} className="pointer-events-none !size-8 sm:!size-12" />
       <span className={cn("notranslate pointer-events-none line-clamp-2 font-serif text-[11px] font-bold leading-tight sm:text-[15px] text-[#3e1815]", opens && "group-hover:text-primary")} translate="no">
-        {say(person.name)}
+        {displayPersonName(person.name, hindi)}
       </span>
       {person.location && (
         <span className="pointer-events-none flex max-w-full items-center gap-1 text-[11px] text-[#6b4f4f]">
@@ -627,7 +627,6 @@ export function PointsHistory() {
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const say = useHindiWords(rows?.map((r) => r.relatedName) ?? [], hindi);
 
   const load = useCallback((before?: string) => {
     setBusy(true);
@@ -666,8 +665,8 @@ export function PointsHistory() {
                 </p>
                 <p className="truncate text-xs text-[#6b4f4f]">
                   {(r.kind === "referral" || r.kind === "network") && r.relatedName ? (
-                    <span key={say(r.relatedName)}>
-                      {r.kind === "network" ? t.why.joined(say(r.relatedName)) : (r.level ?? 1) > 1 ? t.why.deeper(say(r.relatedName)) : t.why.direct(say(r.relatedName))}
+                    <span key={displayPersonName(r.relatedName, hindi)} className="notranslate" translate="no">
+                      {r.kind === "network" ? t.why.joined(displayPersonName(r.relatedName, hindi)) : (r.level ?? 1) > 1 ? t.why.deeper(displayPersonName(r.relatedName, hindi)) : t.why.direct(displayPersonName(r.relatedName, hindi))}
                     </span>
                   ) : r.kind === "milestone" && r.milestone ? (
                     milestoneName(r.milestone, hindi)
