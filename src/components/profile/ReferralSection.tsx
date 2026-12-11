@@ -7,7 +7,7 @@ import { useQr } from "@/components/card/MemberCard";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { referralApi, type ReferralSummary, type ReferredPerson } from "@/lib/api";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
-import { siteOrigin } from "@/lib/constants";
+import { referralLink as linkFor, referralLinkText } from "@/lib/referral";
 import { displayPersonName, asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { Milestones, NetworkLevels, PointsHistory } from "@/components/profile/ReferralNetwork";
 import FitLine from "@/components/profile/FitLine";
@@ -21,7 +21,13 @@ const REWARD = { owner: 100, joiner: 50 };
 
 const EN = {
   title: "Refer & earn",
-  intro: (friend: number, you: number) => `Invite your family and friends. When someone registers with your code, they get ${friend} points and you get ${you} points.`,
+  // `parts`: the joining points everyone gets, and those added for using a code
+  intro: (friend: number, you: number, parts: { welcome: number; bonus: number } | null) =>
+    parts
+      ? `Share your code or link with family and friends. Everyone who joins gets ${parts.welcome} joining points, and ${parts.bonus} more for using your code: ${friend} points in all. For each person who joins with your code, you get ${you} points.`
+      : `Share your code or link with family and friends. Each person who joins with your code gets ${friend} points, and you get ${you} points for each of them.`,
+  friendParts: (p: { welcome: number; bonus: number }) => `${p.welcome} for joining + ${p.bonus} for your code`,
+  youEach: "for each person who joins",
   friendGets: "Your friend gets",
   youGet: "You get",
   points: "points",
@@ -49,7 +55,8 @@ const EN = {
   invitedCode: "You joined with a referral code",
   myNetwork: "My whole network",
   fromNetwork: "Earned from referrals",
-  chain: (p: number) => `And when the people you invite bring others, you earn ${p} more points for each.`,
+  chain: (next: number) => `When someone you invited brings a new person, you get ${next} points more for that person too.`,
+  chainDeeper: (p: number) => `You also get ${p} points for every new person further down your network.`,
   team: (n: number) => (n === 1 ? "+1 in their network" : `+${n} in their network`),
   how: "How it works",
   steps: (friend: number, you: number) => [
@@ -75,7 +82,12 @@ const EN = {
 
 const HI: typeof EN = {
   title: "रेफ़र करें और अंक पाएँ",
-  intro: (friend, you) => `अपने परिवार और मित्रों को बुलाएँ। जब कोई आपके कोड से पंजीकरण करता है, तो उन्हें ${friend} अंक और आपको ${you} अंक मिलते हैं।`,
+  intro: (friend, you, parts) =>
+    parts
+      ? `अपना कोड या लिंक परिवार और मित्रों को भेजें। जुड़ने वाले हर व्यक्ति को जुड़ने के ${parts.welcome} अंक और आपका कोड उपयोग करने के ${parts.bonus} अंक मिलते हैं: कुल ${friend} अंक। आपके कोड से जुड़ने वाले हर व्यक्ति पर आपको ${you} अंक मिलते हैं।`
+      : `अपना कोड या लिंक परिवार और मित्रों को भेजें। आपके कोड से जुड़ने वाले हर व्यक्ति को ${friend} अंक मिलते हैं, और हर व्यक्ति पर आपको ${you} अंक।`,
+  friendParts: (p) => `जुड़ने के ${p.welcome} + आपके कोड के ${p.bonus}`,
+  youEach: "हर जुड़ने वाले व्यक्ति पर",
   friendGets: "आपके मित्र को मिलेंगे",
   youGet: "आपको मिलेंगे",
   points: "अंक",
@@ -103,7 +115,8 @@ const HI: typeof EN = {
   invitedCode: "आप एक रेफ़रल कोड से जुड़े",
   myNetwork: "मेरा पूरा नेटवर्क",
   fromNetwork: "रेफ़रल से मिले",
-  chain: (p) => `और जब आपके बुलाए लोग दूसरों को जोड़ते हैं, तो हर एक पर आपको ${p} अंक और मिलते हैं।`,
+  chain: (next) => `जब आपका बुलाया कोई व्यक्ति किसी नए व्यक्ति को जोड़ता है, तो उस पर भी आपको ${next} अंक मिलते हैं।`,
+  chainDeeper: (p) => `आपके नेटवर्क में उससे आगे जुड़ने वाले हर व्यक्ति पर भी आपको ${p} अंक मिलते हैं।`,
   team: (n) => `उनके नेटवर्क में +${n}`,
   how: "यह कैसे काम करता है",
   steps: (friend, you) => [
@@ -161,9 +174,6 @@ export function useReferrals() {
   }, [load]);
   return { data, failed, loading, retry: load };
 }
-
-/** The link is built from the address the person is on, so it always opens this site. */
-const linkFor = (code: string) => `${siteOrigin()}/signup?ref=${code}`;
 
 function useShare(code: string, message: string) {
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
@@ -383,8 +393,13 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
           { icon: Gift, label: t.welcome, value: data.welcomeEarned ?? 0 },
         ]
     : [];
-  // what one more level up earns, when the rules pay it
+  // what the friends of friends bring, and everyone beyond them, when the admin's rules pay it
   const level2 = data?.ledger && data.rules ? (data.rules.levelPoints[1] ?? data.rules.deeperPoints) : 0;
+  const beyond = data?.ledger && data.rules ? (data.rules.levelPoints[2] ?? data.rules.deeperPoints) : 0;
+  // how the friend's points are made up, when they really are two parts
+  const welcome = data?.rules?.welcomePoints ?? 0;
+  const bonus = reward.joiner - welcome;
+  const parts = welcome > 0 && bonus > 0 ? { welcome, bonus } : null;
 
   // Made afresh when the language or a figure changes, so what is on the screen is never an older figure.
   return (
@@ -396,12 +411,12 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
           <div className="flex flex-col gap-5 lg:pr-8">
             <div>
               <h2 className="font-serif text-2xl font-bold text-[#6b1f1f] sm:text-[28px]">{t.title}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#6b6b6b]">{t.intro(reward.joiner, reward.owner)}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#6b6b6b]">{t.intro(reward.joiner, reward.owner, parts)}</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { who: t.friendGets, value: reward.joiner, icon: UserPlus },
-                { who: t.youGet, value: reward.owner, icon: Gift },
+                { who: t.friendGets, value: reward.joiner, icon: UserPlus, how: parts && t.friendParts(parts) },
+                { who: t.youGet, value: reward.owner, icon: Gift, how: t.youEach },
               ].map((side) => (
                 <div key={side.who} className="flex min-w-0 flex-col items-start gap-2 rounded-2xl bg-[#fff6e8] p-3 sm:flex-row sm:items-center sm:gap-3 sm:px-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#e47105] shadow-sm">
@@ -412,11 +427,14 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
                     <span className="block text-lg font-extrabold leading-tight text-[#6b1f1f]">
                       {side.value} <span className="text-xs font-bold text-[#c2570c]">{t.points}</span>
                     </span>
+                    {side.how && <span className="mt-0.5 block text-[11px] leading-snug text-[#8a7d72]">{side.how}</span>}
                   </span>
                 </div>
               ))}
             </div>
-            {level2 > 0 && <p className="-mt-2 text-xs text-[#8a7d72]">{t.chain(level2)}</p>}
+            {(level2 > 0 || beyond > 0) && (
+              <p className="-mt-2 text-xs leading-relaxed text-[#8a7d72]">{[level2 > 0 && t.chain(level2), beyond > 0 && t.chainDeeper(beyond)].filter(Boolean).join(" ")}</p>
+            )}
             {data && qr && (
               <div className="flex items-center gap-4 rounded-2xl border border-[#f0e3cc] p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -452,7 +470,10 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
                 ))}
               {editingSlot === 2 && <ReferralCodeEditor tone="light" slot={2} current={data.secondCode ?? ""} startOpen onClose={() => setEditingSlot(null)} onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))} />}
 
-              <p className="notranslate break-all text-xs text-[#a39a92]" translate="no">{linkFor(data.code)}</p>
+              <p className="notranslate mt-1 flex items-center gap-2 text-sm font-semibold text-[#6b1f1f]" translate="no">
+                <Link2 className="h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
+                <span className="min-w-0 break-all">{referralLinkText(data.code)}</span>
+              </p>
 
               <div className="mt-1 flex flex-wrap gap-2">
                 <button type="button" onClick={whatsapp} className="flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl bg-[#1faa53] px-2 text-[11px] sm:px-3 sm:text-sm font-bold text-white transition-opacity hover:opacity-90">

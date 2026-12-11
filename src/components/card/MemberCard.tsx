@@ -12,11 +12,11 @@ import { displayPersonName, kindName, shortDate, useHindi, useHindiWords } from 
 import { canvasToJpeg, fileSlug, makePdf, saveFile, type PdfPicture } from "@/lib/pdf";
 
 /**
- * The card is drawn at this size, the shape of a standard identity card (54 × 86 mm, upright), and scaled by the page. Saved at
- * three times this size it is sharp enough to print.
+ * The card is drawn at this size, the shape of a standard identity card lying on its side (85.6 × 54 mm, like a bank card), and
+ * scaled by the page. Saved at three times this size it is sharp enough to print.
  */
-export const CARD_W = 320;
-export const CARD_H = 506;
+export const CARD_W = 560;
+export const CARD_H = 353;
 
 const GOLD = "#e8c46a";
 
@@ -90,23 +90,10 @@ export function useQr(url: string | null) {
   return src;
 }
 
-/**
- * The card's colours follow what its owner is, so a temple's card and a singer's card look their own. Each theme is a deep
- * band colour, a lighter one it blends from, and an accent for the small headings.
- */
-const CARD_THEMES: Record<string, { deep: string; main: string; accent: string }> = {
-  Temple: { deep: "#7a2e05", main: "#c2570c", accent: "#a8480a" },
-  Artist: { deep: "#4a0d34", main: "#8e1f5f", accent: "#8e1f5f" },
-  Dancer: { deep: "#5b0f23", main: "#b0243f", accent: "#a31f39" },
-  Musician: { deep: "#161a52", main: "#34409a", accent: "#2f3a8f" },
-  Dharamshala: { deep: "#4f2f14", main: "#94602c", accent: "#84521f" },
-  Mandal: { deep: "#073c3c", main: "#0f6e68", accent: "#0c625d" },
-  Volunteer: { deep: "#0f3d22", main: "#24734a", accent: "#1d6640" },
-  Default: { deep: "#4a0e0e", main: "#8a2222", accent: "#8a2222" },
-};
-
-const themeOf = (card: MemberCardData) => CARD_THEMES[card.kinds.find((k) => k !== "Member" && CARD_THEMES[k]) ?? "Default"] ?? CARD_THEMES.Default;
-
+/** The card's colours: a sunrise behind the temple, in the foundation's saffron and maroon. Every member's card has them. */
+const MAROON = "#7a1414";
+const LABEL = "#b04a08";
+const CREAM = "#fff3cf";
 const IVORY = "#fffdf8";
 const INK = "#2f1510";
 const SERIF = '"Noto Serif Devanagari", Georgia, "Times New Roman", serif';
@@ -115,6 +102,7 @@ const SERIF = '"Noto Serif Devanagari", Georgia, "Times New Roman", serif';
 const WORDS = {
   en: {
     title: "",
+    org: ["SHYAM JAGAT", "FOUNDATION"],
     memberId: "Member ID",
     city: "City",
     state: "State",
@@ -131,12 +119,11 @@ const WORDS = {
     address: "Address",
     contact: "Contact",
     found: "If found, please return to",
-    belongs: "Property of Shyam Jagat Foundation · Not transferable",
-    motto: "FAITH · SERVICE · HUMANITY",
     verified: "Verified",
   },
   hi: {
     title: "सदस्य पहचान पत्र",
+    org: ["श्याम जगत", "फाउंडेशन"],
     memberId: "सदस्यता क्रमांक",
     city: "शहर",
     state: "राज्य",
@@ -153,8 +140,6 @@ const WORDS = {
     address: "पता",
     contact: "संपर्क",
     found: "मिलने पर कृपया यहाँ लौटाएँ",
-    belongs: "श्याम जगत फाउंडेशन की संपत्ति · अहस्तांतरणीय",
-    motto: "आस्था · सेवा · मानवता",
     verified: "सत्यापित",
   },
 };
@@ -162,11 +147,10 @@ const WORDS = {
 const frame: React.CSSProperties = {
   width: CARD_W,
   height: CARD_H,
-  borderRadius: 18,
+  borderRadius: 24,
   overflow: "hidden",
   position: "relative",
   boxShadow: "0 16px 34px rgba(60,10,10,.28)",
-  border: `1.5px solid ${GOLD}`,
   background: IVORY,
   color: INK,
   fontFamily: "inherit",
@@ -174,16 +158,6 @@ const frame: React.CSSProperties = {
   // the same on a page that centres its words (the shared card's page) as on the profile
   textAlign: "left",
 };
-
-/** The slot for the cord at the top of the card. */
-function Eyelet() {
-  return (
-    <span
-      aria-hidden
-      style={{ position: "absolute", top: 10, left: "50%", width: 18, height: 18, marginLeft: -9, borderRadius: "50%", zIndex: 6, background: "radial-gradient(circle at 50% 50%, #120303 0 36%, #b8860b 38% 60%, #f6dc8c 62% 100%)", boxShadow: "inset 0 1px 3px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.35)" }}
-    />
-  );
-}
 
 /** A rosette of petals, drawn with lines, centred on (x, y). */
 function Rosette({ x, y, radius, color, opacity }: { x: number; y: number; radius: number; color: string; opacity: number }) {
@@ -198,68 +172,89 @@ function Rosette({ x, y, radius, color, opacity }: { x: number; y: number; radiu
   );
 }
 
-/** A faint rosette behind the details. */
-function Watermark({ y, color }: { y: number; color: string }) {
+/** The foundation's tagline, the same everywhere (see the home page). */
+const TAGLINE = "सहयोग, सेवा और समर्पण";
+
+/** How tall the sunrise half of the front is. */
+const SKY = 172;
+
+/** One temple spire (shikhara) with its smaller ones, pot and flag; its base is centred on (x, y). */
+function Spire({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  const top = y - h;
+  const body = (cx: number, bw: number, bh: number) =>
+    `M${cx - bw / 2} ${y}C${cx - bw * 0.5} ${y - bh * 0.45} ${cx - bw * 0.3} ${y - bh * 0.82} ${cx - bw * 0.13} ${y - bh}H${cx + bw * 0.13}C${cx + bw * 0.3} ${y - bh * 0.82} ${cx + bw * 0.5} ${y - bh * 0.45} ${cx + bw / 2} ${y}Z`;
   return (
-    <svg width={CARD_W} height={CARD_H} viewBox={`0 0 ${CARD_W} ${CARD_H}`} style={{ position: "absolute", left: -1.5, top: -1.5 }} aria-hidden>
-      <Rosette x={CARD_W / 2} y={y} radius={150} color={color} opacity={0.07} />
-    </svg>
+    <g fill={MAROON}>
+      <path d={body(x, w, h)} />
+      <path d={body(x - w * 0.42, w * 0.5, h * 0.56)} />
+      <path d={body(x + w * 0.42, w * 0.5, h * 0.56)} />
+      <ellipse cx={x} cy={top - 1} rx={w * 0.22} ry="2.2" />
+      <circle cx={x} cy={top - 4.4} r="2" />
+      <rect x={x - 0.6} y={top - 17} width="1.2" height="13" />
+      <path d={`M${x} ${top - 17}l9 3.3l-9 3.3Z`} />
+      <g stroke="#ffd98a" strokeWidth="0.7" opacity="0.45">
+        {[0.2, 0.36, 0.52, 0.68, 0.84].map((k) => {
+          const half = w * 0.43 * Math.pow(1 - k, 0.62);
+          return <path key={k} d={`M${x - half} ${y - h * k}H${x + half}`} />;
+        })}
+      </g>
+    </g>
   );
 }
 
-/**
- * The coloured head of the card: the theme's colour down to a curved golden edge, with rosettes in its corners. `height` is
- * about where the curve reaches lowest. Drawn as one picture so that it is saved with the card exactly as it looks.
- */
-function Head({ height, theme, id }: { height: number; theme: { deep: string; main: string }; id: string }) {
-  const edge = height - 24;
-  const curve = `M0 ${edge} Q ${CARD_W / 2} ${height + 24} ${CARD_W} ${edge}`;
+/** A row of temples along the line y, each [where, how wide, how tall]. */
+function Skyline({ y, spires }: { y: number; spires: [number, number, number][] }) {
   return (
-    <svg width={CARD_W} height={height + 8} viewBox={`0 0 ${CARD_W} ${height + 8}`} style={{ position: "absolute", left: -1.5, top: -1.5 }} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={theme.main} />
-          <stop offset="1" stopColor={theme.deep} />
-        </linearGradient>
-      </defs>
-      <path d={`M0 0 H${CARD_W} V${edge} Q ${CARD_W / 2} ${height + 24} 0 ${edge} Z`} fill={`url(#${id})`} />
-      <Rosette x={0} y={4} radius={86} color="#f6dc8c" opacity={0.28} />
-      <Rosette x={CARD_W} y={4} radius={86} color="#f6dc8c" opacity={0.28} />
-      <path d={curve} fill="none" stroke={GOLD} strokeWidth="3.5" />
-      <path d={curve} fill="none" stroke={GOLD} strokeWidth="1" opacity="0.7" transform="translate(0 5)" />
-    </svg>
+    <>
+      {spires.map(([x, w, h]) => (
+        <Spire key={x} x={x} y={y - 6} w={w} h={h} />
+      ))}
+      <rect x="0" y={y - 8} width={CARD_W} height="10" fill={MAROON} />
+    </>
   );
 }
 
-/** The Shyam Jagat Foundation logo, straight on the coloured head (its light version, made for dark backgrounds). */
-function LogoPlate({ top, height }: { top: number; height: number }) {
-  // the drawing fills about the middle three quarters of its square, so it is drawn larger and lifted to fill the same space
-  // the plate used to take (from `top`, about `height` + 8 tall)
-  const size = Math.round((height + 8) / 0.74);
+const FRONT_SPIRES: [number, number, number][] = [[34, 24, 26], [78, 32, 37], [122, 24, 26], [196, 22, 22], [236, 28, 29], [276, 22, 22], [350, 40, 58], [522, 28, 44]];
+const BACK_SPIRES: [number, number, number][] = [[34, 24, 26], [78, 34, 42], [124, 24, 26], [178, 28, 32]];
+
+/** The logo, straight on the coloured part (its light version, made for dark backgrounds). `size` is the whole square. */
+function Logo({ size, style }: { size: number; style?: React.CSSProperties }) {
   return (
-    <div style={{ position: "absolute", top: top - Math.round(size * 0.13), left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/brand/logo-footer.svg" alt="" style={{ height: size, width: size, maxWidth: "none", filter: "drop-shadow(0 2px 4px rgba(0,0,0,.3))" }} />
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/images/brand/logo-footer.svg" alt="" style={{ width: size, height: size, maxWidth: "none", display: "block", filter: "drop-shadow(0 2px 5px rgba(0,0,0,.35))", ...style }} />
   );
 }
 
-function Foot({ theme, children }: { theme: { deep: string; main: string }; children: React.ReactNode }) {
+/** The card's QR code in its white box; faded under a lock while the owner's sharing is off. */
+function QrBox({ qr, size, words, name, locked }: { qr: string | null; size: number; words: (typeof WORDS)["en"]; name: string; locked: boolean }) {
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 42, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: `linear-gradient(135deg,${theme.main},${theme.deep})`, borderTop: `2.5px solid ${GOLD}`, color: "#fff" }}>
-      {children}
+    <div style={{ position: "relative", flexShrink: 0, width: size, height: size, background: "#fff", borderRadius: 10, padding: 3, boxSizing: "border-box", border: `2px solid ${GOLD}`, overflow: "hidden" }}>
+      {qr ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={qr} alt={words.qrAlt(name)} style={{ width: "100%", height: "100%", display: "block", filter: locked ? "blur(4px) grayscale(.7) opacity(.5)" : undefined }} />
+      ) : (
+        <div style={{ width: "100%", height: "100%", background: "#f3f3f3", borderRadius: 6 }} />
+      )}
+      {locked && (
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", color: "#4a0e0e", fontSize: 11, fontWeight: 800, lineHeight: 1.4 }}>
+          {words.off[0]}
+          <br />
+          {words.off[1]}
+        </div>
+      )}
     </div>
   );
 }
 
 const oneLine: React.CSSProperties = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 
-/** One detail: its name small above it, as on an identity card. */
+/** One detail on one line, as on an identity card: "Member ID : SJ-0042". */
 function Detail({ label, value, color }: { label: string; value: string; color: string }) {
   return (
-    <div style={{ minWidth: 0 }}>
-      <p style={{ margin: 0, fontSize: 8.5, fontWeight: 700, lineHeight: 1.3, color, ...oneLine }}>{label}</p>
-      <p style={{ margin: 0, fontSize: value.length > 18 ? 10 : 11.5, fontWeight: 700, lineHeight: 1.45, color: INK, ...oneLine }}>{value}</p>
+    <div style={{ display: "flex", alignItems: "baseline", minWidth: 0, lineHeight: "22px" }}>
+      <span style={{ flexShrink: 0, width: 80, fontSize: 10.5, fontWeight: 700, color, ...oneLine }}>{label}</span>
+      <span style={{ flexShrink: 0, width: 8, fontSize: 12, fontWeight: 700, color }}>:</span>
+      <span style={{ minWidth: 0, fontSize: value.length > 13 ? 12 : 13, fontWeight: 700, color: INK, ...oneLine }}>{value}</span>
     </div>
   );
 }
@@ -284,9 +279,12 @@ function useCardWords(card: MemberCardData) {
   return { hindi, say, words: hindi ? WORDS.hi : WORDS.en, city, state, listing, org, office, phone };
 }
 
-/** The front of the identity card: logo, photo, name, the basic details, and how long a paid membership is valid. */
-export function CardFront({ card }: { card: MemberCardData }) {
-  const theme = themeOf(card);
+/**
+ * The front of the identity card: a sunrise over temples with the logo and the foundation's name large across it, the member's
+ * round photo over its edge, and below it their name, details and QR code, with how long a paid membership is valid along the
+ * foot.
+ */
+export function CardFront({ card, qr, locked = false }: { card: MemberCardData; qr: string | null; locked?: boolean }) {
   const { hindi, say, words, city, state, listing } = useCardWords(card);
   const role = card.kinds.slice(0, 3).map((k) => kindName(k, hindi)).join("  •  ");
   const name = displayPersonName(card.name, hindi);
@@ -307,46 +305,69 @@ export function CardFront({ card }: { card: MemberCardData }) {
   // its words change, so an older word never stays on it.
   return (
     <div key={`${hindi}-${name}`} style={frame} className="notranslate" translate="no">
-      <Watermark y={352} color={theme.main} />
-      <Head height={168} theme={theme} id={`head-front-${card.code}`} />
-      <Eyelet />
-      <LogoPlate top={36} height={44} />
-      <p style={{ position: "absolute", top: 93, left: 0, right: 0, margin: 0, textAlign: "center", fontFamily: SERIF, fontSize: hindi ? 15 : 11.5, fontWeight: 700, lineHeight: "22px", letterSpacing: hindi ? 0 : 1.3, textTransform: "uppercase", color: "#ffe9b0" }}>{words.title}</p>
+      <svg width={CARD_W} height={CARD_H} viewBox={`0 0 ${CARD_W} ${CARD_H}`} style={{ position: "absolute", left: 0, top: 0 }} aria-hidden>
+        <Rosette x={230} y={280} radius={92} color={LABEL} opacity={0.12} />
+      </svg>
 
-      <div style={{ position: "absolute", top: 120, left: "50%", width: 110, height: 110, marginLeft: -55, borderRadius: "50%", padding: 4, boxSizing: "border-box", background: `linear-gradient(135deg,#f9e29c,${GOLD} 45%,#a8740c)`, boxShadow: "0 8px 18px rgba(60,10,10,.3)" }}>
-        {card.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={card.photoUrl} alt={name} crossOrigin="anonymous" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover", objectPosition: "center 20%", display: "block", border: `2px solid ${IVORY}`, boxSizing: "border-box" }} />
-        ) : (
-          <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "#fdf0d5", color: theme.deep, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SERIF, fontSize: 34, fontWeight: 700 }}>{initials(name)}</div>
-        )}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: SKY + 4, background: "linear-gradient(180deg,#b5300c 0%,#ee7a14 55%,#ffc65c 98%)", borderBottom: `4px solid ${GOLD}`, boxSizing: "border-box", overflow: "hidden" }}>
+        <svg width={CARD_W} height={SKY} viewBox={`0 0 ${CARD_W} ${SKY}`} style={{ position: "absolute", left: 0, top: 0 }} aria-hidden>
+          {Array.from({ length: 24 }, (_, i) => (
+            <path key={i} transform={`rotate(${i * 15} 459 155)`} d="M459 155 L442 -260 H476Z" fill="#fff2c4" opacity="0.2" />
+          ))}
+          <Skyline y={SKY} spires={FRONT_SPIRES} />
+        </svg>
+        <Logo size={128} style={{ position: "absolute", left: 8, top: -8 }} />
       </div>
 
-      <div style={{ position: "absolute", top: 235, left: 14, right: 14, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, maxWidth: "100%" }}>
-          <p style={{ margin: 0, fontFamily: SERIF, fontSize: name.length > 22 ? 16 : 20, fontWeight: 700, lineHeight: "30px", color: theme.deep, ...oneLine }}>{name}</p>
-          {card.verified && <BadgeCheck size={16} color="#b8860b" style={{ flexShrink: 0 }} aria-label={words.verified} />}
+      <div style={{ position: "absolute", left: 148, right: 16, top: 8, color: "#fff", whiteSpace: "nowrap", textShadow: "0 2px 5px rgba(90,20,0,.35)" }}>
+        <p style={{ margin: 0, fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 48 : 47, fontWeight: 800, lineHeight: "54px", letterSpacing: hindi ? 0 : 0.5 }}>{words.org[0]}</p>
+        <p style={{ margin: 0, fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 25 : 22.5, fontWeight: 700, lineHeight: hindi ? "32px" : "30px", letterSpacing: hindi ? 0 : 6, color: CREAM }}>{words.org[1]}</p>
+        {/* the foundation's tagline, as on the home page */}
+        <p style={{ margin: 0, fontSize: 17, fontWeight: 700, lineHeight: "25px" }}>{TAGLINE}</p>
+      </div>
+
+      <div style={{ position: "absolute", top: 80, right: 26, width: 150, height: 150, borderRadius: "50%", padding: 5, boxSizing: "border-box", background: `linear-gradient(135deg,#f9e29c,${GOLD} 45%,#c98a1c)`, boxShadow: "0 8px 18px rgba(60,10,10,.32)" }}>
+        <div style={{ width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden", border: "3px solid #fff", boxSizing: "border-box", background: "#fdf0d5" }}>
+          {card.photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={card.photoUrl} alt={name} crossOrigin="anonymous" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover", objectPosition: "center 20%", display: "block" }} />
+          ) : (
+            <div style={{ width: "100%", height: "100%", color: MAROON, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SERIF, fontSize: 48, fontWeight: 700 }}>{initials(name)}</div>
+          )}
         </div>
-        <p style={{ margin: 0, maxWidth: "100%", padding: "0 12px", borderRadius: 999, background: theme.main, color: "#fff3d0", fontSize: 10, fontWeight: 700, lineHeight: "18px", boxSizing: "border-box", ...oneLine }}>{role}</p>
       </div>
 
-      <div style={{ position: "absolute", top: 296, left: 22, right: 18, display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", columnGap: 14, rowGap: 4 }}>
-        {details.filter((d): d is [string, string] => Boolean(d[1])).slice(0, 6).map(([label, value]) => (
-          <Detail key={label} label={label} value={value} color={theme.accent} />
+      <div style={{ position: "absolute", top: SKY + 9, left: 24, width: 354 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <p style={{ margin: 0, minWidth: 0, fontFamily: SERIF, fontSize: name.length > 32 ? 15 : name.length > 22 ? 18 : 25, fontWeight: 700, lineHeight: "38px", color: MAROON, ...oneLine }}>{name}</p>
+          {card.verified && <BadgeCheck size={20} color="#b8860b" style={{ flexShrink: 0 }} aria-label={words.verified} />}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <p style={{ margin: 0, minWidth: 0, padding: "0 13px", borderRadius: 999, background: MAROON, color: "#ffe9b0", fontSize: 11.5, fontWeight: 700, lineHeight: "21px", ...oneLine }}>{role}</p>
+          {words.title && <p style={{ margin: 0, flexShrink: 0, fontSize: 12, fontWeight: 700, lineHeight: "21px", color: LABEL }}>{words.title}</p>}
+        </div>
+      </div>
+
+      <div style={{ position: "absolute", top: 247, left: 24, width: 392, display: "grid", gridTemplateColumns: "196px minmax(0,1fr)", columnGap: 8 }}>
+        {details.filter((d): d is [string, string] => Boolean(d[0] && d[1])).slice(0, 6).map(([label, value]) => (
+          <Detail key={label} label={label} value={value} color={LABEL} />
         ))}
       </div>
 
-      {until && (
-        <div style={{ position: "absolute", bottom: 49, left: 16, right: 16, height: 32, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "0 11px", borderRadius: 10, boxSizing: "border-box", background: ended ? "#fdecec" : "linear-gradient(90deg,#fff1c4,#ffe39a,#fff1c4)", border: `1.5px solid ${ended ? "#c53030" : "#b8860b"}`, color: ended ? "#9b1c1c" : "#4a2a00" }}>
-          <span style={{ fontSize: 10, fontWeight: 800, ...oneLine }}>{ended ? words.ended : `★ ${card.membership ? words.paid : words.active}`}</span>
-          <span style={{ fontSize: 10.5, fontWeight: 800, whiteSpace: "nowrap" }}>{`${words.validUpto}: ${shortDate(until, hindi)}`}</span>
-        </div>
-      )}
+      <div style={{ position: "absolute", right: 61, top: 236 }}>
+        <QrBox qr={qr} size={80} words={words} name={name} locked={locked} />
+      </div>
 
-      {/* the foundation's tagline, as on the home page */}
-      <Foot theme={theme}>
-        <p style={{ margin: 0, fontSize: 13, fontWeight: 800, lineHeight: 1.4, color: "#ffe08f" }}>सहयोग, सेवा और समर्पण</p>
-      </Foot>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 34, display: "flex", alignItems: "center", justifyContent: until ? "space-between" : "center", gap: 8, padding: "0 24px", boxSizing: "border-box", background: ended ? "#b91c1c" : MAROON, borderTop: `2.5px solid ${GOLD}`, color: "#fff" }}>
+        {until ? (
+          <>
+            <span style={{ fontSize: 12.5, fontWeight: 800, color: "#ffe9b0", ...oneLine }}>{ended ? words.ended : `★ ${card.membership ? words.paid : words.active}`}</span>
+            <span style={{ fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap" }}>{`${words.validUpto}: ${shortDate(until, hindi)}`}</span>
+          </>
+        ) : (
+          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.5 }}>{CONTACT.website}</span>
+        )}
+      </div>
     </div>
   );
 }
@@ -354,91 +375,79 @@ export function CardFront({ card }: { card: MemberCardData }) {
 function Block({ title, color, children }: { title: string; color: string; children: React.ReactNode }) {
   return (
     <div style={{ borderTop: "1px solid rgba(184,134,11,.4)", paddingTop: 3 }}>
-      <p style={{ margin: 0, fontSize: 8.5, fontWeight: 800, lineHeight: 1.4, color }}>{title}</p>
+      <p style={{ margin: 0, fontSize: 10.5, fontWeight: 800, lineHeight: "15px", color }}>{title}</p>
       {children}
     </div>
   );
 }
 
-const small: React.CSSProperties = { margin: 0, fontSize: 9.5, lineHeight: "13.5px", color: INK, fontWeight: 600 };
+const small: React.CSSProperties = { margin: 0, fontSize: 12.5, lineHeight: "17px", color: INK, fontWeight: 600 };
 const clampTwo: React.CSSProperties = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
 
 /**
- * The back: the QR code that opens this card's page, the owner's referral code, their address and contacts, and where to
- * return a lost card. While the owner's sharing is off (`locked`), the code is shown faded under a lock, because the link
- * would open nothing for anyone else; it comes alive when sharing is switched on.
+ * The back: the logo and the foundation's name large on colour, and beside them a light panel with the QR code that opens this
+ * card's page, the owner's referral code, their address and contacts, and where to return a lost card. While the owner's
+ * sharing is off (`locked`), the code is shown faded under a lock, because the link would open nothing for anyone else; it
+ * comes alive when sharing is switched on.
  */
 export function CardBack({ card, qr, locked = false }: { card: MemberCardData; url: string; qr: string | null; locked?: boolean }) {
-  const theme = themeOf(card);
   const { hindi, say, words, city, state, org, office, phone } = useCardWords(card);
   // The city and state are added only where the typed address does not already name them.
   const named = (part: string | null) => Boolean(part && card.address?.toLowerCase().includes(part.toLowerCase()));
   const address = [card.address, named(city) ? null : city, named(state) ? null : state].filter((p): p is string => Boolean(p)).map(say).join(", ");
   const contact = [card.contact?.phone && `+91 ${card.contact.phone}`, card.contact?.email].filter(Boolean) as string[];
   return (
-    <div key={`${hindi}-${address}-${org}-${office}-${phone}`} style={frame} className="notranslate" translate="no">
-      <Watermark y={372} color={theme.main} />
-      <Head height={108} theme={theme} id={`head-back-${card.code}`} />
-      <Eyelet />
-      <LogoPlate top={34} height={34} />
+    <div key={`${hindi}-${address}-${org}-${office}-${phone}`} style={{ ...frame, background: "linear-gradient(180deg,#a82a0c,#ee7a14 75%,#ffb43c)" }} className="notranslate" translate="no">
+      <svg width={CARD_W} height={CARD_H} viewBox={`0 0 ${CARD_W} ${CARD_H}`} style={{ position: "absolute", left: 0, top: 0 }} aria-hidden>
+        <Skyline y={CARD_H} spires={BACK_SPIRES} />
+      </svg>
 
-      <div style={{ position: "absolute", top: 86, left: "50%", width: 122, height: 122, marginLeft: -61, background: "#fff", borderRadius: 14, padding: 6, boxSizing: "border-box", border: `2px solid ${GOLD}`, boxShadow: "0 6px 14px rgba(60,10,10,.2)" }}>
-        {qr ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={qr} alt={words.qrAlt(displayPersonName(card.name, hindi))} style={{ width: "100%", height: "100%", display: "block", filter: locked ? "blur(4px) grayscale(.7) opacity(.5)" : undefined }} />
-        ) : (
-          <div style={{ width: "100%", height: "100%", background: "#f3f3f3", borderRadius: 6 }} />
-        )}
-        {locked && (
-          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", color: "#4a0e0e", fontSize: 11.5, fontWeight: 800, lineHeight: 1.5 }}>
-            {words.off[0]}
-            <br />
-            {words.off[1]}
-          </div>
-        )}
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 216, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", color: "#fff", paddingBottom: 58, boxSizing: "border-box" }}>
+        <Logo size={196} style={{ marginTop: -14 }} />
+        <p style={{ margin: "-10px 0 0", fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 29 : 25, fontWeight: 800, lineHeight: hindi ? "40px" : "30px", whiteSpace: "nowrap", textShadow: "0 2px 4px rgba(0,0,0,.3)" }}>{words.org[0]}</p>
+        <p style={{ margin: 0, fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 17 : 13, fontWeight: 700, lineHeight: "22px", letterSpacing: hindi ? 0 : 4, whiteSpace: "nowrap", color: CREAM }}>{words.org[1]}</p>
+        <p style={{ margin: "7px 0 0", fontSize: 14.5, fontWeight: 700, lineHeight: "22px", color: CREAM }}>|| जय श्री श्याम ||</p>
+        <p style={{ margin: 0, fontSize: 11.5, fontWeight: 600, lineHeight: "18px", letterSpacing: 0.8 }}>{CONTACT.website}</p>
       </div>
-      <p style={{ position: "absolute", top: 211, left: 0, right: 0, margin: 0, textAlign: "center", fontSize: 9.5, fontWeight: 700, lineHeight: "15px", color: theme.deep }}>{words.verify}</p>
 
-      <div style={{ position: "absolute", top: 231, left: 18, right: 18, display: "flex", flexDirection: "column", gap: 5 }}>
-        {card.referralCode && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "3px 12px", borderRadius: 10, border: `1.5px dashed ${theme.main}`, background: "#fff" }}>
-            <span style={{ fontSize: 9.5, fontWeight: 800, color: theme.accent }}>{words.referral}</span>
-            <span style={{ fontSize: 15, fontWeight: 800, letterSpacing: 2.5, color: theme.deep }}>{card.referralCode}</span>
+      <div style={{ position: "absolute", left: 216, right: 14, top: 14, bottom: 14, background: IVORY, borderRadius: 18, padding: "12px 14px", boxSizing: "border-box", boxShadow: "0 6px 18px rgba(40,5,5,.28)", display: "flex", flexDirection: "column", gap: 9 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <QrBox qr={qr} size={112} words={words} name={displayPersonName(card.name, hindi)} locked={locked} />
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, lineHeight: "18px", color: MAROON }}>{words.verify}</p>
+            {card.referralCode && (
+              <div style={{ marginTop: 8, padding: "5px 10px 6px", borderRadius: 12, border: `1.5px dashed ${LABEL}`, background: "#fff" }}>
+                <p style={{ margin: 0, fontSize: 10.5, fontWeight: 800, lineHeight: "15px", color: LABEL }}>{words.referral}</p>
+                <p style={{ margin: 0, fontSize: card.referralCode.length > 15 ? 12 : card.referralCode.length > 11 ? 14 : 18, fontWeight: 800, letterSpacing: card.referralCode.length > 11 ? 0 : 1.5, lineHeight: "23px", color: MAROON, ...oneLine }}>{card.referralCode}</p>
+              </div>
+            )}
           </div>
-        )}
+        </div>
         {address && (
-          <Block title={words.address} color={theme.accent}>
+          <Block title={words.address} color={LABEL}>
             <p style={{ ...small, ...clampTwo }}>{address}</p>
           </Block>
         )}
         {contact.length > 0 && (
-          <Block title={words.contact} color={theme.accent}>
-            {contact.map((line) => (
-              <p key={line} style={{ ...small, ...oneLine }}>{line}</p>
-            ))}
+          <Block title={words.contact} color={LABEL}>
+            <p style={{ ...small, ...clampTwo, overflowWrap: "anywhere" }}>{contact.join("  ·  ")}</p>
           </Block>
         )}
-        <Block title={words.found} color={theme.accent}>
-          <p style={{ ...small, ...clampTwo, WebkitLineClamp: 3 }}>{`${say(org)}, ${say(office)}`}</p>
-          <p style={small}>{phone}</p>
+        <Block title={words.found} color={LABEL}>
+          <p style={{ ...small, ...clampTwo, WebkitLineClamp: 3 }}>{`${say(org)}, ${say(office)}\u00a0· ${phone.replace(/ /g, "\u00a0")}`}</p>
         </Block>
       </div>
-
-      <Foot theme={theme}>
-        <p style={{ margin: 0, fontSize: 11.5, fontWeight: 700, lineHeight: 1.4, color: "#ffe08f" }}>|| जय श्री श्याम ||</p>
-        <p style={{ margin: 0, fontSize: 8.5, letterSpacing: 1.2, color: "#fff1cf" }}>{CONTACT.website}</p>
-      </Foot>
     </div>
   );
 }
 
-/** Both sides, side by side. `forExport` lays them out in a row with a margin, ready to be saved as one picture. */
-export function CardPair({ card, url, forExport = false }: { card: MemberCardData; url: string; forExport?: boolean }) {
+/** Both sides, the front above the back on a soft background with a margin, ready to be saved as one picture. */
+export function CardPair({ card, url }: { card: MemberCardData; url: string }) {
   const qr = useQr(url);
   return (
-    <div style={forExport ? { display: "flex", gap: 36, padding: 36, background: "#fdf6ec", width: "max-content" } : undefined} className={forExport ? undefined : "flex flex-wrap items-start justify-center gap-8"}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 34, padding: 44, background: "linear-gradient(160deg,#fdf8f0,#f3e6d2)", width: "max-content" }}>
       <div data-card-side="front" style={{ width: CARD_W, height: CARD_H }}>
-        <CardFront card={card} />
+        <CardFront card={card} qr={qr} />
       </div>
       <div data-card-side="back" style={{ width: CARD_W, height: CARD_H }}>
         <CardBack card={card} url={url} qr={qr} />
@@ -447,9 +456,11 @@ export function CardPair({ card, url, forExport = false }: { card: MemberCardDat
   );
 }
 
+const cardPicture = (node: HTMLElement) => toPng(node, { pixelRatio: 3, cacheBust: true, backgroundColor: "#fdf6ec" });
+
 /** Saves the card as a picture: both sides, turned into a PNG and downloaded. */
 export async function downloadCardPicture(node: HTMLElement, name: string) {
-  const dataUrl = await toPng(node, { pixelRatio: 3, cacheBust: true, backgroundColor: "#fdf6ec" });
+  const dataUrl = await cardPicture(node);
   const link = document.createElement("a");
   link.download = `shyam-jagat-card-${fileSlug(name)}.png`;
   link.href = dataUrl;
@@ -457,18 +468,38 @@ export async function downloadCardPicture(node: HTMLElement, name: string) {
 }
 
 /**
+ * Shares the card itself as a picture, with its link, where the device can (WhatsApp and the rest show the card large);
+ * anywhere else only the link, as shareCardLink.
+ */
+export async function shareCard(node: HTMLElement | null, url: string, name: string): Promise<"shared" | "copied" | "failed"> {
+  const text = `${name} on Shyam Jagat Foundation\n${url}`;
+  const canShareFiles = node && navigator.canShare?.({ files: [new File([""], "card.png", { type: "image/png" })] });
+  if (canShareFiles) {
+    try {
+      const blob = await (await fetch(await cardPicture(node))).blob();
+      await navigator.share({ files: [new File([blob], `shyam-jagat-card-${fileSlug(name)}.png`, { type: "image/png" })], title: "Shyam Jagat Foundation", text });
+      return "shared";
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return "shared"; // the person closed the sheet
+      // the picture could not be made or took too long for the browser to allow the sheet: the link alone still can
+    }
+  }
+  return shareCardLink(url, name);
+}
+
+/**
  * Saves the card for printing: an A4 page with the front and the back side by side at the true size of an identity card
- * (54 × 85.4 mm), with small marks to cut along. `node` holds the two sides, each marked data-card-side.
+ * (85.6 × 54 mm), with small marks to cut along. `node` holds the two sides, each marked data-card-side.
  */
 export async function downloadCardPrint(node: HTMLElement, name: string) {
   const sides = Array.from(node.querySelectorAll<HTMLElement>("[data-card-side]"));
-  const width = 54;
+  const width = 85.6;
   const height = (width * CARD_H) / CARD_W;
   const pictures: PdfPicture[] = [];
   const marks: [number, number, number, number][] = [];
   for (const [i, side] of sides.entries()) {
     const canvas = await toCanvas(side, { pixelRatio: 4, cacheBust: true, backgroundColor: "#ffffff" });
-    const x = 45 + i * (width + 12);
+    const x = 13 + i * (width + 12);
     const y = 30;
     pictures.push({ jpeg: await canvasToJpeg(canvas), pixelWidth: canvas.width, pixelHeight: canvas.height, x, y, width, height });
     for (const cx of [x, x + width]) marks.push([cx, y - 6, cx, y - 1.5], [cx, y + height + 1.5, cx, y + height + 6]);

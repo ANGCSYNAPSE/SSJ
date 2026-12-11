@@ -4,19 +4,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
-import { TEAM_INTRO, useTeamDirectory, type TeamKey, type TeamMemberCard } from "@/lib/teams";
+import { COMING_SOON, TEAM_INTRO, useTeamDirectory, type TeamKey, type TeamMemberCard } from "@/lib/teams";
 import OrgChart, { membersLabel, useMemberCount, useMyPlace } from "@/components/team/OrgChart";
 import MemberProfile from "@/components/team/MemberProfile";
 import PlacePeople from "@/components/team/PlacePeople";
 import TeamMembers from "@/components/team/TeamMembers";
 import { cn } from "@/lib/utils";
 
-/** The order of the steps: the National Team first (open when the page loads), then Management, then International. */
+/** The order of the steps: the National Team first (open when the page loads), then Management, then International. A team
+ * that is coming soon has its step, but it cannot be opened. */
 const STEPS: TeamKey[] = ["national", "management", "international"];
 
 /**
  * Our Team: one team at a time, as steps. The National Team is open when the page loads, with its tree right here; "Next"
- * (or a step at the top) moves to the Management Team, then the International Team. The step is kept in the address
+ * (or a step at the top) moves to the Management Team, then the International Team, once they are open. The step is kept in the address
  * (#management), so a link or the back button opens the same one.
  */
 export default function TeamHome() {
@@ -34,7 +35,7 @@ export default function TeamHome() {
   useEffect(() => {
     const read = () => {
       const key = window.location.hash.slice(1) as TeamKey;
-      setStep(STEPS.includes(key) ? key : "national");
+      setStep(STEPS.includes(key) && !COMING_SOON.includes(key) ? key : "national");
     };
     read();
     window.addEventListener("hashchange", read);
@@ -64,7 +65,7 @@ export default function TeamHome() {
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#f6dc8c]">{"Our global family"}</p>
           <h1 className="font-serif text-4xl font-bold text-[#f2c75c] sm:text-5xl lg:text-[56px]">{"Our Team"}</h1>
           <p className="max-w-[720px] text-base text-white/90 sm:text-lg">
-            {"Meet our management, and explore the national and international teams serving Baba Shyam's devotees."}
+            {"Meet the teams serving Baba Shyam's devotees across India, from the whole country to your own state and district."}
           </p>
         </div>
       </section>
@@ -99,20 +100,23 @@ export default function TeamHome() {
                   {teams.map((t, i) => {
                     const intro = TEAM_INTRO[t.key];
                     const open = i === at;
+                    const soon = COMING_SOON.includes(t.key);
                     return (
                       <li key={t.key} className="min-w-0">
                         <button
                           type="button"
                           onClick={() => go(t.key)}
+                          disabled={soon}
                           aria-current={open ? "step" : undefined}
                           className={cn(
                             "group flex w-full flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-center transition sm:flex-row sm:gap-3 sm:px-4 sm:text-left",
-                            open ? "bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] text-white shadow-[0_10px_24px_rgba(107,31,31,0.25)]" : "hover:bg-[#fff6e8]",
+                            open ? "bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] text-white shadow-[0_10px_24px_rgba(107,31,31,0.25)]" : soon ? "cursor-not-allowed" : "hover:bg-[#fff6e8]",
                           )}
                         >
                           <span
                             className={cn(
                               "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg sm:h-10 sm:w-10 sm:text-xl",
+                              soon && "opacity-60",
                               open ? "bg-white/15" : i < at ? "bg-[#e7f5ec]" : "bg-[#fff1dc]",
                             )}
                             aria-hidden
@@ -120,11 +124,12 @@ export default function TeamHome() {
                             {intro.icon}
                           </span>
                           <span className="hidden min-w-0 sm:block">
-                            <span className={cn("block truncate font-serif text-[15px] font-bold leading-tight", open ? "text-white" : "text-[#3e1815]")}>{intro.title}</span>
-                            <span className={cn("block text-xs", open ? "text-white/75" : "text-[#8a7d72]")}>{membersLabel(membersOf(t.rootId))}</span>
+                            <span className={cn("block truncate font-serif text-[15px] font-bold leading-tight", open ? "text-white" : soon ? "text-[#8a7d72]" : "text-[#3e1815]")}>{intro.title}</span>
+                            {soon ? <SoonTag /> : <span className={cn("block text-xs", open ? "text-white/75" : "text-[#8a7d72]")}>{membersLabel(membersOf(t.rootId))}</span>}
                           </span>
-                          <span className={cn("min-w-0 max-w-full sm:hidden", open ? "text-white" : "text-[#3e1815]")}>
+                          <span className={cn("min-w-0 max-w-full sm:hidden", open ? "text-white" : soon ? "text-[#8a7d72]" : "text-[#3e1815]")}>
                             <span className="block truncate text-[11px] font-bold leading-tight">{intro.title.replace(/ Team.*$/, "")}</span>
+                            {soon && <SoonTag />}
                           </span>
                         </button>
                       </li>
@@ -175,3 +180,5 @@ export default function TeamHome() {
     </>
   );
 }
+
+const SoonTag = () => <span className="mt-1 inline-block whitespace-nowrap rounded-full bg-[#7a1f1f] px-2 py-0.5 text-[10px] font-bold text-[#ffe0a3] sm:text-[11px]">{"Coming soon"}</span>;

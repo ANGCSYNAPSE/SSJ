@@ -10,6 +10,7 @@ import { cardApi, type MyCard } from "@/lib/api";
 import { type CertificateLang } from "@/lib/certificate";
 import { useCertificateDesign } from "@/lib/useSiteSettings";
 import { siteOrigin } from "@/lib/constants";
+import { referralLink } from "@/lib/referral";
 import { displayPersonName, asWritten, useCopy } from "@/lib/hindi";
 
 /** Who receives a certificate: everyone with an account (a devotee, volunteer or member), paid or not. */
@@ -108,7 +109,7 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
   }
 
   // The link that goes with a post: the certificate's page while it is public, otherwise an invitation to join.
-  const link = data.enabled ? `${origin}/certificate/${card.code}` : `${origin}/signup${card.referralCode ? `?ref=${card.referralCode}` : ""}`;
+  const link = data.enabled ? `${origin}/certificate/${card.code}` : card.referralCode ? referralLink(card.referralCode) : `${origin}/signup`;
 
   async function makePublic(enabled: boolean) {
     setBusy(true);

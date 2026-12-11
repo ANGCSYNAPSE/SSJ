@@ -9,7 +9,12 @@ import { eventDate } from "@/lib/events";
 import { PointsHistory } from "@/components/profile/ReferralNetwork";
 import { cn } from "@/lib/utils";
 
-const TEAM: Record<string, string> = { management: "Management Team", national: "National Team", international: "International Team" };
+/** The team a post is in ("State Team"). An older server cannot say which team of India it is, so then it is left out. */
+const TEAM: Record<string, string> = { management: "Management Team", international: "International Team" };
+const postLine = (t: ProfileOverview["team"][number]) => {
+  const team = t.teamName ?? TEAM[t.team];
+  return `${t.designation}, ${t.body}${team ? ` (${team})` : ""}`;
+};
 
 function useOverview(syncKey?: string) {
   const [data, setData] = useState<ProfileOverview | null>(null);
@@ -124,7 +129,7 @@ export function OverviewFacts({
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] font-semibold text-[#8a8580]">{"Team and designation"}</span>
               <span className="block break-words text-sm font-bold text-[#3e1815] group-hover:text-primary">
-                {live.length ? live.map((t) => `${t.designation}, ${t.body} (${TEAM[t.team] ?? t.team})`).join(" · ") : data.team.length ? "Application in progress" : "Not in a team yet"}
+                {live.length ? live.map(postLine).join(" · ") : data.team.length ? "Application in progress" : "Not in a team yet"}
               </span>
             </span>
           </button>

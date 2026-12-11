@@ -19,8 +19,9 @@ export interface CertificateData {
   city?: string | null;
 }
 
-/** The logo without the empty space around it. */
+/** The logo without the empty space around it, for a light background, and the white one, for a dark one. */
 const LOGO = "/images/brand/logo-mark.png";
+const LIGHT_LOGO = "/images/brand/logo-footer.svg";
 
 export const CERT_W = 3508;
 export const CERT_H = 2480;
@@ -40,7 +41,7 @@ const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: s
     title: "सम्मान पत्र",
     subtitle: "प्रशंसा एवं आभार",
     presented: "सप्रेम एवं सादर प्रदान किया जाता है",
-    body: "श्याम जगत फाउंडेशन परिवार से जुड़ने के लिए आपका हृदय से अभिनंदन एवं आभार। हारे के सहारे बाबा श्याम की भक्ति, सेवा और समर्पण के इस पावन पथ पर आपका साथ हमारे लिए सौभाग्य की बात है। बाबा श्याम की कृपा आप और आपके परिवार पर सदा बनी रहे, यही हमारी प्रार्थना है।",
+    body: "श्याम जगत फाउंडेशन परिवार से जुड़ने के लिए आपका हृदय से अभिनंदन एवं आभार। हारे के सहारे बाबा श्याम के सहयोग, सेवा और समर्पण के इस पावन पथ पर आपका साथ हमारे लिए सौभाग्य की बात है। बाबा श्याम की कृपा आप और आपके परिवार पर सदा बनी रहे, यही हमारी प्रार्थना है।",
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     id: "सदस्यता क्रमांक",
     date: "दिनांक",
@@ -51,7 +52,7 @@ const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: s
     title: "CERTIFICATE",
     subtitle: "OF APPRECIATION",
     presented: "THIS CERTIFICATE IS PROUDLY PRESENTED TO",
-    body: "With a heartfelt welcome and sincere thanks for joining the Shyam Jagat Foundation family. Your companionship on this sacred path of devotion, seva and surrender to Baba Shyam, the support of those who have none, is a blessing to us. May the grace of Baba Shyam remain with you and your family always.",
+    body: "With a heartfelt welcome and sincere thanks for joining the Shyam Jagat Foundation family. Your companionship on this sacred path of sahyog, seva and samarpan to Baba Shyam, the support of those who have none, is a blessing to us. May the grace of Baba Shyam remain with you and your family always.",
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     id: "Membership ID",
     date: "Date",
@@ -85,8 +86,12 @@ async function loadFonts() {
   await Promise.all([
     ...[400, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 80px "Noto Serif Devanagari"`, sample)),
     document.fonts.load('700 120px "Tangerine"'),
+    ...[700, 800].map((weight) => document.fonts.load(`${weight} 80px ${sans()}`, sample)),
   ]).catch(() => undefined);
 }
+
+/** The plain letters of the site itself. */
+const sans = () => getComputedStyle(document.body).fontFamily || "sans-serif";
 
 const font = (size: number, weight = 400, family = SERIF) => `${weight} ${size}px ${family}`;
 
@@ -104,15 +109,23 @@ function text(ctx: CanvasRenderingContext2D, value: string, x: number, y: number
   ctx.fillText(value, x, y);
 }
 
-/** Letters set apart, for English capitals only: Hindi letters join and must never be spaced. */
-function spaced(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, color: string | CanvasGradient, weight: number, gap: number) {
-  ctx.font = font(size, weight);
+/** Letters set apart, for English capitals only: Hindi letters join and must never be spaced. Made smaller to fit `maxWidth`. */
+function spaced(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, color: string | CanvasGradient, weight: number, gap: number, maxWidth = Infinity, family = SERIF) {
+  const letters = Array.from(value);
+  let px = size;
+  let widths: number[] = [];
+  let total = 0;
+  for (;;) {
+    ctx.font = font(px, weight, family);
+    widths = letters.map((l) => ctx.measureText(l).width);
+    total = widths.reduce((a, b) => a + b, 0) + gap * (letters.length - 1);
+    if (total <= maxWidth || px <= 24) break;
+    px -= 2;
+  }
   ctx.fillStyle = color;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  const letters = Array.from(value);
-  const widths = letters.map((l) => ctx.measureText(l).width);
-  let at = x - (widths.reduce((a, b) => a + b, 0) + gap * (letters.length - 1)) / 2;
+  let at = x - total / 2;
   letters.forEach((letter, i) => {
     ctx.fillText(letter, at, y);
     at += widths[i] + gap;
@@ -176,40 +189,6 @@ function shape(ctx: CanvasRenderingContext2D, path: string, fill?: string | Canv
     ctx.lineWidth = width;
     ctx.stroke(drawn);
   }
-}
-
-function border(ctx: CanvasRenderingContext2D, inset: number, color: string | CanvasGradient, width: number) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.strokeRect(inset, inset, CERT_W - inset * 2, CERT_H - inset * 2);
-}
-
-/** Draws something, then the same again turned half way round, for the opposite corner. */
-function andOpposite(ctx: CanvasRenderingContext2D, draw: () => void) {
-  draw();
-  ctx.save();
-  ctx.translate(CERT_W, CERT_H);
-  ctx.rotate(Math.PI);
-  draw();
-  ctx.restore();
-}
-
-/** A scrolled corner ornament, growing from (x, y) along both edges. flipX / flipY turn it for the other corners. */
-function flourish(ctx: CanvasRenderingContext2D, x: number, y: number, color: string | CanvasGradient, flipX = 1, flipY = 1, size = 1) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(flipX * size, flipY * size);
-  ctx.lineCap = "round";
-  const arm = () => {
-    shape(ctx, "M20 20 C 180 20 300 24 420 60 C 500 84 520 160 460 180 C 410 196 380 150 410 125", undefined, color, 10);
-    shape(ctx, "M60 60 C 150 62 230 80 260 130 C 285 176 240 215 205 190 C 182 172 192 140 220 140", undefined, color, 7);
-    shape(ctx, "M300 38 C 340 10 390 6 430 22 C 396 34 356 48 300 38 Z", color);
-  };
-  arm();
-  // the same arm mirrored across the corner's diagonal
-  ctx.transform(0, 1, 1, 0, 0, 0);
-  arm();
-  ctx.restore();
 }
 
 /** A rosette of petals, drawn with lines. */
@@ -278,24 +257,31 @@ function medal(ctx: CanvasRenderingContext2D, x: number, y: number, radius: numb
 
 /* ───────── the designs ───────── */
 
+/**
+ * Every design is one sheet in its own colours: a coloured panel with a gold curved edge down the left, carrying the logo, the
+ * foundation's name and the gold seal, and the certificate itself on clean paper beside it, with a mandala in its corners.
+ */
 interface Design {
   name: string;
   nameHi: string;
-  /** The sheet itself and its ornaments. */
-  paint: (ctx: CanvasRenderingContext2D) => void;
+  /** The panel: its foot and its top. */
+  band: [string, string];
+  /** The tint at the paper's edges. */
+  paper: string;
+  /** The petals of the corner mandalas, from the outermost. */
+  petals: [string, string, string];
+  /** Ornaments of its own, on the paper. */
+  extra?: (ctx: CanvasRenderingContext2D) => void;
   title: string | "gold";
   accent: string;
   nameColor: string;
   ink: string;
   ribbon: string;
-  medal: { x: number; y: number; r: number };
-  /** Where the date and the membership number stand. */
-  facts: [number, number];
   /** The two colours behind the certificate in the pictures made for posting. */
   share: [string, string];
 }
 
-const white = (ctx: CanvasRenderingContext2D, edge = "#fdf8ec") => {
+const white = (ctx: CanvasRenderingContext2D, edge: string) => {
   const paper = ctx.createRadialGradient(CERT_W / 2, CERT_H / 2, 300, CERT_W / 2, CERT_H / 2, CERT_W * 0.62);
   paper.addColorStop(0, "#ffffff");
   paper.addColorStop(1, edge);
@@ -303,177 +289,266 @@ const white = (ctx: CanvasRenderingContext2D, edge = "#fdf8ec") => {
   ctx.fillRect(0, 0, CERT_W, CERT_H);
 };
 
-const BOTTOM_MEDAL = { x: CERT_W / 2, y: 2050, r: 165 };
-/** The date and number where the medal stands between them, and where it stands elsewhere. */
-const AROUND_MEDAL: [number, number] = [1060, 2448];
-const TOGETHER: [number, number] = [1250, 2258];
+/** A mandala of filled petals, as in the corners of the paper. */
+function mandala(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, colors: [string, string, string]) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = "#e9cd77";
+  ctx.lineWidth = 4;
+  const ring = (count: number, from: number, to: number, wide: number, fill: string) => {
+    const [a, b, w] = [radius * from, radius * to, radius * wide];
+    const petal = new Path2D(`M0 ${-a} C ${w} ${-(a + (b - a) * 0.35)} ${w * 0.8} ${-(a + (b - a) * 0.75)} 0 ${-b} C ${-w * 0.8} ${-(a + (b - a) * 0.75)} ${-w} ${-(a + (b - a) * 0.35)} 0 ${-a} Z`);
+    ctx.fillStyle = fill;
+    for (let i = 0; i < count; i += 1) {
+      ctx.fill(petal);
+      ctx.stroke(petal);
+      ctx.rotate((Math.PI * 2) / count);
+    }
+  };
+  ctx.globalAlpha = 0.9;
+  ring(24, 0.45, 1, 0.13, colors[0]);
+  ring(16, 0.3, 0.74, 0.13, colors[1]);
+  ring(12, 0.14, 0.5, 0.12, colors[2]);
+  ring(12, 0.06, 0.28, 0.07, colors[0]);
+  ctx.beginPath();
+  ctx.setLineDash([4, 16]);
+  ctx.lineCap = "round";
+  ctx.arc(0, 0, radius * 1.04, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
 
-/** Diagonal bands across the top right and bottom left corners. */
-function bands(ctx: CanvasRenderingContext2D, dark: string, darker: string) {
-  andOpposite(ctx, () => {
-    shape(ctx, "M2300 0 H2345 L3508 1163 V1208 Z", gold(ctx, 2300, 0, 3508, 1200));
-    shape(ctx, "M2390 0 H2520 L3508 988 V1118 Z", gold(ctx, 3508, 0, 2400, 900));
-    shape(ctx, "M2520 0 H3508 V988 Z", blend(ctx, dark, darker, 3508, 0, 2700, 700));
-    shape(ctx, "M2960 0 H3020 L3508 488 V548 Z", gold(ctx, 2960, 0, 3508, 548));
-  });
+/**
+ * Where everything stands on the sheet, by the line each text is written on. PANEL is the drawn designs' own, beside their
+ * coloured panel; CENTRED is for a design someone uploaded, whose middle is the sheet's.
+ */
+interface Layout {
+  mid: number;
+  /** The title: English capitals and other scripts, each [line, size]; then the widest it may be. */
+  title: { latin: [number, number]; other: [number, number]; max: number };
+  subtitle: { latin: [number, number]; other: [number, number]; max: number };
+  presented: [number, number];
+  name: { y: number; latin: number; other: number; max: number; line: number; half: number };
+  body: { y: number; width: number; size: number; height: number };
+  couplet: number;
+  medal: { x: number; y: number; r: number };
+  /** The line along the foot, where the date, number and signatures stand: two of them, or three. */
+  foot: { two: number[]; three: number[]; wide: number };
+  qr: [number, number];
+}
+
+const CENTRED: Layout = {
+  mid: CERT_W / 2,
+  title: { latin: [925, 184], other: [935, 172], max: 2400 },
+  subtitle: { latin: [1032, 76], other: [1038, 66], max: 1800 },
+  presented: [1148, 46],
+  name: { y: 1360, latin: 230, other: 156, max: 2100, line: 1428, half: 940 },
+  body: { y: 1535, width: 2420, size: 56, height: 300 },
+  couplet: 1830,
+  medal: { x: CERT_W / 2, y: 2050, r: 165 },
+  foot: { two: [1060, 2448], three: [940, CERT_W / 2, 2568], wide: 540 },
+  qr: [3110, 1860],
+};
+
+const PANEL: Layout = {
+  mid: 2270,
+  title: { latin: [530, 232], other: [525, 206], max: 1740 },
+  subtitle: { latin: [670, 92], other: [668, 82], max: 1700 },
+  presented: [845, 46],
+  name: { y: 1110, latin: 260, other: 172, max: 1960, line: 1190, half: 900 },
+  body: { y: 1310, width: 2000, size: 52, height: 350 },
+  couplet: 1750,
+  medal: { x: 515, y: 1930, r: 205 },
+  foot: { two: [1740, 2800], three: [1560, 2270, 2980], wide: 540 },
+  qr: [3130, 1950],
+};
+/** The same, with a QR code at the right of the foot. */
+const PANEL_WITH_QR: Layout = { ...PANEL, foot: { two: [1610, 2400], three: [1500, 2060, 2620], wide: 480 } };
+
+/** The curve down the panel's right side, `out` further right. */
+const panelEdge = (out = 0) => `M0 0 H${880 + out} Q ${1200 + out} ${CERT_H / 2} ${880 + out} ${CERT_H} H0 Z`;
+
+/** The sheet of a design: its paper with a mandala in two corners, and the coloured panel. */
+function paintSheet(ctx: CanvasRenderingContext2D, look: Design) {
+  white(ctx, look.paper);
+  rosette(ctx, PANEL.mid, 1250, 760, look.band[1], 0.07, 5);
+  look.extra?.(ctx);
+  mandala(ctx, CERT_W, 0, 430, look.petals);
+  mandala(ctx, CERT_W, CERT_H, 300, look.petals);
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.28)";
+  ctx.shadowBlur = 34;
+  shape(ctx, panelEdge(40), gold(ctx, 700, 0, 1300, CERT_H));
+  ctx.restore();
+  const panel = panelEdge();
+  shape(ctx, panel, blend(ctx, look.band[1], look.band[0], 0, 0, 0, CERT_H));
+  ctx.save();
+  ctx.clip(new Path2D(panel));
+  rosette(ctx, 0, CERT_H, 620, "#ffe9b0", 0.25, 5);
+  rosette(ctx, 0, 0, 420, "#ffe9b0", 0.2, 5);
+  ctx.restore();
+  shape(ctx, `M850 0 Q 1170 ${CERT_H / 2} 850 ${CERT_H}`, undefined, "#f6e3a0", 5);
+}
+
+const ORG: Record<CertificateLang, [string, string]> = { hi: ["श्याम जगत", "फाउंडेशन"], en: ["SHYAM JAGAT", "FOUNDATION"] };
+export const TAGLINE = "सहयोग, सेवा और समर्पण";
+
+/** What the panel carries: the logo, and the foundation's name large below it. */
+function writePanel(ctx: CanvasRenderingContext2D, lang: CertificateLang, logo: HTMLImageElement | null, ownLogo: boolean) {
+  const { x } = PANEL.medal;
+  const cream = "#ffe9b0";
+  if (logo && ownLogo) {
+    // a logo of their own may have any colours and any shape: kept whole, on a white disc
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.3)";
+    ctx.shadowBlur = 28;
+    ctx.beginPath();
+    ctx.arc(x, 620, 345, 0, Math.PI * 2);
+    ctx.fillStyle = gold(ctx, x - 345, 275, x + 345, 965);
+    ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(x, 620, 326, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    const fit = 460 / Math.max(logo.naturalWidth, logo.naturalHeight);
+    ctx.drawImage(logo, x - (logo.naturalWidth * fit) / 2, 620 - (logo.naturalHeight * fit) / 2, logo.naturalWidth * fit, logo.naturalHeight * fit);
+  } else if (logo) ctx.drawImage(logo, x - 455, 150, 910, 910);
+  // without a logo, the name stands higher
+  const up = logo ? 0 : 340;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.35)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  if (lang === "hi") text(ctx, ORG.hi[0], x, 1245 - up, 158, "#ffffff", 800, 780);
+  else spaced(ctx, ORG.en[0], x, 1240 - up, 122, "#ffffff", 800, 1, 770, sans());
+  ctx.restore();
+  if (lang === "hi") text(ctx, ORG.hi[1], x, 1378 - up, 100, cream, 700, 800);
+  else spaced(ctx, ORG.en[1], x, 1370 - up, 84, cream, 700, 18, 720, sans());
+  diamondLine(ctx, x, 1455 - up, 330, "232,196,106");
+  text(ctx, TAGLINE, x, 1565 - up, 68, "#ffffff", 700, 800);
+}
+
+/** A fine line fading at its ends, with a diamond at its middle; `rgb` as "184,134,11". */
+function diamondLine(ctx: CanvasRenderingContext2D, x: number, y: number, half: number, rgb = "184,134,11") {
+  const line = ctx.createLinearGradient(x - half, 0, x + half, 0);
+  line.addColorStop(0, `rgba(${rgb},0)`);
+  line.addColorStop(0.5, `rgb(${rgb})`);
+  line.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = line;
+  ctx.fillRect(x - half, y - 3, half * 2, 6);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = `rgb(${rgb})`;
+  ctx.fillRect(-15, -15, 30, 30);
+  ctx.restore();
 }
 
 export const DESIGNS: Record<CertificateDesign, Design> = {
   shyam: {
     name: "Shyam Classic",
     nameHi: "श्याम क्लासिक",
-    paint(ctx) {
-      white(ctx);
-      border(ctx, 120, gold(ctx, 0, 0, CERT_W, CERT_H), 14);
-      border(ctx, 150, GOLD, 3);
-      andOpposite(ctx, () => {
-        shape(ctx, "M1760 0 C 2560 40 3210 320 3508 1340 V0 Z", gold(ctx, 1800, 0, 3508, 1300));
-        shape(ctx, "M1960 0 C 2680 60 3250 330 3508 1180 V0 Z", blend(ctx, "#8e1b1b", "#3d0707", 2400, 700, 3508, 0));
-        shape(ctx, "M2300 0 C 2880 110 3300 400 3508 900", undefined, gold(ctx, 2300, 0, 3508, 900), 8);
-      });
-      flourish(ctx, 190, 190, gold(ctx, 190, 190, 700, 700));
-      flourish(ctx, CERT_W - 190, CERT_H - 190, gold(ctx, 2800, 2300, 3300, 1800), -1, -1, 0.55);
-    },
-    title: "gold",
-    accent: "#8e1b1b",
-    nameColor: "#8a6414",
+    band: ["#5e0d0d", "#ea6a0a"],
+    petals: ["#7a1414", "#e0600a", "#f3b13f"],
+    paper: "#fffaf0",
+    title: "#7a1414",
+    accent: "#b5530d",
+    nameColor: "#8a2a12",
     ink: "#3a241c",
     ribbon: "#8e1b1b",
-    medal: BOTTOM_MEDAL,
-    facts: AROUND_MEDAL,
-    share: ["#8a2222", "#2e0609"],
+    share: ["#a5330f", "#3d0707"],
   },
   royal: {
     name: "Black & Gold",
     nameHi: "काला और सुनहरा",
-    paint(ctx) {
-      white(ctx, "#fbf7ee");
-      border(ctx, 130, "#1c1a17", 6);
-      border(ctx, 160, gold(ctx, 0, 0, CERT_W, CERT_H), 10);
-      bands(ctx, "#2b2926", "#0c0b0a");
-    },
+    band: ["#0c0b0a", "#3a352d"],
+    petals: ["#17140f", "#6b5a2e", "#d9b95c"],
+    paper: "#fbf7ee",
     title: "#17140f",
     accent: "#a57c1b",
     nameColor: "#a57c1b",
     ink: "#2a261f",
     ribbon: "#17140f",
-    medal: { x: 3060, y: 560, r: 215 },
-    facts: TOGETHER,
     share: ["#34302a", "#0c0b0a"],
   },
   sapphire: {
     name: "Royal Blue",
     nameHi: "शाही नीला",
-    paint(ctx) {
-      white(ctx, "#f4f8fd");
-      border(ctx, 150, gold(ctx, 0, 0, CERT_W, CERT_H), 6);
-      shape(ctx, "M3508 1180 C 3320 1920 2880 2300 2260 2480 H3508 Z", gold(ctx, 2300, 2480, 3508, 1200));
-      shape(ctx, "M3508 1420 C 3330 2020 2960 2330 2480 2480 H3508 Z", blend(ctx, "#2a6bb0", "#0b2a55", 2800, 2000, 3508, 2480));
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.25)";
-      ctx.shadowBlur = 30;
-      shape(ctx, "M320 0 H800 V940 L560 800 L320 940 Z", blend(ctx, "#0b2a55", "#1c4f8c", 320, 0, 800, 900));
-      ctx.restore();
-      shape(ctx, "M352 0 V882 L560 760 L768 882 V0", undefined, gold(ctx, 352, 0, 768, 880), 7);
-      flourish(ctx, CERT_W - 190, 190, gold(ctx, 3300, 190, 2800, 700), -1, 1);
-      flourish(ctx, 190, CERT_H - 190, gold(ctx, 190, 2290, 600, 1900), 1, -1, 0.75);
-    },
+    band: ["#082247", "#235fa3"],
+    petals: ["#0b2a55", "#2f6fb8", "#e3c263"],
+    paper: "#f4f8fd",
     title: "#0f3763",
     accent: "#a57c1b",
     nameColor: "#0f3763",
     ink: "#27323f",
     ribbon: "#0b2a55",
-    medal: { x: 560, y: 520, r: 190 },
-    facts: TOGETHER,
     share: ["#1c4f8c", "#071a38"],
   },
   emerald: {
     name: "Emerald",
     nameHi: "पन्ना हरा",
-    paint(ctx) {
-      white(ctx, "#f6faf4");
-      andOpposite(ctx, () => {
-        shape(ctx, "M2140 0 H3508 V150 Z", "#14604a");
-        shape(ctx, "M3508 0 V1500 L3230 0 Z", "#14604a");
-        shape(ctx, "M2560 0 H3508 V860 Z", blend(ctx, "#1b7a5c", "#073826", 2700, 700, 3508, 0));
-        shape(ctx, "M2420 0 H2520 L3508 898 V996 Z", gold(ctx, 2420, 0, 3508, 990));
-      });
-      border(ctx, 140, gold(ctx, 0, 0, CERT_W, CERT_H), 8);
-      border(ctx, 168, "#14604a", 3);
-    },
+    band: ["#063324", "#1b7a5c"],
+    petals: ["#0a4030", "#2a9470", "#e3c263"],
+    paper: "#f6faf4",
     title: "#0f4d3a",
     accent: "#a57c1b",
     nameColor: "#0f4d3a",
     ink: "#26332c",
     ribbon: "#14604a",
-    medal: { x: 520, y: 540, r: 205 },
-    facts: TOGETHER,
     share: ["#1b7a5c", "#052a1c"],
   },
   golden: {
     name: "Golden Waves",
     nameHi: "सुनहरी लहरें",
-    paint(ctx) {
-      white(ctx, "#fcf6e6");
+    band: ["#5a3d0a", "#a67a1b"],
+    petals: ["#6f4d0c", "#b98d25", "#f0d78a"],
+    paper: "#fcf6e6",
+    extra(ctx) {
+      // waves rising from the lower right corner
       ctx.save();
-      ctx.globalAlpha = 0.55;
-      andOpposite(ctx, () => {
-        for (let i = 0; i < 24; i += 1) {
-          shape(ctx, `M-40 ${380 + i * 34} C ${260 + i * 6} ${240 + i * 26} ${420 + i * 34} ${900 - i * 16} ${640 + i * 46} ${420 - i * 14} S ${1040 + i * 30} ${40 + i * 4} ${900 + i * 52} -40`, undefined, gold(ctx, 0, 700, 1500, 0), 3);
-        }
-      });
+      ctx.globalAlpha = 0.4;
+      ctx.translate(CERT_W, 0);
+      ctx.scale(-1, 1);
+      for (let i = 0; i < 16; i += 1) shape(ctx, `M0 ${1500 + i * 34} C ${170 + i * 12} ${1760 + i * 28} ${420 + i * 20} ${2180 + i * 10} ${1000 + i * 42} 2480`, undefined, gold(ctx, 0, 1500, 1200, 2480), 3);
       ctx.restore();
-      border(ctx, 150, gold(ctx, 0, 0, CERT_W, CERT_H), 7);
     },
-    title: "#2c2723",
+    title: "#4a3208",
     accent: "#a57c1b",
-    nameColor: "#1f1a16",
+    nameColor: "#6f500c",
     ink: "#3a332c",
     ribbon: "#b98d25",
-    medal: BOTTOM_MEDAL,
-    facts: AROUND_MEDAL,
     share: ["#9a7018", "#3a2806"],
   },
   temple: {
     name: "Temple Toran",
     nameHi: "मंदिर तोरण",
-    paint(ctx) {
-      white(ctx, "#fbf0d8");
-      rosette(ctx, CERT_W / 2, CERT_H / 2 + 60, 760, GOLD, 0.09, 5);
-      border(ctx, 150, MAROON, 40);
-      border(ctx, 150, LIGHT_GOLD, 5);
-      border(ctx, 192, GOLD, 10);
-      border(ctx, 214, GOLD, 3);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(214, 214, CERT_W - 428, CERT_H - 428);
-      ctx.clip();
-      for (const x of [214, CERT_W - 214]) for (const y of [214, CERT_H - 214]) rosette(ctx, x, y, 330, MAROON, 0.4, 5);
-      ctx.restore();
-      // a toran of small flags hanging from the top, leaving the middle clear
-      for (let x = 620; x <= CERT_W - 620; x += 92) {
-        if (Math.abs(x - CERT_W / 2) < 560) continue;
-        shape(ctx, `M${x - 30} 217 H${x + 30} L${x} 284 Z`, Math.round(x / 92) % 2 ? SAFFRON : MAROON);
+    band: ["#4a0c0c", "#8e1f1f"],
+    petals: ["#6b1414", "#c2570c", "#f3b13f"],
+    paper: "#fbf0d8",
+    extra(ctx) {
+      // a toran of small flags along the top of the paper, up to the mandala in its corner
+      for (let x = 1020; x < 3060; x += 96) {
+        shape(ctx, `M${x - 32} 0 H${x + 32} L${x} 84 Z`, Math.round(x / 96) % 2 ? SAFFRON : MAROON);
         ctx.beginPath();
-        ctx.arc(x, 296, 8, 0, Math.PI * 2);
+        ctx.arc(x, 96, 9, 0, Math.PI * 2);
         ctx.fillStyle = GOLD;
         ctx.fill();
       }
     },
     title: MAROON,
-    accent: GOLD,
+    accent: "#96690a",
     nameColor: DEEP,
     ink: "#3a241c",
     ribbon: MAROON,
-    medal: { x: CERT_W / 2, y: 2030, r: 150 },
-    facts: AROUND_MEDAL,
     share: ["#8a2222", "#2e0609"],
   },
 };
 
 export const DESIGN_IDS = Object.keys(DESIGNS) as CertificateDesign[];
-/** The design used when the admin has chosen none: Royal Blue. */
-export const DEFAULT_DESIGN: CertificateDesign = "sapphire";
+/** The design used when the admin has chosen none: Shyam Classic, in saffron and maroon. */
+export const DEFAULT_DESIGN: CertificateDesign = "shyam";
 export const asDesign = (value: string | null | undefined): CertificateDesign => (value && value in DESIGNS ? (value as CertificateDesign) : DEFAULT_DESIGN);
 
 /** The logo, centred on x with its top at y. */
@@ -520,15 +595,6 @@ export interface SheetContent {
   showSeal?: boolean;
 }
 
-/** Where the QR code stands in each design: a corner its ornaments leave free. */
-const QR_AT: Record<CertificateDesign, [number, number]> = {
-  shyam: [3000, 1960],
-  royal: [3060, 1990],
-  sapphire: [700, 1980],
-  emerald: [3060, 1990],
-  golden: [520, 1980],
-  temple: [3000, 1950],
-};
 const QR_SIZE = 250;
 
 /** Letters of a script written without capitals (Devanagari and others) are not spaced out and are set larger. */
@@ -572,11 +638,12 @@ export async function drawSheet(content: SheetContent, design: CertificateDesign
   await loadFonts();
   const look = DESIGNS[design];
   const showLogo = content.showLogo !== false;
-  const [logo, background, ...signatures] = await Promise.all([
-    showLogo ? loadImage(content.logoUrl || LOGO).catch(() => (content.logoUrl ? loadImage(LOGO).catch(() => null) : null)) : null,
+  const [background, ...signatures] = await Promise.all([
     content.backgroundUrl ? loadImage(content.backgroundUrl).catch(() => null) : null,
     ...(content.signatories ?? []).map((s) => (s.signatureUrl ? loadImage(s.signatureUrl).catch(() => null) : null)),
   ]);
+  const ownLogo = showLogo && content.logoUrl ? await loadImage(content.logoUrl).catch(() => null) : null;
+  const logo = ownLogo ?? (showLogo ? await loadImage(background ? LOGO : LIGHT_LOGO).catch(() => null) : null);
 
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(CERT_W * scale);
@@ -584,7 +651,8 @@ export async function drawSheet(content: SheetContent, design: CertificateDesign
   const ctx = canvas.getContext("2d")!;
   ctx.scale(scale, scale);
   const words = content;
-  const mid = CERT_W / 2;
+  const at = background ? CENTRED : content.qr ? PANEL_WITH_QR : PANEL;
+  const { mid } = at;
   // A gold title is kept deep enough to read clearly on white paper.
   const title = look.title === "gold" ? blend(ctx, "#a87c17", "#6f500c", 0, 760, 0, 910) : look.title;
 
@@ -594,49 +662,39 @@ export async function drawSheet(content: SheetContent, design: CertificateDesign
     const w = background.naturalWidth * ratio;
     const h = background.naturalHeight * ratio;
     ctx.drawImage(background, (CERT_W - w) / 2, (CERT_H - h) / 2, w, h);
-  } else look.paint(ctx);
-  text(ctx, words.chant, mid, 352, 56, look.accent, 700);
-  if (logo) drawLogo(ctx, logo, mid, 388, 330);
+    text(ctx, words.chant, mid, 352, 56, look.accent, 700);
+    if (logo) drawLogo(ctx, logo, mid, 388, 330);
+  } else {
+    paintSheet(ctx, look);
+    // a Hindi certificate carries the foundation's name in Hindi; every other language, in English
+    writePanel(ctx, /[\u0900-\u097F]/.test(words.title) ? "hi" : "en", logo, Boolean(ownLogo));
+    text(ctx, words.chant, mid, 250, 58, look.accent, 700);
+  }
 
   if (isLatin(words.title)) {
-    spaced(ctx, words.title, mid, 905, words.title.length > 12 ? 150 : 196, title, 800, 16);
-    spaced(ctx, words.subtitle, mid, 1015, words.subtitle.length > 24 ? 60 : 76, look.accent, 600, 14);
-    spaced(ctx, words.presented, mid, 1140, 46, look.ink, 600, 6);
+    spaced(ctx, words.title, mid, at.title.latin[0], at.title.latin[1], title, 800, 16, at.title.max);
+    spaced(ctx, words.subtitle, mid, at.subtitle.latin[0], at.subtitle.latin[1], look.accent, 600, 14, at.subtitle.max);
+    spaced(ctx, words.presented, mid, at.presented[0], at.presented[1], look.ink, 600, 6, 1800);
   } else {
-    text(ctx, words.title, mid, 898, 200, title, 800, 2300);
-    text(ctx, words.subtitle, mid, 1012, 66, look.accent, 700, 1800);
-    text(ctx, words.presented, mid, 1138, 56, look.ink);
+    text(ctx, words.title, mid, at.title.other[0], at.title.other[1], title, 800, at.title.max);
+    text(ctx, words.subtitle, mid, at.subtitle.other[0], at.subtitle.other[1], look.accent, 700, at.subtitle.max);
+    text(ctx, words.presented, mid, at.presented[0], at.presented[1] + 10, look.ink, 400, 1800);
   }
 
   // an English name in the flowing hand, in bold so it reads easily
-  if (isLatin(content.name)) text(ctx, content.name, mid, 1362, 230, look.nameColor, 700, 2100, SCRIPT);
-  else text(ctx, content.name, mid, 1355, 156, look.nameColor, 700, 2100);
+  if (isLatin(content.name)) text(ctx, content.name, mid, at.name.y, at.name.latin, look.nameColor, 700, at.name.max, SCRIPT);
+  else text(ctx, content.name, mid, at.name.y - 5, at.name.other, look.nameColor, 700, at.name.max);
+  diamondLine(ctx, mid, at.name.line, at.name.half);
 
-  // a fine line under the name, with a diamond at its middle
-  const line = ctx.createLinearGradient(mid - 940, 0, mid + 940, 0);
-  line.addColorStop(0, "rgba(184,134,11,0)");
-  line.addColorStop(0.5, GOLD);
-  line.addColorStop(1, "rgba(184,134,11,0)");
-  ctx.fillStyle = line;
-  ctx.fillRect(mid - 940, 1425, 1880, 6);
-  ctx.save();
-  ctx.translate(mid, 1428);
-  ctx.rotate(Math.PI / 4);
-  ctx.fillStyle = GOLD;
-  ctx.fillRect(-15, -15, 30, 30);
-  ctx.restore();
-
-  // The words are set a little smaller where needed, so they always fit in the room above the couplet (three lines, or
-  // four at the smallest size).
-  const room = 2420;
-  let bodySize = 56;
+  // The words are set a little smaller where needed, so they always fit in the room above the couplet.
+  let bodySize = at.body.size;
   ctx.font = font(bodySize);
-  while (bodySize > 38 && wrap(ctx, words.body, room).length * bodySize * 1.65 > 300) {
+  while (bodySize > 36 && wrap(ctx, words.body, at.body.width).length * bodySize * 1.65 > at.body.height) {
     bodySize -= 2;
     ctx.font = font(bodySize);
   }
-  paragraph(ctx, words.body, mid, 1535, room, bodySize, Math.round(bodySize * 1.65), look.ink);
-  text(ctx, words.couplet, mid, 1830, 64, look.accent, 700);
+  paragraph(ctx, words.body, mid, at.body.y, at.body.width, bodySize, Math.round(bodySize * 1.65), look.ink);
+  text(ctx, words.couplet, mid, at.couplet, 64, look.accent, 700, at.body.width);
 
   // Along the foot: the date and the number, or the signatories in their place (the date first while there is room).
   const signatories = (content.signatories ?? []).slice(0, 3);
@@ -645,9 +703,8 @@ export async function drawSheet(content: SheetContent, design: CertificateDesign
   const date: Slot = { kind: "fact", value: words.date[0], label: words.date[1] };
   const number: Slot = { kind: "fact", value: words.number[0], label: words.number[1] };
   const slots: Slot[] = signs.length === 0 ? [date, number] : signs.length === 1 ? [date, signs[0]] : signs;
-  const [left, right] = look.facts;
-  const bottomMedal = look.medal.y > CERT_H / 2 && Math.abs(look.medal.x - mid) < 10;
-  const xs = slots.length === 3 ? [left - 120, mid, right + 120] : [left, right];
+  const xs = slots.length === 3 ? at.foot.three : at.foot.two;
+  const { wide } = at.foot;
   // the number and date not shown along the foot go under the QR code
   const shown = new Set(slots);
   const left_out = [number, date].filter((s) => !shown.has(s)) as { value: string; label: string }[];
@@ -655,29 +712,31 @@ export async function drawSheet(content: SheetContent, design: CertificateDesign
   slots.forEach((slot, i) => {
     const x = xs[i];
     ctx.fillStyle = GOLD;
-    ctx.fillRect(x - 270, 2074, 540, 4);
+    ctx.fillRect(x - wide / 2, 2074, wide, 4);
     if (slot.kind === "fact") {
-      text(ctx, slot.value, x, 2045, 54, look.ink, 700, 620);
-      text(ctx, slot.label, x, 2134, 42, look.accent, 600, 540);
+      text(ctx, slot.value, x, 2045, 54, look.ink, 700, wide + 60);
+      text(ctx, slot.label, x, 2134, 42, look.accent, 600, wide);
       return;
     }
     if (slot.picture) {
-      const h = Math.min(150, (480 * slot.picture.naturalHeight) / slot.picture.naturalWidth);
+      const h = Math.min(150, ((wide - 60) * slot.picture.naturalHeight) / slot.picture.naturalWidth);
       const w = (h * slot.picture.naturalWidth) / slot.picture.naturalHeight;
       ctx.drawImage(slot.picture, x - w / 2, 2066 - h, w, h);
-      text(ctx, slot.who.name, x, 2130, 46, look.ink, 700, 560);
-      text(ctx, slot.who.title, x, 2186, 38, look.accent, 600, 560);
+      text(ctx, slot.who.name, x, 2130, 46, look.ink, 700, wide);
+      text(ctx, slot.who.title, x, 2186, 38, look.accent, 600, wide);
     } else {
-      text(ctx, slot.who.name, x, 2045, 50, look.ink, 700, 600);
-      text(ctx, slot.who.title, x, 2134, 40, look.accent, 600, 560);
+      text(ctx, slot.who.name, x, 2045, 50, look.ink, 700, wide + 30);
+      text(ctx, slot.who.title, x, 2134, 40, look.accent, 600, wide);
     }
   });
 
-  if (content.showSeal !== false && !(slots.length === 3 && bottomMedal)) medal(ctx, look.medal.x, look.medal.y, look.medal.r, look.ribbon, words.seal);
+  // the seal stands on the panel; on an uploaded design, between the two at the foot
+  if (content.showSeal !== false && !(background && slots.length === 3)) medal(ctx, at.medal.x, at.medal.y, at.medal.r, look.ribbon, words.seal);
   if (content.qr) {
-    const [qx, qy] = QR_AT[design];
-    await drawQr(ctx, content.qr, qx, qy - 40, look.title === "gold" ? "#3d0a0a" : (look.title as string));
-    if (left_out.length) text(ctx, left_out.map((s) => s.value).join("  ·  "), qx, qy + QR_SIZE / 2 + 40, 30, look.ink, 700, 620);
+    const [qx, qy] = at.qr;
+    await drawQr(ctx, content.qr, qx, qy, look.title === "gold" ? "#3d0a0a" : (look.title as string));
+    // one below the other, so they stay clear of a third signatory
+    left_out.forEach((s, i) => text(ctx, s.value, qx, qy + QR_SIZE / 2 + 76 + i * 42, 32, look.ink, 700, 360));
   }
   return canvas;
 }
@@ -726,17 +785,26 @@ export function drawShare(certificate: HTMLCanvasElement, format: ShareShape, la
     const width = (height * CERT_W) / CERT_H;
     place(30, 30, width);
     const x = 30 + width + (w - width - 30) / 2;
-    text(ctx, WORDS[lang].chant, x, 150, 28, LIGHT_GOLD, 700, w - width - 80);
-    paragraph(ctx, SHARE_LINE[lang], x, 260, w - width - 80, 36, 56, "#fff8ec", 700);
-    text(ctx, website, x, h - 80, 24, LIGHT_GOLD, 600, w - width - 80);
+    const room = w - width - 80;
+    text(ctx, WORDS[lang].chant, x, 92, 26, LIGHT_GOLD, 700, room);
+    ORG[lang].join(" ").split(" ").forEach((word, i) => text(ctx, word, x, 170 + i * 62, 56, "#ffffff", 800, room));
+    text(ctx, TAGLINE, x, 345, 25, LIGHT_GOLD, 700, room);
+    paragraph(ctx, SHARE_LINE[lang], x, 415, room, 24, 38, "#fff8ec", 600);
+    text(ctx, website, x, h - 60, 24, LIGHT_GOLD, 700, room);
     return canvas;
   }
 
   const tall = format === "story";
-  text(ctx, WORDS[lang].chant, w / 2, tall ? 270 : 86, tall ? 52 : 36, LIGHT_GOLD, 700);
-  paragraph(ctx, SHARE_LINE[lang], w / 2, tall ? 390 : 150, w - 120, tall ? 58 : 38, tall ? 88 : 52, "#fff8ec", 700);
-  const end = place(40, tall ? 630 : 235, w - 80);
-  text(ctx, tall ? (lang === "hi" ? "आप भी जुड़िए" : "Join us too") : website, w / 2, end + (tall ? 190 : 80), tall ? 56 : 30, LIGHT_GOLD, 700);
-  if (tall) text(ctx, website, w / 2, end + 290, 38, "#fff8ec", 600);
+  text(ctx, WORDS[lang].chant, w / 2, tall ? 190 : 52, tall ? 44 : 28, LIGHT_GOLD, 700);
+  if (tall) {
+    const [first, second] = ORG[lang];
+    text(ctx, first, w / 2, 320, 122, "#ffffff", 800, w - 100);
+    text(ctx, second, w / 2, 430, 84, "#ffe9b0", 800, w - 200);
+  } else text(ctx, ORG[lang].join(" "), w / 2, 126, 72, "#ffffff", 800, w - 80);
+  text(ctx, TAGLINE, w / 2, tall ? 510 : 178, tall ? 48 : 34, LIGHT_GOLD, 700);
+  const end = place(40, tall ? 600 : 215, w - 80);
+  paragraph(ctx, SHARE_LINE[lang], w / 2, end + (tall ? 130 : 58), w - 120, tall ? 50 : 30, tall ? 76 : 42, "#fff8ec", 700);
+  if (tall) text(ctx, lang === "hi" ? "आप भी जुड़िए" : "Join us too", w / 2, end + 360, 54, LIGHT_GOLD, 700);
+  text(ctx, website, w / 2, tall ? end + 440 : h - 34, tall ? 42 : 28, tall ? "#fff8ec" : LIGHT_GOLD, 700);
   return canvas;
 }

@@ -136,6 +136,10 @@ export interface FeeQuote {
   due: number;
 }
 
+/** Teams that are announced but not open yet: shown with a "Coming soon" tag, and cannot be pressed. Empty this to open them
+ * (and the same list in the backend's upgrades.service.js). */
+export const COMING_SOON: readonly string[] = ["management", "international"];
+
 export const TEAM_INTRO: Record<TeamKey, { title: string; text: string; icon: string }> = {
   management: { title: "Management Team", text: "Central leadership and the departments that run Shyam Jagat Foundation's spiritual, social and administrative work.", icon: "🪷" },
   national: { title: "National Team – India", text: "States, districts, cities and local bodies across India.", icon: "🇮🇳" },

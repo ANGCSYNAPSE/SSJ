@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, EyeOff, Link2, Loader2, Lock, Printer, Share2 } from "lucide-react";
 import { ApiError, cardApi, overviewApi, type MemberCardData, type MyCard } from "@/lib/api";
-import { CardPair, downloadCardPicture, downloadCardPrint, shareCardLink } from "@/components/card/MemberCard";
+import { CardPair, downloadCardPicture, downloadCardPrint, shareCard } from "@/components/card/MemberCard";
 import HangingCards from "@/components/card/HangingCards";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { siteOrigin } from "@/lib/constants";
@@ -154,7 +154,7 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
   ].filter(Boolean) as string[];
 
   async function share() {
-    const result = await shareCardLink(link, data!.card.name);
+    const result = await shareCard(exportRef.current, link, data!.card.name);
     if (result === "copied") setMessage({ kind: "info", key: "copied" });
     else if (result === "failed") setMessage({ kind: "error", key: "noCopy" });
   }
@@ -219,7 +219,7 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
       )}
 
       {/* the card, hanging from its rail */}
-      <div className="mt-4 rounded-3xl bg-gradient-to-b from-[#f7e7c6]/70 to-[#fbf1da]/60 px-3 pb-8 pt-5 shadow-[inset_0_2px_16px_rgba(107,31,31,0.08)] sm:px-6">
+      <div className="mt-4 rounded-3xl bg-gradient-to-b from-[#f7e7c6]/70 to-[#fbf1da]/60 -mx-3 px-2 pb-8 pt-5 shadow-[inset_0_2px_16px_rgba(107,31,31,0.08)] sm:mx-0 sm:px-6">
         <HangingCards card={card} url={link} locked={!data.enabled} />
       </div>
 
@@ -250,7 +250,7 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
       {/* Kept off-screen: the picture that "Save as picture" downloads. */}
       <div aria-hidden style={{ position: "fixed", left: -10000, top: 0 }}>
         <div ref={exportRef}>
-          <CardPair card={card} url={link} forExport />
+          <CardPair card={card} url={link} />
         </div>
       </div>
     </section>

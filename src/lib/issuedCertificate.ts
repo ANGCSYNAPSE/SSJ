@@ -74,7 +74,7 @@ export function sheetFor(certificate: VerifiedCertificate, lang: string): SheetC
     date: dateFor(d.date ?? certificate.issuedAt, lang),
     designation: d.designation ?? "",
     place: d.place ?? d.eventPlace ?? "",
-    team: d.team ? (frame.teams[d.team] ?? FRAME.en.teams[d.team] ?? d.team) : "",
+    team: d.team ? (d.teamNames?.[lang] ?? d.teamNames?.en ?? frame.teams[d.team] ?? FRAME.en.teams[d.team] ?? d.team) : "",
     count: d.count != null ? String(d.count) : "",
   };
   const look = certificate.template;

@@ -20,6 +20,8 @@ export interface HindiFix {
 }
 
 export const HINDI_FIXES: readonly HindiFix[] = [
+  // the tagline, which the translation rewords
+  { from: ["सहयोग, सेवा और दान"], to: "सहयोग, सेवा और समर्पण" },
   // Events: "incidents / happenings" is wrong, these are programmes: satsang, jagran, bhandara, katha.
   { english: "Events", from: ["घटनाएँ", "घटनाएं"], to: "कार्यक्रम" },
   { from: ["घटनाओं"], to: "कार्यक्रमों" },

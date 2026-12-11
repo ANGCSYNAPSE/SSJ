@@ -13,8 +13,8 @@ export default async function Image({ params }: { params: { code: string } }) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", padding: 36, background: "linear-gradient(135deg,#8a2222,#2e0609)" }}>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#fffaf0", border: "8px solid #b8860b", borderRadius: 16, color: "#3d0a0a" }}>
-          <div style={{ fontSize: 34, letterSpacing: 6, color: "#c2570c" }}>SHYAM JAGAT</div>
-          <div style={{ fontSize: 68, marginTop: 28, color: "#6b1414" }}>Certificate of Appreciation</div>
+          <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: 3, color: "#c2570c" }}>SHYAM JAGAT FOUNDATION</div>
+          <div style={{ fontSize: 50, marginTop: 24, color: "#6b1414" }}>Certificate of Appreciation</div>
           <div style={{ fontSize: shown && shown.length > 24 ? 46 : 60, marginTop: 40 }}>{shown ?? "Presented to our member"}</div>
           <div style={{ width: 420, height: 5, marginTop: 20, background: "#b8860b" }} />
           <div style={{ fontSize: 28, marginTop: 32, color: "#6b4a3a" }}>Sahyog · Seva · Samarpan</div>

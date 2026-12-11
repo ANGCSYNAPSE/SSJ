@@ -23,6 +23,7 @@ import {
   type TeamLevel,
   type TeamLevelKey,
 } from "@/lib/teamApplication";
+import { COMING_SOON } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
 /** What the account already knows about the member, so they are not asked again. */
@@ -125,7 +126,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
   const level = TEAM_LEVELS.find((l) => l.key === form.level);
   const fields = level?.fields ?? [];
   const designations = form.level ? designationsFor(form.level, data) : [];
-  const isOpen = (key: TeamLevelKey) => data.levels.some((l) => l.key === key && l.enabled !== false);
+  const isOpen = (key: TeamLevelKey) => !COMING_SOON.includes(key) && data.levels.some((l) => l.key === key && l.enabled !== false);
 
   function set(patch: Partial<Form>) {
     setForm((f) => ({ ...f, ...patch }));
@@ -499,6 +500,7 @@ const optionClass = (on: boolean, shut = false, dark = false) =>
 
 function TeamCard({ level, on, open, onChoose }: { level: TeamLevel; on: boolean; open: boolean; onChoose: () => void }) {
   const Icon = level.icon;
+  const soon = COMING_SOON.includes(level.key);
   return (
     <label className={cn(optionClass(on, !open, level.apart), "items-start")}>
       <input type="radio" name="team-level" className="sr-only" checked={on} disabled={!open} onChange={onChoose} />
@@ -507,9 +509,9 @@ function TeamCard({ level, on, open, onChoose }: { level: TeamLevel; on: boolean
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-serif text-[17px] font-bold leading-tight text-[#3e1815]">{level.name}</span>
-        <span className="mt-1 block text-[13px] leading-snug text-[#5c4a42]">{open ? level.description : "Not open for applications just now."}</span>
+        <span className="mt-1 block text-[13px] leading-snug text-[#5c4a42]">{open || soon ? level.description : "Not open for applications just now."}</span>
       </span>
-      <Dot on={on} />
+      {soon ? <span className="shrink-0 rounded-full bg-[#7a1f1f] px-2.5 py-1 text-[11px] font-bold text-[#ffe0a3]">{"Coming soon"}</span> : <Dot on={on} />}
     </label>
   );
 }

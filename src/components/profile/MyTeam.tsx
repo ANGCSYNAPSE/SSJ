@@ -142,7 +142,7 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
 
       {data.appointments.length === 0 ? (
         <section className="flex flex-col items-start gap-3 rounded-2xl border border-[#d4af37]/30 bg-white p-6">
-          <p className="text-sm text-[#595656]">{"You are not part of a team yet. Join the national or international team in your place."}</p>
+          <p className="text-sm text-[#595656]">{"You are not part of a team yet. Join the national, state, district or local team in your place."}</p>
           <Link href="/team" className="text-sm font-bold text-primary hover:underline">
             {"Explore Our Team →"}
           </Link>

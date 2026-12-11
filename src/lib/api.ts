@@ -1163,6 +1163,8 @@ export interface VerifiedCertificate {
     place: string | null;
     designation: string | null;
     team: string | null;
+    /** what that team is called where they serve, by language: "State Team" (left out by an older server) */
+    teamNames?: Record<string, string> | null;
     count: number | null;
     titles: Record<string, string> | null;
     eventPlace: string | null;
@@ -1405,7 +1407,7 @@ export interface ProfileOverview {
   verification: { account: boolean; email: boolean; mobile: boolean; whatsapp?: boolean };
   membership: { validFrom: string; validUntil: string; active: boolean } | null;
   category: { name: string; slug: string } | null;
-  team: { id: string; status: string; validUntil: string | null; designation: string; body: string; team: "management" | "national" | "international" }[];
+  team: { id: string; status: string; validUntil: string | null; designation: string; body: string; team: "management" | "national" | "international"; /** "State Team" (left out by an older server) */ teamName?: string }[];
   points: number | null;
   referrals: number;
   seva: { verified: number; waiting: number; hours: number } | null;
