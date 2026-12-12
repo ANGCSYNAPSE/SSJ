@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ArrowRightLeft, Loader2, Search } from "lucide-react";
 import ContactCard, { VerifiedTick } from "@/components/card/ContactCard";
@@ -69,14 +70,38 @@ function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => voi
 
 /** The short profile, as a dialog: only what anyone may see (no address or email; a phone number only if they chose to show it), their links and their QR code. */
 export function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => void }) {
+  // the whole card always fits the screen: on a short screen it is drawn a little smaller, never scrolled
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, (window.innerHeight - 24) / el.offsetHeight, (window.innerWidth - 16) / el.offsetWidth));
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    window.addEventListener("resize", fit);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // the page behind stays still while the card is open
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
   }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/50 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={person.name} onClick={(e) => e.stopPropagation()} className="my-auto flex w-full flex-col items-center gap-3">
+  if (typeof document === "undefined") return null;
+  // drawn on the page itself, not inside the box that opened it (a box with a transform or blur would clip it)
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black/55 backdrop-blur-sm" onClick={onClose}>
+      <div ref={box} role="dialog" aria-modal="true" aria-label={person.name} onClick={(e) => e.stopPropagation()} style={{ transform: `scale(${scale})` }} className="flex w-full max-w-[100vw] shrink-0 flex-col items-center gap-3 px-4">
         <ContactCard
           onClose={onClose}
           card={{
@@ -100,7 +125,8 @@ export function PersonCard({ person, onClose }: { person: PlacePerson; onClose: 
           </Link>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
