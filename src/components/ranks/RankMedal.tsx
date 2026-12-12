@@ -10,31 +10,30 @@ const at = (r: number, deg: number) => {
   return { x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a) };
 };
 
-/** A pointed leaf, drawn from its stalk (0, 0) towards +x, 8.6 long. */
-const LEAF = "M0 0 C1.8 -2.5 5.4 -2.8 8.6 0 C5.4 2.8 1.8 2.5 0 0Z";
+/** A pointed leaf, drawn from its stalk (0, 0) towards +x, 8 long. */
+const LEAF = "M0 0 C1.7 -2.3 5 -2.6 8 0 C5 2.6 1.7 2.3 0 0Z";
 
-/** One branch of the laurel: a stem along an arc with pairs of leaves, all pointing up the branch. */
-function Branch({ from, to }: { from: number; to: number }) {
-  const n = 7;
+/** One branch of the laurel: a stem along an arc of radius `r` with pairs of leaves, all pointing up the branch. */
+function Branch({ from, to, r }: { from: number; to: number; r: number }) {
+  const n = 6;
   const up = to > from ? 1 : -1;
   const leaves = Array.from({ length: n }, (_, i) => {
-    const deg = from + ((to - from) * (i + 0.35)) / n;
-    const p = at(29.5, deg);
-    // along the stem (its tangent, towards the top), each pair spread out and in
+    const deg = from + ((to - from) * (i + 0.4)) / n;
+    const p = at(r, deg);
     const along = deg + 90 * up;
-    const size = 0.78 + 0.22 * (1 - i / n);
+    const size = 0.7 + 0.25 * (1 - i / n);
     return (
       <g key={i} transform={`translate(${p.x} ${p.y}) rotate(${along}) scale(${size})`}>
-        <path d={LEAF} transform={`rotate(${-38 * up})`} />
-        <path d={LEAF} transform={`rotate(${38 * up})`} />
+        <path d={LEAF} transform={`rotate(${-36 * up})`} />
+        <path d={LEAF} transform={`rotate(${36 * up})`} />
       </g>
     );
   });
-  const a = at(29.5, from);
-  const b = at(29.5, to);
+  const a = at(r, from);
+  const b = at(r, to);
   return (
     <g>
-      <path d={`M${a.x} ${a.y} A29.5 29.5 0 0 ${to > from ? 1 : 0} ${b.x} ${b.y}`} fill="none" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" />
+      <path d={`M${a.x} ${a.y} A${r} ${r} 0 0 ${to > from ? 1 : 0} ${b.x} ${b.y}`} fill="none" stroke="currentColor" strokeWidth={0.9} strokeLinecap="round" />
       {leaves}
     </g>
   );
@@ -48,11 +47,18 @@ const star = (x: number, y: number, r: number) =>
     return `${(x + rr * Math.cos(a)).toFixed(2)},${(y + rr * Math.sin(a)).toFixed(2)}`;
   }).join(" ");
 
+/** The rosette's serrated edge: `n` points between two radii. */
+const serrated = (n: number, outer: number, inner: number) =>
+  Array.from({ length: n * 2 }, (_, i) => {
+    const p = at(i % 2 ? inner : outer, (360 / (n * 2)) * i - 90);
+    return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
+  }).join(" ");
+
 /**
- * The medal for a rank, struck in its metal: a thick bevelled rim, a brushed face with a raised laurel and stars, its step
- * (3, 2 or 1) pressed into the middle, stars for how far up the metal they are (one at step 3, all three at step 1), and
- * two metal ribbons with notched ends. The light comes from the top left. Drawn here, so it is sharp at any size; small
- * medals (in a chip) leave out the fine detail.
+ * The medal for a rank, as an award rosette struck in its metal: a serrated edge, a bevelled ring with a row of beads, a
+ * brushed face with a laurel round the step (3, 2 or 1) standing up in the middle, stars for how far up the metal they are
+ * (one at step 3, all three at step 1), and two wide metal ribbons, stitched along their edges, with notched ends. The light
+ * comes from the top left. Drawn here, so it is sharp at any size; small medals (in a chip) leave out the fine detail.
  */
 export default function RankMedal({ rank, size = 48, className, ribbons = true }: { rank: Pick<Rank, "tier" | "division" | "name">; size?: number; className?: string; ribbons?: boolean }) {
   const id = useId().replace(/:/g, "");
@@ -60,58 +66,69 @@ export default function RankMedal({ rank, size = 48, className, ribbons = true }
   if (!metal) return null;
   const step = rank.division ?? null;
   const lit = step ? 4 - step : 3;
-  const h = ribbons ? 126 : 100;
+  const h = ribbons ? 128 : 100;
   const fine = size >= 30;
+  // the laurel and the row of beads only where there is room for them; on a pin the number must read first
+  const rich = size >= 110;
   const u = (name: string) => `url(#${id}${name})`;
   const rim = metal.rim ?? [metal.hi, metal.mid, metal.lo, metal.mid, metal.hi, metal.mid, metal.lo];
+  const raise = fine ? u("raise") : undefined;
 
   return (
     <svg viewBox={`0 0 100 ${h}`} width={size} height={(size * h) / 100} className={cn("shrink-0 drop-shadow-[0_4px_6px_rgba(30,10,4,0.4)]", className)} role="img" aria-label={rank.name}>
       <defs>
-        {/* the rim: bands of light and shade, as polished metal round a circle catches them */}
         <linearGradient id={`${id}rim`} x1="0.1" y1="0" x2="0.9" y2="1">
           {rim.map((c, i) => (
             <stop key={i} offset={i / (rim.length - 1)} stopColor={c} />
           ))}
         </linearGradient>
-        {/* the inner lip: lit below, shaded above, so the face sits lower than the rim */}
-        <linearGradient id={`${id}lip`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={metal.lo} />
-          <stop offset="0.5" stopColor={metal.mid} />
-          <stop offset="1" stopColor={metal.hi} />
+        {/* the same bands the other way round, so the ring inside the edge reads as a separate bevel */}
+        <linearGradient id={`${id}ring`} x1="0.9" y1="1" x2="0.1" y2="0">
+          {rim.map((c, i) => (
+            <stop key={i} offset={i / (rim.length - 1)} stopColor={c} />
+          ))}
         </linearGradient>
         <radialGradient id={`${id}face`} cx="0.36" cy="0.3" r="0.85">
           <stop offset="0" stopColor={metal.face[0]} />
           <stop offset="0.55" stopColor={metal.mid} />
           <stop offset="1" stopColor={metal.face[1]} />
         </radialGradient>
-        {/* a broad sheen across the face */}
+        <linearGradient id={`${id}num`} x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0" stopColor={metal.hi} />
+          <stop offset="0.5" stopColor={metal.face[0]} />
+          <stop offset="1" stopColor={metal.mid} />
+        </linearGradient>
         <linearGradient id={`${id}sheen`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0.15" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.38" stopColor="#fff" stopOpacity="0.34" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.06" />
-          <stop offset="0.72" stopColor="#000" stopOpacity="0.16" />
+          <stop offset="0.36" stopColor="#fff" stopOpacity="0.3" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="0.75" stopColor="#000" stopOpacity="0.14" />
         </linearGradient>
+        {/* a ribbon: brushed metal, lit down its middle */}
         <linearGradient id={`${id}rib`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor={metal.lo} />
-          <stop offset="0.3" stopColor={metal.hi} />
-          <stop offset="0.55" stopColor={metal.mid} />
+          <stop offset="0.28" stopColor={metal.mid} />
+          <stop offset="0.5" stopColor={metal.hi} />
+          <stop offset="0.72" stopColor={metal.mid} />
           <stop offset="1" stopColor={metal.lo} />
         </linearGradient>
         <clipPath id={`${id}clip`}>
-          <circle cx="50" cy="50" r="35.6" />
+          <circle cx="50" cy="50" r="32.5" />
         </clipPath>
-        {/* fine brushing, left to right */}
         <filter id={`${id}brush`} x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.012 0.75" numOctaves="2" seed="7" />
           <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.3 -0.55" />
         </filter>
+        <filter id={`${id}vbrush`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.75 0.012" numOctaves="2" seed="3" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.2 -0.5" />
+        </filter>
         {/* raised: light on the top left edge, shadow on the bottom right */}
         <filter id={`${id}raise`} x="-10%" y="-10%" width="120%" height="120%">
-          <feOffset in="SourceAlpha" dx="-0.55" dy="-0.6" result="up" />
+          <feOffset in="SourceAlpha" dx="-0.5" dy="-0.55" result="up" />
           <feFlood floodColor={metal.hi} floodOpacity="0.95" />
           <feComposite in2="up" operator="in" result="light" />
-          <feOffset in="SourceAlpha" dx="0.75" dy="0.9" result="down" />
+          <feOffset in="SourceAlpha" dx="0.7" dy="0.85" result="down" />
           <feFlood floodColor={metal.lo} floodOpacity="1" />
           <feComposite in2="down" operator="in" result="shade" />
           <feMerge>
@@ -120,69 +137,188 @@ export default function RankMedal({ rank, size = 48, className, ribbons = true }
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
-        {/* pressed in: the opposite */}
-        <filter id={`${id}press`} x="-10%" y="-10%" width="120%" height="120%">
-          <feOffset in="SourceAlpha" dx="0.7" dy="0.9" result="down" />
-          <feFlood floodColor={metal.hi} floodOpacity="0.9" />
-          <feComposite in2="down" operator="in" result="light" />
+      </defs>
+
+      {ribbons && (
+        <g>
+          {/* two wide tails with notched ends, spreading out from under the medal */}
+          {[
+            "M30 64 L52 72 L42 126 L33 117.5 L21 123.5 Z",
+            "M70 64 L48 72 L58 126 L67 117.5 L79 123.5 Z",
+          ].map((d, i) => (
+            <g key={d}>
+              <path d={d} fill={u("rib")} stroke={metal.lo} strokeWidth="0.8" strokeLinejoin="round" />
+              {fine && (
+                <>
+                  <path d={d} fill="#fff" filter={u("vbrush")} opacity="0.22" style={{ mixBlendMode: "overlay" }} />
+                  {/* the stitching along both edges */}
+                  <path
+                    d={i ? "M66.5 70 L74 118 M51.5 77 L60 121" : "M33.5 70 L26 118 M48.5 77 L40 121"}
+                    stroke={metal.lo}
+                    strokeOpacity="0.75"
+                    strokeWidth="0.7"
+                    strokeDasharray="1.4 1.3"
+                    strokeLinecap="round"
+                  />
+                </>
+              )}
+            </g>
+          ))}
+          {fine && <ellipse cx="50" cy="86" rx="21" ry="6" fill="#000" opacity="0.3" style={{ filter: "blur(2px)" }} />}
+        </g>
+      )}
+
+      {/* the serrated edge, then a bevelled ring inside it */}
+      <polygon points={serrated(fine ? 30 : 20, 47, 42.5)} fill={u("rim")} stroke={metal.lo} strokeWidth="0.6" strokeLinejoin="round" filter={raise} />
+      <circle cx="50" cy="50" r="40" fill={u("ring")} />
+      <circle cx="50" cy="50" r="40" fill="none" stroke={metal.hi} strokeOpacity="0.7" strokeWidth="0.7" />
+      {/* a row of beads round the ring */}
+      {rich &&
+        Array.from({ length: 36 }, (_, i) => {
+          const p = at(36.6, i * 10);
+          return <circle key={i} cx={p.x} cy={p.y} r="0.95" fill={metal.mid} filter={raise} />;
+        })}
+      <circle cx="50" cy="50" r="33.6" fill="none" stroke={metal.lo} strokeOpacity="0.6" strokeWidth="1.2" />
+      <circle cx="50" cy="50" r="32.5" fill={u("face")} />
+
+      <g clipPath={u("clip")}>{fine && <rect x="15" y="15" width="70" height="70" filter={u("brush")} opacity="0.32" style={{ mixBlendMode: "overlay" }} />}</g>
+
+      {/* the laurel and the stars, struck up from the face */}
+      <g filter={raise} fill={metal.mid} color={metal.mid}>
+        {rich && (
+          <>
+            <Branch from={118} to={222} r={25.5} />
+            <Branch from={62} to={-42} r={25.5} />
+            <polygon points={star(50, 76.5, 2.6)} />
+          </>
+        )}
+        {[42, 50, 58].map((x, i) => (
+          <polygon key={x} points={star(x, i === 1 ? 22.6 : 24, rich ? 2.7 : 3.6)} opacity={i < lit ? 1 : 0.35} />
+        ))}
+      </g>
+
+      {/* the step, standing up from the face with a dark edge round it */}
+      {step ? (
+        <text
+          x="50"
+          y={rich ? 63.5 : 65}
+          textAnchor="middle"
+          fontFamily="Georgia, 'Times New Roman', serif"
+          fontWeight="700"
+          fontSize={rich ? 34 : 42}
+          fill={rich ? u("num") : metal.ink}
+          stroke={rich ? metal.lo : "none"}
+          strokeWidth="1.5"
+          paintOrder="stroke"
+          filter={raise}
+        >
+          {step}
+        </text>
+      ) : null}
+
+      {/* the sheen of polished metal */}
+      <circle cx="50" cy="50" r="40" fill={u("sheen")} />
+      <path d="M16 36 A36 36 0 0 1 40 12" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * The rank as a rosette on a hanging ribbon, made to hang from the top edge of a card: a band of the metal with a notched
+ * end, a pleated rosette, and in it a struck medal with the stars, a laurel and the step. Drawn for about 60–100 px wide.
+ */
+export function RankRibbon({ rank, className, hang = false }: { rank: Pick<Rank, "tier" | "division" | "name">; className?: string; hang?: boolean }) {
+  // `hang`: the band carries on far above the picture, so it can come down from the edge of whatever it hangs in (which clips it)
+  const top = hang ? -800 : 0;
+  const id = useId().replace(/:/g, "");
+  const metal = metalOf(rank.tier);
+  if (!metal) return null;
+  const step = rank.division ?? null;
+  const lit = step ? 4 - step : 3;
+  const u = (name: string) => `url(#${id}${name})`;
+  // the rosette sits low on the band, so only a short tail shows below it
+  const cy = 80;
+  const pleats = 22;
+
+  return (
+    <svg viewBox="0 0 100 146" overflow="visible" className={cn("overflow-visible drop-shadow-[0_6px_8px_rgba(20,6,2,0.45)]", className)} role="img" aria-label={rank.name}>
+      <defs>
+        <linearGradient id={`${id}band`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={metal.lo} />
+          <stop offset="0.18" stopColor={metal.mid} />
+          <stop offset="0.45" stopColor={metal.hi} />
+          <stop offset="0.62" stopColor={metal.mid} />
+          <stop offset="1" stopColor={metal.lo} />
+        </linearGradient>
+        <radialGradient id={`${id}pleat`} cx="0.5" cy="0.35" r="0.7">
+          <stop offset="0" stopColor={metal.hi} />
+          <stop offset="0.55" stopColor={metal.mid} />
+          <stop offset="1" stopColor={metal.lo} />
+        </radialGradient>
+        <linearGradient id={`${id}rim`} x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0" stopColor={metal.hi} />
+          <stop offset="0.45" stopColor={metal.mid} />
+          <stop offset="1" stopColor={metal.lo} />
+        </linearGradient>
+        <radialGradient id={`${id}face`} cx="0.38" cy="0.3" r="0.85">
+          <stop offset="0" stopColor={metal.hi} />
+          <stop offset="0.45" stopColor={metal.face[0]} />
+          <stop offset="1" stopColor={metal.face[1]} />
+        </radialGradient>
+        <filter id={`${id}raise`} x="-10%" y="-10%" width="120%" height="120%">
+          <feOffset in="SourceAlpha" dx="-0.45" dy="-0.5" result="up" />
+          <feFlood floodColor="#fff" floodOpacity="0.85" />
+          <feComposite in2="up" operator="in" result="light" />
+          <feOffset in="SourceAlpha" dx="0.6" dy="0.75" result="down" />
+          <feFlood floodColor={metal.lo} floodOpacity="1" />
+          <feComposite in2="down" operator="in" result="shade" />
           <feMerge>
+            <feMergeNode in="shade" />
             <feMergeNode in="light" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
       </defs>
 
-      {ribbons && (
-        <g>
-          {/* two metal tails with notched ends, under the medal */}
-          <path d="M33 74 L47 80 L41 121 L34.5 113 L27 119 Z" fill={u("rib")} stroke={metal.lo} strokeOpacity="0.55" strokeWidth="0.7" strokeLinejoin="round" />
-          <path d="M67 74 L53 80 L59 121 L65.5 113 L73 119 Z" fill={u("rib")} stroke={metal.lo} strokeOpacity="0.55" strokeWidth="0.7" strokeLinejoin="round" />
-          {fine && (
-            <>
-              <path d="M38.5 79 L33.6 113 M61.5 79 L66.4 113" stroke={metal.hi} strokeOpacity="0.5" strokeWidth="0.8" />
-              {/* the medal's shadow falling on the ribbons */}
-              <ellipse cx="50" cy="88" rx="22" ry="7" fill="#000" opacity="0.28" style={{ filter: "blur(2px)" }} />
-            </>
-          )}
+      {/* the band, coming down from the card's edge and ending in a notch */}
+      <path d={`M27 ${top} H73 V144 L50 130 L27 144 Z`} fill={u("band")} />
+      {!hang && <path d="M27 0 H73 V5 H27Z" fill="#000" opacity="0.28" />}
+      <path d={`M31 ${top} V137 M69 ${top} V137`} stroke="#fff" strokeOpacity="0.25" strokeWidth="0.6" />
+
+      {/* the pleated rosette */}
+      {Array.from({ length: pleats }, (_, i) => {
+        const p = at(37, (360 / pleats) * i);
+        return <circle key={i} cx={p.x} cy={p.y - 50 + cy} r="8.6" fill={u("pleat")} stroke={metal.lo} strokeOpacity="0.55" strokeWidth="0.5" />;
+      })}
+      <circle cx="50" cy={cy} r="37" fill={u("pleat")} />
+      {Array.from({ length: pleats }, (_, i) => {
+        const a = at(39, (360 / pleats) * (i + 0.5));
+        const b = at(28, (360 / pleats) * (i + 0.5));
+        return <path key={i} d={`M${a.x} ${a.y - 50 + cy} L${b.x} ${b.y - 50 + cy}`} stroke={metal.lo} strokeOpacity="0.5" strokeWidth="0.7" />;
+      })}
+
+      {/* the medal */}
+      <circle cx="50" cy={cy} r="30" fill={u("rim")} />
+      <circle cx="50" cy={cy} r="26.6" fill={u("face")} />
+      <circle cx="50" cy={cy} r="26.6" fill="none" stroke={metal.lo} strokeOpacity="0.5" strokeWidth="0.8" />
+      <g transform={`translate(0 ${cy - 50})`} filter={u("raise")} fill={metal.mid} color={metal.mid}>
+        <g transform="translate(50 50) scale(0.82) translate(-50 -50)">
+          <Branch from={122} to={212} r={24} />
+          <Branch from={58} to={-32} r={24} />
         </g>
-      )}
-
-      {/* the rim: a thick polished band, its outer and inner edges catching the light */}
-      <circle cx="50" cy="50" r="45.5" fill={u("rim")} />
-      <circle cx="50" cy="50" r="45" fill="none" stroke={metal.lo} strokeOpacity="0.7" strokeWidth="0.9" />
-      <circle cx="50" cy="50" r="43.4" fill="none" stroke={metal.hi} strokeOpacity="0.55" strokeWidth="0.8" />
-      <circle cx="50" cy="50" r="38" fill="none" stroke={u("lip")} strokeWidth="2.6" />
-      <circle cx="50" cy="50" r="35.6" fill={u("face")} />
-
-      <g clipPath={u("clip")}>
-        {fine && <rect x="10" y="10" width="80" height="80" filter={u("brush")} opacity="0.32" style={{ mixBlendMode: "overlay" }} />}
-        {/* a raised ring just inside the edge */}
-        <circle cx="50" cy="50" r="33.3" fill="none" stroke={metal.mid} strokeWidth="0.9" filter={fine ? u("raise") : undefined} />
+        {[38, 44, 50, 56, 62].map((x, i) => {
+          const y = 34.5 + Math.abs(i - 2) * 1.6;
+          // five stars as in a struck medal; the middle ones show how far up the metal they are
+          const on = i === 0 || i === 4 ? lit === 3 : i === 2 ? true : lit >= 2;
+          return <polygon key={x} points={star(x, y, 2.3)} opacity={on ? 1 : 0.35} />;
+        })}
       </g>
-
-      {/* the laurel and the stars, struck up from the face */}
-      <g filter={fine ? u("raise") : undefined} fill={metal.mid} color={metal.mid}>
-        {fine && (
-          <>
-            <Branch from={130} to={222} />
-            <Branch from={50} to={-42} />
-          </>
-        )}
-        {[38.5, 50, 61.5].map((x, i) => (
-          <polygon key={x} points={star(x, i === 1 ? 24 : 26, fine ? 3.9 : 5)} opacity={i < lit ? 1 : 0.35} />
-        ))}
-      </g>
-
-      {/* the step, pressed into the face */}
       {step ? (
-        <text x="50" y="65.5" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontWeight="700" fontSize="33" fill={metal.ink} filter={fine ? u("press") : undefined}>
+        <text x="50" y={cy + 11} textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontWeight="700" fontSize="30" fill={metal.ink} filter={u("raise")}>
           {step}
         </text>
       ) : null}
-
-      {/* the sheen of polished metal */}
-      <circle cx="50" cy="50" r="35.6" fill={u("sheen")} />
-      <path d="M14 38 A37 37 0 0 1 42 9.5" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" />
+      <path d={`M27 ${cy - 10} A24 24 0 0 1 44 ${cy - 23}`} fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   );
 }

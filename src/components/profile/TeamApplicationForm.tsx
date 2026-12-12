@@ -3,7 +3,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, MapPin, Pencil, Send } from "lucide-react";
 import Combobox from "@/components/ui/Combobox";
-import { ApiError, upgradesApi, type MyUpgrades } from "@/lib/api";
+import { ApiError, upgradesApi, type DesignationSeat, type MyUpgrades, type SeatHolder } from "@/lib/api";
+import { PersonCard } from "@/components/team/PlacePeople";
+import { Avatar } from "@/components/team/MemberCard";
+import type { PlacePerson } from "@/lib/teams";
 import { useDistrictPlaces } from "@/lib/placeData";
 import {
   LIMITS,
@@ -158,6 +161,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
     if (s === 1) for (const f of fields) if (!tidy(form[f])) e[f] = LOCATION[f].error;
     if (s === 2) {
       if (!designations.includes(form.designation)) e.designation = "Choose a designation.";
+      else if (seatOf(form.designation)?.full) e.designation = `${form.designation} is already filled here. Please choose another designation.`;
       else if (form.designation === OTHER && tidy(form.otherDesignation).length < 2) e.otherDesignation = "Write the designation you would like.";
     }
     if (s === 3) {
@@ -193,6 +197,30 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
   // a village already carries its tehsil ("Danta Ramgarh › Aloda")
   const place = fields.length === 0 ? (form.level === "national" ? "India" : "") : fields.map((f) => (f === "village" ? form.village : tidy(form[f]))).join(" › ");
   const post = form.designation === OTHER ? tidy(form.otherDesignation) : form.designation;
+
+  // who already holds each post at the chosen place, and which are full (an older server cannot say: then none is)
+  const [seats, setSeats] = useState<{ key: string; list: DesignationSeat[] } | null>(null);
+  const [holder, setHolder] = useState<SeatHolder | null>(null);
+  const seatsKey = `${form.level}|${place}`;
+  useEffect(() => {
+    if (step !== 2 || !form.level || seats?.key === seatsKey) return;
+    let live = true;
+    upgradesApi
+      .seats(form.level, place)
+      .then((list) => live && setSeats({ key: seatsKey, list }))
+      .catch(() => live && setSeats({ key: seatsKey, list: [] }));
+    return () => {
+      live = false;
+    };
+  }, [step, form.level, place, seatsKey, seats?.key]);
+  function seatOf(name: string) {
+    return seats?.key === seatsKey ? seats.list.find((d) => d.name === name) : undefined;
+  }
+  // a post that turns out to be full is not kept chosen
+  useEffect(() => {
+    if (form.designation && seatOf(form.designation)?.full) setForm((f) => ({ ...f, designation: "" }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seats]);
   const answers: Answers = {
     occupation: form.occupation === OTHER ? form.otherOccupation.trim() : form.occupation,
     organisation: form.organisation.trim() || undefined,
@@ -227,6 +255,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
 
   return (
     <div ref={top} tabIndex={-1} className="mt-6 flex scroll-mt-32 flex-col gap-6 focus:outline-none">
+      {holder && <PersonCard person={asPerson(holder)} onClose={() => setHolder(null)} />}
       <Stepper step={step} canOpen={(s) => s !== step && !busy && reach(s) === s && !skips(s)} onOpen={goTo} />
 
       <div key={step} className="gs-rise relative z-10">
@@ -258,14 +287,54 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
         {step === 2 && (
           <>
             <Heading title="Which designation would you like to apply for?" text="This is only your request. The team will decide the final designation." />
-            <div role="radiogroup" aria-label="Designation" className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-              {designations.map((d) => (
-                <label key={d} className={optionClass(form.designation === d)}>
-                  <input type="radio" name="team-designation" className="sr-only" checked={form.designation === d} onChange={() => set({ designation: d })} />
-                  <Dot on={form.designation === d} />
-                  <span className="text-[15px] font-semibold text-[#3e1815]">{d}</span>
-                </label>
-              ))}
+            {/* every card the height of the tallest (one with its holders' names), so they all look alike */}
+            <div role="radiogroup" aria-label="Designation" className="grid auto-rows-fr gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+              {designations.map((d) => {
+                const seat = seatOf(d);
+                const full = Boolean(seat?.full);
+                return (
+                  <label key={d} className={cn(optionClass(form.designation === d, full), "py-3")}>
+                    <input type="radio" name="team-designation" className="sr-only" disabled={full} checked={form.designation === d} onChange={() => set({ designation: d })} />
+                    <Dot on={form.designation === d} />
+                    <span className="min-w-0 flex-1">
+                      {/* the name, and beside it whether it is filled or how many places are left */}
+                      <span className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-[15px] font-semibold leading-snug text-[#3e1815]">{d}</span>
+                        {full ? (
+                          <span className="text-[11px] font-semibold text-[#b91c1c]">{"Filled"}</span>
+                        ) : seat?.seatsLeft != null && seat.holders.length > 0 ? (
+                          <span className="text-[11px] font-semibold text-[#1e7b3a]">{`${seat.seatsLeft} ${seat.seatsLeft === 1 ? "place" : "places"} left`}</span>
+                        ) : null}
+                      </span>
+                      {/* who holds it, inside the card: each name opens their profile card, as on the team page */}
+                      {seat && seat.holders.length > 0 && (
+                        <span className="mt-1 flex flex-wrap items-center gap-1">
+                          {seat.holders.slice(0, 3).map((h) => (
+                            <button
+                              key={h.id}
+                              type="button"
+                              onClick={(e) => {
+                                // only the card opens: the post is not chosen
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setHolder(h);
+                              }}
+                              title={`See ${h.name}'s profile`}
+                              className="pointer-events-auto flex max-w-full cursor-pointer items-center gap-1 rounded-full border border-[#e8d7bf] bg-white py-px pl-px pr-2 text-[11px] font-semibold text-[#6b1f1f] opacity-100 transition hover:border-[#e87722] hover:text-[#e87722]"
+                            >
+                              <Avatar name={h.name} photoUrl={h.photoUrl} size={16} />
+                              <span translate="no" className="notranslate truncate">
+                                {h.name}
+                              </span>
+                            </button>
+                          ))}
+                          {seat.holders.length > 3 && <span className="text-[11px] font-semibold text-[#8a7560]">{`+${seat.holders.length - 3} more`}</span>}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
             <Problem>{errors.designation}</Problem>
             {form.designation === OTHER && (
@@ -514,6 +583,29 @@ function TeamCard({ level, on, open, onChoose }: { level: TeamLevel; on: boolean
       {soon ? <span className="shrink-0 rounded-full bg-[#7a1f1f] px-2.5 py-1 text-[11px] font-bold text-[#ffe0a3]">{"Coming soon"}</span> : <Dot on={on} />}
     </label>
   );
+}
+
+/** A post holder as the team page's profile card takes them. */
+function asPerson(h: SeatHolder): PlacePerson {
+  const p = h.person;
+  return {
+    id: h.id,
+    name: h.name,
+    photoUrl: h.photoUrl,
+    city: p?.city ?? null,
+    place: null,
+    placeId: null,
+    kind: p?.kind,
+    tags: p?.tags,
+    verified: p?.verified,
+    phone: p?.phone ?? null,
+    since: p?.joined ?? "",
+    bio: p?.about ?? null,
+    links: p?.links,
+    referralCode: p?.referralCode ?? null,
+    cardCode: p?.cardCode ?? null,
+    rank: p?.rank ?? null,
+  };
 }
 
 function Dot({ on }: { on: boolean }) {

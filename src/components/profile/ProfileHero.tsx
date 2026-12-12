@@ -10,7 +10,7 @@ import type { Dashboard } from "@/lib/api";
 import { displayPersonName, useHindi, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 import { useMyRank } from "@/lib/ranks";
-import RankMedal, { RankChip, rankRing } from "@/components/ranks/RankMedal";
+import { RankChip, RankRibbon, rankRing } from "@/components/ranks/RankMedal";
 
 const initialsOf = (name: string) =>
   name
@@ -62,7 +62,7 @@ export default function ProfileHero({
   const say = useHindiWords([account.location], hindi);
   const joined = new Date(account.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   const right = layout === "right";
-  // my referral rank: the photo's ring turns its metal and its medal is pinned on
+  // my referral rank: the photo's ring turns its metal, and its medal hangs on a ribbon from the card's top edge
   const rank = useMyRank()?.rank ?? null;
   const ring = rankRing(rank);
 
@@ -95,6 +95,13 @@ export default function ProfileHero({
       <span aria-hidden className="absolute inset-x-16 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffd66b] to-transparent" />
       <span aria-hidden className="absolute inset-x-16 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffd66b]/70 to-transparent" />
 
+      {/* in the top left corner, clear of the photo below it, whichever side the photo is on */}
+      {rank && (
+        <div title={`Rank: ${rank.name}`} className="absolute left-4 top-0 z-10 w-12 sm:w-14">
+          <RankRibbon rank={rank} className="h-auto w-full" />
+        </div>
+      )}
+
       <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-center justify-end sm:inset-x-6 sm:top-5">
         <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2">{toggle}</div>
         <div className="pointer-events-auto flex shrink-0 gap-2">
@@ -119,11 +126,6 @@ export default function ProfileHero({
               <div className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-4xl font-bold text-[#7a1f1f] sm:text-5xl">{initialsOf(account.fullName)}</div>
             )}
           </div>
-          {rank && (
-            <span className={cn("absolute -bottom-1 -left-2 sm:-bottom-3", right ? "sm:-left-3 lg:-right-3 lg:left-auto" : "sm:-left-3")} title={`Rank: ${rank.name}`}>
-              <RankMedal rank={rank} size={56} className="h-auto w-8 sm:w-14" />
-            </span>
-          )}
           {uploading && (
             <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55">
               <Loader2 className="h-8 w-8 animate-spin" aria-hidden />

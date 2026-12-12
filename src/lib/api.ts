@@ -1020,7 +1020,39 @@ export interface MyUpgrades {
   unavailable?: boolean;
 }
 
+/** Someone who holds a post, with what anyone may see on their card (as on the team page). */
+export interface SeatHolder {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  person: {
+    city: string | null;
+    location: string | null;
+    verified: boolean;
+    phone: string | null;
+    kind?: "Volunteer" | "Devotee";
+    tags?: string[];
+    joined: string;
+    about: string | null;
+    links: Partial<Record<string, string>>;
+    referralCode: string | null;
+    cardCode: string | null;
+    rank: import("@/lib/ranks").Rank | null;
+  } | null;
+}
+
+/** A post at a place: how many may hold it (null = no limit), how many places are left, whether it is full and who holds it. */
+export interface DesignationSeat {
+  name: string;
+  vacancies: number | null;
+  seatsLeft: number | null;
+  full: boolean;
+  holders: SeatHolder[];
+}
+
 export const upgradesApi = {
+  /** The posts at a place for a team, with who holds each and whether it is full. Missing from an older server. */
+  seats: (level: string, area: string) => request<DesignationSeat[]>(`/me/upgrades/seats?${new URLSearchParams({ level, area })}`, { method: "GET", auth: true }),
   me: () => request<MyUpgrades>("/me/upgrades", { method: "GET", auth: true }),
   /** Ask to serve at a place as a designation. Nothing is paid until the team approves it and sets the fee. */
   request: (body: {

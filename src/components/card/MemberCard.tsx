@@ -281,10 +281,11 @@ function useCardWords(card: MemberCardData) {
 
 /**
  * The front of the identity card: a sunrise over temples with the logo and the foundation's name large across it, the member's
- * round photo over its edge, and below it their name, details and QR code, with how long a paid membership is valid along the
+ * round photo over its edge, and below it their name and details (the QR code is on the back), with how long a paid membership is valid along the
  * foot.
  */
-export function CardFront({ card, qr, locked = false }: { card: MemberCardData; qr: string | null; locked?: boolean }) {
+// The QR code is on the back only; `qr` and `locked` are still taken so the two sides are called alike.
+export function CardFront({ card }: { card: MemberCardData; qr?: string | null; locked?: boolean }) {
   const { hindi, say, words, city, state, listing } = useCardWords(card);
   const role = card.kinds.slice(0, 3).map((k) => kindName(k, hindi)).join("  •  ");
   const name = displayPersonName(card.name, hindi);
@@ -340,7 +341,8 @@ export function CardFront({ card, qr, locked = false }: { card: MemberCardData; 
       <div style={{ position: "absolute", top: SKY + 9, left: 24, width: 354 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <p style={{ margin: 0, minWidth: 0, fontFamily: SERIF, fontSize: name.length > 32 ? 15 : name.length > 22 ? 18 : 25, fontWeight: 700, lineHeight: "38px", color: MAROON, ...oneLine }}>{name}</p>
-          {card.verified && <BadgeCheck size={20} color="#b8860b" style={{ flexShrink: 0 }} aria-label={words.verified} />}
+          {/* raised a little: the line box is centred, but the letters sit high in it (Devanagari more so), so a centred tick looked low */}
+          {card.verified && <BadgeCheck size={20} color="#b8860b" style={{ flexShrink: 0, position: "relative", top: hindi ? -5 : -3 }} aria-label={words.verified} />}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {role && <p style={{ margin: 0, minWidth: 0, padding: "0 13px", borderRadius: 999, background: MAROON, color: "#ffe9b0", fontSize: 11.5, fontWeight: 700, lineHeight: "21px", ...oneLine }}>{role}</p>}
@@ -348,14 +350,10 @@ export function CardFront({ card, qr, locked = false }: { card: MemberCardData; 
         </div>
       </div>
 
-      <div style={{ position: "absolute", top: 247, left: 24, width: 392, display: "grid", gridTemplateColumns: "196px minmax(0,1fr)", columnGap: 8 }}>
+      <div style={{ position: "absolute", top: 247, left: 24, right: 24, display: "grid", gridTemplateColumns: "236px minmax(0,1fr)", columnGap: 12 }}>
         {details.filter((d): d is [string, string] => Boolean(d[0] && d[1])).slice(0, 6).map(([label, value]) => (
           <Detail key={label} label={label} value={value} color={LABEL} />
         ))}
-      </div>
-
-      <div style={{ position: "absolute", right: 61, top: 236 }}>
-        <QrBox qr={qr} size={80} words={words} name={name} locked={locked} />
       </div>
 
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 34, display: "flex", alignItems: "center", justifyContent: until ? "space-between" : "center", gap: 8, padding: "0 24px", boxSizing: "border-box", background: ended ? "#b91c1c" : MAROON, borderTop: `2.5px solid ${GOLD}`, color: "#fff" }}>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { LogOut, UserRound } from "lucide-react";
+import { Home, LogOut, UserRound } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import RegistrationGate from "@/components/payments/RegistrationGate";
@@ -72,11 +72,29 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
                   )}
                 </button>
                 {accountOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-40 rounded-xl border border-[#d4af37]/30 bg-white p-1 shadow-lg">
-                    <button type="button" onClick={() => { setAccountOpen(false); void logout(); }} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-semibold text-maroon hover:bg-[#fff1d8]">
-                      <LogOut className="h-4 w-4 shrink-0 text-[#e87722]" aria-hidden />
-                      {"Sign out"}
-                    </button>
+                  // z-20: above the gold line along the header's foot, which was drawn over the menu
+                  <div className="absolute right-0 top-full z-20 mt-3 w-64 overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-white shadow-[0_16px_40px_rgba(107,31,31,0.16)]">
+                    <div className="flex items-center gap-3 border-b border-[#d4af37]/20 bg-[#fff8ec] px-3.5 py-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#d4af37]/40 bg-white text-maroon">
+                        {avatar && avatar !== failedAvatar ? <Image src={avatar} alt="" width={40} height={40} unoptimized className="h-10 w-10 object-cover" /> : <UserRound className="h-5 w-5" aria-hidden />}
+                      </span>
+                      <span className="min-w-0 leading-tight">
+                        <span className="notranslate block truncate text-sm font-bold text-maroon" translate="no">
+                          {user.fullName}
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs text-[#8a7560]">{user.email || user.mobile}</span>
+                      </span>
+                    </div>
+                    <div className="p-1.5">
+                      <Link href="/" onClick={() => setAccountOpen(false)} className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-semibold text-maroon hover:bg-[#fff1d8]">
+                        <Home className="h-4 w-4 shrink-0 text-[#e87722]" aria-hidden />
+                        {"Back to the website"}
+                      </Link>
+                      <button type="button" onClick={() => { setAccountOpen(false); void logout(); }} className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-semibold text-maroon hover:bg-[#fff1d8]">
+                        <LogOut className="h-4 w-4 shrink-0 text-[#e87722]" aria-hidden />
+                        {"Sign out"}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

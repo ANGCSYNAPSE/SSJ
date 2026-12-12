@@ -68,7 +68,7 @@ function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => voi
 }
 
 /** The short profile, as a dialog: only what anyone may see (no address or email; a phone number only if they chose to show it), their links and their QR code. */
-function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => void }) {
+export function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

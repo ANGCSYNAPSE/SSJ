@@ -41,6 +41,8 @@ const active = (e: MyEvent) => e.registrationStatus === "pending" || e.registrat
 const over = (e: MyEvent) => e.phase === "ended";
 const eventCancelled = (e: MyEvent) => e.phase === "cancelled" || e.status === "cancelled";
 const LISTS = [
+  // everything first, then each kind
+  { key: "all", label: "All", test: () => true },
   { key: "upcoming", label: "Upcoming", test: (e: MyEvent) => e.phase === "upcoming" && active(e) && !eventCancelled(e) },
   { key: "live", label: "Live now", test: (e: MyEvent) => e.phase === "live" && active(e) && !eventCancelled(e) },
   { key: "registered", label: "Registered", test: (e: MyEvent) => active(e) && !over(e) && !eventCancelled(e) },
@@ -50,7 +52,6 @@ const LISTS = [
   { key: "completed", label: "Completed", test: (e: MyEvent) => over(e) && e.registrationStatus === "approved" && e.attendance !== "absent" },
   // joined, but the event ended without them taking part: never approved, or marked absent
   { key: "expired", label: "Expired", test: (e: MyEvent) => over(e) && (e.registrationStatus === "pending" || (e.registrationStatus === "approved" && e.attendance === "absent")) },
-  { key: "all", label: "All", test: () => true },
 ] as const;
 type ListKey = (typeof LISTS)[number]["key"];
 
