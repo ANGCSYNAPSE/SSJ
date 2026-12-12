@@ -57,6 +57,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const isAdmin = (user: AuthUser) => user.role === "admin";
 
 /** An administrator signed in here: end that sign-in straight away (the admin panel keeps its own, on its own address). */
+const adminRefused = () => new ApiError("This is an administrator account. It cannot be used to sign in on this website.", 403);
+
 async function refuseAdmin(): Promise<never> {
   try {
     await authApi.logout();
@@ -64,10 +66,7 @@ async function refuseAdmin(): Promise<never> {
     /* the sign-in is dropped here anyway */
   }
   tokenStore.set(null);
-  throw new ApiError(
-    "This is an administrator account. It cannot be used to sign in on this website.",
-    403,
-  );
+  throw adminRefused();
 }
 
 /** Marks a fresh sign-in, so the header can point the new user to their profile (not on a plain reload). */
@@ -126,6 +125,8 @@ export default function AuthProvider({
   const login = useCallback(async (input: LoginInput) => {
     const result = await authApi.login(input);
     if ("resume" in result) throw new SignupInProgress(result.resume);
+    // only an admin account has a second step, and it signs in on the admin panel
+    if ("twoStep" in result) throw adminRefused();
     if (isAdmin(result.user)) return refuseAdmin();
     flagWelcome();
     tokenStore.set(result.accessToken);

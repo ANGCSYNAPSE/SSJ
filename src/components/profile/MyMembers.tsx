@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const STEP = 12;
 
 const EN = {
-  title: "My Members",
+  title: "My Devotees",
   text: "Everyone who joined through you, drawn as a family tree: you at the top, the people you invited below you, and the people they invited below them. Press “Show” on a card to open the people below it.",
   me: "Me",
   main: "Main account",
@@ -32,7 +32,7 @@ const EN = {
 };
 
 const HI: typeof EN = {
-  title: "मेरे सदस्य",
+  title: "मेरे भक्त",
   text: "आपके द्वारा जुड़े सभी लोग, परिवार-वृक्ष की तरह: सबसे ऊपर आप, आपके नीचे वे लोग जिन्हें आपने बुलाया, और उनके नीचे वे जिन्हें उन्होंने बुलाया। किसी कार्ड पर “देखें” दबाकर उसके नीचे के लोग खोलें।",
   me: "मैं",
   main: "मुख्य खाता",
@@ -54,7 +54,7 @@ const HI: typeof EN = {
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 
 /**
- * "My Members": the person's own referral network as a tree, with their card at the top and lines down to everyone below
+ * "My Devotees": the person's own referral network as a tree, with their card at the top and lines down to everyone below
  * them. Only their own network: nobody ever sees who is above them.
  */
 export default function MyMembers({ onShare }: { onShare: () => void }) {
@@ -77,7 +77,6 @@ export default function MyMembers({ onShare }: { onShare: () => void }) {
     name: user.fullName,
     photoUrl: null,
     location: null,
-    isMember: Boolean(user.isMember),
     verified: user.isVerified,
     joinedAt: user.createdAt,
     direct,

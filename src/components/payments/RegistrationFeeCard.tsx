@@ -123,11 +123,11 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="font-serif text-lg font-bold text-maroon">
-            {free ? "Become a member (optional)" : partial ? `Balance of ${rupees(fee.balance)} pending` : "Registration fee pending"}
+            {free ? "Pay the membership fee (optional)" : partial ? `Balance of ${rupees(fee.balance)} pending` : "Registration fee pending"}
           </h2>
           <p className="text-sm text-[#595656]">
             {free
-              ? `Your volunteer account is free, and nothing is due. If you would also like to become a member, the registration fee is ${rupees(fee.total)}.${fee.minimum < fee.total ? ` You can start with ${rupees(fee.minimum)} and pay the rest later.` : ""}`
+              ? `Your volunteer account is free, and nothing is due. If you would also like paid membership, the registration fee is ${rupees(fee.total)}.${fee.minimum < fee.total ? ` You can start with ${rupees(fee.minimum)} and pay the rest later.` : ""}`
               : partial
               ? "Thank you for your payment. You can pay the rest whenever you like."
               : `The registration fee is ${rupees(fee.total)}.${fee.minimum < fee.total ? ` You can start with just ${rupees(fee.minimum)} and pay the rest later.` : ""}`}

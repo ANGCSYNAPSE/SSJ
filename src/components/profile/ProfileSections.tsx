@@ -42,6 +42,7 @@ export function OverviewFacts({
   onGo,
   whatsapp,
   onVerify,
+  noPhoneCheck,
 }: {
   syncKey?: string;
   showPoints?: boolean;
@@ -50,6 +51,8 @@ export function OverviewFacts({
   whatsapp?: { same: boolean; number: string | null };
   /** Opens the code check for the mobile or WhatsApp number. */
   onVerify?: (channel: "mobile" | "whatsapp") => void;
+  /** Phone numbers cannot be verified just now: the rows say so and offer no button. */
+  noPhoneCheck?: boolean;
 }) {
   const { data, failed } = useOverview(syncKey);
   if (failed) return null;
@@ -91,8 +94,8 @@ export function OverviewFacts({
             <CreditCard className="h-4 w-4" aria-hidden />
             {"Membership"}
           </div>
-          <p className="relative mt-3 text-[11px] font-semibold text-white/60">{"Membership ID"}</p>
-          <p translate="no" className="notranslate relative max-w-full [overflow-wrap:anywhere] font-mono text-xl sm:text-2xl font-extrabold tracking-wider text-[#ffe08f]">{data.memberId ?? "–"}</p>
+          <p className="relative mt-3 text-[11px] font-semibold text-white/60">{"Devotee ID"}</p>
+          <p translate="no" className="notranslate relative max-w-full [overflow-wrap:anywhere] font-mono text-xl sm:text-2xl font-extrabold tracking-wider text-[#ffe08f]">{data.devoteeId ?? "–"}</p>
           <div className="relative mt-4 flex flex-wrap gap-2">
             <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{data.category?.name ?? "No category yet"}</span>
             <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", data.membership?.active ? "bg-[#1e7b3a]/80" : "bg-white/15")}>
@@ -117,7 +120,7 @@ export function OverviewFacts({
           <Fact icon={Phone} label="Mobile" value={data.mobile || "–"} raw />
           <Fact icon={Mail} label="Email" value={data.email || "–"} raw />
           <Fact icon={MapPin} label="Location" value={data.location || "–"} />
-          <Fact icon={CalendarDays} label="Member since" value={eventDate(data.joinedAt)} />
+          <Fact icon={CalendarDays} label="Devotee since" value={eventDate(data.joinedAt)} />
         </FactCard>
 
         {/* their team, and how far the account is verified */}
@@ -153,7 +156,9 @@ export function OverviewFacts({
                           : { label: "WhatsApp", ok: false, go: "personal" as const, action: "Add number" },
                     ]
                   : []),
-              ].map((v: { label: string; ok: boolean; note?: string; go?: "personal"; action?: string; verify?: "mobile" | "whatsapp" }) => (
+              ]
+                .map((v) => ("verify" in v && noPhoneCheck && !v.ok ? { label: v.label, ok: false, note: "Not available yet" } : v))
+                .map((v: { label: string; ok: boolean; note?: string; go?: "personal"; action?: string; verify?: "mobile" | "whatsapp" }) => (
                 <div key={v.label} className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm font-semibold text-[#3e1815]">
                     {v.ok ? <BadgeCheck className="h-4 w-4 text-[#1e7b3a]" aria-hidden /> : <CircleAlert className="h-4 w-4 text-[#b45309]" aria-hidden />}

@@ -16,7 +16,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 export interface ContactCardData {
   name: string;
   photoUrl: string | null;
-  /** Member, Volunteer, Artist... */
+  /** Devotee, Volunteer, Artist... */
   badges: string[];
   verified?: boolean;
   /** Town and state ("Gurugram, Haryana"). */

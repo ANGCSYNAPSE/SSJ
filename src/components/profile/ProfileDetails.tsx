@@ -82,7 +82,7 @@ function Group({ icon: Icon, title, children }: { icon: typeof Mail; title: stri
  * The person's details in a few small groups: basic details, how to reach them, their family, and their links, then three
  * small marks that say how much of the account has been checked. Everything is edited in one place (the Edit button).
  */
-export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashboard["account"]; onEdit: () => void; onVerifyPhone: () => void }) {
+export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashboard["account"]; onEdit: () => void; onVerifyPhone?: () => void }) {
   const hindi = useHindi();
   const say = useHindiWords([account.location], hindi);
   const me = account.personal;
@@ -141,7 +141,7 @@ export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashb
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Check icon={Mail} ok={Boolean(account.emailVerified)} yes="Email verified" no="Email not verified" />
-        <Check icon={Smartphone} ok={Boolean(account.mobileVerified)} yes="Phone verified" no="Phone not verified" action={onVerifyPhone} />
+        {(account.mobileVerified || onVerifyPhone) && <Check icon={Smartphone} ok={Boolean(account.mobileVerified)} yes="Phone verified" no="Phone not verified" action={onVerifyPhone} />}
         <Check icon={ShieldCheck} ok={Boolean(account.isVerified)} yes="Verified by the team" no="Awaiting team verification" />
       </div>
     </CardShell>

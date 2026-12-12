@@ -150,7 +150,7 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
   const missing = [
     !data.card.photoUrl && t.photo,
     !data.card.location && t.city,
-    data.card.memberId && !data.card.address && t.address,
+    data.card.devoteeId && !data.card.address && t.address,
   ].filter(Boolean) as string[];
 
   async function share() {

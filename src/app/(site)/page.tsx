@@ -64,7 +64,7 @@ export default function HomePage() {
     { icon: SEVA_ICONS.diya, title: "Faith Driven", desc: "Our seva is rooted in the teachings of Baba Shyam: service as devotion.", colour: "#c2570c" },
     { icon: Eye, title: "Transparent", desc: "We aim to share openly how donations are used, and to keep honest records of our seva.", colour: "#0f766e" },
     { icon: Users, title: "Community Focused", desc: "Guided by the community, for the community, built on trust and everyone taking part.", colour: "#9b2335" },
-    { icon: BadgeCheck, title: "Volunteer Powered", desc: "Seva is carried by volunteers and members who give their time with sincerity.", colour: "#2f6b3a" },
+    { icon: BadgeCheck, title: "Volunteer Powered", desc: "Seva is carried by volunteers and devotees who give their time with sincerity.", colour: "#2f6b3a" },
     { icon: Headphones, title: "Here to Help", desc: "Write to us or call us any time. We reply as soon as we can.", colour: "#3b4a9e" },
     { icon: Leaf, title: "Lasting Change", desc: "We focus on steady change that lasts, not only short-term relief.", colour: "#a16207" },
   ];
@@ -553,7 +553,7 @@ export default function HomePage() {
             href="/signup"
             className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-[15px] font-bold text-[#e47105] shadow-lg transition-opacity hover:opacity-90 sm:w-auto sm:rounded-2xl sm:px-7 sm:py-3.5 sm:text-lg"
           >
-            {"Become a Member"}
+            {"Join as a Devotee"}
             <CtaArrow src="/images/home/arrow-join.svg" className="h-3 w-4" />
           </Link>
         </div>

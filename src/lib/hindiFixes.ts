@@ -114,7 +114,7 @@ export const HINDI_FIXES: readonly HindiFix[] = [
   { from: ["धर्मशालाओं"], to: "धर्मशालाएँ", exact: true },
   { english: "Organisations (footer)", from: ["संगठन", "संगठनों"], to: "संस्थाएँ", exact: true },
   { english: "Artists (link)", from: ["कलाकारों"], to: "कलाकार", exact: true },
-  { english: "Become a Member", from: ["सदस्य बनो", "सदस्य बनिए"], to: "सदस्य बनें", exact: true },
+  { english: "Join as a Devotee", from: ["एक भक्त के रूप में शामिल हों", "भक्त के रूप में शामिल हों"], to: "भक्त के रूप में जुड़ें", exact: true },
   { english: "Join the Community", from: ["समुदाय में शामिल हों", "समुदाय से जुड़ें", "समुदाय में शामिल होइए"], to: "श्याम परिवार से जुड़ें", exact: true },
   { english: "Give Seva", from: ["सेवा प्रदान करें", "सेवा दें", "सेवा दीजिए"], to: "सेवा में योगदान दें", exact: true },
   { english: "Live Aarti", from: ["लाइव आरती"], to: "आरती का सीधा प्रसारण", exact: true },

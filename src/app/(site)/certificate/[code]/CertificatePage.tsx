@@ -99,7 +99,7 @@ export default function CertificatePage({ code }: { code: string }) {
               <LanguageSwitch value={lang} onChange={setLang} />
               {design && (
                 <div className="w-full overflow-hidden rounded-xl shadow-[0_18px_44px_rgba(61,10,10,0.22)]">
-                  <CertificatePreview lang={lang} design={design} data={{ name: lang === "hi" ? displayPersonName(card.name, lang === "hi") : card.name, memberId: memberIdOf(card), since: card.memberSince, city: card.city ?? card.location }} />
+                  <CertificatePreview lang={lang} design={design} data={{ name: lang === "hi" ? displayPersonName(card.name, lang === "hi") : card.name, memberId: memberIdOf(card), since: card.devoteeSince, city: card.city ?? card.location }} />
                 </div>
               )}
               <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#d4af37]/30 bg-white px-8 py-6">

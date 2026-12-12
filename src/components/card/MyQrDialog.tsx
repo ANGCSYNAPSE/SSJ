@@ -88,7 +88,7 @@ export default function MyQrDialog({ onClose }: { onClose: () => void }) {
               badges: card.kinds,
               verified: card.verified,
               location: [card.city, card.state].filter(Boolean).join(", ") || card.location,
-              since: card.memberSince,
+              since: card.devoteeSince,
               bio: card.bio ?? null,
               links: card.links,
               // what others see: email only when they chose to show it

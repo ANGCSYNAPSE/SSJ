@@ -12,15 +12,14 @@ import { teamsApi, type PlacePerson, type TeamBody } from "@/lib/teams";
 
 const PAGE = 60;
 
-/** Member if they are one, Volunteer only if they registered as one, and Devotee for everyone else. */
-const kindOf = (p: PlacePerson) => p.kind ?? (p.isMember ? "Member" : p.isVolunteer ? "Volunteer" : "Devotee");
+/** Everyone is a Devotee, so only a Volunteer gets a badge. */
+const kindOf = (p: PlacePerson) => p.kind ?? (p.isVolunteer ? "Volunteer" : "Devotee");
 const KIND_STYLE: Record<string, string> = {
-  Member: "bg-[#fff1dc] text-[#c2570c]",
   Volunteer: "bg-[#eef6ef] text-[#1e7b3a]",
   Devotee: "bg-[#f6ece0] text-[#8a5a2b]",
 };
 
-/** A small card: photo, name, town, and member or volunteer. Opens the short profile. */
+/** A small card: photo, name, town, and devotee or volunteer. Opens the short profile. */
 function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => void }) {
   return (
     <button
@@ -51,17 +50,24 @@ function PersonChip({ person, onOpen }: { person: PlacePerson; onOpen: () => voi
         </span>
         <span className="block truncate text-xs text-[#8c8c8c]">{person.city ?? person.place ?? ""}</span>
         {person.movedTo && <span className="block truncate text-[11px] font-semibold text-[#1d6fb8]">{`Now serving: ${person.movedTo}`}</span>}
-        <span
-          className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${KIND_STYLE[kindOf(person)]}`}
-        >
-          {kindOf(person)}
-        </span>
+        {(kindOf(person) === "Volunteer" || Boolean(person.tags?.length)) && (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {kindOf(person) === "Volunteer" && (
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${KIND_STYLE.Volunteer}`}>{"Volunteer"}</span>
+            )}
+            {person.tags?.map((t) => (
+              <span key={t} className="rounded-full bg-[#fdf1dc] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#b45309]">
+                {t}
+              </span>
+            ))}
+          </span>
+        )}
       </span>
     </button>
   );
 }
 
-/** The short profile, as a dialog: only what anyone may see (no address, phone or email), their links and their QR code. */
+/** The short profile, as a dialog: only what anyone may see (no address or email; a phone number only if they chose to show it), their links and their QR code. */
 function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -76,7 +82,7 @@ function PersonCard({ person, onClose }: { person: PlacePerson; onClose: () => v
           card={{
             name: person.name,
             photoUrl: person.photoUrl,
-            badges: [kindOf(person)],
+            badges: [...(kindOf(person) === "Volunteer" ? ["Volunteer"] : []), ...(person.tags ?? [])],
             verified: person.verified,
             phone: person.phone ?? null,
             location: person.city,
@@ -138,7 +144,7 @@ export default function PlacePeople({ body, total }: { body: TeamBody; total: nu
     <div className="flex flex-col gap-4">
       <div>
         <h2 className="font-serif text-2xl font-bold text-[#3e1815]">
-          {"Members in "}
+          {"Devotees in "}
           <span translate={name.translate} className={name.className}>
             {body.name}
           </span>

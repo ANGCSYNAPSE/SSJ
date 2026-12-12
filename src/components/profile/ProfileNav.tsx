@@ -47,8 +47,8 @@ const HI: Record<string, string> = {
   Card: "कार्ड",
   "Upgrade membership": "सदस्यता अपग्रेड करें",
   Upgrade: "अपग्रेड",
-  "My members": "मेरे सदस्य",
-  Members: "सदस्य",
+  "My devotees": "मेरे भक्त",
+  Devotees: "भक्त",
   Now: "अभी",
   "National, State, District and more": "राष्ट्रीय, प्रदेश, जिला और भी",
 };

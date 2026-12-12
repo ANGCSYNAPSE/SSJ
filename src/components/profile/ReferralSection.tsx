@@ -202,7 +202,7 @@ function useShare(code: string, message: string) {
 function PersonCard({ person }: { person: ReferredPerson }) {
   const { t, hindi } = useCopy(EN, HI);
   const say = useHindiWords([person.location], hindi);
-  const kinds = [person.isMember && "Member", person.isVolunteer && "Volunteer", ...person.types.map((k) => KIND[k] ?? k)].filter(Boolean) as string[];
+  const kinds = [person.isVolunteer && "Volunteer", ...person.types.map((k) => KIND[k] ?? k)].filter(Boolean) as string[];
   return (
     <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#e0b94f]/50 bg-[#fffaf0] shadow-[0_10px_24px_rgba(107,31,31,0.1)] transition-transform hover:-translate-y-1">
       <div className="relative h-14 bg-gradient-to-br from-[#8a2222] to-[#4a0e0e]">
@@ -223,7 +223,7 @@ function PersonCard({ person }: { person: ReferredPerson }) {
           {person.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#b8860b]" aria-label={t.verified} />}
         </p>
         <div className="flex flex-wrap justify-center gap-1.5">
-          {(kinds.length ? kinds : ["Devotee"]).slice(0, 3).map((k) => (
+          {kinds.slice(0, 3).map((k) => (
             <span key={k} className="rounded-full bg-[#8a2222] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{kindName(k, hindi)}</span>
           ))}
         </div>

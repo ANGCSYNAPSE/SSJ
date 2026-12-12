@@ -111,7 +111,7 @@ export default function SevaPage() {
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.96px] text-[#e87722]">{"FOR MEMBERS"}</p>
             <h2 className="font-serif text-4xl font-bold leading-[1.1] text-[#3e1815] lg:text-[48px]">{"Share the story of your wish"}</h2>
-            <p className="text-lg leading-7 text-[#595656]">{"The people who make our family are its best story. Members can add photographs and videos of their own wish fulfilled. Each one is shown after our team has approved it."}</p>
+            <p className="text-lg leading-7 text-[#595656]">{"The people who make our family are its best story. Devotees can add photographs and videos of their own wish fulfilled. Each one is shown after our team has approved it."}</p>
           </div>
           <SevaShare />
         </div>

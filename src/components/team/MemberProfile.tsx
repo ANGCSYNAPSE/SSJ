@@ -18,7 +18,7 @@ export default function MemberProfile({ member, place, onClose }: { member: Team
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   const p = member.person ?? null;
-  const badges = [member.designation, ...(p && p.kind !== "Devotee" ? [p.kind] : []), ...member.tags.slice(0, 2)];
+  const badges = [member.designation, ...(p?.kind === "Volunteer" ? [p.kind] : []), ...[...(p?.tags ?? []), ...member.tags].slice(0, 2)];
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/50 p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={member.name} onClick={(e) => e.stopPropagation()} className="my-auto flex w-full flex-col items-center gap-3">

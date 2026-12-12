@@ -359,11 +359,13 @@ function DashboardView() {
   const registered = new Set(profiles.map((p) => p.category));
   const others = CATEGORIES.filter((c) => !registered.has(c.key) && !(c.key === "volunteer" && data.volunteer));
   const kinds = profiles.map((p) => categoryByKey(p.category)?.label).filter((k): k is string => Boolean(k));
+  // phone numbers can be verified once texting codes is set up on the server
+  const canVerify = data.phoneVerification !== false;
   const feeDue = user?.registrationFee === "pending" || user?.registrationFee === "partial";
   const incomplete = profiles.filter((p) => !p.isComplete).length;
 
   // Whatever shows on the card changes this key, so the card is made again at once and always matches the page.
-  const cardKey = JSON.stringify([account.fullName, account.avatarUrl, account.location, account.address, account.bio, account.socialLinks, account.isMember, account.isVerified, profiles.map((p) => [p.category, p.status]), data.volunteer?.status]);
+  const cardKey = JSON.stringify([account.fullName, account.avatarUrl, account.location, account.address, account.bio, account.socialLinks, account.isVerified, profiles.map((p) => [p.category, p.status]), data.volunteer?.status]);
 
   const allTabs: NavTab<TabKey>[] = [
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
@@ -376,7 +378,7 @@ function DashboardView() {
     { key: "upgrade", label: "Upgrade membership", short: "Upgrade", icon: Crown },
     // the main account gets everyone who joins, with or without a code: its referrals and its connections
     { key: "referrals", label: data.isMainAccount ? "My referrals & connections" : "My referrals", short: data.isMainAccount ? "Network" : "Refer", icon: Gift },
-    { key: "members", label: "My members", short: "Members", icon: Users },
+    { key: "members", label: "My devotees", short: "Devotees", icon: Users },
     { key: "points", label: "Points & rewards", short: "Points", icon: Star },
     { key: "payments", label: "Payment history", short: "Payments", icon: Wallet },
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
@@ -405,7 +407,7 @@ function DashboardView() {
     ...groups.filter((g) => ["overview", "details", "activities", "membership"].includes(g.key)),
     ...(more.length ? [{ key: "more", label: "More", short: "More", icon: Menu, items: more }] : []),
   ];
-  const tag = data.isMainAccount ? "Main Account" : account.isMember ? "Member" : data.volunteer ? "Volunteer" : "Devotee";
+  const tag = data.isMainAccount ? "Main Account" : data.volunteer ? "Volunteer" : "Devotee";
   // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
   // made afresh whenever that data changes, so a saved detail appears at once.
   const stamp = JSON.stringify([account, data.completion, profiles.map((p) => [p.category, p.status, p.completion, p.missing.length]), data.volunteer, donations, notifications.unread]);
@@ -436,7 +438,7 @@ function DashboardView() {
             setEditing(false);
             void Promise.all([load(), refreshUser()]);
             // a new mobile number: verify it straight away
-            if (change?.mobileChanged) setVerifyingPhone("mobile");
+            if (change?.mobileChanged && canVerify) setVerifyingPhone("mobile");
           }}
         />
       )}
@@ -470,7 +472,7 @@ function DashboardView() {
               <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} layout={account.personal?.cardLayout ?? localLayout ?? "left"} onLayout={setLayout} />
               {data.volunteer && <VolunteerCard key={`volunteer-${stamp}`} volunteer={data.volunteer} />}
               <div className="hidden md:block">
-                <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
+                <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={canVerify ? () => setVerifyingPhone("mobile") : undefined} />
               </div>
               <div className="grid gap-6 sm:gap-8">
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
@@ -486,7 +488,7 @@ function DashboardView() {
                   </button>
                 </div>
               </div>
-              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={canVerify ? setVerifyingPhone : undefined} noPhoneCheck={!canVerify} />
               <VolunteerUpgrade onRegistrations={() => choose("personal", "registrations")} />
             </>
           )}
@@ -508,10 +510,10 @@ function DashboardView() {
 
               <ReferralStrip onOpen={() => choose("referrals")} />
 
-              <OverviewFacts showPoints={false} key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
+              <OverviewFacts showPoints={false} key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={canVerify ? setVerifyingPhone : undefined} noPhoneCheck={!canVerify} />
 
               <div className="hidden md:block">
-                <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
+                <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={canVerify ? () => setVerifyingPhone("mobile") : undefined} />
               </div>
 
               <div className="grid min-w-0 grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
@@ -565,7 +567,7 @@ function DashboardView() {
 
           {shownTab === "personal" && part === "details" && (
             <>
-              <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
+              <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={canVerify ? () => setVerifyingPhone("mobile") : undefined} />
               {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
             </>
           )}

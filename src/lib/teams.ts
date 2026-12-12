@@ -48,14 +48,16 @@ export interface TeamMemberCard {
   bio: string | null;
   tags: string[];
   since: string;
-  /** Their card details (as a place's "Members in" list has them). Missing from an older server. */
+  /** Their card details (as a place's "Devotees in" list has them). Missing from an older server. */
   person?: {
     city: string | null;
     location: string | null;
     verified: boolean;
     /** only for a signed-in viewer */
     phone: string | null;
-    kind: "Member" | "Volunteer" | "Devotee";
+    kind: "Volunteer" | "Devotee";
+    /** Their art and the like. Missing from an older server. */
+    tags?: string[];
     joined: string;
     about: string | null;
     links: Partial<Record<string, string>>;
@@ -94,14 +96,15 @@ export interface PlacePerson {
   placeId: string | null;
   /** They live here but now serve in another place: "Executive Member · Goa / North Goa / Bardez". */
   movedTo?: string | null;
-  isMember: boolean;
   /** Registered as a volunteer. Missing from an older server. */
   isVolunteer?: boolean;
-  /** Member, Volunteer or Devotee. Missing from an older server. */
-  kind?: "Member" | "Volunteer" | "Devotee";
+  /** Volunteer if they registered as one; everyone else is a Devotee (not shown as a badge). Missing from an older server. */
+  kind?: "Volunteer" | "Devotee";
+  /** Their art and the like: "Musician", "Volunteer". Missing from an older server. */
+  tags?: string[];
   /** A verified profile: a small green tick after the name. */
   verified?: boolean;
-  /** Their phone number, only for a signed-in viewer. */
+  /** Their phone number, only for a signed-in viewer and only if they chose to show it. */
   phone?: string | null;
   /** When they joined. */
   since: string;

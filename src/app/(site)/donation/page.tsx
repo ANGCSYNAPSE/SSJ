@@ -493,7 +493,7 @@ export default function DonationPage() {
         <div className="flex flex-col items-center gap-4 text-center">
           <span className="rounded-full bg-[#e87722] px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-white">Join Us</span>
           <h2 className="font-serif text-4xl font-extrabold leading-[1.1] text-[#3d1010] lg:text-[52px]">Be Part of the Shyam Jagat Foundation Family</h2>
-          <p className="max-w-[600px] text-base leading-relaxed text-[#6b1f1f] opacity-75">Give your time, or become a member. Both begin with an account.</p>
+          <p className="max-w-[600px] text-base leading-relaxed text-[#6b1f1f] opacity-75">Give your time, or join as a devotee. Both begin with an account.</p>
         </div>
         <div className="grid w-full max-w-[980px] gap-6 md:grid-cols-2">
           <div className="flex flex-col gap-5 rounded-3xl border-[1.5px] border-[#e8ddd0] bg-white p-8 shadow-[0_18px_20px_rgba(0,0,0,0.07)] lg:p-10">
@@ -518,7 +518,7 @@ export default function DonationPage() {
                 <BadgeCheck className="h-5 w-5 text-[#3d1010]" aria-hidden />
               </span>
               <div>
-                <p className="font-serif text-[26px] font-extrabold text-[#fdf6ec]">Member</p>
+                <p className="font-serif text-[26px] font-extrabold text-[#fdf6ec]">Devotee</p>
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#e87722]">Become part of the family</p>
               </div>
             </div>
@@ -529,7 +529,7 @@ export default function DonationPage() {
                 : "Create your account and pay the registration fee. You can pay it in parts, and the rest whenever you are ready."}
             </p>
             <Link href={joinHref} className="mt-auto flex h-14 items-center justify-center rounded-2xl bg-[#e87722] text-sm font-bold uppercase text-white transition-opacity hover:opacity-90">
-              {user ? "Pay in my profile" : "Become a member"}
+              {user ? "Pay in my profile" : "Join as a devotee"}
             </Link>
           </div>
         </div>

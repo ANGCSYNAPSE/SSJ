@@ -14,7 +14,7 @@ import { referralLink } from "@/lib/referral";
 import { displayPersonName, asWritten, useCopy } from "@/lib/hindi";
 
 /** Who receives a certificate: everyone with an account (a devotee, volunteer or member), paid or not. */
-export const hasCertificate = (kinds: string[]) => kinds.length > 0;
+export const hasCertificate = (kinds: string[] | undefined) => Array.isArray(kinds);
 
 const EN = {
   title: "My Certificate of Appreciation",
@@ -24,8 +24,8 @@ const EN = {
   previewAll: "Preview, print and share",
   failed: "Your certificate could not be loaded.",
   retry: "Try again",
-  locked: "Your certificate is ready for you as soon as you become a member (or an approved volunteer) of Shyam Jagat Foundation.",
-  join: "Become a member",
+  locked: "Your certificate is ready for you as soon as you join as a devotee (or an approved volunteer) of Shyam Jagat Foundation.",
+  join: "Join as a devotee",
   loading: "Loading",
 };
 
@@ -74,7 +74,7 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
 
   const card = data?.card;
   const name = card ? displayPersonName(card.name, lang === "hi") : "";
-  const certificate = useMemo(() => (card ? { name, memberId: memberIdOf(card), since: card.memberSince, city: card.city ?? card.location } : null), [card, name]);
+  const certificate = useMemo(() => (card ? { name, memberId: memberIdOf(card), since: card.devoteeSince, city: card.city ?? card.location } : null), [card, name]);
 
   if (!data || !card) {
     return failed ? (

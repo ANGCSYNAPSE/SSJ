@@ -103,13 +103,13 @@ const WORDS = {
   en: {
     title: "",
     org: ["SHYAM JAGAT", "FOUNDATION"],
-    memberId: "Member ID",
+    memberId: "Devotee ID",
     city: "City",
     state: "State",
-    since: "Member since",
+    since: "Devotee since",
     mobile: "Mobile",
-    paid: "Paid member",
-    active: "Active member",
+    paid: "Paid devotee",
+    active: "Active devotee",
     validUpto: "Valid up to",
     ended: "Membership ended",
     verify: "Scan to verify this card",
@@ -122,15 +122,15 @@ const WORDS = {
     verified: "Verified",
   },
   hi: {
-    title: "सदस्य पहचान पत्र",
+    title: "भक्त पहचान पत्र",
     org: ["श्याम जगत", "फाउंडेशन"],
-    memberId: "सदस्यता क्रमांक",
+    memberId: "भक्त क्रमांक",
     city: "शहर",
     state: "राज्य",
-    since: "सदस्य कब से",
+    since: "भक्त कब से",
     mobile: "मोबाइल",
-    paid: "सशुल्क सदस्य",
-    active: "सक्रिय सदस्य",
+    paid: "सशुल्क भक्त",
+    active: "सक्रिय भक्त",
     validUpto: "वैधता",
     ended: "सदस्यता समाप्त",
     verify: "सत्यापन के लिए स्कैन करें",
@@ -260,7 +260,7 @@ function Detail({ label, value, color }: { label: string; value: string; color: 
 }
 
 /** The membership number, from the server, or the card's own code on an older server. */
-export const memberIdOf = (card: MemberCardData) => card.memberId ?? `SJ-${card.code}`;
+export const memberIdOf = (card: MemberCardData) => card.devoteeId ?? `SJ-${card.code}`;
 
 /** City and state, from the server's own fields or from the one-line location of an older server. */
 function placeOf(card: MemberCardData) {
@@ -289,7 +289,7 @@ export function CardFront({ card, qr, locked = false }: { card: MemberCardData; 
   const role = card.kinds.slice(0, 3).map((k) => kindName(k, hindi)).join("  •  ");
   const name = displayPersonName(card.name, hindi);
   const specialty = listing ? (listing.name ?? listing.detail) : null;
-  const month = new Date(card.memberSince).toLocaleDateString(hindi ? "hi-IN" : "en-IN", { month: "short", year: "numeric" });
+  const month = new Date(card.devoteeSince).toLocaleDateString(hindi ? "hi-IN" : "en-IN", { month: "short", year: "numeric" });
   const details: [string, string | null | undefined][] = [
     [words.memberId, hindi ? hindiNumber(memberIdOf(card)) : memberIdOf(card)],
     [words.since, month],
@@ -343,7 +343,7 @@ export function CardFront({ card, qr, locked = false }: { card: MemberCardData; 
           {card.verified && <BadgeCheck size={20} color="#b8860b" style={{ flexShrink: 0 }} aria-label={words.verified} />}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <p style={{ margin: 0, minWidth: 0, padding: "0 13px", borderRadius: 999, background: MAROON, color: "#ffe9b0", fontSize: 11.5, fontWeight: 700, lineHeight: "21px", ...oneLine }}>{role}</p>
+          {role && <p style={{ margin: 0, minWidth: 0, padding: "0 13px", borderRadius: 999, background: MAROON, color: "#ffe9b0", fontSize: 11.5, fontWeight: 700, lineHeight: "21px", ...oneLine }}>{role}</p>}
           {words.title && <p style={{ margin: 0, flexShrink: 0, fontSize: 12, fontWeight: 700, lineHeight: "21px", color: LABEL }}>{words.title}</p>}
         </div>
       </div>

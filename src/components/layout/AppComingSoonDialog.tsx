@@ -103,7 +103,7 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
                 Shyam Jagat Foundation is a platform dedicated to spreading devotion and serving humanity
               </span>
               <span className="rounded-lg bg-gradient-to-r from-[#f47700] to-[#ff9417] px-3.5 py-1.5 text-[8.5px] font-bold text-white">
-                Become a Member
+                Join as a Devotee
               </span>
               <div className="mt-1 grid w-full grid-cols-2 gap-1.5">
                 {["Devotees", "Seva", "Temples", "States"].map((s) => (

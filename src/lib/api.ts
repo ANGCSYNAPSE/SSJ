@@ -164,23 +164,32 @@ export interface UserProfileSummary {
   missing?: string[];
 }
 
+/** Something a person is besides a Devotee: a post in a team, their art, a place they registered, or volunteering. */
+export interface PersonTag {
+  kind: "post" | "art" | "place" | "volunteer";
+  label: string;
+}
+
 export interface AuthUser {
   id: string;
   fullName: string;
   email: string;
   mobile: string;
-  role: "member" | "artist" | "temple_admin" | "admin";
+  role: "devotee" | "admin";
   /** An admin has checked this account. */
   isVerified: boolean;
   emailVerified?: boolean;
   mobileVerified?: boolean;
-  isMember?: boolean;
-  /** Categories this account has registered for (empty for a plain member). */
+  /** Categories this account has registered for (empty for a devotee with no registration). */
   profiles?: UserProfileSummary[];
   /** Whether the registration fee has been paid (admins never owe it). "free" is a volunteer who has not paid, and owes nothing. */
   registrationFee?: "paid" | "partial" | "pending" | "free";
   /** Online payment is paused: an unpaid fee neither holds the person back nor is asked for. */
   paymentsPaused?: boolean;
+  /** The registration fee is paid: a Devotee in full. Missing from an older server. */
+  isDevotee?: boolean;
+  /** Their posts, art and the like (not roles). */
+  tags?: PersonTag[];
   /** Present when this account is a volunteer. */
   volunteer?: VolunteerRecord;
   /** "volunteer": free, and nothing else done yet. Such an account has no bell, no message pop-ups and a short profile. */
@@ -308,7 +317,7 @@ export const authApi = {
 
   /** Either a session, or (their registration is unfinished) where to resume it. */
   login: (input: LoginInput) =>
-    request<AuthResult | { resume: SignupResume }>("/auth/login", { body: input }),
+    request<AuthResult | { resume: SignupResume } | { twoStep: { challenge: string } }>("/auth/login", { body: input }),
   signupResume: (pendingId: string) => request<SignupResume>("/auth/signup/resume", { body: { pendingId } }),
 
   /** Sign in with Google's ID token: a session, an unfinished registration to resume, or a new person who still needs a mobile number. */
@@ -494,6 +503,11 @@ export type PersonalDetails = {
 export type Dashboard = {
   /** "volunteer": a free volunteer account that has done nothing else yet, which sees a short profile. */
   access?: "volunteer" | "full";
+  /** The registration fee is paid: a Devotee in full. Missing from an older server. */
+  isDevotee?: boolean;
+  tags?: PersonTag[];
+  /** False while phone numbers cannot be verified (texting codes is not set up). Missing from an older server. */
+  phoneVerification?: boolean;
   /** The foundation's own account at the top of the referral tree (everyone without a code joins under it). */
   isMainAccount?: boolean;
   /** the post held from a member upgrade while its year runs (no other upgrade until it ends) */
@@ -510,7 +524,6 @@ export type Dashboard = {
     adminVerifiedAt?: string | null;
     emailVerified: boolean;
     mobileVerified: boolean;
-    isMember: boolean;
     location: string | null;
     avatarUrl: string | null;
     /** A few words about themselves (up to 300 characters). */
@@ -585,8 +598,11 @@ export const meApi = {
     request<unknown>("/me/account", { method: "PATCH", body: currentPassword ? { mobile, currentPassword } : { mobile }, auth: true }),
 
   /** Changes the password with the current one. Other devices are signed out; this one stays signed in. */
-  changePassword: (body: { currentPassword: string; newPassword: string; confirmPassword: string }) =>
-    request<unknown>("/me/password", { body, auth: true }),
+  /** Every other device is signed out; this one carries on with the new access token (none from an older server). */
+  changePassword: async (body: { currentPassword: string; newPassword: string; confirmPassword: string }) => {
+    const result = await request<{ accessToken?: string } | null>("/me/password", { body, auth: true });
+    if (result?.accessToken) tokenStore.set(result.accessToken);
+  },
 
   /** Confirms the code; the phone is then marked verified. */
   verifyMobileOtp: (code: string, channel: "mobile" | "whatsapp" = "mobile") =>
@@ -607,7 +623,7 @@ export interface CardListing {
 export interface MemberCardData {
   code: string;
   /** "SJ-2026-00042". Missing from an older server. */
-  memberId?: string;
+  devoteeId?: string;
   name: string;
   photoUrl: string | null;
   location: string | null;
@@ -620,12 +636,12 @@ export interface MemberCardData {
   /** The links they chose to put on their card. */
   links?: SocialLinks;
   verified: boolean;
-  memberSince: string;
+  devoteeSince: string;
   /** A paid membership runs for one year from the first payment; null for someone who has not paid. */
   membership?: { validFrom: string; validUntil: string } | null;
   /** When their post in a team ends. Not sent by the server: added on the owner's own card, from their overview. */
   postUntil?: string | null;
-  /** What the team has approved, or they have paid for: Member, Volunteer, Artist... ("Devotee" if none yet). */
+  /** What the team has approved, or they have paid for: Devotee, Volunteer, Artist.... */
   kinds: string[];
   listings?: CardListing[];
   /** The seva an approved volunteer helps with. */
@@ -651,7 +667,6 @@ export interface ReferredPerson {
   photoUrl: string | null;
   location: string | null;
   verified: boolean;
-  isMember: boolean;
   isVolunteer: boolean;
   /** Their approved registrations: artist, temple ... */
   types: string[];
@@ -684,7 +699,6 @@ export interface NetworkPerson {
   name: string;
   photoUrl: string | null;
   location: string | null;
-  isMember: boolean;
   verified: boolean;
   joinedAt: string;
   direct: number;
@@ -1396,7 +1410,7 @@ export const sevaActivitiesApi = {
 
 export interface ProfileOverview {
   userId: string;
-  memberId: string | null;
+  devoteeId: string | null;
   fullName: string;
   email: string | null;
   mobile: string | null;

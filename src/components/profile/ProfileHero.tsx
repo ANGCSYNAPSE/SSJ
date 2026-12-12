@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import FitLine from "@/components/profile/FitLine";
-import { BadgeCheck, Calendar, Camera, Crown, HandHeart, Loader2, MapPin, PanelLeft, PanelRight, Pencil, QrCode, ShieldCheck } from "lucide-react";
+import { Calendar, Camera, Crown, HandHeart, Loader2, MapPin, PanelLeft, PanelRight, Pencil, QrCode, ShieldCheck } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
@@ -175,11 +175,6 @@ export default function ProfileHero({
               </span>
             ))}
             {rank && <RankChip rank={rank} hindi={hindi} className="py-1 text-[13px]" />}
-            {account.isMember && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd66b] px-3.5 py-1.5 text-[#4a1414]">
-                <BadgeCheck className="h-4 w-4" aria-hidden /> Member
-              </span>
-            )}
             {account.isVerified && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-green-600/90 px-3.5 py-1.5 text-white">
                 <ShieldCheck className="h-4 w-4" aria-hidden /> Verified

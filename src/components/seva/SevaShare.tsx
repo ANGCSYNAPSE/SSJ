@@ -6,7 +6,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useSevas } from "@/components/seva/SevaCatalogue";
 
 const STEPS = [
-  { icon: UserRound, title: "Give a seva", text: "Sharing is for members who have given that seva, signed in to their Shyam Jagat Foundation account." },
+  { icon: UserRound, title: "Give a seva", text: "Sharing is for devotees who have given that seva, signed in to their Shyam Jagat Foundation account." },
   { icon: FolderOpen, title: "Open My gallery in your profile", text: "Each seva you have given has its own folder there." },
   { icon: UploadCloud, title: "Upload photos or videos", text: "Add a JPG, PNG, WebP or a short video, with a few words about it." },
   { icon: ShieldCheck, title: "We check, then it appears", text: "Our team looks at each photo and video first. Once it is approved, it joins the gallery for everyone to see." },
@@ -42,10 +42,10 @@ export default function SevaShare() {
         <div className="w-full max-w-[880px] rounded-3xl border border-[#e0b94f]/70 bg-white/92 p-5 text-center shadow-[0_24px_60px_rgba(107,31,31,0.22)] backdrop-blur-md sm:p-8">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#fdf0d5] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a6100]">
             <Lock className="h-3.5 w-3.5" aria-hidden />
-            {"For members"}
+            {"For devotees"}
           </span>
           <h3 className="mt-3 font-serif text-2xl font-bold text-[#3e1815] sm:text-3xl">{"Share your wish fulfilled"}</h3>
-          <p className="mx-auto mt-2 max-w-[560px] text-[15px] leading-relaxed text-[#595656]">{"Members who have given a seva can add its photographs and videos from their profile. This is how it works:"}</p>
+          <p className="mx-auto mt-2 max-w-[560px] text-[15px] leading-relaxed text-[#595656]">{"Devotees who have given a seva can add its photographs and videos from their profile. This is how it works:"}</p>
 
           <ol className="mt-5 grid gap-3 text-left sm:grid-cols-2">
             {STEPS.map((s, i) => (
