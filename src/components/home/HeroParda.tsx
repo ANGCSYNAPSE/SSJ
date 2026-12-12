@@ -11,7 +11,7 @@ const QUICK = [
   { icon: Landmark, title: "Find a Temple", text: "Browse temples", href: "/temple-directory" },
   { icon: CalendarDays, title: "Upcoming Events", text: "Join a satsang near you", href: "/events" },
   { icon: HeartHandshake, title: "Seva Initiatives", text: "Serve with devotion", href: "/initiatives" },
-  { icon: Heart, title: "Donate", text: "Support our mission", href: "/donation" },
+  { icon: Heart, title: "Give Seva", text: "Support our mission", href: "/seva" },
 ];
 
 const STATS = [

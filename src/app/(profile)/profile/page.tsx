@@ -468,7 +468,7 @@ function DashboardView() {
                   </button>
                 </div>
               </div>
-              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} upgradedUntil={data.upgradeTerm?.until} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
               <VolunteerUpgrade onRegistrations={() => choose("personal", "registrations")} />
             </>
           )}
@@ -490,7 +490,7 @@ function DashboardView() {
 
               <ReferralStrip onOpen={() => choose("referrals")} />
 
-              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
+              <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} upgradedUntil={data.upgradeTerm?.until} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={setVerifyingPhone} />
 
               <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={() => setVerifyingPhone("mobile")} />
 
@@ -620,7 +620,7 @@ function DashboardView() {
             </>
           )}
 
-          {shownTab === "upgrade" && <MemberUpgrade />}
+          {shownTab === "upgrade" && <MemberUpgrade applicant={{ name: account.fullName, mobile: account.mobile, email: account.email, occupation: account.personal?.occupation, bio: account.bio }} />}
 
           {shownTab === "certificates" && (
             <>
@@ -639,7 +639,7 @@ function DashboardView() {
 
           {shownTab === "settings" && <AccountSettings />}
 
-          {shownTab === "team" && <MyTeam />}
+          {shownTab === "team" && <MyTeam onJoin={data.upgradeTerm ? undefined : () => choose("upgrade")} />}
 
           {shownTab === "events" && <MyEvents />}
 

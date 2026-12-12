@@ -623,6 +623,8 @@ export interface MemberCardData {
   memberSince: string;
   /** A paid membership runs for one year from the first payment; null for someone who has not paid. */
   membership?: { validFrom: string; validUntil: string } | null;
+  /** When their post in a team ends. Not sent by the server: added on the owner's own card, from their overview. */
+  postUntil?: string | null;
   /** What the team has approved, or they have paid for: Member, Volunteer, Artist... ("Devotee" if none yet). */
   kinds: string[];
   listings?: CardListing[];
@@ -791,7 +793,8 @@ export interface PublicSettings {
 }
 
 export const settingsApi = {
-  get: () => request<PublicSettings>("/settings", { method: "GET" }),
+  // the address changes every 15 seconds, so no cache on the way can keep handing back what the admin has since changed
+  get: () => request<PublicSettings>(`/settings?at=${Math.floor(Date.now() / 15_000)}`, { method: "GET" }),
 };
 
 export const cardApi = {
@@ -948,8 +951,10 @@ export type UpgradeStatus = "requested" | "pending_payment" | "pending_approval"
 
 export interface UpgradeRequest {
   id: string;
-  /** President, Vice President, General Secretary, Secretary, Trustee or Member (older requests have none) */
+  /** the post: what they asked for, or what the team gave when approving (older requests have none) */
   designation: string | null;
+  /** their answers on the application form (older requests have none) */
+  application?: { occupation?: string; organisation?: string; experience?: string; about?: string; why?: string } | null;
   /** when the team approved it and set the fee (then it can be paid) */
   acceptedAt: string | null;
   level: string;
@@ -991,6 +996,10 @@ export interface MyUpgrades {
   paymentsPaused: boolean;
   /** the posts a member can ask for */
   designations?: string[];
+  /** a level with its own list of posts */
+  designationsByLevel?: Record<string, string[]>;
+  /** the server keeps the answers on the application form (an older one takes only a note) */
+  applicationForm?: boolean;
   levels: MemberLevel[];
   requests: UpgradeRequest[];
   open: UpgradeRequest | null;
@@ -1000,7 +1009,15 @@ export interface MyUpgrades {
 export const upgradesApi = {
   me: () => request<MyUpgrades>("/me/upgrades", { method: "GET", auth: true }),
   /** Ask to serve at a place as a designation. Nothing is paid until the team approves it and sets the fee. */
-  request: (body: { level: string; area?: string; designation: string; note?: string }) => request<UpgradeRequest>("/me/upgrades/request", { body, auth: true }),
+  request: (body: {
+    level: string;
+    area?: string;
+    designation: string;
+    /** with the designation "Other" */
+    otherDesignation?: string;
+    note?: string;
+    application?: { occupation: string; organisation?: string; experience?: string; about: string; why: string };
+  }) => request<UpgradeRequest>("/me/upgrades/request", { body, auth: true }),
   /** Pay the fee the team set (points can pay part of it). */
   pay: (id: string, body: { points?: number }) =>
     request<{ request: UpgradeRequest; checkout: (Omit<PaymentOrder, "kind"> & PointsOnOrder) | null }>(`/me/upgrades/${id}/pay`, { body, auth: true }),
@@ -1387,7 +1404,9 @@ export interface ProfileOverview {
   /** `whatsapp`: verified with the mobile number, or on its own when it is another number (left out by an older server). */
   verification: { account: boolean; email: boolean; mobile: boolean; whatsapp?: boolean };
   membership: { validFrom: string; validUntil: string; active: boolean } | null;
-  category: { name: string; slug: string } | null;
+  category: { name: string; slug: string | null } | null;
+  /** The level they upgraded to, while its year runs (left out by an older server). */
+  upgrade?: { level: string; designation: string | null; area: string | null; until: string } | null;
   team: { id: string; status: string; validUntil: string | null; designation: string; body: string; team: "management" | "national" | "international" }[];
   points: number | null;
   referrals: number;

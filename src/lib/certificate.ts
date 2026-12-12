@@ -26,8 +26,8 @@ export const CERT_W = 3508;
 export const CERT_H = 2480;
 
 const SERIF = '"Noto Serif Devanagari", Georgia, "Times New Roman", serif';
-/** The flowing hand used for an English name. Hindi names use the serif: their letters have no such face. */
-const SCRIPT = '"Great Vibes", "Snell Roundhand", "Segoe Script", cursive';
+/** The flowing hand for an English name. Hindi names use the serif: their letters have no such face. */
+const SCRIPT = `"Tangerine", ${SERIF}`;
 const MAROON = "#6b1414";
 const DEEP = "#3d0a0a";
 const GOLD = "#b8860b";
@@ -81,10 +81,10 @@ function loadImage(src: string) {
 
 /** The fonts must have arrived before anything is drawn with them. */
 async function loadFonts() {
-  const sample = "सम्मान पत्र श्याम जगत फाउंडेशन";
+  const sample = "सम्मान पत्र श्याम जगत फाउंडेशन CERTIFICATE Name";
   await Promise.all([
     ...[400, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 80px "Noto Serif Devanagari"`, sample)),
-    document.fonts.load('120px "Great Vibes"'),
+    document.fonts.load('700 120px "Tangerine"'),
   ]).catch(() => undefined);
 }
 
@@ -608,8 +608,9 @@ export async function drawSheet(content: SheetContent, design: CertificateDesign
     text(ctx, words.presented, mid, 1138, 56, look.ink);
   }
 
-  if (!isLatin(content.name)) text(ctx, content.name, mid, 1355, 156, look.nameColor, 700, 2100);
-  else text(ctx, content.name, mid, 1355, 230, look.nameColor, 400, 2100, SCRIPT);
+  // an English name in the flowing hand, in bold so it reads easily
+  if (isLatin(content.name)) text(ctx, content.name, mid, 1362, 230, look.nameColor, 700, 2100, SCRIPT);
+  else text(ctx, content.name, mid, 1355, 156, look.nameColor, 700, 2100);
 
   // a fine line under the name, with a diamond at its middle
   const line = ctx.createLinearGradient(mid - 940, 0, mid + 940, 0);

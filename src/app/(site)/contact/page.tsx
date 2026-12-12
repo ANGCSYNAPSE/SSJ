@@ -5,9 +5,11 @@ import Image from "next/image";
 import { useCallback, useState } from "react";
 import SuccessDialog from "@/components/ui/SuccessDialog";
 import { ApiError, contactApi } from "@/lib/api";
-import { CONTACT, telHref } from "@/lib/constants";
+import { telHref } from "@/lib/constants";
+import { useContact } from "@/lib/useContact";
 
 export default function ContactPage() {
+  const contact = useContact();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -62,7 +64,7 @@ export default function ContactPage() {
       } else if (err instanceof ApiError && err.status === 429) {
         setFormError("You have sent a few messages already. Please wait a little while and try again.");
       } else {
-        setFormError("We could not send your message just now. Please try again, or write to us at " + CONTACT.email + ".");
+        setFormError("We could not send your message just now. Please try again, or write to us at " + contact.email + ".");
       }
     } finally {
       setSending(false);
@@ -135,7 +137,7 @@ export default function ContactPage() {
                   <div>
                     <p className="text-xs font-semibold text-[#E07C2D] uppercase tracking-wide">Email Helpline</p>
                     <p className="text-[#583939] font-semibold">
-                      <a href={`mailto:${CONTACT.email}`} className="hover:text-[#E07C2D] hover:underline">{CONTACT.email}</a>
+                      <a href={`mailto:${contact.email}`} className="hover:text-[#E07C2D] hover:underline">{contact.email}</a>
                     </p>
                   </div>
                 </div>
@@ -152,7 +154,7 @@ export default function ContactPage() {
                   <div>
                     <p className="text-xs font-semibold text-[#E07C2D] uppercase tracking-wide">Phone Support</p>
                     <p className="text-[#583939] font-semibold">
-                      <a href={telHref(CONTACT.phone)} className="hover:text-[#E07C2D] hover:underline">{CONTACT.phone}</a>
+                      <a href={telHref(contact.phone)} className="hover:text-[#E07C2D] hover:underline">{contact.phone}</a>
                     </p>
                   </div>
                 </div>
@@ -169,7 +171,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-[#E07C2D] uppercase tracking-wide">Central Office</p>
-                    <p className="text-[#583939] font-semibold">{CONTACT.office}</p>
+                    <p className="text-[#583939] font-semibold">{contact.office}</p>
                   </div>
                 </div>
 
@@ -321,7 +323,7 @@ export default function ContactPage() {
               Our Location
             </h2>
             <p className="text-base text-[#666] max-w-2xl mx-auto">
-              Visit our central office located in the spiritual heart of Jaipur, Rajasthan
+              {`Visit our central office: ${contact.office}`}
             </p>
           </div>
 
@@ -329,7 +331,8 @@ export default function ContactPage() {
           <div className="relative h-[400px] lg:h-[500px] rounded-2xl overflow-hidden shadow-lg">
             {/* Google Map Embed */}
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3154.8669459822626!2d75.78745!3d26.93486!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396c4b5c5c5c5c5d%3A0x5c5c5c5c5c5c5c5c!2sVidhyadhar%20Nagar%2C%20Jaipur%2C%20Rajasthan!5e0!3m2!1sen!2sin!4v1691234567890"
+              title="Map of our office"
+              src={`https://www.google.com/maps?q=${encodeURIComponent(contact.office)}&output=embed`}
               width="100%"
               height="100%"
               style={{ border: 0 }}
@@ -352,11 +355,11 @@ export default function ContactPage() {
                   <h3 className="font-semibold text-[#583939] text-base">
                     Shyam Jagat Foundation HQ
                   </h3>
-                  <p className="text-xs text-[#E07C2D] font-semibold uppercase">Gurugram</p>
+                  <p className="text-xs text-[#E07C2D] font-semibold uppercase">Central Office</p>
                 </div>
               </div>
               <p className="text-sm text-[#666] leading-relaxed">
-                Sector 37, Vidhyadhar Nagar, Gurugram, Haryana - 302039
+                {contact.office}
               </p>
             </div>
           </div>

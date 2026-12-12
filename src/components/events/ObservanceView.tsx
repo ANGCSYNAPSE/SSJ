@@ -17,7 +17,8 @@ import {
 import AdSlot from "@/components/ui/AdSlot";
 import SourceNote from "@/components/ui/SourceNote";
 import BackButton from "@/components/ui/BackButton";
-import { CONTACT, telHref } from "@/lib/constants";
+import { telHref } from "@/lib/constants";
+import { useContact } from "@/lib/useContact";
 import { OBSERVANCES, type Observance, type TimelineIcon } from "@/lib/data/observances";
 
 const timelineIcons: Record<TimelineIcon, typeof Star> = {
@@ -29,6 +30,7 @@ const timelineIcons: Record<TimelineIcon, typeof Star> = {
 
 /** The page of a year-round observance (from the Regular Dharmik Calendar). */
 export default function ObservanceView({ event }: { event: Observance }) {
+  const contact = useContact();
   const related = OBSERVANCES.filter((o) => o.slug !== event.slug);
 
   return (
@@ -197,7 +199,7 @@ export default function ObservanceView({ event }: { event: Observance }) {
                 <Info className="h-4 w-4 shrink-0 text-[#8c8c8c]" aria-hidden />
                 <p className="text-xs leading-[1.5] text-[#6b6b6b]">
                   {"Questions about Shyam Jagat Foundation? Call us on "}
-                  <a href={telHref(CONTACT.phone)} className="font-bold text-primary">{CONTACT.phone}</a>
+                  <a href={telHref(contact.phone)} className="font-bold text-primary">{contact.phone}</a>
                   {"."}
                 </p>
               </div>

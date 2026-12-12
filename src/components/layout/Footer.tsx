@@ -3,10 +3,11 @@
 import Link from "next/link";
 import Say from "@/components/i18n/Say";
 import Image from "next/image";
-import { Facebook, Instagram, Mail, Phone, ShieldCheck, Twitter, Youtube } from "lucide-react";
+import { Facebook, Instagram, Mail, MapPin, Phone, ShieldCheck, Twitter, Youtube } from "lucide-react";
 import Container from "@/components/ui/Container";
 import AdSlot from "@/components/ui/AdSlot";
-import { CONTACT, SITE } from "@/lib/constants";
+import { SITE } from "@/lib/constants";
+import { useContact } from "@/lib/useContact";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 
 /** The footer's social icons; each shows once the admin has given its link in Settings → Social media. */
@@ -41,7 +42,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Get Involved",
     links: [
-      { href: "/donation", label: "Donate" },
+      { href: "/seva", label: "Give Seva" },
       { href: "/signup", label: "Join the Community" },
       { href: "/login", label: "Sign In" },
       { href: "/contact", label: "Contact Us" },
@@ -60,8 +61,7 @@ const linkClass = "text-sm text-white/80 transition-colors hover:text-white";
 export default function Footer() {
   // the admin's Settings, with the built-in details until they arrive
   const settings = useSiteSettings();
-  const email = settings?.organisation.contactEmail || CONTACT.email;
-  const phone = settings?.organisation.phone || CONTACT.phone;
+  const { email, phone, office } = useContact();
   const social = SOCIAL_LINKS.map((s) => ({ ...s, href: settings?.social[s.key] ?? "" })).filter((s) => s.href);
   return (
     <>
@@ -124,6 +124,10 @@ export default function Footer() {
                     <a href={`tel:${phone.replace(/\s/g, "")}`} className="transition-colors hover:text-white">
                       {phone}
                     </a>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
+                    <span className="min-w-0 leading-relaxed">{office}</span>
                   </li>
                 </ul>
               </div>

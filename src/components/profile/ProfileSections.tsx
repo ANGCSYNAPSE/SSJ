@@ -36,8 +36,11 @@ export function OverviewFacts({
   onGo,
   whatsapp,
   onVerify,
+  upgradedUntil,
 }: {
   syncKey?: string;
+  /** When the level they upgraded to runs out (the dashboard's upgrade term): no "Upgrade membership" until then. */
+  upgradedUntil?: string | null;
   onGo: (tab: "membership" | "upgrade" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings" | "personal") => void;
   /** Where their WhatsApp is: on the mobile number (verified with it) or on another number. Left out by an older server. */
   whatsapp?: { same: boolean; number: string | null };
@@ -61,6 +64,9 @@ export function OverviewFacts({
     { key: "events", label: "Events joined", value: data.events?.joined ?? 0, icon: CalendarCheck },
     { key: "certificates", label: "Certificates", value: data.certificates?.issued ?? 0, icon: Award },
   ];
+  // the level they hold runs until its year ends (an upgrade's own year, else the paid membership's)
+  const heldUntil = upgradedUntil ?? data.upgrade?.until ?? (data.category && data.membership?.active ? data.membership.validUntil : null);
+  const locked = Boolean(heldUntil && new Date(heldUntil) > new Date());
   const verified = data.verification.account || (data.verification.email && data.verification.mobile);
 
   return (
@@ -87,16 +93,20 @@ export function OverviewFacts({
           <p className="relative mt-3 text-[11px] font-semibold text-white/60">{"Membership ID"}</p>
           <p translate="no" className="notranslate relative whitespace-nowrap font-mono text-2xl font-extrabold tracking-wider text-[#ffe08f]">{data.memberId ?? "–"}</p>
           <div className="relative mt-4 flex flex-wrap gap-2">
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{data.category?.name ?? "No category yet"}</span>
+            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{data.upgrade ? [data.upgrade.designation, data.upgrade.level].filter(Boolean).join(" · ") : (data.category?.name ?? "No category yet")}</span>
             <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", data.membership?.active ? "bg-[#1e7b3a]/80" : "bg-white/15")}>
               {data.membership ? `${data.membership.active ? "Valid until" : "Ended on"} ${eventDate(data.membership.validUntil)}` : "No paid membership yet"}
             </span>
           </div>
+          {locked && heldUntil && <p className="relative mt-4 text-[11px] text-white/65">{`You can upgrade again after ${eventDate(heldUntil)}.`}</p>}
           <div className="relative mt-auto flex flex-wrap gap-2 pt-5">
-            <button type="button" onClick={() => onGo("upgrade")} className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] px-3.5 py-2 text-xs font-bold text-[#6b1f1f] shadow transition-transform hover:-translate-y-0.5">
-              <Crown className="h-4 w-4" aria-hidden />
-              {"Upgrade membership"}
-            </button>
+            {/* a member who holds a level does not upgrade again until it runs out: the button comes back once it has */}
+            {!locked && (
+              <button type="button" onClick={() => onGo("upgrade")} className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] px-3.5 py-2 text-xs font-bold text-[#6b1f1f] shadow transition-transform hover:-translate-y-0.5">
+                <Crown className="h-4 w-4" aria-hidden />
+                {"Upgrade membership"}
+              </button>
+            )}
             <button type="button" onClick={() => onGo("membership")} className="flex items-center gap-1 rounded-xl border border-white/40 px-3.5 py-2 text-xs font-bold transition-colors hover:bg-white/10">
               {"My card"}
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />

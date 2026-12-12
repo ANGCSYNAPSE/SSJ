@@ -60,7 +60,8 @@ export default function RegularCalendar() {
   useEffect(() => setSeason(currentSeason()), []);
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-10 lg:flex-row lg:items-start">
+    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 sm:gap-10 lg:flex-row lg:items-stretch">
       <div className="flex w-full flex-col gap-3 rounded-2xl border border-[rgba(212,175,55,0.35)] bg-white p-4 shadow-[0px_12px_16px_rgba(139,0,0,0.05)] sm:p-8 lg:w-[460px] lg:shrink-0">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white">
@@ -72,9 +73,9 @@ export default function RegularCalendar() {
           </div>
         </div>
 
-        <ul className="flex flex-col divide-y divide-[#f0e3cc]">
+        <ul className="flex flex-1 flex-col divide-y divide-[#f0e3cc]">
           {AARTI_TIMES.map((a) => (
-            <li key={a.key} className="flex items-center justify-between gap-3 py-2 sm:py-3">
+            <li key={a.key} className="flex flex-1 items-center justify-between gap-3 py-2 sm:py-3">
               <span className="flex items-center gap-3">
                 <Clock className="h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
                 <span>
@@ -91,10 +92,10 @@ export default function RegularCalendar() {
 
       <ul className="flex flex-1 flex-col gap-2.5 sm:gap-4">
         {ROWS.map((row) => (
-          <li key={row.title}>
+          <li key={row.title} className="flex-1">
             <Link
               href={row.href}
-              className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[rgba(212,175,55,0.35)] bg-white p-3 sm:gap-5 sm:p-5 shadow-[0px_8px_8px_rgba(139,0,0,0.02)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(107,31,31,0.12)]"
+              className="group relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-[rgba(212,175,55,0.35)] bg-white p-3 sm:gap-5 sm:p-5 shadow-[0px_8px_8px_rgba(139,0,0,0.02)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(107,31,31,0.12)]"
             >
               <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: row.tone }} />
               <span className="ml-1 flex w-[64px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl p-2 sm:w-[84px] sm:gap-1.5 sm:p-3 text-white" style={{ background: `linear-gradient(150deg, ${row.tone}, color-mix(in srgb, ${row.tone} 55%, #1a0505))` }}>
@@ -115,10 +116,11 @@ export default function RegularCalendar() {
             </Link>
           </li>
         ))}
-        <li className="px-1 text-xs leading-relaxed text-[#6b4f4f]/80">
-          {"Ekadashi, the Janmotsav and the Falgun Mela follow the lunar calendar, so their dates move every year. The Shri Shyam Mandir Committee announces them; check its notice before you plan a visit."}
-        </li>
       </ul>
+    </div>
+      <p className="px-1 text-xs leading-relaxed text-[#6b4f4f]/80">
+          {"Ekadashi, the Janmotsav and the Falgun Mela follow the lunar calendar, so their dates move every year. The Shri Shyam Mandir Committee announces them; check its notice before you plan a visit."}
+      </p>
     </div>
   );
 }

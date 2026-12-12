@@ -21,7 +21,14 @@ export const metadata: Metadata = {
   },
   description:
     "Shyam Jagat Foundation is a platform dedicated to spreading devotion and serving humanity.",
-  icons: { icon: "/favicon.ico" },
+  // the logo on a white rounded square, so it shows on dark browser tabs too
+  icons: {
+    icon: [
+      { url: "/images/brand/favicon.png", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: { url: "/images/brand/apple-icon.png", sizes: "180x180" },
+  },
 };
 
 /**
@@ -44,7 +51,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+Devanagari:wght@100..900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Tangerine:wght@700&family=Noto+Serif+Devanagari:wght@100..900&display=swap"
           rel="stylesheet"
         />
       </head>

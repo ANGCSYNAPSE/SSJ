@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Headphones, Instagram, Linkedin, Smartphone, Twitter } from "lucide-react";
 import LanguageMenu from "@/components/i18n/LanguageMenu";
 import { useLocale } from "@/lib/useLocale";
-import { CONTACT, telHref } from "@/lib/constants";
+import { telHref } from "@/lib/constants";
+import { useContact } from "@/lib/useContact";
 import { APP_PROMO } from "@/lib/appPromo";
 import AppComingSoonDialog from "./AppComingSoonDialog";
 
@@ -23,6 +24,7 @@ const SOCIAL_LINKS = [
  * available (no app or support line is live yet).
  */
 export default function TopBar() {
+  const contact = useContact();
   // The language the visitor reads in (the page itself is translated by GTranslate; see lib/gtranslate.ts).
   const activeLang = useLocale();
   const [appOpen, setAppOpen] = useState(false);
@@ -47,14 +49,14 @@ export default function TopBar() {
 
           {/* Tap or click to call: opens the phone app on a mobile, or the default calling app on a computer. */}
           <a
-            href={telHref(CONTACT.phone)}
+            href={telHref(contact.phone)}
             className="hidden items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white xl:flex"
-            aria-label={`Call 24x7 support on ${CONTACT.phone}`}
+            aria-label={`Call 24x7 support on ${contact.phone}`}
           >
             <Headphones className="h-3.5 w-3.5" aria-hidden />
-            {"24x7 Support"} · {CONTACT.phone}
+            {"24x7 Support"} · {contact.phone}
           </a>
-          <a href={telHref(CONTACT.phone)} aria-label={`Call support on ${CONTACT.phone}`} className="text-white/80 transition-colors hover:text-white xl:hidden">
+          <a href={telHref(contact.phone)} aria-label={`Call support on ${contact.phone}`} className="text-white/80 transition-colors hover:text-white xl:hidden">
             <Headphones className="h-4 w-4" aria-hidden />
           </a>
 

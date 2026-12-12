@@ -85,6 +85,8 @@ export default function ProfileHero({
 
   const round = "flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/20 active:scale-95";
   const links = filledLinks(account.socialLinks);
+  // more than four links go in two columns beside the name, so the card keeps the height four rows give it
+  const many = links.length > 4;
 
   /** The switch that puts the photo on the left or the right. */
   const toggle = onLayout && (
@@ -227,7 +229,7 @@ export default function ProfileHero({
         </div>
 
         {/* the links, after the name (and before the photo when it is on the right): a quiet list set off by a thin gold line */}
-        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[#ffd66b]/25 pt-5 lg:w-[210px] lg:self-center lg:border-t-0 lg:py-2", "lg:items-start lg:border-l lg:pl-6", right && "lg:order-2 lg:mr-2")}>
+        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[#ffd66b]/25 pt-5 lg:self-center", many ? "lg:w-[330px]" : "lg:w-[210px]", " lg:border-t-0 lg:py-2", "lg:items-start lg:border-l lg:pl-6", right && "lg:order-2 lg:mr-2")}>
           {/* wide letter spacing suits capitals; it pulls Hindi letters and their matras apart, so Hindi keeps its own spacing */}
           <p
             className={cn(
@@ -242,16 +244,16 @@ export default function ProfileHero({
               {"+ Add my links"}
             </button>
           ) : (
-            <ul className="grid w-full max-w-[420px] grid-cols-2 gap-x-3 gap-y-1 lg:max-w-none lg:grid-cols-1">
+            <ul className={cn("grid w-full max-w-[420px] grid-cols-2 gap-x-3 gap-y-1 lg:max-w-none", many ? "lg:grid-cols-2 lg:gap-x-2" : "lg:grid-cols-1")}>
               {links.map((p) => (
                 <li key={p.key}>
-                  <a href={p.href} target="_blank" rel="noopener noreferrer nofollow" title={p.label} className="group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-white/[0.08]">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)] ring-2 ring-white/15 transition-transform group-hover:scale-110" style={{ background: p.colour }}>
-                      <p.icon size={15} />
+                  <a href={p.href} target="_blank" rel="noopener noreferrer nofollow" title={`${p.label}: ${handleOf(p, p.href) || p.href}`} className="group flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-white/[0.08]">
+                    <span className={cn("flex shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)] ring-2 ring-white/15 transition-transform group-hover:scale-110", many ? "h-7 w-7" : "h-8 w-8")} style={{ background: p.colour }}>
+                      <p.icon size={many ? 14 : 15} />
                     </span>
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className={cn("block truncate font-semibold uppercase text-white/50", hindi ? "text-[11px]" : "text-[10px] tracking-wider")}>{p.label}</span>
-                      <span className="notranslate block truncate text-[13.5px] font-semibold text-white/95 group-hover:text-[#ffd66b]" translate="no">
+                      <span className={cn("notranslate block truncate font-semibold text-white/95 group-hover:text-[#ffd66b]", many ? "text-[12.5px]" : "text-[13.5px]")} translate="no">
                         {handleOf(p, p.href) || p.label}
                       </span>
                     </span>
