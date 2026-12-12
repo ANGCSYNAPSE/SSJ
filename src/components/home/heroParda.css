@@ -7,11 +7,11 @@
   hp-done : the same ending, with no motion (a return visit, or a visitor who asked for less motion).
 */
 /* The hero is as tall as the screen (and never shorter than its words), and the words sit in a column on the left. */
-.hp { position: relative; isolation: isolate; overflow: hidden; display: flex; background: #140505; min-height: max(calc(100svh - 112px), 780px); --tw: 2.4s; }
+.hp { position: relative; isolation: isolate; overflow: hidden; display: flex; background: #140505; min-height: max(calc(100svh - 112px), 780px); --tw: 1.4s; }
 
 /* the darshan is already there, behind the curtains, in the dark */
 .hp-dar { position: absolute; inset: 0; filter: brightness(0.1) saturate(0.8); }
-.hp-run .hp-dar { animation: hp-lit 3.6s ease 1.9s both; }
+.hp-run .hp-dar { animation: hp-lit 2.4s ease 1s both; }
 .hp-done .hp-dar { filter: none; }
 @keyframes hp-lit { to { filter: brightness(1) saturate(1); } }
 /* The picture sits a little lower than the top so the crown clears the valance; its top fades into the dark. */
@@ -19,6 +19,14 @@
 /* Runs right up to (and just under) the gathered right-hand curtain, about 5% wide, so no dark strip shows between them.
    The picture stays still (no zoom). */
 .hp-darshan { position: absolute; top: 56px; bottom: -56px; right: 4%; aspect-ratio: 1672 / 941; }
+/* The picture's own edges melt into the dark from the first frame (the shade over the words only comes later), so it never
+   shows as a box laid over half the hero: a long fade on its left, a short one along its foot. */
+.hp-darshan {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 16%, #000 42%), linear-gradient(180deg, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 16%, #000 42%), linear-gradient(180deg, #000 78%, transparent 100%);
+  mask-composite: intersect;
+}
 
 .hp-late { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .hp-run .hp-late { animation: hp-fade 1.8s ease calc(var(--tw) + 1.6s) both; }
@@ -48,7 +56,7 @@
 .hp-curt.l .gold { right: 0; } .hp-curt.r .gold { left: 0; }
 .hp-curt .gold::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(110, 18, 25, 0.55) 3px, transparent 4px); background-size: 30px 30px; }
 .hp-curt .fringe { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: repeating-linear-gradient(90deg, #f6dc8c 0 3px, transparent 3px 8px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%); mask-image: linear-gradient(180deg, transparent, #000 40%); filter: drop-shadow(0 0 6px rgba(246, 220, 140, 0.5)); }
-.hp-run .hp-curt { animation: hp-gather 3.4s cubic-bezier(0.7, 0, 0.2, 1) 1.6s both; }
+.hp-run .hp-curt { animation: hp-gather 2.3s cubic-bezier(0.7, 0, 0.2, 1) 0.8s both; }
 .hp-done .hp-curt { transform: scaleX(0.1); }
 @keyframes hp-gather { 0% { transform: scaleX(1); } 100% { transform: scaleX(0.1); } }
 
@@ -60,7 +68,7 @@
 .hp-strand { position: absolute; top: 0; width: 16px; transform-origin: 50% 0; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.4)); animation: hp-sway var(--sw, 5s) ease-in-out var(--sd, 0s) infinite alternate;
   background: radial-gradient(circle at 50% 50%, #ff9b19 0 5px, #ffb54a 5px 7px, transparent 7.5px) 0 0 / 16px 15px repeat-y; }
 .hp-strand::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle, #ffe08a, #ff8c1a 60%, #c2570c); }
-.hp-run .hp-strand.mid { animation: hp-sway var(--sw, 5s) ease-in-out var(--sd, 0s) infinite alternate, hp-mid-out 1.6s ease 4.4s both; }
+.hp-run .hp-strand.mid { animation: hp-sway var(--sw, 5s) ease-in-out var(--sd, 0s) infinite alternate, hp-mid-out 1.2s ease 2.7s both; }
 .hp-done .hp-strand.mid { opacity: 0; }
 @keyframes hp-sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
 @keyframes hp-mid-out { to { opacity: 0; } }
@@ -82,7 +90,7 @@
 .hp-greet p { margin: 0; font: 800 clamp(1.25rem, 2.4vw, 2.3rem) "EB Garamond", "Noto Sans Devanagari", serif; letter-spacing: 0.08em; color: rgba(246, 220, 140, 0.95); text-shadow: 0 0 26px rgba(255, 190, 80, 0.7); white-space: nowrap; }
 /* it shows while the curtains are closed (and while the picture is still coming), and fades as they begin to open */
 .hp-wait .hp-greet { animation: hp-greet-in 0.9s ease both; }
-.hp-run .hp-greet { animation: hp-greet-out 1.5s ease 1.4s both; }
+.hp-run .hp-greet { animation: hp-greet-out 1s ease 0.6s both; }
 .hp-done .hp-greet { opacity: 0; }
 @keyframes hp-greet-in { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 @keyframes hp-greet-out { from { opacity: 1; } to { opacity: 0; } }
@@ -104,6 +112,11 @@
   /* The picture starts just under the valance (no dark band above it). Anchored at 74% so Baba Shyam and his shringar
      read as centred between the curtains. */
   .hp-darshan { top: 30px; bottom: auto; right: auto; height: min(52svh, 440px); left: calc(50% - min(52svh, 440px) * 1.777 * 0.74); }
+  /* on a phone: soft on both sides and a long fade at the foot into the words */
+  .hp-darshan {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 90%, transparent 100%), linear-gradient(180deg, #000 62%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 90%, transparent 100%), linear-gradient(180deg, #000 62%, transparent 100%);
+  }
   .hp-dar { -webkit-mask-image: linear-gradient(180deg, transparent 30px, #000 64px); mask-image: linear-gradient(180deg, transparent 30px, #000 64px); }
   .hp-shade-l { background: linear-gradient(0deg, rgba(20, 5, 5, 0.97) 0%, rgba(20, 5, 5, 0.9) 42%, rgba(20, 5, 5, 0.15) 64%, rgba(20, 5, 5, 0) 100%); }
   .hp-shade-v { background: none; }
