@@ -18,6 +18,10 @@ const nextConfig = {
       { source: "/team/join", destination: "/profile#upgrade", permanent: true },
     ];
   },
+  async headers() {
+    // The admin panel (another site) reads the same tehsil and village lists when the team registers someone.
+    return [{ source: "/places/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] }];
+  },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${BACKEND}/api/v1/:path*` }];
   },
