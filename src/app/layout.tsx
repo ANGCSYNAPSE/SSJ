@@ -21,7 +21,14 @@ export const metadata: Metadata = {
   },
   description:
     "Shyam Jagat Foundation is a platform dedicated to spreading devotion and serving humanity.",
-  icons: { icon: { url: "/images/brand/logo.svg", type: "image/svg+xml" } },
+  // the logo on a white rounded square, so it shows on dark browser tabs too
+  icons: {
+    icon: [
+      { url: "/images/brand/favicon.png", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: { url: "/images/brand/apple-icon.png", sizes: "180x180" },
+  },
 };
 
 /**

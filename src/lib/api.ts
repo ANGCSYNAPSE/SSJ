@@ -1420,7 +1420,9 @@ export interface ProfileOverview {
   /** `whatsapp`: verified with the mobile number, or on its own when it is another number (left out by an older server). */
   verification: { account: boolean; email: boolean; mobile: boolean; whatsapp?: boolean };
   membership: { validFrom: string; validUntil: string; active: boolean } | null;
-  category: { name: string; slug: string } | null;
+  category: { name: string; slug: string | null } | null;
+  /** The level they upgraded to, while its year runs (left out by an older server). */
+  upgrade?: { level: string; designation: string | null; area: string | null; until: string } | null;
   team: { id: string; status: string; validUntil: string | null; designation: string; body: string; team: "management" | "national" | "international"; /** "State Team" (left out by an older server) */ teamName?: string }[];
   points: number | null;
   referrals: number;
