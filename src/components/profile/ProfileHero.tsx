@@ -222,16 +222,17 @@ export default function ProfileHero({
               {"+ Add my links"}
             </button>
           ) : (
-            <ul className={cn("flex w-full max-w-[420px] flex-wrap justify-center gap-2 sm:grid sm:grid-cols-2 sm:gap-x-3 sm:gap-y-1 lg:max-w-none", many ? "lg:grid-cols-2 lg:gap-x-2" : "lg:grid-cols-1")}>
+            <ul className={cn("flex w-full max-w-[420px] flex-wrap justify-center gap-2 sm:grid sm:grid-cols-2 sm:gap-x-3 sm:gap-y-1.5 lg:max-w-none", many ? "lg:grid-cols-2 lg:gap-x-2" : "lg:grid-cols-1")}>
               {links.map((p) => (
                 <li key={p.key}>
-                  <a href={p.href} target="_blank" rel="noopener noreferrer nofollow" title={`${p.label}: ${handleOf(p, p.href) || p.href}`} aria-label={p.label} className="group flex min-w-0 items-center gap-2.5 rounded-xl p-1 transition-colors hover:bg-white/[0.08] sm:px-2 sm:py-1.5">
-                    <span className={cn("flex shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)] ring-2 ring-white/15 transition-transform group-hover:scale-110", many ? "h-7 w-7" : "h-8 w-8")} style={{ background: p.colour }}>
+                  <a href={p.href} target="_blank" rel="noopener noreferrer nofollow" title={`${p.label}: ${handleOf(p, p.href) || p.href}`} aria-label={p.label} className="group flex min-w-0 items-center gap-3 rounded-2xl p-1 transition-colors hover:bg-white/[0.07] sm:px-2 sm:py-1.5">
+                    <span className={cn("flex shrink-0 items-center justify-center rounded-full text-white shadow-[0_2px_6px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-white/25 transition-transform group-hover:scale-110", many ? "h-8 w-8" : "h-9 w-9")} style={{ background: p.colour }}>
                       <p.icon size={many ? 14 : 15} />
                     </span>
-                    <span className="hidden min-w-0 flex-1 leading-tight sm:block">
-                      <span className={cn("block truncate font-semibold uppercase text-white/50", hindi ? "text-[11px]" : "text-[10px] tracking-wider")}>{p.label}</span>
-                      <span className={cn("notranslate block truncate font-semibold text-white/95 group-hover:text-[#ffd66b]", many ? "text-[12.5px]" : "text-[13.5px]")} translate="no">
+                    {/* a line height with room below, so a cut-off ("truncate") name keeps the tails of g, p and y */}
+                    <span className="hidden min-w-0 flex-1 sm:block">
+                      <span className={cn("block truncate font-semibold uppercase leading-4 text-white/55", hindi ? "text-[11px]" : "text-[10px] tracking-wider")}>{p.label}</span>
+                      <span className={cn("notranslate block truncate pb-0.5 font-semibold leading-[1.4] text-white group-hover:text-[#ffd66b]", many ? "text-[13px]" : "text-sm")} translate="no">
                         {handleOf(p, p.href) || p.label}
                       </span>
                     </span>
