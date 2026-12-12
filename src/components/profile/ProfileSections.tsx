@@ -108,18 +108,25 @@ export function OverviewFacts({
               {data.membership ? `${data.membership.active ? "Valid until" : "Ended on"} ${eventDate(data.membership.validUntil)}` : "No paid membership yet"}
             </span>
           </div>
-          {locked && heldUntil && <p className="relative mt-4 text-[11px] text-white/65">{`You can upgrade again after ${eventDate(heldUntil)}.`}</p>}
-          <div className="relative mt-auto flex w-full flex-wrap items-start gap-2 pt-4">
-            {/* a member who holds a level does not upgrade again until it runs out: the button comes back once it has */}
+          {/* a member who holds a level does not upgrade again until it runs out: the button comes back once it has */}
+          <div className={cn("relative mt-auto grid w-full gap-2 pt-5", !locked && "grid-cols-2")}>
             {!locked && (
-              <button type="button" onClick={() => onGo("upgrade")} className="flex max-w-full items-center gap-1.5 rounded-xl text-left bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] px-3.5 py-2 text-xs font-bold text-[#6b1f1f] shadow transition-transform hover:-translate-y-0.5">
+              <button type="button" onClick={() => onGo("upgrade")} className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] px-3 py-2.5 text-xs font-bold text-[#6b1f1f] shadow transition-transform hover:-translate-y-0.5">
                 <Crown className="h-4 w-4 shrink-0" aria-hidden />
-                {"Upgrade membership"}
+                <span className="truncate">{"Upgrade membership"}</span>
               </button>
             )}
-            <button type="button" onClick={() => onGo("membership")} className="flex items-center gap-1 rounded-xl border border-white/40 px-3.5 py-2 text-xs font-bold transition-colors hover:bg-white/10">
-              {"My card"}
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            <button
+              type="button"
+              onClick={() => onGo("membership")}
+              className={cn(
+                "group flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all hover:-translate-y-0.5",
+                locked ? "bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] text-[#6b1f1f] shadow" : "border border-white/40 text-white hover:bg-white/10",
+              )}
+            >
+              <CreditCard className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="truncate">{locked ? "View my card" : "My card"}</span>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </button>
           </div>
         </div>
