@@ -119,11 +119,6 @@ export function PersonCard({ person, onClose }: { person: PlacePerson; onClose: 
             rank: person.rank ?? null,
           }}
         />
-        {person.cardCode && (
-          <Link href={`/card/${person.cardCode}`} className="rounded-full bg-white/95 px-5 py-2 text-sm font-bold text-[#6b1f1f] shadow-lg transition hover:bg-white">
-            {"Open their digital card →"}
-          </Link>
-        )}
       </div>
     </div>,
     document.body,
