@@ -194,14 +194,14 @@ export default function BabaShyamPage() {
               {"The Sacred History"}
             </h2>
           </div>
-          <div className="mx-auto grid w-full max-w-[720px] gap-8 sm:gap-10 lg:max-w-[1200px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-14">
-            {/* the painting keeps its shape on every screen, and stays beside the text while it is read on a computer */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border-4 border-[#d4a017]/40 shadow-[0_20px_50px_rgba(0,0,0,0.35)] lg:sticky lg:top-32 lg:aspect-[4/5]">
+          <div className="mx-auto grid w-full max-w-[720px] gap-8 sm:gap-10 lg:max-w-[1240px] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+            {/* the whole painting shows, in its own shape, on every screen, and stays beside the text while it is read on a computer */}
+            <div className="relative aspect-[9/7] w-full overflow-hidden rounded-3xl border-4 border-[#d4a017]/40 shadow-[0_20px_50px_rgba(0,0,0,0.35)] lg:sticky lg:top-32">
               <Image
                 src={siteImage("/images/baba-shyam/sacred-history.png")}
                 alt="Painting of Lord Krishna blessing Barbarika"
                 fill
-                sizes="(min-width: 1024px) 560px, (min-width: 640px) 720px, 100vw"
+                sizes="(min-width: 1024px) 700px, (min-width: 640px) 720px, 100vw"
                 className="object-cover"
               />
             </div>
