@@ -127,7 +127,8 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
 
       {saveFailed && <p role="alert" className="mt-3 text-sm text-red-800">{"Could not mark notifications as read. Please try again."}</p>}
 
-      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter notifications">
+      {/* the tabs wrap onto a second line on a narrow screen, so none is ever cut off */}
+      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Filter notifications">
         {filters.map((f) => (
           <button
             key={f.key}

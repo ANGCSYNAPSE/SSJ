@@ -12,6 +12,9 @@ import {
   ApiError,
   authApi,
   tokenStore,
+  currentSession,
+  forgetSession,
+  sessionChanged,
   SESSION_EXPIRED_EVENT,
   type AuthResult,
   type AuthUser,
@@ -31,6 +34,8 @@ interface AuthContextValue {
   /** Signs in with a Google ID token; see GoogleOutcome for the other things that can happen. */
   loginWithGoogle: (credential: string, remember?: boolean) => Promise<GoogleOutcome>;
   logout: () => Promise<void>;
+  /** True once the person has signed out in this tab (until they sign in again): guarded pages then go home, not to login. */
+  signedOut: boolean;
   /** Re-reads the signed-in user (e.g. after finishing a profile, so its completeness is current). */
   refreshUser: () => Promise<void>;
 }
@@ -89,15 +94,17 @@ export default function AuthProvider({
   // "signed out" from "not known yet", so it shows a loading state instead of
   // flashing the signed-out header and bouncing people off guarded pages.
   const [loading, setLoading] = useState(true);
+  const [signedOut, setSignedOut] = useState(false);
 
   // Bring back the session after a reload from the httpOnly refresh cookie.
   useEffect(() => {
     let cancelled = false;
+    const since = currentSession();
     authApi
       .refresh()
       .then((result) => {
-        // null: nobody is signed in on this browser.
-        if (cancelled || !result) return;
+        // null: nobody is signed in on this browser. Signed out while this was on its way: stay signed out.
+        if (cancelled || !result || sessionChanged(since)) return;
         // An administrator's saved sign-in is not used on the website: it is ended quietly.
         if (isAdmin(result.user)) return refuseAdmin().catch(() => undefined);
         tokenStore.set(result.accessToken);
@@ -152,8 +159,10 @@ export default function AuthProvider({
   }, []);
 
   const refreshUser = useCallback(async () => {
+    const since = currentSession();
     try {
       const { user: fresh } = await authApi.me();
+      if (sessionChanged(since)) return;
       if (isAdmin(fresh)) {
         await refuseAdmin().catch(() => undefined);
         setUser(null);
@@ -176,18 +185,20 @@ export default function AuthProvider({
   }, []);
 
   const logout = useCallback(async () => {
-    // Clear locally even if the network call fails — the user asked to leave.
+    // Signed out here at once (the page does not wait for the server), and nothing on its way can sign them back in.
+    forgetSession();
+    setUser(null);
+    setSignedOut(true);
     try {
       await authApi.logout();
-    } finally {
-      tokenStore.set(null);
-      setUser(null);
+    } catch {
+      // the server may be slow or away: they are signed out on this page anyway, and the session there ends with its cookie
     }
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, signup, adopt, login, loginWithGoogle, logout, refreshUser }),
-    [user, loading, signup, adopt, login, loginWithGoogle, logout, refreshUser],
+    () => ({ user, loading, signup, adopt, login, loginWithGoogle, logout, signedOut: signedOut && !user, refreshUser }),
+    [user, loading, signup, adopt, login, loginWithGoogle, logout, signedOut, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

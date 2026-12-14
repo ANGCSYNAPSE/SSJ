@@ -264,8 +264,9 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
       </div>
       <div className="relative min-w-0 sm:flex-[1_1_18rem]">
         <p className="text-sm text-white/90">{t.stripText(reward.joiner, reward.owner)}</p>
+        {/* the pencil sits right after the code; a long code shrinks to fit instead of pushing it off */}
         <div className="mt-1.5 flex items-center gap-2">
-          <p className="notranslate min-w-0 flex-1 font-extrabold text-[#ffe08f]" translate="no">
+          <p className="notranslate min-w-0 font-extrabold text-[#ffe08f]" translate="no">
             <FitLine text={data.code} className="text-base tracking-[0.1em] sm:text-xl" />
           </p>
           <button

@@ -16,15 +16,16 @@ export default function RequireAuth({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading, signedOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      // they just signed out: home, not the login page
+      router.replace(signedOut ? "/" : `/login?next=${encodeURIComponent(pathname)}`);
     }
-  }, [loading, user, pathname, router]);
+  }, [loading, user, signedOut, pathname, router]);
 
   if (loading || !user) {
     return (

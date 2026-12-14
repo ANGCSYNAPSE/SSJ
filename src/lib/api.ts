@@ -36,13 +36,29 @@ export class ApiError extends Error {
 }
 
 let accessToken: string | null = null;
+// Counts sign-outs. Anything that was on its way when the person signed out (a session refresh, a re-read of their account)
+// sees the number has moved on and is dropped, so it cannot sign them back in.
+let session = 0;
+let signedOut = false;
 
 export const tokenStore = {
   get: () => accessToken,
   set: (token: string | null) => {
     accessToken = token;
+    if (token) signedOut = false;
   },
 };
+
+/** The session as it is now; compare it after a wait with `sessionChanged`. */
+export const currentSession = () => session;
+export const sessionChanged = (since: number) => since !== session;
+
+/** Ends the session in this tab at once: no token, and no new one is fetched until the person signs in again. */
+export function forgetSession() {
+  session += 1;
+  signedOut = true;
+  accessToken = null;
+}
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "PUT";
@@ -61,11 +77,15 @@ interface RequestOptions {
  */
 let renewing: Promise<boolean> | null = null;
 function renewAccessToken(): Promise<boolean> {
+  // signed out in this tab: no new sign-in is fetched behind their back
+  if (signedOut) return Promise.resolve(false);
+  const since = session;
   renewing ??= authApi
     .refresh()
     .then((renewed) => {
       // null: the cookie is gone, so the session is over.
       if (!renewed) throw new Error("No active session.");
+      if (since !== session) return false;
       accessToken = renewed.accessToken;
       return true;
     })
@@ -340,7 +360,12 @@ export const authApi = {
     return refreshing;
   },
 
-  logout: () => request<null>("/auth/logout"),
+  /** Ends the sign-in on the server. A session refresh still on its way is waited for first, so the cookie it brings back is the
+   * one ended, not one left behind that would sign the person in again on the next visit. */
+  logout: async () => {
+    await refreshing?.catch(() => null);
+    return request<null>("/auth/logout", { auth: false, retryOnUnauthorized: false });
+  },
 
   /** Forgot password, step 1: emails a 6-digit code. Always answers the same, whether or not the email has an account. */
   forgotPassword: (email: string) => request<{ resendAfterSeconds: number }>("/auth/forgot-password", { body: { email } }),

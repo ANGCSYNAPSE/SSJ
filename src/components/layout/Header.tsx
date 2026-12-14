@@ -437,7 +437,8 @@ export default function Header() {
                 {pending.total > 0 && <span aria-label={`${pending.total} profile details left`} className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-white bg-red-500" />}
               </button>
               {mobileAccountOpen && (
-                <div className="absolute right-0 top-full z-10 mt-2 w-40 rounded-xl border border-[#d4af37]/30 bg-white p-1 shadow-lg">
+                // a press inside the menu must not take the focus away, or the menu closes before the click lands (Safari)
+                <div onMouseDown={(event) => event.preventDefault()} className="absolute right-0 top-full z-10 mt-2 w-40 rounded-xl border border-[#d4af37]/30 bg-white p-1 shadow-lg">
                   <Link href="/profile" onClick={() => setMobileAccountOpen(false)} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-maroon hover:bg-[#fff1d8]">
                     <UserRound className="size-4 shrink-0" aria-hidden />
                     {"View profile"}
