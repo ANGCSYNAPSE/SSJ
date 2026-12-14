@@ -1,12 +1,13 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { APP_PROMO } from "@/lib/appPromo";
 import type { LocaleCode } from "@/lib/gtranslate";
 
-const GATE = "/hero/final-day-gate.png";
+const GATE = siteImage("/hero/final-day-gate.png");
 
 /**
  * "Get the App" popup: a phone floats in the middle; on its screen the website's

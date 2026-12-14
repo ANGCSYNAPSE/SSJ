@@ -1,3 +1,4 @@
+import { siteImage } from "@/lib/siteImage";
 export type StateChapter = {
   name: string;
   slug: string;
@@ -52,7 +53,7 @@ const HARYANA_DETAIL: StateDetail = {
   stats: { totalMembers: "48 Active", districtsCovered: "12 Districts", established: "April 2021" },
   leadership: [
     {
-      image: "/images/team/state/haryana/jagmohan-mittal.png",
+      image: siteImage("/images/team/state/haryana/jagmohan-mittal.png"),
       name: "Shri Jagmohan Mittal",
       role: "State President — Haryana",
       unit: "State Executive",
@@ -60,7 +61,7 @@ const HARYANA_DETAIL: StateDetail = {
       desc: "Directing district heads, organizing massive state bhajan events, matrimonial meets, and managing local temple listings.",
     },
     {
-      image: "/images/team/state/haryana/sarla-goyal.png",
+      image: siteImage("/images/team/state/haryana/sarla-goyal.png"),
       name: "Smt. Sarla Goyal Ji",
       role: "State Coordinator — Haryana",
       unit: "State Executive",
@@ -73,7 +74,7 @@ const HARYANA_DETAIL: StateDetail = {
       title: "Gurugram District Team",
       members: [
         {
-          image: "/images/team/state/haryana/devender-singhal.png",
+          image: siteImage("/images/team/state/haryana/devender-singhal.png"),
           name: "Shri Devender Singhal",
           role: "District President",
           unit: "Gurugram Unit",
@@ -81,7 +82,7 @@ const HARYANA_DETAIL: StateDetail = {
           desc: "Managing technology support, pilgrim registers, and emergency support services in Gurugram.",
         },
         {
-          image: "/images/team/state/haryana/rahul-bhardwaj.png",
+          image: siteImage("/images/team/state/haryana/rahul-bhardwaj.png"),
           name: "Shri Rahul Bhardwaj",
           role: "District Coordinator",
           unit: "Gurugram Unit",
@@ -89,7 +90,7 @@ const HARYANA_DETAIL: StateDetail = {
           desc: "Managing technology support, pilgrim registers, and emergency support services in Gurugram.",
         },
         {
-          image: "/images/team/state/haryana/pooja-jindal.png",
+          image: siteImage("/images/team/state/haryana/pooja-jindal.png"),
           name: "Smt. Pooja Jindal",
           role: "District Executive Member",
           unit: "Gurugram Unit",
@@ -102,7 +103,7 @@ const HARYANA_DETAIL: StateDetail = {
       title: "Faridabad District Team",
       members: [
         {
-          image: "/images/team/state/haryana/rameshwar-das.png",
+          image: siteImage("/images/team/state/haryana/rameshwar-das.png"),
           name: "Shri Rameshwar Das",
           role: "District President",
           unit: "Faridabad Unit",
@@ -110,7 +111,7 @@ const HARYANA_DETAIL: StateDetail = {
           desc: "Organizing monthly public spiritual meets, food kitchens, and coordinating regional matry registry.",
         },
         {
-          image: "/images/team/state/haryana/anand-kedia.png",
+          image: siteImage("/images/team/state/haryana/anand-kedia.png"),
           name: "Shri Anand Kedia",
           role: "District Coordinator",
           unit: "Faridabad Unit",
@@ -118,7 +119,7 @@ const HARYANA_DETAIL: StateDetail = {
           desc: "Organizing monthly public spiritual meets, food kitchens, and coordinating regional matry registry.",
         },
         {
-          image: "/images/team/state/haryana/sunita-goyal.png",
+          image: siteImage("/images/team/state/haryana/sunita-goyal.png"),
           name: "Smt. Sunita Goyal",
           role: "District Executive Member",
           unit: "Faridabad Unit",
@@ -131,7 +132,7 @@ const HARYANA_DETAIL: StateDetail = {
       title: "Rohtak District Team",
       members: [
         {
-          image: "/images/team/state/haryana/satish-chahal.png",
+          image: siteImage("/images/team/state/haryana/satish-chahal.png"),
           name: "Shri Satish Chahal",
           role: "District President",
           unit: "Rohtak Unit",
@@ -139,7 +140,7 @@ const HARYANA_DETAIL: StateDetail = {
           desc: "Leading school outreach, youth spiritual clubs, and managing verified local temple listings.",
         },
         {
-          image: "/images/team/state/haryana/vijay-hooda.png",
+          image: siteImage("/images/team/state/haryana/vijay-hooda.png"),
           name: "Shri Vijay Hooda",
           role: "District Coordinator",
           unit: "Rohtak Unit",
@@ -147,7 +148,7 @@ const HARYANA_DETAIL: StateDetail = {
           desc: "Leading school outreach, youth spiritual clubs, and managing verified local temple listings.",
         },
         {
-          image: "/images/team/state/haryana/kuldeep-sangwan.png",
+          image: siteImage("/images/team/state/haryana/kuldeep-sangwan.png"),
           name: "Shri Kuldeep Sangwan",
           role: "District Executive Member",
           unit: "Rohtak Unit",
@@ -225,7 +226,7 @@ function buildGenericDetail(chapter: StateChapter, seed: number): StateDetail {
     },
     leadership: [
       {
-        image: "/images/team/state/generic-leader-1.png",
+        image: siteImage("/images/team/state/generic-leader-1.png"),
         name: presidentName,
         role: `State President — ${chapter.name}`,
         unit: "State Executive",
@@ -233,7 +234,7 @@ function buildGenericDetail(chapter: StateChapter, seed: number): StateDetail {
         desc: "Directing district heads, organizing state bhajan events, matrimonial meets, and managing local temple listings.",
       },
       {
-        image: "/images/team/state/generic-leader-2.png",
+        image: siteImage("/images/team/state/generic-leader-2.png"),
         name: coordinatorName,
         role: `State Coordinator — ${chapter.name}`,
         unit: "State Executive",
@@ -246,7 +247,7 @@ function buildGenericDetail(chapter: StateChapter, seed: number): StateDetail {
         title: `${city} District Team`,
         members: [
           {
-            image: "/images/team/state/generic-district-1.png",
+            image: siteImage("/images/team/state/generic-district-1.png"),
             name: districtPresidentName,
             role: "District President",
             unit: `${city} Unit`,
@@ -254,7 +255,7 @@ function buildGenericDetail(chapter: StateChapter, seed: number): StateDetail {
             desc: `Managing technology support, pilgrim registers, and emergency support services in ${city}.`,
           },
           {
-            image: "/images/team/state/generic-district-2.png",
+            image: siteImage("/images/team/state/generic-district-2.png"),
             name: districtCoordinatorName,
             role: "District Coordinator",
             unit: `${city} Unit`,
@@ -262,7 +263,7 @@ function buildGenericDetail(chapter: StateChapter, seed: number): StateDetail {
             desc: `Organizing monthly public spiritual meets, food kitchens, and coordinating the regional registry in ${city}.`,
           },
           {
-            image: "/images/team/state/generic-district-3.png",
+            image: siteImage("/images/team/state/generic-district-3.png"),
             name: districtMemberName,
             role: "District Executive Member",
             unit: `${city} Unit`,

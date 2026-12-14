@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Check, ChevronDown, FileText, Image as ImageIcon } from "lucide-react";
@@ -243,14 +244,14 @@ const testimonials = [
   {
     quote:
       "Registering our Mandal with Shyam Jagat Foundation was the best spiritual milestone for our group. It simplified our event planning, Nishan Yatra permits, and reached out to wider devotees.",
-    avatar: "/images/mandal-registration/avatar-giriraj.png",
+    avatar: siteImage("/images/mandal-registration/avatar-giriraj.png"),
     name: "Pandit Giriraj Shastri",
     role: "Pradhan, Khatu Prem Mandli",
   },
   {
     quote:
       "Our weekly Bhajan Sandhyas and monthly Ekadashi Bhandaras are now broadcast and discovered by thousands. The community sync is truly majestic and satisfying.",
-    avatar: "/images/mandal-registration/avatar-ramesh.png",
+    avatar: siteImage("/images/mandal-registration/avatar-ramesh.png"),
     name: "Shri Ramesh Goyal",
     role: "Founder, Shyam Seva Mandal (Delhi)",
   },
@@ -350,7 +351,7 @@ export default function MandalRegistrationPage() {
       <section className="relative flex items-center justify-center overflow-hidden px-6 py-20 lg:px-20">
         <div aria-hidden className="absolute inset-0">
           <Image
-            src="/images/mandal-registration/hero.png"
+            src={siteImage("/images/mandal-registration/hero.png")}
             alt=""
             fill
             className="object-cover"

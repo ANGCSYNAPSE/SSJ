@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Award, CalendarDays, Loader2, MapPin, Star } from "lucide-react";
@@ -145,7 +146,7 @@ export default function MyEvents() {
                 <li key={item.registrationId} className="flex gap-4 rounded-xl border border-[#d4af37]/25 p-3 sm:p-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={item.image ? mediaUrl(item.image) : "/images/events/hero.png"}
+                    src={item.image ? mediaUrl(item.image) : siteImage("/images/events/hero.png")}
                     alt=""
                     className="h-20 w-20 shrink-0 rounded-lg object-cover sm:h-24 sm:w-24"
                   />

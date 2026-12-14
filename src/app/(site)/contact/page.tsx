@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import AdSlot from "@/components/ui/AdSlot";
 import Image from "next/image";
 import { useCallback, useState } from "react";
@@ -83,7 +84,7 @@ export default function ContactPage() {
       <section className="relative h-[500px] sm:h-[600px] lg:h-[700px] w-full overflow-hidden">
         {/* Background Image */}
         <Image
-          src="/images/contact/hero.png"
+          src={siteImage("/images/contact/hero.png")}
           alt="Contact Us"
           fill
           priority

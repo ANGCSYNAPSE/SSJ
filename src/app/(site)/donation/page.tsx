@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useEffect, useState, type ComponentType } from "react";
 import { CONTACT, telHref } from "@/lib/constants";
 import PolicyLink from "@/components/legal/PolicyDialog";
@@ -238,7 +239,7 @@ export default function DonationPage() {
       {/* HERO */}
       <section className="relative -mt-[112px] flex flex-col overflow-hidden">
         <div className="relative flex min-h-[560px] items-center overflow-hidden px-6 pb-16 pt-[calc(112px+56px)] lg:min-h-[700px] lg:px-[100px] lg:pb-24 lg:pt-[calc(112px+64px)]">
-          <Image src="/images/donation/hero.png" alt="Devotees serving the community" fill sizes="100vw" priority className="origin-top scale-[1.12] object-cover object-[50%_10%]" />
+          <Image src={siteImage("/images/donation/hero.png")} alt="Devotees serving the community" fill sizes="100vw" priority className="origin-top scale-[1.12] object-cover object-[50%_10%]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#2a0b0b]/80 to-[#2a0b0b]/0" />
           <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-8">
             <div className="flex flex-col gap-4">

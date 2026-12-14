@@ -83,7 +83,13 @@ function withoutName(subline: string | null | undefined, name: string) {
  * enough to read in a small ad. The image host does this from the address (pictures kept elsewhere stay as they are); a
  * photograph, which has no plain border, comes back unchanged.
  */
-const closeUp = (url: string) => (/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url) ? url.replace("/image/upload/", "/image/upload/e_trim:12/") : url);
+const closeUp = (url: string) => {
+  if (/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url)) return url.replace("/image/upload/", "/image/upload/e_trim:12/");
+  // moved to AWS: the copy step saved the cut-away version next to each picture ("x.png" -> "x.trim.png"); a picture
+  // uploaded later has none, and the onError below then falls back to the picture as uploaded
+  if (/\/uploads\/.+\.(png|jpe?g|webp|gif|avif)$/i.test(url) && !/^https?:\/\/[^/]*cloudinary/.test(url)) return url.replace(/(\.[a-z0-9]+)$/i, ".trim$1");
+  return url;
+};
 
 /**
  * A type size for a narrow column: `largest` pixels, or smaller so that the longest word fits on one line and is never

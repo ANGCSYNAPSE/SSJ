@@ -1,3 +1,4 @@
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
@@ -11,7 +12,7 @@ export default function ArtistsPage() {
       <section className="relative overflow-hidden px-6 pb-24 pt-16 lg:px-20">
         <div aria-hidden className="absolute inset-0">
           <Image
-            src="/images/artists/hero.png"
+            src={siteImage("/images/artists/hero.png")}
             alt=""
             fill
             className="object-cover"

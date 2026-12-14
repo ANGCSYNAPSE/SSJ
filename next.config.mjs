@@ -35,6 +35,8 @@ const nextConfig = {
       { protocol: "https", hostname: "ssj-backend-chi.vercel.app" },
       { protocol: "http", hostname: "localhost", port: "5000" },
       { protocol: "https", hostname: "res.cloudinary.com" },
+      // the AWS picture address (CloudFront), once pictures move there: NEXT_PUBLIC_MEDIA_URL, e.g. https://media.example.org
+      ...(process.env.NEXT_PUBLIC_MEDIA_URL ? [{ protocol: "https", hostname: new URL(process.env.NEXT_PUBLIC_MEDIA_URL).hostname }] : []),
       // Whichever backend this build talks to.
       { protocol: new URL(BACKEND).protocol.replace(":", ""), hostname: new URL(BACKEND).hostname },
     ],

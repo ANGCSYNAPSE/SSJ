@@ -1,3 +1,4 @@
+import { siteImage } from "@/lib/siteImage";
 /**
  * Events published from the admin panel (GET /api/v1/events returns only published ones to the public).
  */
@@ -51,7 +52,7 @@ export const EVENT_STATUS_LABEL: Record<EventStatus, string> = {
 
 /** Event times are shown in Indian time, whatever the visitor's own clock says. */
 const TIME_ZONE = "Asia/Kolkata";
-const FALLBACK_IMAGE = "/images/events/hero.png";
+const FALLBACK_IMAGE = siteImage("/images/events/hero.png");
 
 const part = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-IN", { timeZone: TIME_ZONE, ...options }).format(new Date(iso));

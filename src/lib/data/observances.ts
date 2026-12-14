@@ -1,3 +1,4 @@
+import { siteImage } from "@/lib/siteImage";
 /**
  * The observances that come round again and again, in the life of a devotee of Baba Shyam. They are the same every year (or every
  * fortnight), so nothing here is a made-up date: where a date follows the lunar calendar, it says so and points to the temple
@@ -42,8 +43,8 @@ export const OBSERVANCES: Observance[] = [
     day: "Feb–Mar",
     month: "Every year",
     tag: "ANNUAL FAIR",
-    image: "/images/events/phalgun-mela.png",
-    heroImage: "/images/events/detail/phalgun-mela-hero.png",
+    image: siteImage("/images/events/phalgun-mela.png"),
+    heroImage: siteImage("/images/events/detail/phalgun-mela-hero.png"),
     title: "Khatu Shyam Falgun Mela",
     organizer: "Shri Shyam Mandir Committee",
     location: "Khatushyamji, Sikar, Rajasthan",
@@ -86,10 +87,10 @@ export const OBSERVANCES: Observance[] = [
       },
     ],
     gallery: [
-      "/images/events/detail/gallery-1.png",
-      "/images/events/detail/gallery-2.png",
-      "/images/events/detail/gallery-3.png",
-      "/images/events/detail/gallery-4.png",
+      siteImage("/images/events/detail/gallery-1.png"),
+      siteImage("/images/events/detail/gallery-2.png"),
+      siteImage("/images/events/detail/gallery-3.png"),
+      siteImage("/images/events/detail/gallery-4.png"),
     ],
   },
   {
@@ -97,8 +98,8 @@ export const OBSERVANCES: Observance[] = [
     day: "Kartik",
     month: "Shukla Ekadashi",
     tag: "ANNUAL FESTIVAL",
-    image: "/images/events/deepawali.png",
-    heroImage: "/images/events/deepawali.png",
+    image: siteImage("/images/events/deepawali.png"),
+    heroImage: siteImage("/images/events/deepawali.png"),
     title: "Baba Shyam Janmotsav",
     organizer: "Shri Shyam Mandir Committee",
     location: "Khatushyamji, and Shyam mandirs everywhere",
@@ -141,10 +142,10 @@ export const OBSERVANCES: Observance[] = [
       },
     ],
     gallery: [
-      "/images/events/detail/gallery-1.png",
-      "/images/events/detail/gallery-2.png",
-      "/images/events/detail/gallery-3.png",
-      "/images/events/detail/gallery-4.png",
+      siteImage("/images/events/detail/gallery-1.png"),
+      siteImage("/images/events/detail/gallery-2.png"),
+      siteImage("/images/events/detail/gallery-3.png"),
+      siteImage("/images/events/detail/gallery-4.png"),
     ],
   },
   {
@@ -152,8 +153,8 @@ export const OBSERVANCES: Observance[] = [
     day: "Ekadashi",
     month: "Twice a month",
     tag: "EVERY FORTNIGHT",
-    image: "/images/events/bhajan-sandhya.png",
-    heroImage: "/images/events/bhajan-sandhya.png",
+    image: siteImage("/images/events/bhajan-sandhya.png"),
+    heroImage: siteImage("/images/events/bhajan-sandhya.png"),
     title: "Ekadashi, the day of Baba Shyam",
     organizer: "Shri Shyam Mandir Committee, and satsang groups",
     location: "Khatushyamji, and Shyam mandirs everywhere",
@@ -196,10 +197,10 @@ export const OBSERVANCES: Observance[] = [
       },
     ],
     gallery: [
-      "/images/events/detail/gallery-1.png",
-      "/images/events/detail/gallery-2.png",
-      "/images/events/detail/gallery-3.png",
-      "/images/events/detail/gallery-4.png",
+      siteImage("/images/events/detail/gallery-1.png"),
+      siteImage("/images/events/detail/gallery-2.png"),
+      siteImage("/images/events/detail/gallery-3.png"),
+      siteImage("/images/events/detail/gallery-4.png"),
     ],
   },
 ];

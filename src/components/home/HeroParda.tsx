@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -87,7 +88,7 @@ export default function HeroParda() {
       <div className="hp-greet notranslate" aria-hidden translate="no">
         {/* Baba Shyam's three arrows on the bow, with Om, cut out of its background */}
         <span className="hp-emblem">
-          <Image src="/images/home/hero-emblem.png" alt="" width={1369} height={539} sizes="(min-width: 1024px) 560px, 86vw" priority />
+          <Image src={siteImage("/images/home/hero-emblem.png")} alt="" width={1369} height={539} sizes="(min-width: 1024px) 560px, 86vw" priority />
         </span>
         <p>॥ जय श्री श्याम ॥</p>
       </div>

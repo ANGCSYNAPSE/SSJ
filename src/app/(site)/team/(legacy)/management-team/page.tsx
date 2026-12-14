@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
@@ -18,7 +19,7 @@ export default function ManagementTeamPage() {
 
   const MANAGEMENT_TEAM = [
     {
-      image: "/images/team/management/alok-vardhan.png",
+      image: siteImage("/images/team/management/alok-vardhan.png"),
       name: "Shri Alok Vardhan",
       role: "Director of Operations",
       dept: "Operations",
@@ -26,7 +27,7 @@ export default function ManagementTeamPage() {
       desc: "Oversees daily seva logistics, matrimonial portal checks, and tech implementation across state temples.",
     },
     {
-      image: "/images/team/management/meera-rajpal.png",
+      image: siteImage("/images/team/management/meera-rajpal.png"),
       name: "Smt. Meera Rajpal",
       role: "Chief Financial Officer",
       dept: "Finance & Accounts",
@@ -34,7 +35,7 @@ export default function ManagementTeamPage() {
       desc: "Manages donation allocations, audits, and corpus transparency with dedicated tracking protocols.",
     },
     {
-      image: "/images/team/management/vivek-dev.png",
+      image: siteImage("/images/team/management/vivek-dev.png"),
       name: "Shri Vivek Dev",
       role: "Head of Technology",
       dept: "IT & Systems",
@@ -42,7 +43,7 @@ export default function ManagementTeamPage() {
       desc: "Maintains the online directories, devotee registration databases, and secure online payment gateways.",
     },
     {
-      image: "/images/team/management/rajesh-agnihotri.png",
+      image: siteImage("/images/team/management/rajesh-agnihotri.png"),
       name: "Shri Rajesh Agnihotri",
       role: "Media & PR Manager",
       dept: "Communications",
@@ -50,7 +51,7 @@ export default function ManagementTeamPage() {
       desc: "Coordinates bhajan sandhya streams, live broadcasts, and updates the spiritual newsletter monthly.",
     },
     {
-      image: "/images/team/management/sharda-singhal.png",
+      image: siteImage("/images/team/management/sharda-singhal.png"),
       name: "Smt. Sharda Singhal",
       role: "Community Seva Lead",
       dept: "Outreach",
@@ -58,7 +59,7 @@ export default function ManagementTeamPage() {
       desc: "Drives pilgrim medical relief camps, food distributions, and volunteer deployment plans.",
     },
     {
-      image: "/images/team/management/naman-sharda.png",
+      image: siteImage("/images/team/management/naman-sharda.png"),
       name: "Shri Naman Sharda",
       role: "General Legal Counsel",
       dept: "Legal & SLAs",

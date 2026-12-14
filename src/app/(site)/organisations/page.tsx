@@ -1,3 +1,4 @@
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
@@ -11,7 +12,7 @@ export default function OrganisationDirectoryPage() {
       <section className="relative flex h-[500px] items-center overflow-hidden bg-maroon px-6 lg:px-20">
         <div aria-hidden className="absolute inset-0">
           <Image
-            src="/images/organisation-directory/hero-background.png"
+            src={siteImage("/images/organisation-directory/hero-background.png")}
             alt=""
             fill
             priority

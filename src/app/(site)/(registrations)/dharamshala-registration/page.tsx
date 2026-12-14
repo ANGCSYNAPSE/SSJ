@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -210,19 +211,19 @@ const steps = [
 
 const lodgings = [
   {
-    image: "/images/dharamshala-registration/lodging-kripa-bhawan.png",
+    image: siteImage("/images/dharamshala-registration/lodging-kripa-bhawan.png"),
     name: "Shree Shyam Kripa Bhawan",
     location: "Ringas Road, Khatu (200m from Temple)",
     capacity: "Capacity: 250 Devotees",
   },
   {
-    image: "/images/dharamshala-registration/lodging-marwari-trust.png",
+    image: siteImage("/images/dharamshala-registration/lodging-marwari-trust.png"),
     name: "Marwari Dharamshala Trust",
     location: "Khatushyamji, Rajasthan (400m from Temple)",
     capacity: "Capacity: 400 Devotees",
   },
   {
-    image: "/images/dharamshala-registration/lodging-seva-sadan.png",
+    image: siteImage("/images/dharamshala-registration/lodging-seva-sadan.png"),
     name: "Shree Shyam Seva Sadan",
     location: "Near Main Pond, Khatu (100m from Temple)",
     capacity: "Capacity: 150 Devotees",
@@ -233,14 +234,14 @@ const testimonials = [
   {
     quote:
       "Listing our trust dharamshala on Shyam Jagat Foundation significantly increased our occupancy, helping us direct our free mess facilities (Bhojnalaya) to thousands of genuine devotees who needed it.",
-    avatar: "/images/dharamshala-registration/avatar-ghanshyam.png",
+    avatar: siteImage("/images/dharamshala-registration/avatar-ghanshyam.png"),
     name: "Ghanshyam Das Poddar",
     role: "President, Shree Radhe Shyam Trust",
   },
   {
     quote:
       "The verification and list approvals are completely free, managed with pure devotional transparency. Devotees write back to us expressing extreme gratitude for our clean shelters.",
-    avatar: "/images/dharamshala-registration/avatar-mahendra.png",
+    avatar: siteImage("/images/dharamshala-registration/avatar-mahendra.png"),
     name: "Mahendra Sikarwar",
     role: "Chief Coordinator, Khatu Dham Guesthouse",
   },
@@ -312,7 +313,7 @@ export default function DharamshalaRegistrationPage() {
       <section className="relative flex items-center justify-center overflow-hidden px-6 py-20 lg:px-20">
         <div aria-hidden className="absolute inset-0">
           <Image
-            src="/images/dharamshala-registration/hero.png"
+            src={siteImage("/images/dharamshala-registration/hero.png")}
             alt=""
             fill
             className="object-cover"

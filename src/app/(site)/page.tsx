@@ -1,4 +1,5 @@
 "use client";
+import { siteImage } from "@/lib/siteImage";
 import Say from "@/components/i18n/Say";
 
 import { useState } from "react";
@@ -228,7 +229,7 @@ export default function HomePage() {
             <PhotoFrame className="order-2 lg:sticky lg:top-32 lg:order-1" side="left">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] sm:rounded-[35px] shadow-[-16px_18px_50px_rgba(0,0,0,0.25)]">
               <Image
-                src="/images/home/about-seva.png"
+                src={siteImage("/images/home/about-seva.png")}
                 alt="Volunteers in a temple courtyard teaching children, checking an elder's health, serving food and practising crafts"
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
@@ -279,7 +280,7 @@ export default function HomePage() {
             <PhotoFrame side="right" className="lg:sticky lg:top-32">
             <div className="relative h-60 overflow-hidden rounded-[24px] sm:h-96 sm:rounded-[35px] lg:h-[550px] shadow-[16px_18px_50px_rgba(0,0,0,0.25)] ">
               <Image
-                src="/images/home/about-diyas.jpg"
+                src={siteImage("/images/home/about-diyas.jpg")}
                 alt="An open prayer book between two brass lamps, with marigold petals and a saffron flag"
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
@@ -370,7 +371,7 @@ export default function HomePage() {
       {/* WHY CHOOSE SHYAM JAGAT */}
       <section className="relative overflow-hidden px-6 py-12 lg:px-[108px] lg:py-16">
         {/* The temple behind everything, under a deep maroon wash so the cards and the heading stand out. */}
-        <Image src="/images/home/hero.png" alt="" fill sizes="100vw" className="object-cover object-center" aria-hidden />
+        <Image src={siteImage("/images/home/hero.png")} alt="" fill sizes="100vw" className="object-cover object-center" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-b from-[#2b0707]/95 via-[#4a0e0e]/90 to-[#2b0707]/95" />
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#e87722] via-[#ffd04f] to-[#e87722]" />
 
@@ -430,7 +431,7 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-2">
           <div className="relative order-2 min-h-[170px] sm:min-h-[220px] lg:order-1 lg:min-h-[340px]">
             <Image
-              src="/images/home/temple-cta.png"
+              src={siteImage("/images/home/temple-cta.png")}
               alt="A temple at sunset"
               fill
               sizes="(min-width: 1024px) 590px, 100vw"
@@ -502,7 +503,7 @@ export default function HomePage() {
           </div>
           <div className="relative min-h-[170px] sm:min-h-[220px] lg:min-h-[340px]">
             <Image
-              src="/images/home/artist-cta.png"
+              src={siteImage("/images/home/artist-cta.png")}
               alt="Devotional dancers performing at an evening event"
               fill
               sizes="(min-width: 1024px) 590px, 100vw"
@@ -599,7 +600,7 @@ export default function HomePage() {
           <div className="relative flex flex-col gap-8 overflow-hidden bg-[#fdf6ec] px-5 py-8 sm:px-6 sm:py-14 lg:px-24 lg:py-24">
             <div className="absolute inset-0 opacity-20">
               <Image
-                src="/images/home/contact-bg.png"
+                src={siteImage("/images/home/contact-bg.png")}
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"

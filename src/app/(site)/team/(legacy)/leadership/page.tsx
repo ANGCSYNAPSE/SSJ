@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -19,7 +20,7 @@ export default function TeamPage() {
 
   const LEADERSHIP = [
     {
-      image: "/images/team/chairman.png",
+      image: siteImage("/images/team/chairman.png"),
       name: "Shri Ramesh Kumar Ji",
       role: "Chairman — Shyam Jagat Foundation",
       desc: "Providing the core strategic vision and spiritual direction to unite our efforts across borders and initiatives.",
@@ -27,7 +28,7 @@ export default function TeamPage() {
       href: "/team/chairman",
     },
     {
-      image: "/images/team/mushta-trustee.png",
+      image: siteImage("/images/team/mushta-trustee.png"),
       name: "Smt. Sunita Devi Ji",
       role: "Mukhya Trustee",
       desc: "Overseeing the core administrative and ethical frameworks of the spiritual trusts, ensuring values-based execution.",
@@ -35,7 +36,7 @@ export default function TeamPage() {
       href: "/team/mukhya-trustee",
     },
     {
-      image: "/images/team/board-of-trustees.png",
+      image: siteImage("/images/team/board-of-trustees.png"),
       name: "Board of Trustees",
       role: "Governing Body",
       desc: "A highly dedicated board of spiritual practitioners, business leaders, and social reformers directing our legal trusts.",
@@ -150,7 +151,7 @@ export default function TeamPage() {
             </div>
             <div className="relative h-[180px] w-full shrink-0 overflow-hidden rounded-xl lg:w-[320px]">
               <Image
-                src="/images/team/management-team.png"
+                src={siteImage("/images/team/management-team.png")}
                 alt="Management Team"
                 fill
                 className="object-cover"

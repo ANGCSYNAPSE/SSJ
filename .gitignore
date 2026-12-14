@@ -46,3 +46,5 @@ out/
 
 .env.example
 .env.local
+# WebP copies made for the AWS bucket (scripts/convert-site-images.mjs)
+/media-upload

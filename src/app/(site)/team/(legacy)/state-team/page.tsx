@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
@@ -103,7 +104,7 @@ export default function StateTeamPage() {
               </h3>
               <div className="relative h-[220px] w-full overflow-hidden rounded-lg">
                 <Image
-                  src="/images/team/state/pan-india-map.png"
+                  src={siteImage("/images/team/state/pan-india-map.png")}
                   alt={"Map of Shyam Jagat Foundation's PAN-India presence"}
                   fill
                   className="object-cover"

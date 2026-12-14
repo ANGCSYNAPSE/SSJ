@@ -1,3 +1,4 @@
+import { siteImage } from "@/lib/siteImage";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default function InitiativesPage() {
       {/* HERO SECTION */}
       <section className="relative -mt-[112px] flex min-h-[674px] w-full items-center justify-center overflow-hidden pt-[112px]">
         <Image
-          src="/images/initiatives-page/hero.png"
+          src={siteImage("/images/initiatives-page/hero.png")}
           alt="Volunteers serving the community at a Shyam Jagat Foundation seva event"
           fill
           priority

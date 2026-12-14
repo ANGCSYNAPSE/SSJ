@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -207,7 +208,7 @@ export default function EventsPage() {
       <section className="relative z-10 flex flex-col items-center justify-center gap-8 px-6 pb-10 pt-16 lg:px-20 lg:pb-10 lg:pt-16">
         <div aria-hidden className="absolute inset-0">
           <Image
-            src="/images/events/hero.png"
+            src={siteImage("/images/events/hero.png")}
             alt=""
             fill
             className="object-cover"
@@ -399,7 +400,7 @@ export default function EventsPage() {
       <section className="relative flex flex-col items-center justify-center gap-6 overflow-hidden px-6 py-16 text-center lg:px-20 lg:py-24">
         <div aria-hidden className="absolute inset-0">
           <Image
-            src="/images/events/hero.png"
+            src={siteImage("/images/events/hero.png")}
             alt=""
             fill
             className="object-cover"

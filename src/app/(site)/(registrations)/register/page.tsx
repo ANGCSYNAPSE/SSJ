@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -100,19 +101,19 @@ export default function RegisterPage() {
   const testimonials = [
     {
       quote: "Singing bhajan at Khatu Shyam Ji events under Shyam Jagat Foundation's platform has been the absolute pinnacle of my career. The energy and management are purely spiritual.",
-      avatar: "/images/register/avatar-mukesh.png",
+      avatar: siteImage("/images/register/avatar-mukesh.png"),
       name: "Pandit Mukesh Sharma",
       role: "Bhajan Singer",
     },
     {
       quote: "Registering our historical temple brought us completely online. We now handle darshan bookings smoothly and can stream aarti to elders across the country.",
-      avatar: "/images/register/avatar-ramdas.png",
+      avatar: siteImage("/images/register/avatar-ramdas.png"),
       name: "Mahant Ramdas Ji",
       role: "Temple Administrator",
     },
     {
       quote: "As a classical Kathak dancer, finding the right spiritual platforms was hard. Shyam Jagat Foundation linked us directly to major divine events across India.",
-      avatar: "/images/register/avatar-aparna.png",
+      avatar: siteImage("/images/register/avatar-aparna.png"),
       name: "Aparna Sen",
       role: "Classical Dancer",
     },
@@ -131,7 +132,7 @@ export default function RegisterPage() {
       <section className="relative flex min-h-[600px] items-center justify-center overflow-hidden px-6 py-16 lg:px-20">
         <div aria-hidden className="absolute inset-0">
           <Image
-            src="/images/register/hero.png"
+            src={siteImage("/images/register/hero.png")}
             alt=""
             fill
             className="object-cover"

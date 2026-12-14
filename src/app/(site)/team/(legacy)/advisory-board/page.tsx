@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
@@ -18,7 +19,7 @@ export default function AdvisoryBoardPage() {
 
   const ADVISORY_BOARD = [
     {
-      image: "/images/team/advisory/h-s-vashisht.png",
+      image: siteImage("/images/team/advisory/h-s-vashisht.png"),
       name: "Justice (Retd) H.S. Vashisht",
       role: "Chief Legal Advisor",
       dept: "Trust Laws & Dharma Code",
@@ -26,7 +27,7 @@ export default function AdvisoryBoardPage() {
       desc: "Guides global spiritual operations to keep trust frameworks legally resilient and ethically pure.",
     },
     {
-      image: "/images/team/advisory/anand-swarup.png",
+      image: siteImage("/images/team/advisory/anand-swarup.png"),
       name: "Shri Anand Swarup",
       role: "Strategic Finance Consultant",
       dept: "Asset Management",
@@ -34,7 +35,7 @@ export default function AdvisoryBoardPage() {
       desc: "Advises on building sustainable healthcare corpora and micro-finance sevas for artists.",
     },
     {
-      image: "/images/team/advisory/shrikant-shastri.png",
+      image: siteImage("/images/team/advisory/shrikant-shastri.png"),
       name: "Dr. Acharya Shrikant Shastri",
       role: "Cultural & Ritual Advisor",
       dept: "Vedic Philosophy & Sevas",
@@ -42,7 +43,7 @@ export default function AdvisoryBoardPage() {
       desc: "Safeguards traditional decorum, festive calendar audits, and authentic bhajan metrics.",
     },
     {
-      image: "/images/team/advisory/sn-deshpande.png",
+      image: siteImage("/images/team/advisory/sn-deshpande.png"),
       name: "Prof. S. N. Deshpande",
       role: "Education Consultant",
       dept: "Sanskrit & Philosophy",
@@ -50,7 +51,7 @@ export default function AdvisoryBoardPage() {
       desc: "Heads curatorial updates for Sanskrit schools and free children education programs.",
     },
     {
-      image: "/images/team/advisory/shashi-kiran.png",
+      image: siteImage("/images/team/advisory/shashi-kiran.png"),
       name: "Smt. Shashi Kiran",
       role: "Technology Advisor",
       dept: "Digital Platforms & Trust",
@@ -58,7 +59,7 @@ export default function AdvisoryBoardPage() {
       desc: "Assists in deploying scalable biometric crowd setups and high-speed live feed grids.",
     },
     {
-      image: "/images/team/advisory/arvind-jha.png",
+      image: siteImage("/images/team/advisory/arvind-jha.png"),
       name: "Dr. Arvind K. Jha",
       role: "Healthcare Advisory Chair",
       dept: "Rural Medical Camps",

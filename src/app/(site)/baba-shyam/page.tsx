@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -31,37 +32,37 @@ export default function BabaShyamPage() {
   const journey = [
     {
       title: "Birth and Childhood",
-      image: "/images/baba-shyam/timeline/1-birth.png", width: 1344, height: 768,
+      image: siteImage("/images/baba-shyam/timeline/1-birth.png"), width: 1344, height: 768,
       desc: "Barbarik was the son of Ghatotkacha and Mother Maurvi (Morvi) and the grandson of the mighty Bhima. From childhood, he possessed extraordinary courage, valour, and remarkable martial skills. He received his education in warfare and Dharma from his mother.",
     },
     {
       title: "Penance and Divine Grace",
-      image: "/images/baba-shyam/timeline/2-training-shiva.png", width: 1344, height: 768,
+      image: siteImage("/images/baba-shyam/timeline/2-training-shiva.png"), width: 1344, height: 768,
       desc: "Barbarik worshipped the deities with immense faith and devotion. According to the Skanda Purana, he performed spiritual penance at Gupta Kshetra, located at the Mahisagar Sangam in Gujarat, where he attained divine powers.",
     },
     {
       title: "The Three Infallible Arrows",
-      image: "/images/baba-shyam/timeline/3-three-arrows.png", width: 1344, height: 768,
+      image: siteImage("/images/baba-shyam/timeline/3-three-arrows.png"), width: 1344, height: 768,
       desc: "According to popular religious beliefs, Barbarik received three infallible arrows through the grace of Lord Shiva, with which he was capable of ending an entire war single-handedly. For this reason, he became renowned as ‘Teen Baandhari’ (the bearer of three arrows).",
     },
     {
       title: "Journey Towards Kurukshetra",
-      image: "/images/baba-shyam/timeline/4-meeting-krishna.png", width: 1344, height: 768,
+      image: siteImage("/images/baba-shyam/timeline/4-meeting-krishna.png"), width: 1344, height: 768,
       desc: "Upon receiving news of the Mahabharata war, Barbarik set out towards Kurukshetra, riding his blue horse. He promised his mother that he would always support the losing side in the war.",
     },
     {
       title: "Meeting Lord Krishna and the Sacred Sacrifice",
-      image: "/images/baba-shyam/timeline/5-supreme-sacrifice.png", width: 1024, height: 1024,
+      image: siteImage("/images/baba-shyam/timeline/5-supreme-sacrifice.png"), width: 1024, height: 1024,
       desc: "Near the battlefield of Kurukshetra, Lord Krishna disguised himself as a Brahmin and tested Barbarik’s strength and determination. According to local religious beliefs, Barbarik willingly offered his head in the present-day Sisla village of Kaithal district, Haryana. This supreme sacrifice earned him the name ‘Sheesh Ke Dani’ (the giver of his head).",
     },
     {
       title: "Witness of the Mahabharata War",
-      image: "/images/baba-shyam/timeline/6-witness-mahabharata.png", width: 1024, height: 1024,
+      image: siteImage("/images/baba-shyam/timeline/6-witness-mahabharata.png"), width: 1024, height: 1024,
       desc: "To fulfil Barbarik’s wish, Lord Krishna placed his head at an elevated location near the battlefield. According to local beliefs, this sacred place is Chakra Tirth, located in Serhada village of Kaithal district, Haryana, from where he witnessed the entire 18-day Mahabharata war.",
     },
     {
       title: "Baba Shyam – The Revered Deity of Kaliyuga",
-      image: "/images/baba-shyam/timeline/7-blessed-baba-shyam.png", width: 1024, height: 1024,
+      image: siteImage("/images/baba-shyam/timeline/7-blessed-baba-shyam.png"), width: 1024, height: 1024,
       desc: "Pleased by Barbarik’s unparalleled selflessness, supreme sacrifice, and unwavering devotion, Lord Krishna blessed him to be worshipped in his own name, ‘Shyam’, in Kaliyuga. According to religious beliefs, his sacred head later manifested in Khatu village, in the Sikar district of Rajasthan, where he is worshipped today as Baba Khatu Shyam.",
     },
   ];
@@ -77,13 +78,13 @@ export default function BabaShyamPage() {
   ];
 
   const festivals = [
-    { image: "/images/baba-shyam/festivals/falgun-mela.png", title: "Falgun Mela", when: "February – March (Phalguna)", desc: "The grandest celebration: millions of devotees come, many of them walking the Nishan Yatra from Ringas, over several days." },
-    { image: "/images/baba-shyam/festivals/janmashtami.png", title: "Janmashtami", when: "August – September", desc: "Celebrating Lord Krishna's birth with festivities and prayers, for the one who carries Krishna's own name." },
-    { image: "/images/baba-shyam/festivals/ekadashi.png", title: "Ekadashi", when: "Twice every month", desc: "A special day for Baba Shyam: devotees fast, pray and travel to Khatushyamji, seeking his blessings." },
-    { image: "/images/baba-shyam/gallery/aarti-hall.png", title: "Dwadashi", hindi: "द्वादशी", when: "The day after Ekadashi", desc: "Devotees who kept the Ekadashi fast break it after darshan and Baba's prasad, and the temple stays full of bhajans and joy." },
-    { image: "/images/baba-shyam/gallery/diya-evening.png", title: "Amavasya", hindi: "अमावस्या", when: "Every new-moon day", desc: "Devotees gather at Khatushyamji in large numbers for darshan, with jagran and bhajans late into the night." },
-    { image: "/images/baba-shyam/festivals/bhajan-sandhya.png", title: "Bhajan Sandhya", when: "At satsang and jagran", desc: "Evenings and all-night gatherings of devotional music, filled with soulful hymns and prayers." },
-    { image: "/images/baba-shyam/festivals/shyam-katha.png", title: "Shyam Katha", when: "As devotees gather", desc: "Storytelling sessions narrating the divine tales and teachings of Baba Shyam." },
+    { image: siteImage("/images/baba-shyam/festivals/falgun-mela.png"), title: "Falgun Mela", when: "February – March (Phalguna)", desc: "The grandest celebration: millions of devotees come, many of them walking the Nishan Yatra from Ringas, over several days." },
+    { image: siteImage("/images/baba-shyam/festivals/janmashtami.png"), title: "Janmashtami", when: "August – September", desc: "Celebrating Lord Krishna's birth with festivities and prayers, for the one who carries Krishna's own name." },
+    { image: siteImage("/images/baba-shyam/festivals/ekadashi.png"), title: "Ekadashi", when: "Twice every month", desc: "A special day for Baba Shyam: devotees fast, pray and travel to Khatushyamji, seeking his blessings." },
+    { image: siteImage("/images/baba-shyam/gallery/aarti-hall.png"), title: "Dwadashi", hindi: "द्वादशी", when: "The day after Ekadashi", desc: "Devotees who kept the Ekadashi fast break it after darshan and Baba's prasad, and the temple stays full of bhajans and joy." },
+    { image: siteImage("/images/baba-shyam/gallery/diya-evening.png"), title: "Amavasya", hindi: "अमावस्या", when: "Every new-moon day", desc: "Devotees gather at Khatushyamji in large numbers for darshan, with jagran and bhajans late into the night." },
+    { image: siteImage("/images/baba-shyam/festivals/bhajan-sandhya.png"), title: "Bhajan Sandhya", when: "At satsang and jagran", desc: "Evenings and all-night gatherings of devotional music, filled with soulful hymns and prayers." },
+    { image: siteImage("/images/baba-shyam/festivals/shyam-katha.png"), title: "Shyam Katha", when: "As devotees gather", desc: "Storytelling sessions narrating the divine tales and teachings of Baba Shyam." },
   ];
 
 
@@ -148,7 +149,7 @@ export default function BabaShyamPage() {
           <div className="mx-auto w-full max-w-[480px] rounded-3xl border-[6px] border-[#d4a017] bg-white p-2.5 sm:border-8 sm:p-3 lg:sticky lg:top-32 lg:max-w-none">
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl">
               <Image
-                src="/images/baba-shyam/divine-story.png"
+                src={siteImage("/images/baba-shyam/divine-story.png")}
                 alt="Traditional painting of Khatu Shyam Ji"
                 fill
                 sizes="(min-width: 1024px) 520px, 480px"
@@ -197,7 +198,7 @@ export default function BabaShyamPage() {
             {/* the painting keeps its shape on every screen, and stays beside the text while it is read on a computer */}
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border-4 border-[#d4a017]/40 shadow-[0_20px_50px_rgba(0,0,0,0.35)] lg:sticky lg:top-32 lg:aspect-[4/5]">
               <Image
-                src="/images/baba-shyam/sacred-history.png"
+                src={siteImage("/images/baba-shyam/sacred-history.png")}
                 alt="Painting of Lord Krishna blessing Barbarika"
                 fill
                 sizes="(min-width: 1024px) 560px, (min-width: 640px) 720px, 100vw"
@@ -315,7 +316,7 @@ export default function BabaShyamPage() {
           <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3 sm:gap-6 lg:sticky lg:top-32 lg:max-w-none">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl">
               <Image
-                src="/images/baba-shyam/abode/main.png"
+                src={siteImage("/images/baba-shyam/abode/main.png")}
                 alt="Khatu Shyam temple at sunset"
                 fill
                 sizes="(min-width: 1024px) 580px, 100vw"
@@ -325,7 +326,7 @@ export default function BabaShyamPage() {
             <div className="grid grid-cols-2 gap-3 sm:gap-6">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                 <Image
-                  src="/images/baba-shyam/abode/mela.png"
+                  src={siteImage("/images/baba-shyam/abode/mela.png")}
                   alt="Falgun Mela crowd"
                   fill
                   sizes="(min-width: 1024px) 290px, 50vw"
@@ -334,7 +335,7 @@ export default function BabaShyamPage() {
               </div>
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                 <Image
-                  src="/images/baba-shyam/abode/evening.png"
+                  src={siteImage("/images/baba-shyam/abode/evening.png")}
                   alt="Temple illuminated in the evening"
                   fill
                   sizes="(min-width: 1024px) 290px, 50vw"
@@ -479,7 +480,7 @@ export default function BabaShyamPage() {
             </div>
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border-[6px] border-[#d4af37]/25 sm:border-8 lg:sticky lg:top-32">
               <Image
-                src="/images/baba-shyam/map.png"
+                src={siteImage("/images/baba-shyam/map.png")}
                 alt="Illustrated map of Khatu Shyam Temple and Shyam Kund"
                 fill
                 sizes="(min-width: 1024px) 677px, 100vw"

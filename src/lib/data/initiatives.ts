@@ -1,3 +1,4 @@
+import { siteImage } from "@/lib/siteImage";
 /**
  * The seva Shyam Jagat Foundation works towards. Each one has a card (with its picture), and a short dialog that opens on a click and
  * says, in plain words, what we aim to do.
@@ -177,7 +178,7 @@ export const INITIATIVES: Initiative[] = [
       "Work with volunteers and donors, and keep the seva simple and dignified.",
     ],
     // One picture: the "Sankalp Kendra" stall. The other drawings (juta-seva-1 and -2) are left out on purpose.
-    images: ["/images/initiatives/seva/juta-seva-3.jpg"],
+    images: [siteImage("/images/initiatives/seva/juta-seva-3.jpg")],
     focus: "center 25%",
   },
   {

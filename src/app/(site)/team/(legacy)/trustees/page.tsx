@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -19,37 +20,37 @@ export default function TrusteesPage() {
 
   const TRUSTEES = [
     {
-      image: "/images/team/trustees/vikram-singh.png",
+      image: siteImage("/images/team/trustees/vikram-singh.png"),
       name: "Shri Vikram Singh Ji",
       location: "Jaipur, Rajasthan",
       desc: "Supervising IT transformation, temple verification networks, and data transparency programs.",
     },
     {
-      image: "/images/team/trustees/ashok-saraf.png",
+      image: siteImage("/images/team/trustees/ashok-saraf.png"),
       name: "Shri Ashok Kumar Saraf",
       location: "Mumbai, Maharashtra",
       desc: "Directing financial audits, legal compliances, and large corpus fund allocations.",
     },
     {
-      image: "/images/team/trustees/rajani-sharma.png",
+      image: siteImage("/images/team/trustees/rajani-sharma.png"),
       name: "Smt. Rajani Sharma",
       location: "Delhi, NCR",
       desc: "Overseeing volunteer mobilization, corporate social responsibility (CSR) tie-ups, and cultural events.",
     },
     {
-      image: "/images/team/trustees/devendra-singh.png",
+      image: siteImage("/images/team/trustees/devendra-singh.png"),
       name: "Shri Devendra Singh",
       location: "Indore, Madhya Pradesh",
       desc: "Coordinating food distribution networks and mobile health clinics across central India.",
     },
     {
-      image: "/images/team/trustees/shanti-poddar.png",
+      image: siteImage("/images/team/trustees/shanti-poddar.png"),
       name: "Smt. Shanti Devi Poddar",
       location: "Kolkata, West Bengal",
       desc: "Patronizing standard spiritual literature publication and bhajan artist coordination.",
     },
     {
-      image: "/images/team/trustees/kamal-vyas.png",
+      image: siteImage("/images/team/trustees/kamal-vyas.png"),
       name: "Shri Kamal Kishor Vyas",
       location: "Bikaner, Rajasthan",
       desc: "Managing heritage preservation of ancient manuscripts and temple music traditions.",

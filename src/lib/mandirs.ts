@@ -1,3 +1,4 @@
+import { siteImage } from "@/lib/siteImage";
 /**
  * Baba Shyam mandirs shown on the Mandir page. A fixed showcase, researched from public sources (Wikipedia and temple
  * listings, December 2026); there is no admin for it. Only what those sources agree on is written here: where they differ
@@ -91,7 +92,7 @@ export const MANDIRS: Mandir[] = [
     ],
     website: "https://khatu-shyam.in",
     mapsQuery: "Khatu Shyam Ji Temple, Khatu, Sikar, Rajasthan",
-    image: "/images/mandir/khatu-shyam-ji.jpg",
+    image: siteImage("/images/mandir/khatu-shyam-ji.jpg"),
     imageFocus: "50% 15%",
     featured: true,
     theme: MAROON,

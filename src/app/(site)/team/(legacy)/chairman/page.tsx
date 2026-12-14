@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, Linkedin, Youtube } from "lucide-react";
@@ -91,7 +92,7 @@ export default function ChairmanPage() {
         <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-10 lg:flex-row lg:items-center">
           <div className="relative size-[280px] shrink-0 overflow-hidden rounded-[20px] border-4 border-[#f2c75c] sm:size-[340px] lg:size-[400px]">
             <Image
-              src="/images/team/chairman.png"
+              src={siteImage("/images/team/chairman.png")}
               alt={"Shri Ramesh Kumar Ji"}
               fill
               priority

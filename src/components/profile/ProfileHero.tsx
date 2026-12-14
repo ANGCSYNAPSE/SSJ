@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useRef } from "react";
 import Image from "next/image";
 import FitLine from "@/components/profile/FitLine";
@@ -86,7 +87,7 @@ export default function ProfileHero({
   return (
     <section className="relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/40 px-4 pb-5 pt-14 sm:pb-7 sm:pt-16 text-white shadow-[0_22px_54px_rgba(58,15,15,0.25)] sm:px-9 lg:py-9">
       {/* the background: the temple at dusk, a warm wash, a mandala behind the photo, a fine gold pattern and a double gold frame */}
-      <Image src="/images/baba-shyam/abode/evening.png" alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="-z-30 object-cover object-[50%_30%] opacity-45" />
+      <Image src={siteImage("/images/baba-shyam/abode/evening.png")} alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="-z-30 object-cover object-[50%_30%] opacity-45" />
       <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-br from-[#2a0b0b]/95 via-[#5a1a14]/90 to-[#2a0b0b]/95" />
       <div aria-hidden className="absolute inset-0 -z-20 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#ffd66b_1px,transparent_0)] [background-size:22px_22px]" />
       <Mandala className={cn("pointer-events-none absolute top-1/2 -z-10 hidden h-[420px] w-[420px] -translate-y-1/2 text-[#ffd66b]/[0.14] lg:block", right ? "-left-28" : "-right-28")} />

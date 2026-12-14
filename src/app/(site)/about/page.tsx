@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -50,7 +51,7 @@ export default function AboutPage() {
       {/* HERO SECTION */}
       <section className="relative -mt-[112px] flex min-h-[674px] w-full items-center justify-center overflow-hidden pt-[112px]">
         <Image
-          src="/images/about/Hero.png"
+          src={siteImage("/images/about/Hero.png")}
           alt="Shyam Jagat Foundation temple at dusk"
           fill
           priority

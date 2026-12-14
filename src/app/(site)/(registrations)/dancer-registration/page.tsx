@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useEffect, useRef, useState } from "react";
 import PolicyLink from "@/components/legal/PolicyDialog";
 import Image from "next/image";
@@ -311,7 +312,7 @@ export default function DancerRegistrationPage() {
       <section className="relative flex items-center justify-center overflow-hidden px-6 py-16 lg:px-20 lg:py-20">
         <div aria-hidden className="absolute inset-0">
           <Image
-            src="/images/artist-registration/hero.png"
+            src={siteImage("/images/artist-registration/hero.png")}
             alt=""
             fill
             className="object-cover"

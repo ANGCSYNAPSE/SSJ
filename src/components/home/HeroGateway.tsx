@@ -1,5 +1,6 @@
 "use client";
 
+import { siteImage } from "@/lib/siteImage";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
@@ -15,7 +16,7 @@ type Mode = "day" | "night";
  */
 const ART: Record<Mode, { src: string; alt: string; width: number; height: number; zoom: number; keep: number; openTop: number }> = {
   day: {
-    src: "/hero/final-day-gate.png", // public/hero/final-day-gate.png
+    src: siteImage("/hero/final-day-gate.png"), // public/hero/final-day-gate.png
     alt: "The Shree Shyam gateway in bright daylight",
     width: 1672,
     height: 941,
@@ -24,7 +25,7 @@ const ART: Record<Mode, { src: string; alt: string; width: number; height: numbe
     openTop: 0.43,
   },
   night: {
-    src: "/hero/final-night-gate.png", // public/hero/final-night-gate.png
+    src: siteImage("/hero/final-night-gate.png"), // public/hero/final-night-gate.png
     alt: "The illuminated Shree Shyam gateway at night",
     width: 1672,
     height: 941,
