@@ -65,7 +65,7 @@ export default function GalleryUploadForm({ gallery, folders, defaultFolder }: {
     if (!consent) return setError("Please confirm that this is yours to share, and that the people in it are happy for it to be shown.");
     setBusy(true);
     try {
-      const { url } = await uploadsApi.upload(file);
+      const { url } = await uploadsApi.upload(file, "gallery");
       await galleryApi.share({ gallery, folder, kind: file.type.startsWith("video/") ? "video" : "photo", url, caption: caption.trim() || undefined });
       setSent(true);
       setFile(null);

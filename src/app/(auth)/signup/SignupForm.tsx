@@ -506,7 +506,7 @@ export default function SignupForm() {
           // The photo can only go up now that there is an account; a failure never undoes the registration.
           if (photo) {
             uploadsApi
-              .upload(photo)
+              .upload(photo, "avatars")
               .then(({ url }) => meApi.update({ avatarUrl: url }))
               .catch(() => undefined);
           }

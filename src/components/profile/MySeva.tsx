@@ -258,7 +258,7 @@ function ReportDialog({ onClose, onSent }: { onClose: () => void; onSent: () => 
     setUploading(true);
     setError(null);
     try {
-      const { url } = await uploadsApi.upload(file);
+      const { url } = await uploadsApi.upload(file, "seva");
       set({ photos: [...form.photos, url].slice(0, 5) });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "The picture could not be uploaded.");

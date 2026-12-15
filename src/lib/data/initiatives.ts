@@ -35,7 +35,7 @@ export const initiativesBySlug = (slugs: string[]) => slugs.map((slug) => INITIA
 /** Everything not yet active: shown as coming soon. */
 export const upcomingInitiatives = () => INITIATIVES.filter((i) => !ACTIVE_ROWS.flat().includes(i.slug));
 
-const img = (slug: string, count = 1) => Array.from({ length: count }, (_, i) => `/images/initiatives/seva/${slug}-${i + 1}.jpg`);
+const img = (slug: string, count = 1) => Array.from({ length: count }, (_, i) => siteImage(`/images/initiatives/seva/${slug}-${i + 1}.jpg`));
 
 export const INITIATIVES: Initiative[] = [
   {

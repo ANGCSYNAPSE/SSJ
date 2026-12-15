@@ -180,7 +180,7 @@ export function useRegistrationSubmit(category: CategoryKey) {
       let photoFailed = false;
       if (photo?.file) {
         try {
-          const { url } = await uploadsApi.upload(photo.file);
+          const { url } = await uploadsApi.upload(photo.file, "registrations");
           await registrationsApi.updateMine(category, { [photo.key]: url });
         } catch {
           photoFailed = true;

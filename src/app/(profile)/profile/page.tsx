@@ -328,7 +328,7 @@ function DashboardView() {
     setCropping(null);
     setUploading(true);
     try {
-      const { url } = await uploadsApi.upload(file);
+      const { url } = await uploadsApi.upload(file, "avatars");
       await meApi.update({ avatarUrl: url });
       await Promise.all([load(), refreshUser()]);
     } catch (err) {

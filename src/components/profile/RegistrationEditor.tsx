@@ -85,7 +85,7 @@ export default function RegistrationEditor({
         for (const file of files[field.key] ?? []) {
           setPending(`Uploading files (${done + 1} of ${total})…`);
           try {
-            urls.push((await uploadsApi.upload(file)).url);
+            urls.push((await uploadsApi.upload(file, "registrations")).url);
           } catch {
             failed += 1;
           }

@@ -260,7 +260,7 @@ export default function CategoryWizard({
         for (const file of files[field.key] ?? []) {
           setPending(`Uploading files (${uploadedCount + 1} of ${total})…`);
           try {
-            urls.push((await uploadsApi.upload(file)).url);
+            urls.push((await uploadsApi.upload(file, "registrations")).url);
           } catch {
             failedUploads += 1;
           }
@@ -275,7 +275,7 @@ export default function CategoryWizard({
         if (!photo && photoFile) {
           setPending("Uploading your photo…");
           try {
-            photo = (await uploadsApi.upload(photoFile)).url;
+            photo = (await uploadsApi.upload(photoFile, "avatars")).url;
             await meApi.update({ avatarUrl: photo });
           } catch {
             failedUploads += 1;

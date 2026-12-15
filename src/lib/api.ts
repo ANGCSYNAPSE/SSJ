@@ -465,10 +465,14 @@ export const registrationsApi = {
     request<unknown>(`/registrations/me/${category}`, { method: "PATCH", body: patch, auth: true }),
 };
 
+/** What a file is for; the backend keeps it in that folder of the bucket (uploads/ssj/<folder>/...). */
+export type UploadFolder = "avatars" | "registrations" | "gallery" | "seva";
+
 export const uploadsApi = {
-  /** Uploads one image/PDF to the backend (stored on Cloudinary) and returns its public URL. */
-  upload: (file: File) => {
+  /** Uploads one file to the backend, which stores it in the given folder and returns its public URL. */
+  upload: (file: File, folder: UploadFolder) => {
     const form = new FormData();
+    form.append("folder", folder);
     form.append("file", file);
     return request<{ url: string }>("/uploads", { body: form, auth: true });
   },
