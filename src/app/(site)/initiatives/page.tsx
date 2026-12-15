@@ -6,11 +6,14 @@ import { Handshake, HandHeart, HandHelping, Soup } from "lucide-react";
 import { DharmaCard, type DharmaPattern } from "@/components/ui/ArtCard";
 import AdSlot from "@/components/ui/AdSlot";
 import { ActiveSeva, SevaStepNote, UpcomingSeva } from "@/components/initiatives/SevaBoard";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Our Initiatives - Seva we are working towards",
-  description: "Food seva, night shelter, drinking water, ambulance help, gaushala, education, health care and more: the seva Shyam Jagat Foundation aims to do.",
-};
+  description:
+    "Food seva, night shelter, drinking water, ambulance help, gaushala, education, health care and more: the seva Shyam Jagat Foundation aims to do.",
+  path: "/initiatives",
+});
 
 const contributions = [
   {

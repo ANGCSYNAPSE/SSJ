@@ -193,7 +193,7 @@ export default function DevoteeSevas() {
       return (
         <article key={card.key} className={frame}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo.url} alt={photo.caption ?? title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={photo.url} alt={photo.caption ?? title} loading="lazy" width={640} height={480} className="absolute inset-0 h-full w-full object-cover" />
           <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
           <span className="relative mt-auto flex w-full flex-col gap-0.5 p-3 text-white">
             <span className="truncate font-serif text-[15px] font-bold">{title}</span>

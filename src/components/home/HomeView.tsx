@@ -49,7 +49,7 @@ function CtaArrow({ src, className = "" }: { src: string; className?: string }) 
   );
 }
 
-export default function HomePage() {
+export default function HomeView() {
   const contact = useContact();
   const [openFaq, setOpenFaq] = useState(0);
   const [formData, setFormData] = useState({
@@ -650,8 +650,10 @@ export default function HomePage() {
             <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs font-semibold text-[#4b5563]">{"First Name"}</label>
+                  <label htmlFor="home-contact-firstName" className="text-xs font-semibold text-[#4b5563]">{"First Name"}</label>
                   <input
+                    id="home-contact-firstName"
+                    autoComplete="given-name"
                     type="text"
                     name="firstName"
                     value={formData.firstName}
@@ -661,8 +663,10 @@ export default function HomePage() {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs font-semibold text-[#4b5563]">{"Last Name"}</label>
+                  <label htmlFor="home-contact-lastName" className="text-xs font-semibold text-[#4b5563]">{"Last Name"}</label>
                   <input
+                    id="home-contact-lastName"
+                    autoComplete="family-name"
                     type="text"
                     name="lastName"
                     value={formData.lastName}
@@ -674,8 +678,10 @@ export default function HomePage() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs font-semibold text-[#4b5563]">{"Email Address"}</label>
+                  <label htmlFor="home-contact-email" className="text-xs font-semibold text-[#4b5563]">{"Email Address"}</label>
                   <input
+                    id="home-contact-email"
+                    autoComplete="email"
                     type="email"
                     name="email"
                     value={formData.email}
@@ -685,8 +691,10 @@ export default function HomePage() {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs font-semibold text-[#4b5563]">{"Mobile Number"}</label>
+                  <label htmlFor="home-contact-mobile" className="text-xs font-semibold text-[#4b5563]">{"Mobile Number"}</label>
                   <input
+                    id="home-contact-mobile"
+                    autoComplete="tel"
                     type="tel"
                     name="mobile"
                     value={formData.mobile}
@@ -697,8 +705,10 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-semibold text-[#4b5563]">{"Subject"}</label>
+                <label htmlFor="home-contact-subject" className="text-xs font-semibold text-[#4b5563]">{"Subject"}</label>
                 <input
+                  id="home-contact-subject"
+                  autoComplete="off"
                   type="text"
                   name="subject"
                   value={formData.subject}
@@ -708,8 +718,10 @@ export default function HomePage() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-semibold text-[#4b5563]">{"Message"}</label>
+                <label htmlFor="home-contact-message" className="text-xs font-semibold text-[#4b5563]">{"Message"}</label>
                 <textarea
+                  id="home-contact-message"
+                  autoComplete="off"
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange}

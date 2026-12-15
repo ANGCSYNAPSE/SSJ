@@ -4,11 +4,14 @@ import DevotionHero from "@/components/darshan/DevotionHero";
 import DarshanPair from "@/components/darshan/DarshanPair";
 import { DARSHAN_ITEM } from "@/lib/data/devotion";
 import { SEASONS, TEMPLE } from "@/lib/data/darshan";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Shyam Baba Darshan - Aarti timings and aarti darshan",
-  description: "The daily aarti timings of Shri Shyam Mandir, Khatushyamji, for winter and summer, and the aarti darshan.",
-};
+  description:
+    "The daily aarti timings of Shri Shyam Mandir, Khatushyamji, for winter and summer, and the aarti darshan.",
+  path: "/aarti/darshan",
+});
 
 export default function DarshanPage() {
   return (

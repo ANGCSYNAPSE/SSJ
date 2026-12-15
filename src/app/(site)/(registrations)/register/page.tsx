@@ -164,7 +164,7 @@ export default function RegisterPage() {
       <PremiumAdSlot />
 
       {/* Category Selection */}
-      <section className="flex flex-col items-center gap-12 bg-cream px-6 py-16 lg:px-20 lg:py-24">
+      <section id="categories" className="flex scroll-mt-32 flex-col items-center gap-12 bg-cream px-6 py-16 lg:px-20 lg:py-24">
         <div className="flex flex-col items-center gap-4 text-center">
           <p className="text-sm font-semibold uppercase tracking-[2px] text-primary">
             {"Get Started"}
@@ -343,7 +343,7 @@ export default function RegisterPage() {
           </p>
         </div>
         <Link
-          href="#"
+          href="#categories"
           className="flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-bold text-white transition hover:bg-primary-dark"
         >
           {"Start Registration"} <ArrowRight className="h-4 w-4" />

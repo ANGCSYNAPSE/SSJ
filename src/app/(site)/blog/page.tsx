@@ -137,7 +137,8 @@ export default function BlogPage() {
           <div className="flex flex-1 items-center gap-3">
             <Search className="h-5 w-5 shrink-0 text-[#8c8c8c]" />
             <input
-              type="text"
+              type="search"
+              aria-label="Search the blog"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search spiritual stories, temples, festivals..."
@@ -167,7 +168,7 @@ export default function BlogPage() {
                 Editor&apos;s choice of must-read stories of the week
               </p>
             </div>
-            <Link href="#" className="flex items-center gap-1.5 text-sm font-semibold text-primary">
+            <Link href="#recent" className="flex items-center gap-1.5 text-sm font-semibold text-primary">
               View all featured <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -230,7 +231,7 @@ export default function BlogPage() {
 
       {/* Recent posts: the ones after the featured post */}
       {recentPosts.length > 0 && (
-      <section className="flex flex-col items-center gap-12 bg-cream px-6 py-16 lg:px-[108px] lg:py-24">
+      <section id="recent" className="flex scroll-mt-32 flex-col items-center gap-12 bg-cream px-6 py-16 lg:px-[108px] lg:py-24">
         <div className="flex flex-col items-center gap-4 text-center">
           <h2 className="font-serif text-3xl font-bold text-maroon sm:text-4xl lg:text-[44px]">
             Recent Devotional Wisdom
@@ -320,6 +321,9 @@ export default function BlogPage() {
         <div className="flex w-full max-w-[500px] flex-col gap-3 sm:flex-row">
           <input
             type="email"
+            name="email"
+            autoComplete="email"
+            aria-label="Your email address"
             placeholder="Enter your email address"
             className="flex-1 rounded-lg border border-[#e5e7eb] bg-[#faf7f2] px-5 py-3.5 text-sm text-[#3e1815] placeholder:text-[#8c8c8c] focus:outline-none"
           />

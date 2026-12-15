@@ -242,7 +242,7 @@ export default function NotificationWatcher() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [user, toast]);
+  }, [user, toast, refreshUser]);
 
   return null;
 }

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { CalendarHeart, Clock, ExternalLink, Landmark, MapPin, Navigation, Sparkles, Train } from "lucide-react";
 import MandirBanner from "@/components/mandir/MandirBanner";
 import MandirCard from "@/components/mandir/MandirCard";
+import JsonLd from "@/components/seo/JsonLd";
+import { PUBLIC_URL, absoluteMedia, breadcrumbSchema, pageMeta } from "@/lib/seo";
 import { MANDIRS, mandirBySlug, mapsUrl } from "@/lib/mandirs";
 
 export function generateStaticParams() {
@@ -12,7 +14,9 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const m = mandirBySlug(params.slug);
-  return m ? { title: m.name, description: m.tagline } : { title: "Mandir" };
+  return m
+    ? pageMeta({ title: `${m.name}, ${m.state}`, description: `${m.tagline} Darshan timings, how to reach and what to see at ${m.name}.`, path: `/mandir/${m.slug}`, image: m.image })
+    : { title: "Mandir" };
 }
 
 function Section({ icon: Icon, title, children }: { icon: typeof Clock; title: string; children: React.ReactNode }) {
@@ -48,6 +52,23 @@ export default function MandirDetailPage({ params }: { params: { slug: string } 
 
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "HinduTemple",
+            name: m.name,
+            description: m.tagline,
+            image: absoluteMedia(m.image) ?? undefined,
+            address: { "@type": "PostalAddress", streetAddress: m.address ?? undefined, addressLocality: m.district, addressRegion: m.state, addressCountry: "IN" },
+            url: `${PUBLIC_URL}/mandir/${m.slug}`,
+          },
+          breadcrumbSchema([
+            { name: "Mandir", path: "/mandir" },
+            { name: m.name, path: `/mandir/${m.slug}` },
+          ]),
+        ]}
+      />
       <MandirBanner mandir={m} />
 
       <section className="bg-cream px-6 py-12 lg:px-10 lg:py-16">

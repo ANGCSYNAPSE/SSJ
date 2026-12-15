@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import DevotionHero from "@/components/darshan/DevotionHero";
 import SourceNote from "@/components/ui/SourceNote";
+import { pageMeta } from "@/lib/seo";
 import { DEVOTION_ITEMS, findDevotion } from "@/lib/data/devotion";
 
 export function generateStaticParams() {
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const item = findDevotion(params.slug);
-  return item ? { title: `${item.title} - ${item.hindi}`, description: item.blurb } : {};
+  return item ? pageMeta({ title: `${item.title} - ${item.hindi}`, description: item.blurb, path: `/aarti/${item.slug}` }) : {};
 }
 
 export default function DevotionPage({ params }: { params: { slug: string } }) {

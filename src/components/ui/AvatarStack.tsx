@@ -49,7 +49,7 @@ function Face({ item, size, style, className }: { item: StackItem; size: number;
     >
       {item.src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.src} alt="" className="h-full w-full rounded-full object-cover" loading="lazy" />
+        <img src={item.src} alt="" className="h-full w-full rounded-full object-cover" loading="lazy" width={40} height={40} />
       ) : (
         <span className="notranslate flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-[#f9e29c] to-[#d48a12] font-bold text-[#5a1d0f]" style={{ fontSize: Math.max(9, size * 0.34) }} translate="no">
           {initials(item.name)}

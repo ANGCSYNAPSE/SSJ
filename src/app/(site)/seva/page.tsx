@@ -10,11 +10,14 @@ import OwnWishSection from "@/components/seva/OwnWishSection";
 import SevaPetals, { Diya } from "@/components/seva/SevaPetals";
 import SevaShare from "@/components/seva/SevaShare";
 import { OWN_WISH_FOLDER } from "@/lib/data/gallery";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Seva of Own Wish",
-  description: "Give a seva for something that is not on our list, in your own words. See what others have wished, and the photos and videos shared with them.",
-};
+  description:
+    "Give a seva for something that is not on our list, in your own words. See what others have wished, and the photos and videos shared with them.",
+  path: "/seva",
+});
 
 const STEPS: { icon: typeof Feather; title: string; text: string; tone: string; pattern: DharmaPattern }[] = [
   { icon: Feather, title: "Tell us your wish", text: "Write what you would like your seva to go towards, in your own words: for a person, a place or a day that matters to you.", tone: "#c2570c", pattern: "mandala" },

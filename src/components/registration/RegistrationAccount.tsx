@@ -207,19 +207,21 @@ const fieldClass = (hasError?: boolean) =>
 
 function LoginField({
   label,
+  htmlFor,
   error,
   children,
 }: {
   label: string;
+  htmlFor?: string;
   error?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1 text-sm font-semibold text-maroon">
-        <p>{label}</p>
-        <p className="font-bold text-primary">*</p>
-      </div>
+      <label htmlFor={htmlFor} className="flex items-center gap-1 text-sm font-semibold text-maroon">
+        <span>{label}</span>
+        <span className="font-bold text-primary">*</span>
+      </label>
       {children}
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
@@ -227,12 +229,14 @@ function LoginField({
 }
 
 function PasswordInput({
+  id,
   value,
   onChange,
   placeholder,
   hasError,
   autoComplete,
 }: {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
@@ -243,6 +247,7 @@ function PasswordInput({
   return (
     <div className="relative">
       <input
+        id={id}
         type={visible ? "text" : "password"}
         autoComplete={autoComplete}
         placeholder={placeholder}
@@ -285,8 +290,9 @@ export function LoginDetailsCard({
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
         {fields.includes("email") && (
-          <LoginField label={"Email Address"}>
+          <LoginField htmlFor="login-email-address" label={"Email Address"}>
             <input
+              id="login-email-address"
               type="email"
               autoComplete="email"
               placeholder={"you@example.com"}
@@ -297,8 +303,9 @@ export function LoginDetailsCard({
           </LoginField>
         )}
         {fields.includes("mobile") && (
-          <LoginField label={"Mobile Number"}>
+          <LoginField htmlFor="login-mobile-number" label={"Mobile Number"}>
             <input
+              id="login-mobile-number"
               type="tel"
               inputMode="numeric"
               autoComplete="tel-national"
@@ -309,8 +316,9 @@ export function LoginDetailsCard({
             />
           </LoginField>
         )}
-        <LoginField label={"Password"} error={reg.loginErrors.password}>
+        <LoginField htmlFor="login-password" label={"Password"} error={reg.loginErrors.password}>
           <PasswordInput
+            id="login-password"
             autoComplete="new-password"
             placeholder={"Create a password"}
             value={reg.login.password}
@@ -318,8 +326,9 @@ export function LoginDetailsCard({
             hasError={Boolean(reg.loginErrors.password)}
           />
         </LoginField>
-        <LoginField label={"Confirm Password"} error={reg.loginErrors.confirmPassword}>
+        <LoginField htmlFor="login-confirm-password" label={"Confirm Password"} error={reg.loginErrors.confirmPassword}>
           <PasswordInput
+            id="login-confirm-password"
             autoComplete="new-password"
             placeholder={"Confirm your password"}
             value={reg.login.confirmPassword}

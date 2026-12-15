@@ -47,7 +47,7 @@ export default function LatestPosts() {
               <div className="relative h-[200px] w-full">
                 {post.coverImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={post.coverImage.startsWith("http") ? post.coverImage : `${API_URL}${post.coverImage}`} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={post.coverImage.startsWith("http") ? post.coverImage : `${API_URL}${post.coverImage}`} alt="" loading="lazy" width={640} height={400} className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-cream to-[#f0e4d0]">
                     <BookOpen className="h-10 w-10 text-primary/40" aria-hidden />

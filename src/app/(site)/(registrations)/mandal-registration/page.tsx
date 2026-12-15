@@ -68,25 +68,33 @@ function BlockTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-function FieldLabel({ label, required }: { label: string; required?: boolean }) {
+function FieldLabel({ label, required, htmlFor }: { label: string; required?: boolean; htmlFor?: string }) {
+  // a real label, tied to its field, when there is one field to tie it to
+  const Tag = htmlFor ? "label" : "p";
   return (
-    <p className="text-[13px] font-semibold text-[#3d1010]">
+    <Tag htmlFor={htmlFor} className="block text-[13px] font-semibold text-[#3d1010]">
       {label} {required && <span className="text-primary">*</span>}
-    </p>
+    </Tag>
   );
 }
 
 function TextInput({
+  id,
+  autoComplete,
   placeholder,
   value,
   onChange,
 }: {
+  id?: string;
+  autoComplete?: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
     <input
+      id={id}
+      autoComplete={autoComplete}
       type="text"
       placeholder={placeholder}
       value={value}
@@ -397,8 +405,10 @@ export default function MandalRegistrationPage() {
               <BlockTitle>1. Organisation &amp; Mandal Identity</BlockTitle>
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Mandal / Organisation Name" required />
+                  <FieldLabel htmlFor="mandal-mandal-organisation-name" label="Mandal / Organisation Name" required />
                   <TextInput
+                    id="mandal-mandal-organisation-name"
+                    autoComplete="off"
                     placeholder="e.g. Shree Shyam Bhajan Mandal Vrindavan"
                     value={mandalName}
                     onChange={setMandalName}
@@ -409,12 +419,14 @@ export default function MandalRegistrationPage() {
                   <Select options={mandalTypeOptions} value={mandalType} onChange={setMandalType} />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Establishment / Founding Year" required />
-                  <TextInput placeholder="e.g. 2012" value={foundingYear} onChange={setFoundingYear} />
+                  <FieldLabel htmlFor="mandal-establishment-founding-year" label="Establishment / Founding Year" required />
+                  <TextInput id="mandal-establishment-founding-year" autoComplete="off" placeholder="e.g. 2012" value={foundingYear} onChange={setFoundingYear} />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Government Registration Number (If registered)" />
+                  <FieldLabel htmlFor="mandal-government-registration-number-if-regist" label="Government Registration Number (If registered)" />
                   <TextInput
+                    id="mandal-government-registration-number-if-regist"
+                    autoComplete="off"
                     placeholder="e.g. RJ/JPR/2023/1109"
                     value={registrationNumber}
                     onChange={setRegistrationNumber}
@@ -431,28 +443,34 @@ export default function MandalRegistrationPage() {
                   <Select options={stateOptions} value={state} onChange={setState} />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="City / Region" required />
-                  <TextInput placeholder="e.g. Khatu Dham, Sikar" value={city} onChange={setCity} />
+                  <FieldLabel htmlFor="mandal-city-region" label="City / Region" required />
+                  <TextInput id="mandal-city-region" autoComplete="address-level2" placeholder="e.g. Khatu Dham, Sikar" value={city} onChange={setCity} />
                 </div>
                 <div className="flex flex-col gap-2 sm:col-span-2">
-                  <FieldLabel label="Complete Head Office Address" required />
+                  <FieldLabel htmlFor="mandal-complete-head-office-address" label="Complete Head Office Address" required />
                   <TextInput
+                    id="mandal-complete-head-office-address"
+                    autoComplete="street-address"
                     placeholder="e.g. Plot No. 12, Temple Road, Opp. Shyam Kund, Khatu Dham, Sikar, Rajasthan"
                     value={address}
                     onChange={setAddress}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Official Contact Phone" required />
+                  <FieldLabel htmlFor="mandal-official-contact-phone" label="Official Contact Phone" required />
                   <TextInput
+                    id="mandal-official-contact-phone"
+                    autoComplete="tel"
                     placeholder="e.g. +91 99905 3600"
                     value={phone}
                     onChange={setPhone}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Official Email Address" required />
+                  <FieldLabel htmlFor="mandal-official-email-address" label="Official Email Address" required />
                   <TextInput
+                    id="mandal-official-email-address"
+                    autoComplete="email"
                     placeholder="e.g. contact@shreeshyammandal.org"
                     value={email}
                     onChange={setEmail}
@@ -465,16 +483,20 @@ export default function MandalRegistrationPage() {
               <BlockTitle>3. Lead Office Bearer (President / Pradhan)</BlockTitle>
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Chief / President Name" required />
+                  <FieldLabel htmlFor="mandal-chief-president-name" label="Chief / President Name" required />
                   <TextInput
+                    id="mandal-chief-president-name"
+                    autoComplete="name"
                     placeholder="e.g. Shri Satyanarayan Shastri"
                     value={presidentName}
                     onChange={setPresidentName}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="President Phone Number" required />
+                  <FieldLabel htmlFor="mandal-president-phone-number" label="President Phone Number" required />
                   <TextInput
+                    id="mandal-president-phone-number"
+                    autoComplete="tel"
                     placeholder="e.g. +91 9990 053 600"
                     value={presidentPhone}
                     onChange={setPresidentPhone}
@@ -485,8 +507,10 @@ export default function MandalRegistrationPage() {
                   <Select options={memberCountOptions} value={memberCount} onChange={setMemberCount} />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Key Spokesperson Name" required />
+                  <FieldLabel htmlFor="mandal-key-spokesperson-name" label="Key Spokesperson Name" required />
                   <TextInput
+                    id="mandal-key-spokesperson-name"
+                    autoComplete="off"
                     placeholder="e.g. Mukesh Kumar Agarwal"
                     value={spokespersonName}
                     onChange={setSpokespersonName}
@@ -513,8 +537,10 @@ export default function MandalRegistrationPage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label="Key Recurring Events / Festivals Managed" required />
+                <FieldLabel htmlFor="mandal-key-recurring-events-festivals-managed" label="Key Recurring Events / Festivals Managed" required />
                 <TextInput
+                  id="mandal-key-recurring-events-festivals-managed"
+                  autoComplete="off"
                   placeholder="e.g. Phalgun Ekadashi Kirtan, Kartik Purnima Bhandara"
                   value={recurringEvents}
                   onChange={setRecurringEvents}

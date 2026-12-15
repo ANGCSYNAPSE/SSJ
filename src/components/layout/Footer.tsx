@@ -71,7 +71,7 @@ export default function Footer() {
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,2.6fr)]">
             {/* Who we are */}
             <div className="flex max-w-sm flex-col items-start gap-6">
-              <Image src="/images/brand/logo-footer.svg" alt={SITE.name} width={150} height={150} />
+              <Image src="/images/brand/logo-footer.svg" alt={SITE.name} width={150} height={150} loading="eager" />
               <p className="text-sm leading-relaxed text-white/80">
                 {"Preserving our timeless traditions while serving the contemporary needs of our global devotee community."}
               </p>
@@ -97,7 +97,7 @@ export default function Footer() {
             <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.5fr)]">
               {COLUMNS.map((column) => (
                 <nav key={column.title} aria-label={column.title}>
-                  <h3 className="font-serif text-lg font-bold text-[#e47105]">{column.title}</h3>
+                  <h2 className="font-serif text-lg font-bold text-[#e47105]">{column.title}</h2>
                   <ul className="mt-4 flex flex-col gap-2.5">
                     {column.links.map((link) => (
                       <li key={link.label}>
@@ -111,7 +111,7 @@ export default function Footer() {
               ))}
 
               <div className="col-span-2 sm:col-span-1">
-                <h3 className="font-serif text-lg font-bold text-[#e47105]">{"Contact"}</h3>
+                <h2 className="font-serif text-lg font-bold text-[#e47105]">{"Contact"}</h2>
                 <ul className="mt-4 flex flex-col gap-3 text-sm text-white/80">
                   <li className="flex items-start gap-2.5">
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />

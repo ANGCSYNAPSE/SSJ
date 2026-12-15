@@ -152,7 +152,7 @@ export default function GalleryBody({ folders: base, gallery, note, emptyText }:
               <li key={p.src}>
                 <button type="button" onClick={() => setLightbox(i)} aria-label={`Open photo: ${p.alt}`} className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#e0b94f]/40 shadow-[0_10px_24px_rgba(107,31,31,0.12)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ffb347]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.src} alt={p.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <img src={p.src} alt={p.alt} loading="lazy" width={640} height={480} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 </button>
               </li>
             ))}

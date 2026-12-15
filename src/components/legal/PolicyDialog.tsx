@@ -100,7 +100,7 @@ export function PolicyDialog({ initial, docs, onClose }: { initial: LegalDocKey;
 }
 
 /**
- * A link to a policy that opens it in place (see PolicyHost). It is an ordinary link to the full page too, so it
+ * A link to a policy that opens it in place (see components/legal/PolicyHost). It is an ordinary link to the full page too, so it
  * works without JavaScript and with a middle-click or Ctrl-click. The pop-up is opened by one listener for the whole
  * site rather than by a handler on each link: the page translator copies text blocks, and copied links keep their
  * address and data-policy but lose their React handlers.
@@ -112,25 +112,4 @@ export default function PolicyLink({ doc, with: alongside = [], children, classN
       {children}
     </a>
   );
-}
-
-/** Mounted once in the root layout: opens the policy pop-up when any policy link is clicked. */
-export function PolicyHost() {
-  const [open, setOpen] = useState<{ doc: LegalDocKey; docs: LegalDocKey[] } | null>(null);
-
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const link = (e.target as Element | null)?.closest?.("a[data-policy]");
-      const key = link?.getAttribute("data-policy");
-      if (!key || !(key in LEGAL_DOCS)) return;
-      e.preventDefault();
-      const docs = (link?.getAttribute("data-policy-docs") ?? key).split(",").filter((d): d is LegalDocKey => d in LEGAL_DOCS);
-      setOpen({ doc: key as LegalDocKey, docs: docs.length ? docs : [key as LegalDocKey] });
-    };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, []);
-
-  return open ? <PolicyDialog initial={open.doc} docs={open.docs} onClose={() => setOpen(null)} /> : null;
 }

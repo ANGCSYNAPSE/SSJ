@@ -21,7 +21,7 @@ export default function ListingCard({ item, wide = false }: { item: Listing; wid
       <div className={cn("relative h-[260px] shrink-0 overflow-hidden", wide ? "w-full sm:h-auto sm:min-h-[220px] sm:w-[280px]" : "w-full")}>
         {item.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.image} alt={item.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <img src={item.image} alt={item.name} loading="lazy" width={640} height={480} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         ) : (
           <>
             <ListingArt theme={theme} seed={seedOf(item.id)} className="absolute inset-0 h-full w-full" />

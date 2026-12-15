@@ -211,7 +211,7 @@ function Card({ person, self = false, isMain = false, open = false, onToggle }: 
       )}
       {person.photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={person.photoUrl} alt="" loading="lazy" className="h-12 w-12 rounded-full object-cover ring-2 ring-[#f0dcae]" />
+        <img src={person.photoUrl} alt="" loading="lazy" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-[#f0dcae]" />
       ) : (
         <span className="notranslate flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f] ring-2 ring-[#f0dcae]" translate="no">
           {initials(displayPersonName(person.name, hindi))}

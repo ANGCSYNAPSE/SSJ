@@ -49,12 +49,14 @@ function Card({
   );
 }
 
-function FieldLabel({ label, required }: { label: string; required?: boolean }) {
+function FieldLabel({ label, required, htmlFor }: { label: string; required?: boolean; htmlFor?: string }) {
+  // a real label, tied to its field, when there is one field to tie it to
+  const Tag = htmlFor ? "label" : "div";
   return (
-    <div className="flex items-center gap-1 text-sm font-semibold text-maroon">
-      <p>{label}</p>
-      {required && <p className="font-bold text-primary">*</p>}
-    </div>
+    <Tag htmlFor={htmlFor} className="flex items-center gap-1 text-sm font-semibold text-maroon">
+      <span>{label}</span>
+      {required && <span className="font-bold text-primary">*</span>}
+    </Tag>
   );
 }
 
@@ -340,8 +342,10 @@ export default function MusicianRegistrationPage() {
             <div className="flex flex-col gap-6">
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Full Name"} required />
+                  <FieldLabel htmlFor="musician-full-name" label={"Full Name"} required />
                   <input
+                    id="musician-full-name"
+                    autoComplete="name"
                     type="text"
                     placeholder={"Enter your full name"}
                     {...formik.getFieldProps("fullName")}
@@ -352,8 +356,10 @@ export default function MusicianRegistrationPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Email Address"} required />
+                  <FieldLabel htmlFor="musician-email-address" label={"Email Address"} required />
                   <input
+                    id="musician-email-address"
+                    autoComplete="email"
                     type="email"
                     placeholder={"Enter your email address"}
                     {...formik.getFieldProps("emailAddress")}
@@ -366,12 +372,14 @@ export default function MusicianRegistrationPage() {
               </div>
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Phone Number"} required />
+                  <FieldLabel htmlFor="musician-phone-number" label={"Phone Number"} required />
                   <div className="relative">
                     <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#444]">
                       +91
                     </span>
                     <input
+                      id="musician-phone-number"
+                      autoComplete="tel-national"
                       type="tel"
                       placeholder={"10-digit mobile number"}
                       {...formik.getFieldProps("phoneNumber")}
@@ -383,8 +391,10 @@ export default function MusicianRegistrationPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Date of Birth"} required />
+                  <FieldLabel htmlFor="musician-date-of-birth" label={"Date of Birth"} required />
                   <input
+                    id="musician-date-of-birth"
+                    autoComplete="bday"
                     type="text"
                     placeholder={"DD / MM / YYYY"}
                     {...formik.getFieldProps("dateOfBirth")}
@@ -409,8 +419,10 @@ export default function MusicianRegistrationPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"City"} required />
+                  <FieldLabel htmlFor="musician-city" label={"City"} required />
                   <input
+                    id="musician-city"
+                    autoComplete="address-level2"
                     type="text"
                     placeholder={"Enter your city of residence"}
                     {...formik.getFieldProps("city")}
@@ -435,7 +447,7 @@ export default function MusicianRegistrationPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Profile Photo"} required />
+                  <FieldLabel htmlFor="musician-profile-photo" label={"Profile Photo"} required />
                   <label
                     className={`relative flex h-12 cursor-pointer items-center gap-3 rounded-lg border-[1.5px] border-dashed px-4 ${
                       formik.touched.profilePhoto && formik.errors.profilePhoto
@@ -444,6 +456,8 @@ export default function MusicianRegistrationPage() {
                     }`}
                   >
                     <input
+                      id="musician-profile-photo"
+                      autoComplete="off"
                       type="file"
                       accept="image/jpeg,image/png"
                       onChange={handleFileChange}
@@ -508,8 +522,10 @@ export default function MusicianRegistrationPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Guru / Music Academy Name (Optional)"} />
+                  <FieldLabel htmlFor="musician-guru-music-academy-name-optional" label={"Guru / Music Academy Name (Optional)"} />
                   <input
+                    id="musician-guru-music-academy-name-optional"
+                    autoComplete="off"
                     type="text"
                     placeholder={"Name of your Guru or Academy"}
                     value={guruName}
@@ -519,8 +535,10 @@ export default function MusicianRegistrationPage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Brief Bio / About Your Music"} required />
+                <FieldLabel htmlFor="musician-brief-bio-about-your-music" label={"Brief Bio / About Your Music"} required />
                 <textarea
+                  id="musician-brief-bio-about-your-music"
+                  autoComplete="off"
                   placeholder={"Tell us about your journey as a musician, your training, and what inspires your devotional music..."}
                   {...formik.getFieldProps("bio")}
                   rows={5}
@@ -535,8 +553,10 @@ export default function MusicianRegistrationPage() {
                 )}
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Portfolio Link (YouTube, Instagram or Website)"} />
+                <FieldLabel htmlFor="musician-portfolio-link-youtube-instagram-or-webs" label={"Portfolio Link (YouTube, Instagram or Website)"} />
                 <input
+                  id="musician-portfolio-link-youtube-instagram-or-webs"
+                  autoComplete="url"
                   type="url"
                   placeholder={"https://youtube.com/yourchannel"}
                   value={portfolioLink}

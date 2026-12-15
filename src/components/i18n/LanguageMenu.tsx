@@ -43,7 +43,8 @@ export default function LanguageMenu({ tone = "light", className }: { tone?: "da
   const dark = tone === "dark";
   const other: LocaleCode = active === "hi" ? "en" : "hi";
   const inList = !MAIN.includes(active);
-  const on = dark ? "bg-[#f47700] text-white shadow" : "bg-[#e47105] text-white shadow";
+  // a deeper orange than the brand one: white text on it is easy to read (contrast 5.2:1, above the 4.5:1 needed)
+  const on = "bg-[#b34f00] text-white shadow";
   const off = dark ? "text-white/85 hover:bg-white/15 hover:text-white" : "text-[#6b1f1f] hover:bg-[#fde9c4]";
   const pill = "items-center whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors";
   const height = dark ? "h-7" : "h-8";

@@ -17,6 +17,8 @@ export default function GTranslateWidget() {
   return (
     <>
       <div className="gtranslate_wrapper" aria-hidden />
+      {/* This component lives in the root layout, where beforeInteractive belongs in the app/ setup; the rule is written for pages/_document. */}
+      {/* eslint-disable-next-line @next/next/no-before-interactive-script-outside-document */}
       <Script id="gtranslate-settings" strategy="beforeInteractive">
         {`
           window.gtranslateSettings = {

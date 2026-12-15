@@ -4,6 +4,15 @@ import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
 import ListingBrowser from "@/components/directory/ListingBrowser";
 import LatestPosts from "@/components/blog/LatestPosts";
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
+  title: "Shyam Mandals & Seva Organisations",
+  description:
+    "Find Shyam mandals and seva organisations near you: bhajan mandals, kirtan groups and trusts listed by Shyam Jagat Foundation.",
+  path: "/organisations",
+});
 
 export default function OrganisationDirectoryPage() {
   return (

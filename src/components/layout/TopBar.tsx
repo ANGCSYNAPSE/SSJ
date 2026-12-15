@@ -1,20 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Phone, Instagram, Linkedin, Smartphone, Twitter } from "lucide-react";
+import { Facebook, Phone, Instagram, Smartphone, Twitter, Youtube } from "lucide-react";
 import LanguageMenu from "@/components/i18n/LanguageMenu";
 import { useLocale } from "@/lib/useLocale";
 import { telHref } from "@/lib/constants";
 import { useContact } from "@/lib/useContact";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 import { APP_PROMO } from "@/lib/appPromo";
 import AppComingSoonDialog from "./AppComingSoonDialog";
 
+/** The social icons; each shows once the admin has given its link in Settings → Social media (no dead "#" links). */
 const SOCIAL_LINKS = [
-  { href: "#", label: "Twitter", icon: Twitter },
-  { href: "#", label: "Instagram", icon: Instagram },
-  { href: "#", label: "LinkedIn", icon: Linkedin },
-];
+  { key: "facebook", label: "Facebook", icon: Facebook },
+  { key: "instagram", label: "Instagram", icon: Instagram },
+  { key: "youtube", label: "YouTube", icon: Youtube },
+  { key: "twitter", label: "X (Twitter)", icon: Twitter },
+] as const;
 
 /**
  * Thin utility bar above the main header: language choice, app promo, and
@@ -25,6 +27,8 @@ const SOCIAL_LINKS = [
  */
 export default function TopBar() {
   const contact = useContact();
+  const settings = useSiteSettings();
+  const social = SOCIAL_LINKS.map((s) => ({ ...s, href: settings?.social[s.key] ?? "" })).filter((s) => s.href);
   // The language the visitor reads in (the page itself is translated by GTranslate; see lib/gtranslate.ts).
   const activeLang = useLocale();
   const [appOpen, setAppOpen] = useState(false);
@@ -38,11 +42,11 @@ export default function TopBar() {
           <button
             type="button"
             onClick={() => setAppOpen(true)}
-            className="hidden items-center gap-2 rounded-md bg-primary px-3 py-1.5 font-semibold text-white transition-opacity hover:opacity-90 sm:flex"
+            className="hidden items-center gap-2 rounded-md bg-[#b34f00] px-3 py-1.5 font-semibold text-white transition-colors hover:bg-[#943f00] sm:flex"
           >
             <Smartphone className="h-3.5 w-3.5" aria-hidden />
             <span className="notranslate whitespace-nowrap" translate="no">{APP_PROMO[activeLang].get}</span>
-            <span className="notranslate rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold" translate="no">
+            <span className="notranslate rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#b34f00]" translate="no">
               {APP_PROMO[activeLang].soon}
             </span>
           </button>
@@ -60,18 +64,22 @@ export default function TopBar() {
             <Phone className="h-4 w-4" aria-hidden />
           </a>
 
-          <div className="flex items-center gap-3">
-            {SOCIAL_LINKS.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={label}
-                href={href}
-                aria-label={label}
-                className="text-white/80 transition-colors hover:text-white"
-              >
-                <Icon className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            ))}
-          </div>
+          {social.length > 0 && (
+            <div className="flex items-center gap-3">
+              {social.map(({ href, label, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="text-white/80 transition-colors hover:text-white"
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       {appOpen && <AppComingSoonDialog locale={activeLang} onClose={() => setAppOpen(false)} />}

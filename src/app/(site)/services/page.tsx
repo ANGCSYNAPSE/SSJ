@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
 
-export const metadata: Metadata = { title: "Services" };
+// a placeholder page that nothing links to yet: kept out of search results until it has content
+export const metadata: Metadata = { title: "Services", robots: { index: false, follow: true } };
 
 export default function ServicesPage() {
   return (

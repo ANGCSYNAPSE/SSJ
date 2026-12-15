@@ -139,7 +139,7 @@ export default function AdCreative({ ad, shape, src }: { ad: AdCreativeData; sha
   /** The advertiser's picture, whole. */
   const picture = (className: string, style?: CSSProperties) =>
     // eslint-disable-next-line @next/next/no-img-element
-    src && <img src={src} alt={name} loading="lazy" className={`object-contain transition-transform duration-700 group-hover:scale-[1.03] ${className}`} style={style} />;
+    src && <img src={src} alt={name} loading="lazy" width={800} height={400} className={`object-contain transition-transform duration-700 group-hover:scale-[1.03] ${className}`} style={style} />;
   /** The picture for a small ad: closed up on its subject, with the picture as uploaded if that cannot be had. */
   const small = (className: string) =>
     src && (
@@ -157,7 +157,7 @@ export default function AdCreative({ ad, shape, src }: { ad: AdCreativeData; sha
   /** A blurred copy of the picture, to colour the space around it. */
   const haze = (className: string) =>
     // eslint-disable-next-line @next/next/no-img-element
-    src && <img src={src} alt="" aria-hidden loading="lazy" className={`absolute scale-125 object-cover blur-2xl ${className}`} />;
+    src && <img src={src} alt="" aria-hidden loading="lazy" width={800} height={400} className={`absolute scale-125 object-cover blur-2xl ${className}`} />;
   /** The whole picture across the top of a card, edge to edge (ads are made twice as wide as they are tall). */
   const banner = src && (
     <span className="relative block aspect-[2/1] w-full shrink-0 overflow-hidden">

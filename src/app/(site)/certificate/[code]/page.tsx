@@ -10,7 +10,9 @@ export async function generateMetadata({ params }: { params: { code: string } })
   return {
     title,
     description,
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    alternates: { canonical: `/certificate/${params.code}` },
+    // a member's own certificate: shared by link, kept out of search results
+    robots: { index: false, follow: true },
     openGraph: { title, description, type: "website" },
     twitter: { card: "summary_large_image", title, description },
   };

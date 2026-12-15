@@ -43,25 +43,33 @@ function FormSection({
   );
 }
 
-function FieldLabel({ label, required }: { label: string; required?: boolean }) {
+function FieldLabel({ label, required, htmlFor }: { label: string; required?: boolean; htmlFor?: string }) {
+  // a real label, tied to its field, when there is one field to tie it to
+  const Tag = htmlFor ? "label" : "p";
   return (
-    <p className="text-[13px] font-semibold text-[#3d1010]">
+    <Tag htmlFor={htmlFor} className="block text-[13px] font-semibold text-[#3d1010]">
       {label} {required && <span className="text-primary">*</span>}
-    </p>
+    </Tag>
   );
 }
 
 function TextInput({
+  id,
+  autoComplete,
   placeholder,
   value,
   onChange,
 }: {
+  id?: string;
+  autoComplete?: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
     <input
+      id={id}
+      autoComplete={autoComplete}
       type="text"
       placeholder={placeholder}
       value={value}
@@ -346,9 +354,9 @@ export default function DharamshalaRegistrationPage() {
             <p className="text-sm font-semibold uppercase tracking-[1.12px] text-primary">
               Pilgrim Service Seva
             </p>
-            <h1 className="max-w-[850px] font-serif text-4xl font-bold text-maroon sm:text-[40px]">
+            <h2 className="max-w-[850px] font-serif text-4xl font-bold text-maroon sm:text-[40px]">
               Accommodation Details &amp; Application
-            </h1>
+            </h2>
           </div>
 
           <form
@@ -358,24 +366,30 @@ export default function DharamshalaRegistrationPage() {
             <FormSection step={1} title="Trust & Property Information">
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Dharamshala / Guesthouse Name" required />
+                  <FieldLabel htmlFor="dharamshala-dharamshala-guesthouse-name" label="Dharamshala / Guesthouse Name" required />
                   <TextInput
+                    id="dharamshala-dharamshala-guesthouse-name"
+                    autoComplete="off"
                     placeholder="e.g., Shree Shyam Kripa Dharamshala"
                     value={name}
                     onChange={setName}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Governing Trust / Society Name" />
+                  <FieldLabel htmlFor="dharamshala-governing-trust-society-name" label="Governing Trust / Society Name" />
                   <TextInput
+                    id="dharamshala-governing-trust-society-name"
+                    autoComplete="off"
                     placeholder="e.g., Shree Shyam Seva Trust"
                     value={trustName}
                     onChange={setTrustName}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Trust Registration / License Number" required />
+                  <FieldLabel htmlFor="dharamshala-trust-registration-license-number" label="Trust Registration / License Number" required />
                   <TextInput
+                    id="dharamshala-trust-registration-license-number"
+                    autoComplete="off"
                     placeholder="e.g., TRUST/2024/RJ/45612"
                     value={licenseNumber}
                     onChange={setLicenseNumber}
@@ -391,8 +405,10 @@ export default function DharamshalaRegistrationPage() {
             <FormSection step={2} title="Contact & Address Details">
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Full Address" required />
+                  <FieldLabel htmlFor="dharamshala-full-address" label="Full Address" required />
                   <TextInput
+                    id="dharamshala-full-address"
+                    autoComplete="street-address"
                     placeholder="e.g., Temple Road, Khatu Dham, Sikar, Rajasthan"
                     value={address}
                     onChange={setAddress}
@@ -403,16 +419,20 @@ export default function DharamshalaRegistrationPage() {
                   <Select options={stateOptions} value={state} onChange={setState} />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Manager / Contact Person Name" required />
+                  <FieldLabel htmlFor="dharamshala-manager-contact-person-name" label="Manager / Contact Person Name" required />
                   <TextInput
+                    id="dharamshala-manager-contact-person-name"
+                    autoComplete="name"
                     placeholder="e.g., Ramesh Chand Sharma"
                     value={managerName}
                     onChange={setManagerName}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Mobile / WhatsApp Number" required />
+                  <FieldLabel htmlFor="dharamshala-mobile-whatsapp-number" label="Mobile / WhatsApp Number" required />
                   <TextInput
+                    id="dharamshala-mobile-whatsapp-number"
+                    autoComplete="tel"
                     placeholder="e.g., +91 98765 43210"
                     value={mobile}
                     onChange={setMobile}
@@ -424,16 +444,20 @@ export default function DharamshalaRegistrationPage() {
             <FormSection step={3} title="Accommodation & Pricing Details">
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Total Number of Rooms" required />
+                  <FieldLabel htmlFor="dharamshala-total-number-of-rooms" label="Total Number of Rooms" required />
                   <TextInput
+                    id="dharamshala-total-number-of-rooms"
+                    autoComplete="off"
                     placeholder="e.g., 45 Rooms"
                     value={totalRooms}
                     onChange={setTotalRooms}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Dormitory Beds (If available)" />
+                  <FieldLabel htmlFor="dharamshala-dormitory-beds-if-available" label="Dormitory Beds (If available)" />
                   <TextInput
+                    id="dharamshala-dormitory-beds-if-available"
+                    autoComplete="off"
                     placeholder="e.g., 2 Dormitories (20 Beds each)"
                     value={dormitoryBeds}
                     onChange={setDormitoryBeds}
@@ -444,8 +468,10 @@ export default function DharamshalaRegistrationPage() {
                   <Select options={pricingModeOptions} value={pricingMode} onChange={setPricingMode} />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label="Suggested Price / Donation Per Night (INR)" required />
+                  <FieldLabel htmlFor="dharamshala-suggested-price-donation-per-night-inr" label="Suggested Price / Donation Per Night (INR)" required />
                   <TextInput
+                    id="dharamshala-suggested-price-donation-per-night-inr"
+                    autoComplete="off"
                     placeholder="e.g., Rs. 500 / Day (Non-AC)"
                     value={suggestedPrice}
                     onChange={setSuggestedPrice}
@@ -595,7 +621,7 @@ export default function DharamshalaRegistrationPage() {
                   </div>
                   <div className="h-px w-full bg-[#e5e7eb]" />
                   <Link
-                    href="#"
+                    href="/dharamshala"
                     className="flex items-center justify-between text-sm font-semibold text-primary"
                   >
                     View Lodging Info <ArrowRight className="h-4 w-4" />

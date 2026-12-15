@@ -75,26 +75,34 @@ function FormSelect({
   );
 }
 
-function FieldLabel({ label, required }: { label: string; required?: boolean }) {
+function FieldLabel({ label, required, htmlFor }: { label: string; required?: boolean; htmlFor?: string }) {
+  // a real label, tied to its field, when there is one field to tie it to
+  const Tag = htmlFor ? "label" : "div";
   return (
-    <div className="flex items-start gap-1 text-sm font-semibold text-[#3e1815]">
-      <p>{label}</p>
-      {required && <p className="text-primary">*</p>}
-    </div>
+    <Tag htmlFor={htmlFor} className="flex items-start gap-1 text-sm font-semibold text-[#3e1815]">
+      <span>{label}</span>
+      {required && <span className="text-primary">*</span>}
+    </Tag>
   );
 }
 
 function TextInput({
+  id,
+  autoComplete,
   placeholder,
   value,
   onChange,
 }: {
+  id?: string;
+  autoComplete?: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
     <input
+      id={id}
+      autoComplete={autoComplete}
       type="text"
       placeholder={placeholder}
       value={value}
@@ -105,11 +113,15 @@ function TextInput({
 }
 
 function TextArea({
+  id,
+  autoComplete,
   placeholder,
   value,
   onChange,
   rows = 3,
 }: {
+  id?: string;
+  autoComplete?: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
@@ -117,6 +129,8 @@ function TextArea({
 }) {
   return (
     <textarea
+      id={id}
+      autoComplete={autoComplete}
       placeholder={placeholder}
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -324,24 +338,30 @@ export default function TempleRegistrationPage() {
           <FormCard title={"Temple Information"}>
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Temple Name"} required />
+                <FieldLabel htmlFor="temple-temple-name" label={"Temple Name"} required />
                 <TextInput
+                  id="temple-temple-name"
+                  autoComplete="off"
                   placeholder={"e.g. Shree Khatu Shyam Ji Temple"}
                   value={templeName}
                   onChange={setTempleName}
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Deity / Presiding God"} required />
+                <FieldLabel htmlFor="temple-deity-presiding-god" label={"Deity / Presiding God"} required />
                 <TextInput
+                  id="temple-deity-presiding-god"
+                  autoComplete="off"
                   placeholder={"e.g. Khatu Shyam Ji, Hanuman Ji, Shiv Ji"}
                   value={deity}
                   onChange={setDeity}
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Year of Establishment"} required />
+                <FieldLabel htmlFor="temple-year-of-establishment" label={"Year of Establishment"} required />
                 <TextInput
+                  id="temple-year-of-establishment"
+                  autoComplete="off"
                   placeholder={"e.g. 1956 or ancient"}
                   value={yearEstablished}
                   onChange={setYearEstablished}
@@ -352,16 +372,20 @@ export default function TempleRegistrationPage() {
                 <FormSelect options={templeTypes} value={templeType} onChange={setTempleType} />
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Temple Trust / Organization Name"} required />
+                <FieldLabel htmlFor="temple-temple-trust-organization-name" label={"Temple Trust / Organization Name"} required />
                 <TextInput
+                  id="temple-temple-trust-organization-name"
+                  autoComplete="off"
                   placeholder={"e.g. Shree Shyam Mandir Committee"}
                   value={trustName}
                   onChange={setTrustName}
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Registration Number (Optional)"} />
+                <FieldLabel htmlFor="temple-registration-number-optional" label={"Registration Number (Optional)"} />
                 <TextInput
+                  id="temple-registration-number-optional"
+                  autoComplete="off"
                   placeholder={"Trust/Society Registration No."}
                   value={regNumber}
                   onChange={setRegNumber}
@@ -390,8 +414,10 @@ export default function TempleRegistrationPage() {
           <FormCard title={"Location & Contact Details"}>
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Full Address"} required />
+                <FieldLabel htmlFor="temple-full-address" label={"Full Address"} required />
                 <TextArea
+                  id="temple-full-address"
+                  autoComplete="street-address"
                   placeholder={"Enter complete physical address of the temple..."}
                   value={address}
                   onChange={setAddress}
@@ -400,23 +426,25 @@ export default function TempleRegistrationPage() {
               </div>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"City / Town"} required />
-                  <TextInput placeholder={"e.g. Sikar"} value={city} onChange={setCity} />
+                  <FieldLabel htmlFor="temple-city-town" label={"City / Town"} required />
+                  <TextInput id="temple-city-town" autoComplete="address-level2" placeholder={"e.g. Sikar"} value={city} onChange={setCity} />
                 </div>
                 <div className="flex flex-col gap-2">
                   <FieldLabel label={"State"} required />
                   <FormSelect options={states} value={state} onChange={setState} />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"PIN Code"} required />
-                  <TextInput placeholder={"e.g. 332602"} value={pinCode} onChange={setPinCode} />
+                  <FieldLabel htmlFor="temple-pin-code" label={"PIN Code"} required />
+                  <TextInput id="temple-pin-code" autoComplete="postal-code" placeholder={"e.g. 332602"} value={pinCode} onChange={setPinCode} />
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <p className="text-sm font-semibold text-[#3e1815]">
+                <label htmlFor="temple-google-maps-link" className="text-sm font-semibold text-[#3e1815]">
                   {"Google Maps Link (Optional)"}
-                </p>
+                </label>
                 <TextInput
+                  id="temple-google-maps-link"
+                  autoComplete="url"
                   placeholder={"Paste the share link or coordinates URL from Google Maps"}
                   value={mapsLink}
                   onChange={setMapsLink}
@@ -424,24 +452,30 @@ export default function TempleRegistrationPage() {
               </div>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Contact Person Name"} required />
+                  <FieldLabel htmlFor="temple-contact-person-name" label={"Contact Person Name"} required />
                   <TextInput
+                    id="temple-contact-person-name"
+                    autoComplete="name"
                     placeholder={"e.g. Pujari Ji / Secretary"}
                     value={contactName}
                     onChange={setContactName}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Contact Phone"} required />
+                  <FieldLabel htmlFor="temple-contact-phone" label={"Contact Phone"} required />
                   <TextInput
+                    id="temple-contact-phone"
+                    autoComplete="tel"
                     placeholder={"e.g. +91 9876543210"}
                     value={contactPhone}
                     onChange={setContactPhone}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Contact Email"} required />
+                  <FieldLabel htmlFor="temple-contact-email" label={"Contact Email"} required />
                   <TextInput
+                    id="temple-contact-email"
+                    autoComplete="email"
                     placeholder={"e.g. mandir@shyamjagat.org"}
                     value={contactEmail}
                     onChange={setContactEmail}
@@ -456,16 +490,20 @@ export default function TempleRegistrationPage() {
             <div className="flex flex-col gap-6">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Daily Opening Time"} required />
+                  <FieldLabel htmlFor="temple-daily-opening-time" label={"Daily Opening Time"} required />
                   <TextInput
+                    id="temple-daily-opening-time"
+                    autoComplete="off"
                     placeholder={"e.g. 05:00 AM"}
                     value={openingTime}
                     onChange={setOpeningTime}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <FieldLabel label={"Daily Closing Time"} required />
+                  <FieldLabel htmlFor="temple-daily-closing-time" label={"Daily Closing Time"} required />
                   <TextInput
+                    id="temple-daily-closing-time"
+                    autoComplete="off"
                     placeholder={"e.g. 09:00 PM"}
                     value={closingTime}
                     onChange={setClosingTime}
@@ -473,8 +511,10 @@ export default function TempleRegistrationPage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Special Aarti Timings"} required />
+                <FieldLabel htmlFor="temple-special-aarti-timings" label={"Special Aarti Timings"} required />
                 <TextArea
+                  id="temple-special-aarti-timings"
+                  autoComplete="off"
                   placeholder={"e.g. Mangla Aarti 5:00 AM, Shringaar Aarti 8:30 AM, Sandhya Aarti 7:00 PM"}
                   value={aartiTimings}
                   onChange={setAartiTimings}
@@ -497,8 +537,10 @@ export default function TempleRegistrationPage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <FieldLabel label={"Brief Description of Temple"} required />
+                <FieldLabel htmlFor="temple-brief-description-of-temple" label={"Brief Description of Temple"} required />
                 <TextArea
+                  id="temple-brief-description-of-temple"
+                  autoComplete="off"
                   placeholder={"Tell devotees about your temple history, significance, legendary miracles, and what makes this sacred space special..."}
                   value={description}
                   onChange={setDescription}

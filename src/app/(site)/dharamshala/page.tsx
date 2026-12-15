@@ -3,6 +3,15 @@ import ListingBrowser from "@/components/directory/ListingBrowser";
 import LatestPosts from "@/components/blog/LatestPosts";
 import ListingArt from "@/components/directory/ListingArt";
 import { themeFor } from "@/lib/listingThemes";
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
+  title: "Dharamshalas near Khatu Shyam Ji",
+  description:
+    "Find dharamshalas and pilgrim stays near Khatu Shyam Ji temple, with rooms, prices, amenities and distance from the mandir.",
+  path: "/dharamshala",
+});
 
 export default function DharamshalaDirectoryPage() {
   const theme = themeFor({ id: "dharamshala-directory", kind: "dharamshala", tag: "", deity: null, name: "" });

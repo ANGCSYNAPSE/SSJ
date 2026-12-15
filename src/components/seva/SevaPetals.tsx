@@ -3,6 +3,8 @@
  * never takes a click, and stops for people who prefer less motion. The petals' positions come from their number (not from
  * Math.random), so the server and the browser draw the same thing.
  */
+import { useId } from "react";
+
 const COLOURS = ["#ffb347", "#ff8c1a", "#f9d65c", "#ff6f61", "#ffd9a0"];
 
 export default function SevaPetals({ count = 16, className = "" }: { count?: number; className?: string }) {
@@ -35,17 +37,19 @@ export default function SevaPetals({ count = 16, className = "" }: { count?: num
 
 /** A small oil lamp with a flickering flame: a quiet devotional mark for headings. */
 export function Diya({ className = "h-10 w-10" }: { className?: string }) {
+  // each lamp on a page gets its own gradient name: two with the same id is invalid and the second may lose its colour
+  const fill = `gs-flame-fill-${useId().replace(/:/g, "")}`;
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
       <defs>
-        <radialGradient id="gs-flame-fill" cx="50%" cy="70%" r="60%">
+        <radialGradient id={fill} cx="50%" cy="70%" r="60%">
           <stop offset="0" stopColor="#fff6c8" />
           <stop offset="0.55" stopColor="#ffb02e" />
           <stop offset="1" stopColor="#ff6a00" />
         </radialGradient>
       </defs>
       <g className="gs-flame">
-        <path d="M24 4c4 6 7 9 7 14a7 7 0 0 1-14 0c0-5 3-8 7-14z" fill="url(#gs-flame-fill)" />
+        <path d="M24 4c4 6 7 9 7 14a7 7 0 0 1-14 0c0-5 3-8 7-14z" fill={`url(#${fill})`} />
       </g>
       <path d="M6 28h36c0 8-7.5 14-18 14S6 36 6 28z" fill="#c2570c" />
       <path d="M6 28h36" stroke="#f5a623" strokeWidth="2.5" strokeLinecap="round" />

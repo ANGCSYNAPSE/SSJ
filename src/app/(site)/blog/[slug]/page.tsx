@@ -402,6 +402,9 @@ export default function BlogDetailPage() {
         <div className="flex w-full max-w-[500px] flex-col gap-3 sm:flex-row">
           <input
             type="email"
+            name="email"
+            autoComplete="email"
+            aria-label="Your email address"
             placeholder="Enter your email address"
             className="flex-1 rounded-lg border border-[#e5e7eb] bg-[#faf7f2] px-5 py-3.5 text-sm text-[#3e1815] placeholder:text-[#8c8c8c] focus:outline-none"
           />

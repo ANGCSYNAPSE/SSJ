@@ -50,7 +50,7 @@ export default function EventExtras({ event, reviews }: { event: SiteEvent; revi
             {gallery.map((src) => (
               <a key={src} href={mediaUrl(src)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={mediaUrl(src)} alt="" loading="lazy" className="aspect-square w-full object-cover transition hover:scale-105" />
+                <img src={mediaUrl(src)} alt="" loading="lazy" width={400} height={400} className="aspect-square h-auto w-full object-cover transition hover:scale-105" />
               </a>
             ))}
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { AARTI_TIMES, SEASONS, currentSeason, type Season } from "@/lib/data/darshan";
 
@@ -67,28 +67,30 @@ export default function RitualsTimeline() {
 
 /** A lit clay diya: a gold flame over a maroon lamp, the symbol of every aarti. */
 function DiyaFlame({ className }: { className?: string }) {
+  // each lamp gets its own gradient names: the same id twice on a page is invalid
+  const key = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
       <defs>
-        <radialGradient id="diya-glow" cx="50%" cy="40%" r="50%">
+        <radialGradient id={`diya-glow-${key}`} cx="50%" cy="40%" r="50%">
           <stop offset="0%" stopColor="#ffd56b" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#ffd56b" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="diya-flame" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`diya-flame-${key}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffe27a" />
           <stop offset="55%" stopColor="#ff9f1c" />
           <stop offset="100%" stopColor="#e8590c" />
         </linearGradient>
-        <linearGradient id="diya-bowl" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`diya-bowl-${key}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#b5462a" />
           <stop offset="100%" stopColor="#6b1f1f" />
         </linearGradient>
       </defs>
-      <circle cx="24" cy="17" r="14" fill="url(#diya-glow)" />
-      <path d="M24 4c4.200 5 6 8 6 11.200a6 6 0 0 1-12 0C18 12 19.800 9 24 4z" fill="url(#diya-flame)" />
+      <circle cx="24" cy="17" r="14" fill={`url(#diya-glow-${key})`} />
+      <path d="M24 4c4.200 5 6 8 6 11.200a6 6 0 0 1-12 0C18 12 19.800 9 24 4z" fill={`url(#diya-flame-${key})`} />
       <path d="M24 11.500c1.600 2 2.300 3.300 2.300 4.500a2.300 2.300 0 0 1-4.600 0c0-1.200.7-2.500 2.300-4.500z" fill="#fff3c4" />
       <path d="M24 21v3" stroke="#6b1f1f" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M5 26h38c-1.200 7.500-8.600 12.500-19 12.500S6.200 33.500 5 26z" fill="url(#diya-bowl)" />
+      <path d="M5 26h38c-1.200 7.500-8.600 12.500-19 12.500S6.200 33.500 5 26z" fill={`url(#diya-bowl-${key})`} />
       <path d="M5 26h38" stroke="#d4a017" strokeWidth="1.6" strokeLinecap="round" />
       <path d="M12 31.500c3.500 1.800 7.400 2.600 12 2.600s8.500-.8 12-2.600" fill="none" stroke="#f6dc8c" strokeOpacity="0.7" strokeWidth="1.2" strokeLinecap="round" />
       <path d="M17 42h14" stroke="#6b1f1f" strokeWidth="2" strokeLinecap="round" />

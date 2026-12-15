@@ -12,7 +12,7 @@ export function MandirArt({ mandir, className, sizes = "small", fill = false }: 
     <div className={cn(fill ? "absolute inset-0" : "relative", "overflow-hidden", className)}>
       {mandir.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={mandir.image} alt={mandir.name} loading="lazy" style={{ objectPosition: mandir.imageFocus ?? "center" }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <img src={mandir.image} alt={mandir.name} loading="lazy" width={640} height={480} style={{ objectPosition: mandir.imageFocus ?? "center" }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
       ) : (
         <>
           <ListingArt theme={theme} seed={seedOf(mandir.slug)} className="absolute inset-0 h-full w-full" />

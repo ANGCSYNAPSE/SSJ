@@ -54,7 +54,7 @@ function Gallery({ photos, name }: { photos: string[]; name: string }) {
         {photos.map((url, i) => (
           <button key={url} type="button" onClick={() => setOpen(i)} className={`group relative overflow-hidden rounded-2xl ${i === 0 && photos.length > 2 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt={`${name}, photo ${i + 1}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <img src={url} alt={`${name}, photo ${i + 1}`} loading="lazy" width={640} height={480} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           </button>
         ))}
       </div>

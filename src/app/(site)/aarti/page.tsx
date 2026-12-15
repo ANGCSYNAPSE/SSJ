@@ -5,11 +5,14 @@ import DevotionHero from "@/components/darshan/DevotionHero";
 import DevotionIcon from "@/components/darshan/DevotionIcon";
 import LiveDarshanCard from "@/components/darshan/LiveDarshanCard";
 import { DARSHAN_ITEM, DEVOTION_ITEMS } from "@/lib/data/devotion";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "All Aarti - Chalisa, Bhajan, Katha, Darshan and Yatra",
-  description: "Aarti timings, aarti darshan, Chalisa, bhajan, the story of Barbarik, the Falgun Mela and the Khatushyamji yatra.",
-};
+  description:
+    "Aarti timings, aarti darshan, Chalisa, bhajan, the story of Barbarik, the Falgun Mela and the Khatushyamji yatra.",
+  path: "/aarti",
+});
 
 export default function AartiHubPage() {
   return (

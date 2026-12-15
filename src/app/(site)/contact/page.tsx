@@ -215,8 +215,10 @@ export default function ContactPage() {
                 {/* Name Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-semibold text-[#583939] mb-2">First Name</label>
+                    <label htmlFor="contact-firstName" className="block text-sm font-semibold text-[#583939] mb-2">First Name</label>
                     <input
+                      id="contact-firstName"
+                      autoComplete="given-name"
                       type="text"
                       name="firstName"
                       value={formData.firstName}
@@ -227,8 +229,10 @@ export default function ContactPage() {
                     {errors.firstName && <p className="mt-1.5 text-xs text-red-600">{errors.firstName}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-[#583939] mb-2">Last Name</label>
+                    <label htmlFor="contact-lastName" className="block text-sm font-semibold text-[#583939] mb-2">Last Name</label>
                     <input
+                      id="contact-lastName"
+                      autoComplete="family-name"
                       type="text"
                       name="lastName"
                       value={formData.lastName}
@@ -242,8 +246,10 @@ export default function ContactPage() {
                 {/* Email and Phone Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-semibold text-[#583939] mb-2">Email Address</label>
+                    <label htmlFor="contact-email" className="block text-sm font-semibold text-[#583939] mb-2">Email Address</label>
                     <input
+                      id="contact-email"
+                      autoComplete="email"
                       type="email"
                       name="email"
                       value={formData.email}
@@ -254,8 +260,10 @@ export default function ContactPage() {
                     {errors.email && <p className="mt-1.5 text-xs text-red-600">{errors.email}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-[#583939] mb-2">Mobile Number</label>
+                    <label htmlFor="contact-mobile" className="block text-sm font-semibold text-[#583939] mb-2">Mobile Number</label>
                     <input
+                      id="contact-mobile"
+                      autoComplete="tel"
                       type="tel"
                       name="mobile"
                       value={formData.mobile}
@@ -269,8 +277,10 @@ export default function ContactPage() {
 
                 {/* Subject */}
                 <div>
-                  <label className="block text-sm font-semibold text-[#583939] mb-2">Subject</label>
+                  <label htmlFor="contact-subject" className="block text-sm font-semibold text-[#583939] mb-2">Subject</label>
                   <input
+                    id="contact-subject"
+                    autoComplete="off"
                     type="text"
                     name="subject"
                     value={formData.subject}
@@ -282,8 +292,10 @@ export default function ContactPage() {
 
                 {/* Message */}
                 <div>
-                  <label className="block text-sm font-semibold text-[#583939] mb-2">Message</label>
+                  <label htmlFor="contact-message" className="block text-sm font-semibold text-[#583939] mb-2">Message</label>
                   <textarea
+                    id="contact-message"
+                    autoComplete="off"
                     name="message"
                     value={formData.message}
                     onChange={handleInputChange}
