@@ -29,7 +29,8 @@
 }
 
 .hp-late { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.hp-run .hp-late { animation: hp-fade 1.8s ease calc(var(--tw) + 1.6s) both; }
+/* the shade behind the words darkens while the curtains are still parting, so the words always sit on a dark ground */
+.hp-run .hp-late { animation: hp-fade 1.4s ease calc(var(--tw) + 0.2s) both; }
 .hp-done .hp-late { opacity: 1; }
 @keyframes hp-fade { to { opacity: 1; } }
 .hp-shade-l { background: linear-gradient(90deg, rgba(20, 5, 5, 0.94) 0%, rgba(20, 5, 5, 0.78) 30%, rgba(20, 5, 5, 0) 62%); }
@@ -99,7 +100,12 @@
 .hp-copy { position: relative; z-index: 30; display: flex; width: 100%; max-width: 1440px; align-items: center; margin: 0 auto; padding: 104px clamp(24px, 5vw, 72px) 48px; pointer-events: none; }
 .hp-copy > div { display: flex; max-width: 680px; flex-direction: column; gap: 22px; pointer-events: auto; }
 .hp-copy > div > * { opacity: 0; }
-.hp-run .hp-copy > div > * { animation: hp-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--tw) + 1.9s + var(--n) * 0.22s); }
+/* The words rise in as the curtains begin to part, but BEHIND the curtains: the parting curtains uncover them, so they never
+   show on top of a closed curtain and the hero is never empty. Once the curtains are drawn the words come to the front again,
+   above the garlands. */
+.hp-run .hp-copy { z-index: 19; animation: hp-front 0.01s linear 3.2s both; }
+@keyframes hp-front { to { z-index: 30; } }
+.hp-run .hp-copy > div > * { animation: hp-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(1.3s + var(--n) * 0.15s); }
 .hp-done .hp-copy > div > * { opacity: 1; }
 .hp-copy > div > *:nth-child(1) { --n: 0; } .hp-copy > div > *:nth-child(2) { --n: 1; } .hp-copy > div > *:nth-child(3) { --n: 2; } .hp-copy > div > *:nth-child(4) { --n: 3; } .hp-copy > div > *:nth-child(5) { --n: 4; } .hp-copy > div > *:nth-child(6) { --n: 5; }
 @keyframes hp-in { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }

@@ -174,6 +174,9 @@ function Rosette({ x, y, radius, color, opacity }: { x: number; y: number; radiu
 
 /** The foundation's tagline, the same everywhere (see the home page). */
 const TAGLINE = "सहयोग, सेवा और समर्पण";
+/** The foundation's name on one line ("श्याम जगत फाउंडेशन" / "SHYAM JAGAT FOUNDATION"): as large as fits beside the logo. */
+const HINDI_ORG_SIZE = 48;
+const ENGLISH_ORG_SIZE = 28;
 
 /** How tall the sunrise half of the front is. */
 const SKY = 172;
@@ -290,7 +293,7 @@ export function CardFront({ card }: { card: MemberCardData; qr?: string | null; 
   const role = card.kinds.slice(0, 3).map((k) => kindName(k, hindi)).join("  •  ");
   const name = displayPersonName(card.name, hindi);
   const specialty = listing ? (listing.name ?? listing.detail) : null;
-  const month = new Date(card.devoteeSince).toLocaleDateString(hindi ? "hi-IN" : "en-IN", { month: "short", year: "numeric" });
+  const month = new Date(card.devoteeSince).toLocaleDateString(hindi ? "hi-IN" : "en-IN", { month: "long", year: "numeric" });
   const details: [string, string | null | undefined][] = [
     [words.memberId, hindi ? hindiNumber(memberIdOf(card)) : memberIdOf(card)],
     [words.since, month],
@@ -317,14 +320,19 @@ export function CardFront({ card }: { card: MemberCardData; qr?: string | null; 
           ))}
           <Skyline y={SKY} spires={FRONT_SPIRES} />
         </svg>
-        <Logo size={128} style={{ position: "absolute", left: 8, top: -8 }} />
+        <Logo size={108} style={{ position: "absolute", left: 14, top: 2 }} />
       </div>
 
-      <div style={{ position: "absolute", left: 148, right: 16, top: 8, color: "#fff", whiteSpace: "nowrap", textShadow: "0 2px 5px rgba(90,20,0,.35)" }}>
-        <p style={{ margin: 0, fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 48 : 47, fontWeight: 800, lineHeight: "54px", letterSpacing: hindi ? 0 : 0.5 }}>{words.org[0]}</p>
-        <p style={{ margin: 0, fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 25 : 22.5, fontWeight: 700, lineHeight: hindi ? "32px" : "30px", letterSpacing: hindi ? 0 : 6, color: CREAM }}>{words.org[1]}</p>
-        {/* the foundation's tagline, as on the home page */}
-        <p style={{ margin: 0, fontSize: 17, fontWeight: 700, lineHeight: "25px" }}>{TAGLINE}</p>
+      {/* The foundation's whole name on one line, as large as fits beside the logo, centred in the space beside it, with the
+          tagline under it starting where the name starts. */}
+      <div style={{ position: "absolute", left: 126, right: 24, top: 28, display: "flex", justifyContent: "center", color: "#fff", whiteSpace: "nowrap", textShadow: "0 2px 5px rgba(90,20,0,.35)" }}>
+        <div style={{ textAlign: "left" }}>
+          <p style={{ margin: 0, fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? HINDI_ORG_SIZE : ENGLISH_ORG_SIZE, fontWeight: 800, lineHeight: "52px", letterSpacing: hindi ? 0 : 0.3 }}>
+            {words.org[0]} {words.org[1]}
+          </p>
+          {/* the foundation's tagline, as on the home page */}
+          <p style={{ margin: "2px 0 0", fontSize: 18, fontWeight: 700, lineHeight: "24px", color: CREAM }}>{TAGLINE}</p>
+        </div>
       </div>
 
       <div style={{ position: "absolute", top: 80, right: 26, width: 150, height: 150, borderRadius: "50%", padding: 5, boxSizing: "border-box", background: `linear-gradient(135deg,#f9e29c,${GOLD} 45%,#c98a1c)`, boxShadow: "0 8px 18px rgba(60,10,10,.32)" }}>

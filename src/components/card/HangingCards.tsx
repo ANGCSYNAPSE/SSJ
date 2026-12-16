@@ -9,47 +9,80 @@ import { asWritten, useCopy } from "@/lib/hindi";
 const EN = { toFront: "Show the front of the card", toBack: "Show the back of the card", sides: "Which side of the card", front: "Front", code: "Back", tap: "Tap the card to turn it over" };
 const HI: typeof EN = { toFront: "कार्ड का आगे का भाग देखें", toBack: "कार्ड का पीछे का भाग देखें", sides: "कार्ड का कौन सा भाग", front: "आगे", code: "पीछे", tap: "पलटने के लिए कार्ड पर दबाएँ" };
 
+/** The words printed along the lanyard. */
+const STRAP = { en: "SHYAM JAGAT FOUNDATION", hi: "श्याम जगत फाउंडेशन" };
+
+/** Where the parts of the lanyard sit, from the rail down; the card hangs just under the tab, so nothing covers its words. */
+const L = { ribbonTop: 14, ribbon: 112, crimp: 11, height: 182 };
+
 /**
- * The cord (dori) a card hangs by: a brass hook on the rail, two strands twisted together, knots, and a brass clip that holds
- * the top edge of the card. It is drawn as a picture, so it stays sharp at any size.
+ * The lanyard a card hangs by, like a printed ID-card strap: a brass ring on the rail, a maroon ribbon with the foundation's
+ * name printed along it, a brass crimp, a ring, a swivel and a clasp, and a clear tab that the clasp holds. The tab sits above the
+ * card's top edge, so the strap never covers the card's title. It is drawn as a picture, so it stays sharp at any size.
  */
-function Dori() {
+function Lanyard({ hindi }: { hindi: boolean }) {
+  const bottom = L.ribbonTop + L.ribbon;
+  const mid = L.ribbonTop + L.ribbon / 2;
+  const ring = bottom + L.crimp;
   return (
-    <svg width="46" height="104" viewBox="0 0 46 104" className="relative z-10 block overflow-visible" aria-hidden>
+    <svg width="48" height={L.height} viewBox={`0 0 48 ${L.height}`} className="relative z-10 block overflow-visible" aria-hidden>
       <defs>
-        <linearGradient id="dori-brass" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="strap-brass" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f6dc8c" />
-          <stop offset="1" stopColor="#a8730a" />
+          <stop offset="0.55" stopColor="#c9962a" />
+          <stop offset="1" stopColor="#8a5a12" />
         </linearGradient>
-        <radialGradient id="dori-knot" cx="35%" cy="30%" r="75%">
-          <stop offset="0" stopColor="#ffb347" />
-          <stop offset="1" stopColor="#b3360c" />
-        </radialGradient>
+        <linearGradient id="strap-ribbon" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#6e1010" />
+          <stop offset="0.5" stopColor="#9b1d1d" />
+          <stop offset="1" stopColor="#6e1010" />
+        </linearGradient>
       </defs>
-      {/* the hook on the rail */}
-      <circle cx="23" cy="9" r="7" fill="none" stroke="url(#dori-brass)" strokeWidth="3.2" />
-      {/* two strands, twisted */}
-      <path d="M23 16 C 13 32, 33 50, 23 68 S 14 90, 23 98" fill="none" stroke="#c2260f" strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M23 16 C 33 32, 13 50, 23 68 S 32 90, 23 98" fill="none" stroke="#f6a623" strokeWidth="3.4" strokeLinecap="round" />
-      {/* the knots */}
-      <g>
-        <circle cx="23" cy="36" r="6.4" fill="url(#dori-knot)" stroke="#7a1d00" strokeWidth="1" />
-        <circle cx="23" cy="60" r="6" fill="url(#dori-knot)" stroke="#7a1d00" strokeWidth="1" />
-        <circle cx="23" cy="82" r="5.4" fill="url(#dori-knot)" stroke="#7a1d00" strokeWidth="1" />
-      </g>
-      {/* the brass clip that holds the card's edge */}
-      <rect x="11" y="94" width="24" height="17" rx="4" fill="url(#dori-brass)" stroke="#7a4d06" strokeWidth="1" />
-      <circle cx="23" cy="102.5" r="3" fill="#7a4d06" />
+      {/* the ring on the rail */}
+      <circle cx="24" cy="9" r="7" fill="none" stroke="url(#strap-brass)" strokeWidth="3.2" />
+      {/* the ribbon, folded over the ring, with gold stitching down both edges */}
+      <path d={`M14 ${L.ribbonTop} Q24 6 34 ${L.ribbonTop}`} fill="#7d1515" />
+      <rect x="14" y={L.ribbonTop} width="20" height={L.ribbon} rx="1.5" fill="url(#strap-ribbon)" />
+      <line x1="15.6" y1={L.ribbonTop + 2} x2="15.6" y2={bottom - 2} stroke="#f6c453" strokeWidth="0.6" strokeDasharray="2 1.6" opacity="0.8" />
+      <line x1="32.4" y1={L.ribbonTop + 2} x2="32.4" y2={bottom - 2} stroke="#f6c453" strokeWidth="0.6" strokeDasharray="2 1.6" opacity="0.8" />
+      {/* the foundation's name, printed along the ribbon */}
+      <text
+        x="24"
+        y={mid}
+        transform={`rotate(90 24 ${mid})`}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill="#ffe7a3"
+        fontSize={hindi ? 9.5 : 7.2}
+        fontWeight={700}
+        letterSpacing={hindi ? 0.4 : 1}
+        textLength={L.ribbon - 14}
+        lengthAdjust="spacing"
+      >
+        {hindi ? STRAP.hi : STRAP.en}
+      </text>
+      {/* the brass crimp that closes the ribbon's end */}
+      <rect x="13" y={bottom - 1} width="22" height={L.crimp} rx="2" fill="url(#strap-brass)" stroke="#7a4d06" strokeWidth="0.8" />
+      <line x1="19" y1={bottom + 1} x2="19" y2={ring - 2} stroke="#7a4d06" strokeWidth="0.8" opacity="0.7" />
+      <line x1="24" y1={bottom + 1} x2="24" y2={ring - 2} stroke="#7a4d06" strokeWidth="0.8" opacity="0.7" />
+      <line x1="29" y1={bottom + 1} x2="29" y2={ring - 2} stroke="#7a4d06" strokeWidth="0.8" opacity="0.7" />
+      {/* the ring, the swivel and the clasp */}
+      <path d={`M17 ${ring} Q17 ${ring + 11} 24 ${ring + 11} Q31 ${ring + 11} 31 ${ring}`} fill="none" stroke="url(#strap-brass)" strokeWidth="2.6" />
+      <rect x="21.5" y={ring + 10} width="5" height="7" rx="1.5" fill="url(#strap-brass)" stroke="#7a4d06" strokeWidth="0.6" />
+      <path d={`M24 ${ring + 17} C14 ${ring + 19} 14 ${ring + 33} 22 ${ring + 34} M24 ${ring + 17} C32 ${ring + 19} 31 ${ring + 30} 26 ${ring + 33}`} fill="none" stroke="url(#strap-brass)" strokeWidth="2.8" strokeLinecap="round" />
+      {/* the clear tab the clasp holds, resting on the card's top edge */}
+      <rect x="9" y={L.height - 16} width="30" height="16" rx="4" fill="rgba(255,255,255,0.78)" stroke="#c9962a" strokeWidth="1" />
+      <rect x="17" y={L.height - 12} width="14" height="4" rx="2" fill="#8a5a12" opacity="0.75" />
     </svg>
   );
 }
 
-/** One card on its cord: the cord drops in with a little bounce, then the card sways gently, like a thing hanging on a thread. */
-function Hung({ children, width, height, delay = 0 }: { children: React.ReactNode; width: number; height: number; delay?: number }) {
+/** One card on its lanyard: the lanyard drops in with a little bounce, then the card sways gently, like a thing hanging on a thread. */
+function Hung({ children, width, height, hindi, delay = 0 }: { children: React.ReactNode; width: number; height: number; hindi: boolean; delay?: number }) {
   return (
     <div className="hung flex flex-col items-center" style={{ ["--hd" as string]: `${delay}s` }}>
-      <Dori />
-      <div style={{ width, height, marginTop: -8 }} className="relative">
+      <Lanyard hindi={hindi} />
+      <div style={{ width, height }} className="relative">
         {children}
       </div>
     </div>
@@ -108,12 +141,12 @@ export default function HangingCards({ card, url, locked = false }: { card: Memb
 
       {width > 0 && wide && (
         <div className="relative flex justify-center pt-1" style={{ gap: PAIR_GAP }}>
-          <Hung width={w} height={h}>
+          <Hung width={w} height={h} hindi={hindi}>
             <Scaled scale={scale}>
               <CardFront card={card} qr={qr} locked={locked} />
             </Scaled>
           </Hung>
-          <Hung width={w} height={h} delay={0.18}>
+          <Hung width={w} height={h} hindi={hindi} delay={0.18}>
             <Scaled scale={scale}>
               <CardBack card={card} url={url} qr={qr} locked={locked} />
             </Scaled>
@@ -123,7 +156,7 @@ export default function HangingCards({ card, url, locked = false }: { card: Memb
 
       {width > 0 && !wide && (
         <div className="relative flex flex-col items-center gap-5 pt-1">
-          <Hung width={w} height={h}>
+          <Hung width={w} height={h} hindi={hindi}>
             <button type="button" onClick={() => setBack((b) => !b)} aria-label={back ? t.toFront : t.toBack} className="block cursor-pointer text-left" style={{ width: w, height: h }}>
               <div style={{ width: CARD_W, height: CARD_H, transform: `scale(${scale})`, transformOrigin: "top left", perspective: 1600 }}>
                 <div style={{ position: "relative", width: CARD_W, height: CARD_H, transformStyle: "preserve-3d", transition: "transform 0.9s cubic-bezier(0.4, 0.2, 0.2, 1)", transform: back ? "rotateY(180deg)" : "rotateY(0deg)" }}>

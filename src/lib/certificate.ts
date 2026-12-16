@@ -45,7 +45,7 @@ const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: s
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     id: "भक्त क्रमांक",
     date: "दिनांक",
-    seal: ["श्री", "श्याम"],
+    seal: ["जय श्री", "श्याम"],
   },
   en: {
     chant: "॥ जय श्री श्याम ॥",
@@ -56,7 +56,7 @@ const WORDS: Record<CertificateLang, { chant: string; title: string; subtitle: s
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     id: "Devotee ID",
     date: "Date",
-    seal: ["श्री", "श्याम"],
+    seal: ["JAI SHREE", "SHYAM"],
   },
 };
 
@@ -249,7 +249,10 @@ function medal(ctx: CanvasRenderingContext2D, x: number, y: number, radius: numb
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
   ctx.fillStyle = "#4a2a00";
+  // one size for both lines, small enough that the longer one stays inside the inner gold disc
   ctx.font = font(r * 0.3, 800);
+  const widest = Math.max(ctx.measureText(words[0]).width, ctx.measureText(words[1]).width);
+  ctx.font = font(r * 0.3 * Math.min(1, (r * 1.02) / widest), 800);
   ctx.fillText(words[0], 0, -r * 0.18);
   ctx.fillText(words[1], 0, r * 0.2);
   ctx.restore();

@@ -14,7 +14,7 @@ const FRAME: Record<string, { chant: string; couplet: string; date: string; numb
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     date: "Date of issue",
     number: "Certificate No.",
-    seal: ["श्री", "श्याम"],
+    seal: ["JAI SHREE", "SHYAM"],
     teams: { management: "Management Team", national: "National Team", international: "International Team" },
   },
   hi: {
@@ -22,7 +22,7 @@ const FRAME: Record<string, { chant: string; couplet: string; date: string; numb
     couplet: "॥ हारे का सहारा, बाबा श्याम हमारा ॥",
     date: "जारी करने की तिथि",
     number: "प्रमाणपत्र क्रमांक",
-    seal: ["श्री", "श्याम"],
+    seal: ["जय श्री", "श्याम"],
     teams: { management: "प्रबंधन टीम", national: "राष्ट्रीय टीम", international: "अंतरराष्ट्रीय टीम" },
   },
 };
