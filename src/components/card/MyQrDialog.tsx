@@ -7,8 +7,8 @@ import ContactCard from "@/components/card/ContactCard";
 import { shareCardLink, useQr } from "@/components/card/MemberCard";
 import { siteOrigin } from "@/lib/constants";
 
-/** Their card's link: the server's, or one made from the card code. */
-const linkOf = (data: MyCard) => data.url || `${siteOrigin()}/card/${data.card.code}`;
+/** Their card's link, on this website's own address. (The server's copy depends on its settings, and once said "localhost".) */
+const linkOf = (data: MyCard) => `${siteOrigin()}/card/${data.card.code}`;
 
 /**
  * The QR code on the profile, opened large in the middle of the screen so it can be scanned, shared or saved. Tapping the
