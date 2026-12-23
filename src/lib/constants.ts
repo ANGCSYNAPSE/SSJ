@@ -24,7 +24,7 @@ export const CONTACT = {
   email: "shyamjagatindia@gmail.com",
   phone: "+91 99900 53600",
   /** The central office, used until the admin's own address (Settings) arrives: see lib/useContact.ts. */
-  office: "First Floor, Plot No. 70, Pace City II, Sector 37, Gurugram, Haryana 122004",
+  office: "First Floor, Plot No. 70, Udyog Vihar Phase 6, Sector 37, Gurugram, Haryana 122004",
   website: "www.shyamjagat.com",
 } as const;
 

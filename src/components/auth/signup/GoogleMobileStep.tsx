@@ -121,7 +121,7 @@ export default function GoogleMobileStep({
           />
         </AuthField>
 
-        {account.category !== "volunteer" && <ReferralField onEdit={() => setError(null)} />}
+        <ReferralField noPoints={account.category === "volunteer"} onEdit={() => setError(null)} />
 
         <div className="flex items-start gap-2.5">
           <button

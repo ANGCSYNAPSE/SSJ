@@ -835,6 +835,21 @@ export interface PublicSettings {
   certificate?: { design: string };
 }
 
+/** An approved volunteer, as the team page shows them (no contact details). */
+export interface PublicVolunteer {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  city: string | null;
+  state: string | null;
+  seva: string[];
+  since: string;
+}
+
+export const volunteersApi = {
+  list: () => request<{ total: number; items: PublicVolunteer[] }>("/volunteers", { method: "GET" }),
+};
+
 export const settingsApi = {
   // the address changes every 15 seconds, so no cache on the way can keep handing back what the admin has since changed
   get: () => request<PublicSettings>(`/settings?at=${Math.floor(Date.now() / 15_000)}`, { method: "GET" }),

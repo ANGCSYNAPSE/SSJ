@@ -9,15 +9,16 @@ import OrgChart, { membersLabel, useMemberCount, useMyPlace } from "@/components
 import MemberProfile from "@/components/team/MemberProfile";
 import PlacePeople from "@/components/team/PlacePeople";
 import TeamMembers from "@/components/team/TeamMembers";
+import TeamVolunteers from "@/components/team/TeamVolunteers";
 import { cn } from "@/lib/utils";
 
-/** The order of the steps: the National Team first (open when the page loads), then Management, then International. A team
+/** The order of the steps: the Management Team, then the National Team (open when the page loads), then International. A team
  * that is coming soon has its step, but it cannot be opened. */
-const STEPS: TeamKey[] = ["national", "management", "international"];
+const STEPS: TeamKey[] = ["management", "national", "international"];
 
 /**
- * Our Team: one team at a time, as steps. The National Team is open when the page loads, with its tree right here; "Next"
- * (or a step at the top) moves to the Management Team, then the International Team, once they are open. The step is kept in the address
+ * Our Team: one team at a time, as steps (Management, National, International). The National Team is open when the page loads,
+ * with its tree right here; a step at the top moves to the Management or International Team once they are open. The step is kept in the address
  * (#management), so a link or the back button opens the same one.
  */
 export default function TeamHome() {
@@ -117,7 +118,7 @@ export default function TeamHome() {
                             className={cn(
                               "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg sm:h-10 sm:w-10 sm:text-xl",
                               soon && "opacity-60",
-                              open ? "bg-white/15" : i < at ? "bg-[#e7f5ec]" : "bg-[#fff1dc]",
+                              open ? "bg-white/15" : i < at && !soon ? "bg-[#e7f5ec]" : "bg-[#fff1dc]",
                             )}
                             aria-hidden
                           >
@@ -175,6 +176,9 @@ export default function TeamHome() {
           )}
         </div>
       </section>
+
+      {/* volunteers are free accounts, not team posts: listed here with a little about them */}
+      <TeamVolunteers />
 
       {profile && <MemberProfile member={profile} place={place(profile)} onClose={() => setProfile(null)} />}
     </>

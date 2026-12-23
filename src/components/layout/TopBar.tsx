@@ -1,14 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Facebook, Phone, Instagram, Smartphone, Twitter, Youtube } from "lucide-react";
+import { Facebook, Lightbulb, Phone, Instagram, Smartphone, Twitter, Youtube } from "lucide-react";
 import LanguageMenu from "@/components/i18n/LanguageMenu";
 import { useLocale } from "@/lib/useLocale";
 import { telHref } from "@/lib/constants";
 import { useContact } from "@/lib/useContact";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 import { APP_PROMO } from "@/lib/appPromo";
+import { useCopy } from "@/lib/hindi";
 import AppComingSoonDialog from "./AppComingSoonDialog";
+import SuggestionDialog from "./SuggestionDialog";
+
+const NOTICE_EN = { line: "This website is still being built, so some things may not work well yet. Please share your suggestions with us.", cta: "Give a suggestion" };
+const NOTICE_HI: typeof NOTICE_EN = { line: "यह वेबसाइट अभी प्रगति पर है, इसमें कुछ कमियाँ हो सकती हैं। कृपया अपने सुझाव हमें ज़रूर दें।", cta: "सुझाव दें" };
 
 /** The social icons; each shows once the admin has given its link in Settings → Social media (no dead "#" links). */
 const SOCIAL_LINKS = [
@@ -32,11 +37,29 @@ export default function TopBar() {
   // The language the visitor reads in (the page itself is translated by GTranslate; see lib/gtranslate.ts).
   const activeLang = useLocale();
   const [appOpen, setAppOpen] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const { t: notice } = useCopy(NOTICE_EN, NOTICE_HI);
 
   return (
     <div className="fixed inset-x-0 top-0 z-[60] flex h-10 items-center border-b border-[#d4af37]/30 bg-maroon px-4 text-xs text-white/90 sm:px-6 xl:px-20">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
         <LanguageMenu tone="dark" />
+
+        {/* a slow running line: the site is still being built, with a button to send a suggestion */}
+        <button
+          type="button"
+          onClick={() => setSuggestOpen(true)}
+          className="group flex min-w-0 flex-1 items-center gap-2 text-left text-[#ffe9b0] transition-colors hover:text-white"
+          title={notice.cta}
+        >
+          <span className="topbar-marquee relative min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+            <span className="topbar-marquee-track inline-block pl-[100%]">{notice.line}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 rounded-md border border-[#ffd66b]/50 px-2 py-1 font-semibold text-[#ffd66b] group-hover:border-white group-hover:text-white">
+            <Lightbulb className="h-3.5 w-3.5" aria-hidden />
+            <span className="hidden sm:inline">{notice.cta}</span>
+          </span>
+        </button>
 
         <div className="flex items-center gap-3 sm:gap-5">
           <button
@@ -83,6 +106,7 @@ export default function TopBar() {
         </div>
       </div>
       {appOpen && <AppComingSoonDialog locale={activeLang} onClose={() => setAppOpen(false)} />}
+      {suggestOpen && <SuggestionDialog onClose={() => setSuggestOpen(false)} />}
     </div>
   );
 }

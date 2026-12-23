@@ -516,3 +516,22 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     animation: none !important;
   }
 }
+
+/* ---- Top bar: the "site is still being built" line runs slowly from right to left; it holds still under the pointer. ---- */
+.topbar-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+.topbar-marquee-track {
+  animation: topbar-marquee 26s linear infinite;
+}
+.topbar-marquee:hover .topbar-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes topbar-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar-marquee-track { animation: none; padding-left: 0; }
+  .topbar-marquee { mask-image: none; text-overflow: ellipsis; }
+}

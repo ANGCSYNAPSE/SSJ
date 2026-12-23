@@ -150,7 +150,8 @@ export default function ProfileHero({
 
         {/* the name and the rest */}
         <div className="flex w-full min-w-0 flex-1 flex-col items-center lg:items-start">
-          <p className="text-sm font-semibold tracking-wide text-[#ffd66b]">{"|| Jai Shri Shyam ||"}</p>
+          {/* with the photo on the right, the text starts at the card's left edge, where the rank medal hangs: step past it */}
+          <p className={cn("text-sm font-semibold tracking-wide text-[#ffd66b]", right && rank && "lg:pl-16")}>{"|| Jai Shri Shyam ||"}</p>
           <FitName text={displayPersonName(account.fullName, hindi)} hindi={hindi} />
           <span aria-hidden className="mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r from-[#ffd66b] to-transparent" />
           <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80 lg:justify-start">
@@ -166,6 +167,17 @@ export default function ProfileHero({
               {joined}
             </span>
           </p>
+
+          {/* their line, right under where they are and since when */}
+          {account.bio ? (
+            <p className="mt-3 w-full max-w-[560px] font-serif text-sm italic leading-relaxed text-white/90 sm:text-lg">
+              <FitLine text={`“${account.bio}”`} min={9} />
+            </p>
+          ) : (
+            <button type="button" onClick={onEdit} className="mt-3 text-sm font-semibold text-[#ffd66b] underline-offset-4 hover:underline">
+              {"+ Write a line about yourself"}
+            </button>
+          )}
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-bold lg:justify-start">
             {(data.posts ?? []).map((p) => (
@@ -197,20 +209,11 @@ export default function ProfileHero({
             ))}
           </div>
 
-          {account.bio ? (
-            <p className="mt-4 w-full max-w-[560px] font-serif text-sm italic leading-relaxed text-white/90 sm:text-lg">
-              <FitLine text={`“${account.bio}”`} min={9} />
-            </p>
-          ) : (
-            <button type="button" onClick={onEdit} className="mt-4 text-sm font-semibold text-[#ffd66b] underline-offset-4 hover:underline">
-              {"+ Write a line about yourself"}
-            </button>
-          )}
           {photoError && <p className="mt-3 rounded-lg bg-red-500/25 px-3 py-2 text-sm text-white">{photoError}</p>}
         </div>
 
         {/* the links, after the name (and before the photo when it is on the right): a quiet list set off by a thin gold line */}
-        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[#ffd66b]/25 pt-5 lg:self-center", many ? "lg:w-[330px]" : "lg:w-[210px]", " lg:border-t-0 lg:py-2", "lg:items-start lg:border-l lg:pl-6", right && "lg:order-2 lg:mr-2")}>
+        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[#ffd66b]/25 pt-5 lg:self-center", many ? "lg:w-[380px]" : "lg:w-[270px]", " lg:border-t-0 lg:py-2", "lg:items-start lg:border-l lg:pl-6", right && "lg:order-2 lg:mr-2")}>
           {/* wide letter spacing suits capitals; it pulls Hindi letters and their matras apart, so Hindi keeps its own spacing */}
           <p
             className={cn(
@@ -232,10 +235,10 @@ export default function ProfileHero({
                     <span className={cn("flex shrink-0 items-center justify-center rounded-full text-white shadow-[0_2px_6px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-white/25 transition-transform group-hover:scale-110", many ? "h-8 w-8" : "h-9 w-9")} style={{ background: p.colour }}>
                       <p.icon size={many ? 14 : 15} />
                     </span>
-                    {/* a line height with room below, so a cut-off ("truncate") name keeps the tails of g, p and y */}
+                    {/* the whole name or address, wrapping onto a second line when it is long (room below keeps the tails of g, p and y) */}
                     <span className="hidden min-w-0 flex-1 sm:block">
                       <span className={cn("block truncate font-semibold uppercase leading-4 text-white/55", hindi ? "text-[11px]" : "text-[10px] tracking-wider")}>{p.label}</span>
-                      <span className={cn("notranslate block truncate pb-0.5 font-semibold leading-[1.4] text-white group-hover:text-[#ffd66b]", many ? "text-[13px]" : "text-sm")} translate="no">
+                      <span className={cn("notranslate line-clamp-2 block pb-0.5 font-semibold leading-[1.35] text-white [overflow-wrap:anywhere] group-hover:text-[#ffd66b]", many ? "text-[12.5px]" : "text-sm")} translate="no">
                         {handleOf(p, p.href) || p.label}
                       </span>
                     </span>

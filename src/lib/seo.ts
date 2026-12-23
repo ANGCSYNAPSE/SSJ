@@ -86,7 +86,7 @@ export const ORGANIZATION_SCHEMA = {
   telephone: CONTACT.phone.replace(/\s+/g, ""),
   address: {
     "@type": "PostalAddress",
-    streetAddress: "First Floor, Plot No. 70, Pace City II, Sector 37",
+    streetAddress: "First Floor, Plot No. 70, Udyog Vihar Phase 6, Sector 37",
     addressLocality: "Gurugram",
     addressRegion: "Haryana",
     postalCode: "122004",

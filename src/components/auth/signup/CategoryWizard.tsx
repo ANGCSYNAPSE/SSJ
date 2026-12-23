@@ -661,8 +661,8 @@ export default function CategoryWizard({
                 onChange={(e) => setAccountField("confirmPassword", e.target.value)}
               />
             </AuthField>
-            {/* a volunteer's account is free and has no Refer & Earn */}
-            {!category.free && <ReferralField error={accountErrors.referralCode} onEdit={() => setAccountErrors((e) => ({ ...e, referralCode: undefined }))} />}
+            {/* a volunteer may name the friend who invited them; their free account earns nobody points */}
+            <ReferralField noPoints={category.free} error={accountErrors.referralCode} onEdit={() => setAccountErrors((e) => ({ ...e, referralCode: undefined }))} />
             <div className="flex flex-col gap-1">
               <div className="flex items-start gap-2.5">
                 <button

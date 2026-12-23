@@ -8,14 +8,22 @@ import { ApiError, referralApi } from "@/lib/api";
 import { captureFromUrl, MIN_CODE, referralStore, tidyCode } from "@/lib/referral";
 import { displayPersonName, asWritten, useCopy } from "@/lib/hindi";
 
-const EN = { invitedBy: "Invited by", bonus: (points: number) => `You will get ${points} points when your registration is complete.` };
-const HI: typeof EN = { invitedBy: "आपको बुलाने वाले", bonus: (points) => `पंजीकरण पूरा होने पर आपको ${points} अंक मिलेंगे।` };
+const EN = {
+  invitedBy: "Invited by",
+  bonus: (points: number) => `You will get ${points} points when your registration is complete.`,
+  volunteer: "A volunteer account is free, so no referral points are given.",
+};
+const HI: typeof EN = {
+  invitedBy: "आपको बुलाने वाले",
+  bonus: (points) => `पंजीकरण पूरा होने पर आपको ${points} अंक मिलेंगे।`,
+  volunteer: "स्वयंसेवक खाता निःशुल्क है, इसलिए इस पर रेफ़रल अंक नहीं मिलते।",
+};
 
 /**
  * "Referral code (optional)" on the signup forms. It starts with the code the person arrived with, and says whose code it is
  * as soon as a real one is typed. What is in the box is what gets sent with the registration (see authApi.signupStart).
  */
-export default function ReferralField({ error, onEdit }: { error?: string; onEdit?: () => void }) {
+export default function ReferralField({ error, onEdit, noPoints = false }: { error?: string; onEdit?: () => void; noPoints?: boolean }) {
   const [code, setCode] = useState("");
   const [owner, setOwner] = useState<{ name: string; points?: number } | null>(null);
   const { t, hindi } = useCopy(EN, HI);
@@ -69,7 +77,11 @@ export default function ReferralField({ error, onEdit }: { error?: string; onEdi
           <span>
             {`${t.invitedBy}: `}
             <span className="notranslate" translate="no">{displayPersonName(owner.name, hindi)}</span>
-            {owner.points ? <span className="block font-medium">{t.bonus(owner.points)}</span> : null}
+            {noPoints ? (
+              <span className="block font-medium text-[#8a6d3b]">{t.volunteer}</span>
+            ) : owner.points ? (
+              <span className="block font-medium">{t.bonus(owner.points)}</span>
+            ) : null}
           </span>
         </div>
       )}
