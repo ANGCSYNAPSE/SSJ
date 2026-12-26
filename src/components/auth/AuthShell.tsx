@@ -96,7 +96,7 @@ export default function AuthShell({
           className="pointer-events-none absolute bottom-6 left-6 hidden select-none sm:bottom-10 sm:left-10 lg:block"
         />
 
-        <div className="relative z-10 max-h-[calc(100vh-32px)] w-full max-w-[480px] overflow-y-auto rounded-2xl sm:rounded-[28px] bg-white/95 px-6 py-4 sm:px-8 sm:py-5 shadow-[0_20px_60px_0_rgba(107,31,31,0.12)] backdrop-blur-sm">
+        <div className="relative z-10 max-h-[calc(100vh-32px)] w-full max-w-[480px] overflow-y-auto rounded-2xl sm:rounded-[28px] bg-white/95 px-6 py-4 sm:px-8 sm:py-5 [@media(max-height:760px)]:py-3 shadow-[0_20px_60px_0_rgba(107,31,31,0.12)] backdrop-blur-sm">
           <div className="mb-1 flex items-center justify-center gap-2">
             <Image
               src="/images/brand/logo.svg"
@@ -104,6 +104,8 @@ export default function AuthShell({
               width={120}
               height={120}
               aria-hidden
+              // smaller on short screens (laptops), so the forms fit without scrolling
+              className="[@media(max-height:760px)]:h-16 [@media(max-height:760px)]:w-16"
             />
             {/* <span className="font-serif text-[22px] font-bold text-maroon">
               {SITE.name}

@@ -4,17 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
   CheckCircle2,
-  BadgeCheck,
   Lock,
   Mail,
   Phone,
   User,
-  UserRound,
-  type LucideIcon,
 } from "lucide-react";
 import { RESUME_KEY, useAuth } from "@/components/auth/AuthProvider";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
@@ -32,12 +27,12 @@ import {
 } from "@/components/auth/AuthShell";
 import { TextField, PasswordField, SubmitButton } from "@/components/auth/TextField";
 import CategoryWizard from "@/components/auth/signup/CategoryWizard";
-import { CATEGORIES, categoryByKey } from "@/components/auth/signup/categories";
+import { categoryByKey } from "@/components/auth/signup/categories";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type Errors = Partial<Record<string, string>> & { form?: string };
-type Stage = "choose" | "categories" | "member" | "wizard";
+type Stage = "member" | "wizard";
 
 const initial = {
   fullName: "",
@@ -63,19 +58,6 @@ function validate(v: typeof initial, accept: boolean): Errors {
   if (!accept) found.acceptTerms = "Please accept the Terms of Service to continue.";
 
   return found;
-}
-
-function BackButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-fit items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline"
-    >
-      <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-      {"Back"}
-    </button>
-  );
 }
 
 function CheckRow({
@@ -109,62 +91,6 @@ function CheckRow({
   );
 }
 
-/**
- * One of the two first-screen options. `names` renders a row of short labels
- * separated by "|"; `tint` gives the card a very light brand-colour wash.
- */
-function ChoiceCard({
-  icon: Icon,
-  title,
-  desc,
-  names,
-  onClick,
-  tint,
-}: {
-  icon: LucideIcon;
-  title: string;
-  desc?: string;
-  names?: string[];
-  onClick: () => void;
-  tint?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center gap-3 rounded-xl border-[1.5px] px-3.5 py-2.5 text-left transition-colors",
-        tint
-          ? "border-primary/30 bg-[#FFF4E8] hover:border-primary/60 hover:bg-[#FFEEDC]"
-          : "border-border bg-white hover:border-primary/50 hover:bg-cream-light",
-      )}
-    >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15">
-        <Icon className="h-[18px] w-[18px] text-primary" aria-hidden />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm font-bold leading-tight text-maroon">{title}</span>
-        {desc && <span className="text-[11px] leading-snug text-muted-foreground">{desc}</span>}
-        {names && (
-          <span className="flex flex-wrap items-center text-[11px] font-semibold leading-snug text-primary">
-            {names.map((name, i) => (
-              <span key={name} className="flex items-center">
-                {name}
-                {i < names.length - 1 && (
-                  <span className="mx-1 font-normal text-primary/40" aria-hidden>
-                    {"|"}
-                  </span>
-                )}
-              </span>
-            ))}
-          </span>
-        )}
-      </span>
-      <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-    </button>
-  );
-}
-
 export default function SignupForm() {
   const router = useRouter();
   const { user, loading, adopt, loginWithGoogle } = useAuth();
@@ -177,13 +103,11 @@ export default function SignupForm() {
   const [detailsError, setDetailsError] = useState<string | null>(null);
   const [savingDetails, setSavingDetails] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
-  const [stage, setStage] = useState<Stage>("choose");
+  const [stage, setStage] = useState<Stage>("member");
   const [categoryKey, setCategoryKey] = useState<string | null>(null);
   // An unfinished signup picked up from the login screen: the wizard continues from its stage.
   const [resume, setResume] = useState<SignupResume | null>(null);
-  // A person who signed in with Google and is choosing how to join (a user, or one of the roles), before anything else.
-  const [googlePick, setGooglePick] = useState<(GoogleNewAccount & { mobile?: string }) | null>(null);
-  // They have chosen, and still have to add a mobile number.
+  // A new person who signed in with Google, who still has to add a mobile number.
   const [googleNew, setGoogleNew] = useState<(GoogleNewAccount & { mobile?: string }) | null>(null);
   // The Google person once their registration has started, so Back from the details returns to the mobile step.
   const [googleAccount, setGoogleAccount] = useState<(GoogleNewAccount & { mobile: string }) | null>(null);
@@ -242,21 +166,17 @@ export default function SignupForm() {
       /* storage blocked */
     }
     if (google || saved) arrivedMidway.current = true;
-    // A link such as /signup?register=artist opens straight on that category's form, as if it had been chosen from "Register As".
+    // A link such as /signup?register=artist opens straight on that category's form (anything else, "?register=user" included, opens on the user form).
     const register = !saved && !google ? new URLSearchParams(window.location.search).get("register") : null;
     const asked = categoryByKey(register);
     if (asked) {
       arrivedMidway.current = true; // the page that sent them here is the entry before this one
       setCategoryKey(asked.key);
       setStage("wizard");
-    } else if (register === "user") {
-      // "Join" on someone's card: straight to the user form, their referral code already filled in
-      arrivedMidway.current = true;
-      setStage("member");
     }
     if (google) {
       try {
-        setGooglePick(JSON.parse(google) as GoogleNewAccount);
+        setGoogleNew(JSON.parse(google) as GoogleNewAccount);
       } catch {
         /* unreadable: they simply start again */
       }
@@ -272,22 +192,15 @@ export default function SignupForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** `chosen` is true when they had already picked "As a User" before pressing the Google button. */
-  async function onGoogle(credential: string, chosen = false) {
+  async function onGoogle(credential: string) {
     try {
       const outcome = await loginWithGoogle(credential);
       if (outcome.kind === "new") {
-        if (chosen) setGoogleNew(outcome.account);
-        else setGooglePick(outcome.account);
+        setGoogleNew(outcome.account);
       } else if (outcome.kind === "resume") {
         const { resume: earlier } = outcome;
-        // Begun before, but no role and no details yet: ask how they want to join, as for a new person.
-        if (!chosen && !earlier.category && earlier.stage === "details") {
-          setGooglePick({ credential, ...earlier.account });
-        } else {
-          setViaGoogle(true);
-          await carryOn(earlier, "Email verified", "Google confirmed your email. Let's finish your registration.");
-        }
+        setViaGoogle(true);
+        await carryOn(earlier, "Email verified", "Google confirmed your email. Let's finish your registration.");
       } else {
         // "signedIn": the redirect below takes them home.
         justSignedIn.current = true;
@@ -318,19 +231,15 @@ export default function SignupForm() {
       case "details":
         setDetails(false);
         if (googleAccount) {
-          // Back to the mobile number, and behind it the choice of how to join.
-          setStage("choose");
+          // Back to the mobile number.
+          setStage("member");
           setGoogleNew(googleAccount);
         }
         break;
       case "wizard":
-        setStage("categories");
+        setStage("member");
         // A Google registration steps back to the mobile number.
         if (googleAccount) setGoogleNew(googleAccount);
-        break;
-      case "member":
-      case "categories":
-        setStage("choose");
         break;
       case "done":
         router.replace("/profile");
@@ -345,7 +254,7 @@ export default function SignupForm() {
     window.history.replaceState({ ...window.history.state, ssjSignupStep: stepRef.current }, "");
     const onPop = () => {
       // Only entries this page made are ours; anything else is the person leaving, which the browser does as usual.
-      if (!window.history.state?.ssjSignupStep || stepRef.current === "choose") return;
+      if (!window.history.state?.ssjSignupStep || stepRef.current === "member") return;
       popping.current = true;
       window.setTimeout(() => (popping.current = false), 200);
       previousRef.current();
@@ -546,109 +455,6 @@ export default function SignupForm() {
     );
   }
 
-  if (stage === "choose") {
-    return (
-      <>
-        <div className="flex flex-col items-center gap-0.5 text-center">
-          <h1 className="font-serif text-2xl font-bold leading-tight text-maroon">{"Join Our Sacred Family"}</h1>
-          <p className="text-xs text-muted-foreground">{"How would you like to join?"}</p>
-        </div>
-
-        {googlePick && (
-          <p className="mt-3 rounded-xl bg-green-50 px-3.5 py-2.5 text-center text-xs font-medium text-green-800">
-            {"Signed in with Google as "}
-            <b className="notranslate break-all" translate="no">{googlePick.email}</b>
-            {". Choose one to continue."}
-          </p>
-        )}
-
-        <div className="mt-4 flex flex-col gap-2.5">
-          <ChoiceCard
-            icon={UserRound}
-            title={"As a User"}
-            desc={"Create an account to join the devotee community."}
-            onClick={() => {
-              if (googlePick) setGoogleNew({ ...googlePick, category: undefined });
-              else setStage("member");
-            }}
-          />
-          <ChoiceCard
-            tint
-            icon={BadgeCheck}
-            title={"Register As"}
-            names={["Volunteer", "Artist", "Musician", "Temple", "Dharamshala", "Mandal", "Dancer"]}
-            onClick={() => setStage("categories")}
-          />
-        </div>
-
-        <div className="mt-4 flex flex-col gap-3">
-          {googlePick ? (
-            <button
-              type="button"
-              onClick={() => {
-                setGooglePick(null);
-                setGoogleAccount(null);
-                setViaGoogle(false);
-              }}
-              className="self-center text-[13px] font-semibold text-primary hover:underline"
-            >
-              {"Not you? Use another way to join"}
-            </button>
-          ) : (
-            <>
-              <AuthDivider label={"— or continue with —"} />
-              <GoogleSignInButton onCredential={(c) => void onGoogle(c)} disabled={pending} />
-            </>
-          )}
-          <AuthSwitchLink prompt={"Already have an account?"} href="/login" label={"Sign In"} />
-        </div>
-      </>
-    );
-  }
-
-  if (stage === "categories") {
-    return (
-      <>
-        <div className="flex flex-col items-center gap-0.5 text-center">
-          <h1 className="font-serif text-2xl font-bold leading-tight text-maroon">{"Register As"}</h1>
-          <p className="text-xs text-muted-foreground">
-            {"Choose one and you'll fill in the form made for it."}
-          </p>
-        </div>
-
-        <div className="mt-3 flex flex-col gap-3">
-          <BackButton onClick={() => window.history.back()} />
-          <div className="flex flex-col gap-2">
-            {CATEGORIES.map(({ key, label, blurb, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  setCategoryKey(key);
-                  setResume(null);
-                  // Google already knows who they are: only the mobile number is needed before the role's form.
-                  if (googlePick) setGoogleNew({ ...googlePick, mobile: googleAccount?.mobile ?? googlePick.mobile, category: key });
-                  else setStage("wizard");
-                }}
-                className="flex w-full min-w-0 items-center gap-2.5 rounded-xl border-[1.5px] border-primary/40 bg-primary/5 px-3 py-2.5 sm:gap-3 sm:px-3.5 text-left transition-colors hover:border-primary hover:bg-primary/10"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary sm:h-10 sm:w-10">
-                  <Icon className="h-5 w-5 text-white" aria-hidden />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="[overflow-wrap:anywhere] text-sm font-bold leading-tight text-maroon sm:text-base">{label}</span>
-                  <span className="[overflow-wrap:anywhere] text-xs leading-snug text-muted-foreground sm:text-[13px]">{blurb}</span>
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-              </button>
-            ))}
-          </div>
-          <AuthSwitchLink prompt={"Already have an account?"} href="/login" label={"Sign In"} />
-        </div>
-      </>
-    );
-  }
-
   const chosen = categoryByKey(categoryKey);
   if (stage === "wizard" && chosen) {
     return <CategoryWizard key={resume?.pendingId ?? chosen.key} category={chosen} resume={resume ?? undefined} skipAccount={viaGoogle} onBack={() => window.history.back()} />;
@@ -658,13 +464,11 @@ export default function SignupForm() {
     <>
       <div className="flex flex-col items-center gap-0.5 text-center">
         <h1 className="font-serif text-2xl font-bold leading-tight text-maroon">{"Join Our Sacred Family"}</h1>
-        <p className="text-xs text-muted-foreground">{"Create your account and begin your journey of seva."}</p>
+        <p className="text-xs text-muted-foreground [@media(max-height:760px)]:hidden">{"Create your account and begin your journey of seva."}</p>
       </div>
 
       <form onSubmit={onSubmit} method="post" noValidate className="mt-3 flex flex-col gap-3">
-        <BackButton onClick={() => window.history.back()} />
-
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3">
           <AuthField label={"Full Name"} htmlFor="fullName" error={errors.fullName}>
             <TextField
               id="fullName"
@@ -676,53 +480,58 @@ export default function SignupForm() {
             />
           </AuthField>
 
-          <AuthField label={"Mobile Number"} htmlFor="mobile" error={errors.mobile}>
-            <TextField
-              id="mobile"
-              icon={Phone}
-              prefix="+91"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              placeholder={"Mobile number"}
-              value={values.mobile}
-              onChange={update("mobile")}
-            />
-          </AuthField>
+          {/* Side by side from tablet width up, so the whole form fits on one screen */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <AuthField label={"Mobile Number"} htmlFor="mobile" error={errors.mobile}>
+              <TextField
+                id="mobile"
+                icon={Phone}
+                prefix="+91"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                placeholder={"Mobile number"}
+                value={values.mobile}
+                onChange={update("mobile")}
+              />
+            </AuthField>
 
-          <AuthField label={"Email Address"} htmlFor="email" error={errors.email}>
-            <TextField
-              id="email"
-              icon={Mail}
-              type="email"
-              autoComplete="email"
-              placeholder={"your@email.com"}
-              value={values.email}
-              onChange={update("email")}
-            />
-          </AuthField>
+            <AuthField label={"Email Address"} htmlFor="email" error={errors.email}>
+              <TextField
+                id="email"
+                icon={Mail}
+                type="email"
+                autoComplete="email"
+                placeholder={"your@email.com"}
+                value={values.email}
+                onChange={update("email")}
+              />
+            </AuthField>
+          </div>
 
-          <AuthField label={"Password"} htmlFor="password" error={errors.password}>
-            <PasswordField
-              id="password"
-              icon={Lock}
-              autoComplete="new-password"
-              placeholder={"Create a password"}
-              value={values.password}
-              onChange={update("password")}
-            />
-          </AuthField>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <AuthField label={"Password"} htmlFor="password" error={errors.password}>
+              <PasswordField
+                id="password"
+                icon={Lock}
+                autoComplete="new-password"
+                placeholder={"Create a password"}
+                value={values.password}
+                onChange={update("password")}
+              />
+            </AuthField>
 
-          <AuthField label={"Confirm Password"} htmlFor="confirmPassword" error={errors.confirmPassword}>
-            <PasswordField
-              id="confirmPassword"
-              icon={Lock}
-              autoComplete="new-password"
-              placeholder={"Confirm your password"}
-              value={values.confirmPassword}
-              onChange={update("confirmPassword")}
-            />
-          </AuthField>
+            <AuthField label={"Confirm Password"} htmlFor="confirmPassword" error={errors.confirmPassword}>
+              <PasswordField
+                id="confirmPassword"
+                icon={Lock}
+                autoComplete="new-password"
+                placeholder={"Confirm your password"}
+                value={values.confirmPassword}
+                onChange={update("confirmPassword")}
+              />
+            </AuthField>
+          </div>
 
           <ReferralField error={errors.referralCode} onEdit={() => setErrors((prev) => ({ ...prev, referralCode: undefined, form: undefined }))} />
 
@@ -766,9 +575,9 @@ export default function SignupForm() {
         <SubmitButton pending={pending} blocked={!acceptTerms}>{"Create My Account →"}</SubmitButton>
       </form>
 
-      <div className="mt-2 flex flex-col gap-3">
+      <div className="mt-2 flex flex-col gap-2">
         <AuthDivider label={"— or continue with —"} />
-        <GoogleSignInButton onCredential={(c) => void onGoogle(c, true)} disabled={pending} />
+        <GoogleSignInButton onCredential={(c) => void onGoogle(c)} disabled={pending} />
         <AuthSwitchLink prompt={"Already have an account?"} href="/login" label={"Sign In"} />
       </div>
     </>
