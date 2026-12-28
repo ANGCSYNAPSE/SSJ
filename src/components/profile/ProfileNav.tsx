@@ -197,41 +197,56 @@ export function ProfileSidebar<K extends string>({
         })}
       </nav>
 
-      {/* the calls at the foot: three slim rows, as before */}
-      <div className="relative flex flex-col gap-1.5 px-4 pb-4 pt-2">
+      {/* the calls at the foot: three slim rows, each filled with its own colour so they stand out on the panel */}
+      <div className="relative flex flex-col gap-2 px-4 pb-4 pt-2">
         {upgrade && (
           <FootTile
             onClick={() => onChoose(upgrade.key)}
             on={tab === upgrade.key}
             icon={UsersRound}
             label={word("Join Team")}
-            tone="bg-gradient-to-br from-pf-ffe08a to-pf-d4a017 text-pf-6b1f1f shadow-[0_4px_10px_rgb(var(--pf-d4a017,212_160_23)/0.4)]"
+            fill="border-pf-ffe08a/80 bg-gradient-to-r from-pf-ffe08a via-pf-e0b94f to-pf-d4a017 text-pf-3e1815 shadow-[0_8px_20px_rgb(var(--pf-d4a017,212_160_23)/0.35)]"
+            dot="bg-white/45 text-pf-6b1f1f"
           />
         )}
         {onUpgradeProfile && (
-          <FootTile onClick={onUpgradeProfile} icon={Sparkles} label={word("Upgrade profile")} tone="bg-gradient-to-br from-pf-fdf0d5 to-pf-f3d9a4 text-pf-7a1f1f shadow-[0_4px_10px_rgb(var(--pf-f3d9a4,243_217_164)/0.35)]" />
+          <FootTile
+            onClick={onUpgradeProfile}
+            icon={Sparkles}
+            label={word("Upgrade profile")}
+            fill="border-white/70 bg-gradient-to-r from-pf-fdf0d5 to-pf-f3d9a4 text-pf-6b1f1f shadow-[0_8px_20px_rgb(var(--pf-f3d9a4,243_217_164)/0.3)]"
+            dot="bg-white/70 text-pf-e47105"
+          />
         )}
-        <FootTile href="/seva#give-seva" icon={HandHeart} label={word("Give seva")} tone="bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white shadow-[0_4px_10px_rgb(var(--pf-f47700,244_119_0)/0.45)]" />
+        <FootTile
+          href="/seva#give-seva"
+          icon={HandHeart}
+          label={word("Give seva")}
+          fill="border-pf-ffb347/70 bg-gradient-to-r from-pf-f47700 to-pf-ff9417 text-white shadow-[0_8px_22px_rgb(var(--pf-f47700,244_119_0)/0.45)]"
+          dot="bg-white/25 text-white"
+        />
       </div>
     </aside>
   );
 }
 
-/** One of the calls at the foot of the panel: a slim row, a small round icon and its name. */
-function FootTile({ icon: Icon, label, tone, onClick, href, on = false }: { icon: LucideIcon; label: string; tone: string; onClick?: () => void; href?: string; on?: boolean }) {
+/** One of the calls at the foot of the panel: a filled row with a small round icon and its name, a light sweeping across on hover. */
+function FootTile({ icon: Icon, label, fill, dot, onClick, href, on = false }: { icon: LucideIcon; label: string; fill: string; dot: string; onClick?: () => void; href?: string; on?: boolean }) {
   const body = (
     <>
-      <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110", tone)}>
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-white/30 opacity-0 blur-sm transition-all duration-700 group-hover:left-full group-hover:opacity-100" />
+      <span className={cn("relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110", dot)}>
         <Icon className="h-3.5 w-3.5" aria-hidden />
       </span>
-      <span translate="no" className="notranslate min-w-0 truncate font-serif text-[13px] font-bold leading-tight text-pf-f3dfc0 group-hover:text-white">
+      <span translate="no" className="notranslate relative min-w-0 truncate font-serif text-[13.5px] font-bold leading-tight">
         {label}
       </span>
     </>
   );
   const frame = cn(
-    "group flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left backdrop-blur transition-all duration-300 hover:-translate-y-0.5",
-    on ? "border-pf-ffd66b bg-pf-ffd66b/20" : "border-pf-e0b94f/40 bg-white/[0.07] hover:bg-white/15",
+    "group relative flex w-full items-center gap-2.5 overflow-hidden rounded-xl border px-2.5 py-2 text-left transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105",
+    fill,
+    on && "ring-2 ring-white/80 ring-offset-2 ring-offset-transparent",
   );
   return href ? (
     <Link href={href} className={frame}>
