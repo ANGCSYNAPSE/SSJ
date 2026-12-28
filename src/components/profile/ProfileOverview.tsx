@@ -79,9 +79,6 @@ type Activity = { id: string; at: string; title: string; sub: string; kind: "sev
 
 /** "My Activities": what the person has done lately (their seva) and what the team has told them, newest first. */
 export function ActivityList({ data }: { data: Dashboard }) {
-  const [expanded, setExpanded] = useState(false);
-  const previewSize = 3;
-  const listId = useId();
   const { sevas } = useSevas();
   const items = useMemo<Activity[]>(() => {
     const seva: Activity[] = data.donations.recent.map((d) => ({ id: `d-${d.id}`, at: d.createdAt, title: d.cause, sub: `An offering of ${rupees(d.amount)}`, kind: "seva", cause: d.cause }));
@@ -90,8 +87,11 @@ export function ActivityList({ data }: { data: Dashboard }) {
   }, [data]);
 
   return (
-    <section className="rounded-3xl border border-pf-e0b94f/40 bg-white p-5 shadow-[0_16px_40px_rgb(var(--pf-6b1f1f,107_31_31)/0.08)] sm:p-7">
-      <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{"My Activities"}</h2>
+    <section className="flex min-w-0 flex-col rounded-3xl border border-pf-e0b94f/40 bg-white p-4 shadow-[0_16px_40px_rgb(var(--pf-6b1f1f,107_31_31)/0.08)] sm:p-7">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{"My Activities"}</h2>
+        {items.length > 0 && <span className="text-xs font-semibold text-[#8a8580]">{items.length}</span>}
+      </div>
 
       {items.length === 0 ? (
         <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-pf-e0b94f/70 bg-[#fffaf1] px-5 py-9 text-center">
@@ -102,41 +102,41 @@ export function ActivityList({ data }: { data: Dashboard }) {
           </Link>
         </div>
       ) : (
-        <ul id={listId} className="mt-5 flex flex-col gap-3">
-          {(expanded ? items : items.slice(0, previewSize)).map((a) => {
+        // as tall as "My seva" beside it; more than fits scrolls inside the box
+        <div className="relative mt-4 h-[300px] lg:h-auto lg:min-h-[240px] lg:flex-1">
+        <ul className="no-scrollbar absolute inset-0 flex flex-col gap-2 overflow-y-auto overscroll-contain pr-0.5">
+          {items.map((a) => {
             // a seva given before a card was renamed still carries its earlier name
             const seva = a.cause ? [...sevas, ...SEVA_TYPES].find((s) => s.title === a.cause || (s.slug === "your-choice" && a.cause === "Seva of My Choice")) : undefined;
             return (
-              <li key={a.id} className="group flex items-center gap-4 rounded-2xl border border-pf-f0e3cc bg-[#fffdf8] p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-pf-e0b94f hover:shadow-[0_10px_24px_rgb(var(--pf-c2570c,194_87_12)/0.12)]">
+              <li key={a.id} className="flex shrink-0 items-center gap-3 rounded-xl border border-pf-f0e3cc bg-[#fffdf8] px-2.5 py-2 transition-colors duration-200 hover:border-pf-e0b94f">
                 {a.kind === "seva" ? (
                   seva ? (
-                    <SevaArt seva={seva} float={false} className="h-[60px] w-[60px] shrink-0 rounded-xl" />
+                    <SevaArt seva={seva} float={false} className="h-10 w-10 shrink-0 rounded-lg" />
                   ) : (
-                    <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pf-f47700 to-pf-ffb347 text-white shadow-[0_6px_14px_rgb(var(--pf-f47700,244_119_0)/0.3)]">
-                      <HandHeart className="h-6 w-6" aria-hidden />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-pf-f47700 to-pf-ffb347 text-white">
+                      <HandHeart className="h-4 w-4" aria-hidden />
                     </span>
                   )
                 ) : (
-                  <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pf-7a1f1f via-pf-5a1616 to-pf-3a0f0f text-pf-ffd66b shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_14px_rgb(var(--pf-3a0f0f,58_15_15)/0.25)]">
-                    <MessageCircle className="h-6 w-6" aria-hidden />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-pf-7a1f1f via-pf-5a1616 to-pf-3a0f0f text-pf-ffd66b">
+                    <MessageCircle className="h-4 w-4" aria-hidden />
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-bold text-pf-3e1815">{a.title}</p>
-                  <p className="truncate text-xs text-[#6b6b6b]">{a.sub}</p>
-                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#a39a92]">
-                    <Clock className="h-3 w-3" aria-hidden /> {when(a.at)}
+                  <p className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-[13.5px] font-bold text-pf-3e1815">{a.title}</span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] text-[#a39a92]">
+                      <Clock className="h-2.5 w-2.5" aria-hidden /> {when(a.at)}
+                    </span>
                   </p>
+                  <p className="truncate text-xs text-[#6b6b6b]">{a.sub}</p>
                 </div>
               </li>
             );
           })}
         </ul>
-      )}
-      {items.length > previewSize && (
-        <button type="button" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded((open) => !open)} className="mt-4 min-h-10 rounded-xl border border-pf-e0b94f/60 px-4 text-sm font-semibold text-pf-6b1f1f hover:bg-pf-fff1d8">
-          {expanded ? "Show less" : "Show more"}
-        </button>
+        </div>
       )}
     </section>
   );

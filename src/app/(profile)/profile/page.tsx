@@ -596,7 +596,7 @@ function DashboardView() {
                 <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={canVerify ? () => setVerifyingPhone("mobile") : undefined} />
               </div>
 
-              <div className="grid min-w-0 grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start">
+              <div className="grid min-w-0 grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-2 lg:items-stretch">
                 <SevaChart key={`chart-${stamp}`} monthly={donations.monthly ?? []} />
                 <ActivityList key={`activity-${stamp}`} data={data} />
               </div>

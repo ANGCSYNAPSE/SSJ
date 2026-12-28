@@ -41,7 +41,7 @@ export default function TopBar() {
   const { t: notice } = useCopy(NOTICE_EN, NOTICE_HI);
 
   return (
-    <div className="fixed inset-x-0 top-0 z-[60] flex h-10 items-center border-b border-[#d4af37]/30 bg-maroon px-4 text-xs text-white/90 sm:px-6 xl:px-20">
+    <div className="fixed inset-x-0 top-0 z-[60] flex h-10 items-center border-b border-pf-d4af37/30 bg-pf-6b1f1f px-4 text-xs text-white/90 sm:px-6 xl:px-20">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
         <LanguageMenu tone="dark" />
 
@@ -49,13 +49,13 @@ export default function TopBar() {
         <button
           type="button"
           onClick={() => setSuggestOpen(true)}
-          className="group flex min-w-0 flex-1 items-center gap-2 text-left text-[#ffe9b0] transition-colors hover:text-white"
+          className="group flex min-w-0 flex-1 items-center gap-2 text-left text-pf-ffe9b0 transition-colors hover:text-white"
           title={notice.cta}
         >
           <span className="topbar-marquee relative min-w-0 flex-1 overflow-hidden whitespace-nowrap">
             <span className="topbar-marquee-track inline-block pl-[100%]">{notice.line}</span>
           </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-md border border-[#ffd66b]/50 px-2 py-1 font-semibold text-[#ffd66b] group-hover:border-white group-hover:text-white">
+          <span className="flex shrink-0 items-center gap-1 rounded-md border border-pf-ffd66b/50 px-2 py-1 font-semibold text-pf-ffd66b group-hover:border-white group-hover:text-white">
             <Lightbulb className="h-3.5 w-3.5" aria-hidden />
             <span className="hidden sm:inline">{notice.cta}</span>
           </span>
@@ -65,11 +65,11 @@ export default function TopBar() {
           <button
             type="button"
             onClick={() => setAppOpen(true)}
-            className="hidden items-center gap-2 rounded-md bg-[#b34f00] px-3 py-1.5 font-semibold text-white transition-colors hover:bg-[#943f00] sm:flex"
+            className="hidden items-center gap-2 rounded-md bg-pf-b34f00 px-3 py-1.5 font-semibold text-white transition-colors hover:bg-pf-943f00 sm:flex"
           >
             <Smartphone className="h-3.5 w-3.5" aria-hidden />
             <span className="notranslate whitespace-nowrap" translate="no">{APP_PROMO[activeLang].get}</span>
-            <span className="notranslate rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#b34f00]" translate="no">
+            <span className="notranslate rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-pf-b34f00" translate="no">
               {APP_PROMO[activeLang].soon}
             </span>
           </button>

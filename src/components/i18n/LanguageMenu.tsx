@@ -44,14 +44,14 @@ export default function LanguageMenu({ tone = "light", className }: { tone?: "da
   const other: LocaleCode = active === "hi" ? "en" : "hi";
   const inList = !MAIN.includes(active);
   // a deeper orange than the brand one: white text on it is easy to read (contrast 5.2:1, above the 4.5:1 needed)
-  const on = "bg-[#b34f00] text-white shadow";
-  const off = dark ? "text-white/85 hover:bg-white/15 hover:text-white" : "text-[#6b1f1f] hover:bg-[#fde9c4]";
+  const on = "bg-pf-b34f00 text-white shadow";
+  const off = dark ? "text-white/85 hover:bg-white/15 hover:text-white" : "text-pf-6b1f1f hover:bg-pf-fde9c4";
   const pill = "items-center whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors";
   const height = dark ? "h-7" : "h-8";
 
   return (
     <div ref={box} translate="no" className={cn("notranslate relative flex shrink-0 items-center", className)}>
-      <div role="group" aria-label="Language" className={cn("flex items-center gap-0.5 rounded-full border p-0.5", dark ? "border-white/25 bg-white/10" : "border-[#e0b94f] bg-[#fff8ec]")}>
+      <div role="group" aria-label="Language" className={cn("flex items-center gap-0.5 rounded-full border p-0.5", dark ? "border-white/25 bg-white/10" : "border-pf-e0b94f bg-[#fff8ec]")}>
         {/* a tablet and a computer: both, with the one being read filled in */}
         {MAIN.map((code) => (
           <button key={code} type="button" onClick={() => choose(code)} aria-pressed={active === code} className={cn("hidden sm:flex", pill, height, active === code ? on : off)}>
@@ -69,9 +69,9 @@ export default function LanguageMenu({ tone = "light", className }: { tone?: "da
       </div>
 
       {open && (
-        <div role="menu" className={cn("absolute top-[calc(100%+6px)] z-[70] w-[160px] overflow-hidden rounded-lg border border-[#d4af37]/40 bg-white py-1 text-[#3e1815] shadow-[0px_12px_28px_-8px_rgba(0,0,0,0.3)]", dark ? "left-0" : "right-0")}>
+        <div role="menu" className={cn("absolute top-[calc(100%+6px)] z-[70] w-[160px] overflow-hidden rounded-lg border border-pf-d4af37/40 bg-white py-1 text-pf-3e1815 shadow-[0px_12px_28px_-8px_rgba(0,0,0,0.3)]", dark ? "left-0" : "right-0")}>
           {OTHERS.map((option) => (
-            <button key={option.code} type="button" role="menuitemradio" aria-checked={active === option.code} onClick={() => choose(option.code)} className={cn("flex h-9 w-full items-center px-4 text-sm transition-colors hover:bg-[#f7f1e8]", active === option.code ? "bg-[#f7f1e8] font-bold text-primary" : "font-medium")}>
+            <button key={option.code} type="button" role="menuitemradio" aria-checked={active === option.code} onClick={() => choose(option.code)} className={cn("flex h-9 w-full items-center px-4 text-sm transition-colors hover:bg-[#f7f1e8]", active === option.code ? "bg-[#f7f1e8] font-bold text-pf-e87722" : "font-medium")}>
               {option.nativeLabel}
             </button>
           ))}

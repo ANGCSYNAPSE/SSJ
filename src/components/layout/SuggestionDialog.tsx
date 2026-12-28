@@ -66,12 +66,12 @@ export default function SuggestionDialog({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const field = "w-full rounded-xl border border-[#e8d6b8] bg-[#fffaf3] px-3.5 py-2.5 text-sm text-[#3e1815] outline-none transition focus:border-[#e47105] focus:ring-2 focus:ring-[#e47105]/20";
+  const field = "w-full rounded-xl border border-pf-e8d6b8 bg-[#fffaf3] px-3.5 py-2.5 text-sm text-pf-3e1815 outline-none transition focus:border-pf-e47105 focus:ring-2 focus:ring-pf-e47105/20";
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#12060a]/60 p-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-pf-12060a/60 p-4 backdrop-blur-sm" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={t.title} onClick={(e) => e.stopPropagation()} className="relative w-full max-w-[440px] overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] px-6 pb-5 pt-6 text-white">
+        <div className="bg-gradient-to-br from-pf-6b1f1f to-pf-a8410d px-6 pb-5 pt-6 text-white">
           <button type="button" onClick={onClose} aria-label={t.close} className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25">
             <X className="h-4 w-4" aria-hidden />
           </button>
@@ -81,8 +81,8 @@ export default function SuggestionDialog({ onClose }: { onClose: () => void }) {
         {done ? (
           <div className="flex flex-col items-center gap-4 px-6 py-8 text-center">
             <CheckCircle2 className="h-12 w-12 text-green-600" aria-hidden />
-            <p className="text-sm font-semibold text-[#3e1815]">{t.thanks}</p>
-            <button type="button" onClick={onClose} className="rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white">
+            <p className="text-sm font-semibold text-pf-3e1815">{t.thanks}</p>
+            <button type="button" onClick={onClose} className="rounded-lg bg-pf-e87722 px-6 py-2.5 text-sm font-bold text-white">
               {t.close}
             </button>
           </div>
@@ -92,7 +92,7 @@ export default function SuggestionDialog({ onClose }: { onClose: () => void }) {
             <input required type="email" maxLength={200} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder={t.email} aria-label={t.email} autoComplete="email" className={field} />
             <textarea required minLength={5} maxLength={2000} rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder={t.placeholder} aria-label={t.message} className={`${field} resize-none`} />
             {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e47105] to-[#f0a030] py-3 text-sm font-bold text-white shadow transition hover:brightness-105 disabled:opacity-60">
+            <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-pf-e47105 to-pf-f0a030 py-3 text-sm font-bold text-white shadow transition hover:brightness-105 disabled:opacity-60">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
               {busy ? t.sending : t.send}
             </button>

@@ -191,7 +191,7 @@ export const RANK_GRADES: Partial<Record<RankTier, Grade>> = {
   // warm copper
   bronze: { p: [46, 0.72], d: [44, 0.8], g: [62, 0.8], t: [55, 1.04], lift: 0.05, pl: -0.07 },
   // cool slate and silver
-  silver: { p: [255, 0.32], d: [256, 0.38], g: [248, 0.16], t: [250, 0.35], lift: 0.08, pl: -0.12 },
+  silver: { p: [255, 0.32], d: [256, 0.38], g: [248, 0.16], t: [250, 0.35], lift: 0.13, pl: -0.08 },
   // bright yellow gold
   gold: { p: [82, 0.92], d: [68, 0.8], g: [94, 1], t: [92, 1.2], lift: 0.05, pl: -0.05 },
   // icy steel blue

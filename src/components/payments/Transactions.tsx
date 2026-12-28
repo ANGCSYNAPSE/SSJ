@@ -205,16 +205,16 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
 
   const items = data?.items.filter((i) => kind === "all" || i.type === kind) ?? [];
   const feePaid = data?.items.find((i) => i.type === "fee" && i.receiptNo);
-  const button = "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-white px-3 py-1.5 text-xs font-semibold text-maroon transition-colors hover:bg-[#fff1d8] disabled:opacity-60";
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-pf-d4af37/50 bg-white px-3 py-1.5 text-xs font-semibold text-pf-6b1f1f transition-colors hover:bg-pf-fff1d8 disabled:opacity-60";
 
   return (
-    <section aria-label={t.title} className="rounded-2xl border border-[#d4af37]/30 bg-white shadow-sm">
+    <section aria-label={t.title} className="rounded-2xl border border-pf-d4af37/30 bg-white shadow-sm">
       <div key={String(hindi)} {...asWritten(hindi, "p-4 sm:p-5")}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <ReceiptText className="h-6 w-6 shrink-0 text-[#e87722]" aria-hidden />
+            <ReceiptText className="h-6 w-6 shrink-0 text-pf-e87722" aria-hidden />
             <div>
-              <h3 className="font-serif text-lg font-bold text-maroon">{t.title}</h3>
+              <h3 className="font-serif text-lg font-bold text-pf-6b1f1f">{t.title}</h3>
               <p className="text-xs text-[#595656]">{t.subtitle}</p>
             </div>
           </div>
@@ -258,9 +258,9 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
                   ...(data.totals.upgrade ? ([[t.upgrade, data.totals.upgrade]] as const) : []),
                 ] as const
               ).map(([label, value], i) => (
-                <div key={label} className={cn("flex flex-col rounded-xl px-3 py-2.5", i === 0 ? "bg-gradient-to-br from-[#6b1f1f] to-[#4a0e0e] text-white" : "bg-[#fff8ec]")}>
-                  <dt className={cn("text-[11px] leading-tight", i === 0 ? "text-[#f9e29c]" : "text-[#8a8580]")}>{label}</dt>
-                  <dd key={value} className={cn("mt-auto text-base font-extrabold sm:text-xl", i > 0 && "text-maroon")}>
+                <div key={label} className={cn("flex flex-col rounded-xl px-3 py-2.5", i === 0 ? "bg-gradient-to-br from-pf-6b1f1f to-pf-4a0e0e text-white" : "bg-[#fff8ec]")}>
+                  <dt className={cn("text-[11px] leading-tight", i === 0 ? "text-pf-f9e29c" : "text-[#8a8580]")}>{label}</dt>
+                  <dd key={value} className={cn("mt-auto text-base font-extrabold sm:text-xl", i > 0 && "text-pf-6b1f1f")}>
                     {rupees(value)}
                   </dd>
                 </div>
@@ -273,7 +273,7 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
             )}
 
             {data.items.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-[#d4af37]/50 px-4 py-6 text-center text-sm text-[#595656]">{t.empty}</p>
+              <p className="mt-4 rounded-xl border border-dashed border-pf-d4af37/50 px-4 py-6 text-center text-sm text-[#595656]">{t.empty}</p>
             ) : (
               <>
                 <div role="group" className="mt-4 flex flex-wrap gap-2">
@@ -293,7 +293,7 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
                         setKind(key);
                         setCount(PAGE);
                       }}
-                      className={cn("rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors", kind === key ? "border-[#e47105] bg-[#e47105] text-white" : "border-[#e0b94f]/60 text-maroon hover:bg-[#fff1d8]")}
+                      className={cn("rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors", kind === key ? "border-pf-e47105 bg-pf-e47105 text-white" : "border-pf-e0b94f/60 text-pf-6b1f1f hover:bg-pf-fff1d8")}
                     >
                       {label}
                     </button>
@@ -307,21 +307,21 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
                 {items.length === 0 ? (
                   <p className="mt-4 text-sm text-[#8a8580]">{t.emptyKind}</p>
                 ) : (
-                  <ul key={kind} className="mt-2 divide-y divide-[#d4af37]/20">
+                  <ul key={kind} className="mt-2 divide-y divide-pf-d4af37/20">
                     {items.slice(0, count).map((i) => {
                       const Icon = i.type === "fee" ? BadgeCheck : i.type === "upgrade" ? Crown : HandHeart;
                       return (
                         <li key={`${i.type}-${i.id}`} className="py-3.5">
                           <div className="flex items-start gap-3">
-                            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", i.type === "fee" ? "bg-[#fdecec] text-maroon" : "bg-[#fff1d8] text-[#e47105]")}>
+                            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", i.type === "fee" ? "bg-[#fdecec] text-pf-6b1f1f" : "bg-pf-fff1d8 text-pf-e47105")}>
                               <Icon className="h-5 w-5" aria-hidden />
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-3">
-                                <p key={titleOf(i)} className="min-w-0 break-words text-sm font-bold text-[#3e1815]">
+                                <p key={titleOf(i)} className="min-w-0 break-words text-sm font-bold text-pf-3e1815">
                                   {titleOf(i)}
                                 </p>
-                                <p key={i.amount} className={cn("shrink-0 text-base font-extrabold", i.status === "failed" ? "text-[#a8a29c] line-through" : "text-maroon")}>
+                                <p key={i.amount} className={cn("shrink-0 text-base font-extrabold", i.status === "failed" ? "text-[#a8a29c] line-through" : "text-pf-6b1f1f")}>
                                   {rupees(i.amount)}
                                 </p>
                               </div>

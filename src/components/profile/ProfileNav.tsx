@@ -182,8 +182,8 @@ export function ProfileSidebar<K extends string>({
               >
                 <g.icon className={cn("h-[18px] w-[18px]", here && "text-pf-ffd66b")} aria-hidden />
                 <Label text={word(g.label)} className="flex-1" />
-                {!expanded && waiting ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{waiting}</span> : null}
-                {!expanded && dotOf(g) && <span aria-label="Something is due" className="h-2.5 w-2.5 rounded-full border-2 border-pf-3a0f0f bg-red-500" />}
+                {!expanded && waiting ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-br from-[#34c77b] to-[#15803d] shadow-[0_2px_6px_rgba(21,128,61,0.45)] px-1.5 text-[11px] font-bold text-white">{waiting}</span> : null}
+                {!expanded && dotOf(g) && <span aria-label="Something is due" className="h-2.5 w-2.5 rounded-full border-2 border-pf-3a0f0f bg-gradient-to-br from-[#34c77b] to-[#15803d] shadow-[0_2px_6px_rgba(21,128,61,0.45)]" />}
                 <ChevronDown className={cn("h-4 w-4 text-pf-e0b94f/80 transition-transform duration-300", expanded && "rotate-180")} aria-hidden />
               </button>
               {/* always on the page (only hidden), so the page translation reaches it too */}
@@ -335,9 +335,9 @@ function SideItem<K extends string>({ item: t, on, onChoose, word, small = false
       <t.icon className={cn(small ? "h-4 w-4" : "h-[18px] w-[18px]", "transition-transform duration-300", on ? "text-pf-ffb347" : "group-hover:scale-110")} aria-hidden />
       <Label text={word(t.label)} className="flex-1" />
       {t.badge ? (
-        <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-pf-ff9417 text-white" : "bg-red-500 text-white")}>{t.badge}</span>
+        <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-white text-[#15803d]" : "bg-gradient-to-br from-[#34c77b] to-[#15803d] shadow-[0_2px_6px_rgba(21,128,61,0.45)] text-white")}>{t.badge}</span>
       ) : null}
-      {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full border-2 border-pf-3a0f0f bg-red-500" />}
+      {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full border-2 border-pf-3a0f0f bg-gradient-to-br from-[#34c77b] to-[#15803d] shadow-[0_2px_6px_rgba(21,128,61,0.45)]" />}
     </button>
   );
 }
@@ -379,8 +379,8 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
                 >
                   <t.icon className="h-5 w-5 shrink-0" aria-hidden />
                   <Label text={word(t.label)} className="flex-1" />
-                  {t.badge ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{t.badge}</span> : null}
-                  {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full bg-red-500" />}
+                  {t.badge ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-br from-[#34c77b] to-[#15803d] shadow-[0_2px_6px_rgba(21,128,61,0.45)] px-1.5 text-[11px] font-bold text-white">{t.badge}</span> : null}
+                  {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-[#34c77b] to-[#15803d] shadow-[0_2px_6px_rgba(21,128,61,0.45)]" />}
                 </button>
               );
             })}
@@ -409,8 +409,8 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
               >
                 <span className="relative">
                   <g.icon className={cn("h-4 w-4 sm:h-[18px] sm:w-[18px]", on ? "text-white" : "text-pf-8a7a6a")} aria-hidden />
-                  {waiting ? <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">{waiting}</span> : null}
-                  {dotOf(g) && <span aria-label="Something is due" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />}
+                  {waiting ? <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-br from-[#34c77b] to-[#15803d] shadow-[0_2px_6px_rgba(21,128,61,0.45)] px-1 text-[10px] font-bold text-white ring-2 ring-white">{waiting}</span> : null}
+                  {dotOf(g) && <span aria-label="Something is due" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-gradient-to-br from-[#34c77b] to-[#15803d] shadow-[0_2px_6px_rgba(21,128,61,0.45)]" />}
                 </span>
                 <Label text={word(single ? g.items[0].short : g.short)} className={cn("max-w-full [overflow-wrap:anywhere] text-center text-[9px] font-bold leading-tight sm:text-[10px]", on ? "text-white" : "text-pf-8a7a6a")} />
               </button>

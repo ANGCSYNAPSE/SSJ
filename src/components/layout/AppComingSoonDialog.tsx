@@ -32,7 +32,7 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#12060a]/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-pf-12060a/70 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <style>{`
@@ -62,25 +62,25 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
         aria-modal="true"
         aria-label={words.title}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex w-full max-w-[420px] flex-col items-center gap-5 rounded-3xl border border-[#d4af37]/40 bg-gradient-to-b from-[#fff8ec] to-[#fde9c8] px-6 pb-7 pt-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
+        className="relative flex w-full max-w-[420px] flex-col items-center gap-5 rounded-3xl border border-pf-d4af37/40 bg-gradient-to-b from-[#fff8ec] to-pf-fde9c8 px-6 pb-7 pt-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-maroon transition-colors hover:bg-white"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-pf-6b1f1f transition-colors hover:bg-white"
         >
           <X className="h-4 w-4" />
         </button>
 
         {/* Phone: a miniature of the home page hero, whose gate opens to show Coming Soon */}
-        <div className="app-phone relative h-[440px] w-[214px] rounded-[38px] bg-[#1b1b1f] p-[9px] shadow-[0_24px_50px_rgba(62,24,21,0.45),inset_0_0_0_2px_#3a3a40]">
+        <div className="app-phone relative h-[440px] w-[214px] rounded-[38px] bg-[#1b1b1f] p-[9px] shadow-[0_24px_50px_rgb(var(--pf-3e1815,62_24_21)/0.45),inset_0_0_0_2px_#3a3a40]">
           <div className="absolute left-1/2 top-[13px] z-40 h-[17px] w-[64px] -translate-x-1/2 rounded-full bg-black" />
           <div className="relative h-full w-full overflow-hidden rounded-[30px] bg-[#06183f]">
             {/* Mini header, like the site's */}
             <div className="relative z-30 flex h-[34px] items-end justify-between bg-white px-3 pb-1">
-              <span className="font-serif text-[11px] font-bold leading-none text-maroon">श्याम जगत फाउंडेशन</span>
-              <span className="mb-0.5 h-3 w-3 rounded bg-[#e47105]" />
+              <span className="font-serif text-[11px] font-bold leading-none text-pf-6b1f1f">श्याम जगत फाउंडेशन</span>
+              <span className="mb-0.5 h-3 w-3 rounded bg-pf-e47105" />
             </div>
 
             {/* The gate picture, full width, as in the mobile hero (top of the hero) */}
@@ -98,12 +98,12 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
             {/* The hero content under the gate, same as the real mobile hero */}
             <div className="app-dim flex flex-col items-center gap-2 px-3 pt-1 text-center">
               <span className="font-serif text-[18px] font-extrabold leading-tight text-white">
-                <span className="text-[#ff9b19]">सहयोग,</span> सेवा और <span className="text-[#ffd04f]">समर्पण</span>
+                <span className="text-pf-ff9b19">सहयोग,</span> सेवा और <span className="text-pf-ffd04f">समर्पण</span>
               </span>
               <span className="text-[7.5px] font-semibold leading-snug text-white/90">
                 Shyam Jagat Foundation is a platform dedicated to spreading devotion and serving humanity
               </span>
-              <span className="rounded-lg bg-gradient-to-r from-[#f47700] to-[#ff9417] px-3.5 py-1.5 text-[8.5px] font-bold text-white">
+              <span className="rounded-lg bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-3.5 py-1.5 text-[8.5px] font-bold text-white">
                 Join as a Devotee
               </span>
               <div className="mt-1 grid w-full grid-cols-2 gap-1.5">
@@ -117,31 +117,31 @@ export default function AppComingSoonDialog({ locale, onClose }: { locale: Local
 
             {/* Coming Soon, in the middle of the screen once the gate has opened */}
             <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
-              <div className="app-glow absolute h-36 w-36 rounded-full bg-[#ffb347]/35 blur-2xl" />
+              <div className="app-glow absolute h-36 w-36 rounded-full bg-pf-ffb347/35 blur-2xl" />
               <div className="app-soon relative flex flex-col items-center gap-1.5">
-                <span className="text-[10px] font-semibold tracking-[0.3em] text-[#ffd66b] [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">
+                <span className="text-[10px] font-semibold tracking-[0.3em] text-pf-ffd66b [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">
                   SHYAM JAGAT
                 </span>
-                <span className={`notranslate bg-gradient-to-b from-[#fff3c4] via-[#ffc94d] to-[#f08a00] bg-clip-text text-center font-serif font-extrabold text-transparent [filter:drop-shadow(0_2px_8px_rgba(0,0,0,0.7))] ${latin ? "text-[34px] leading-[1.05]" : "text-[24px] leading-[1.35]"}`} translate="no">
+                <span className={`notranslate bg-gradient-to-b from-pf-fff3c4 via-pf-ffc94d to-pf-f08a00 bg-clip-text text-center font-serif font-extrabold text-transparent [filter:drop-shadow(0_2px_8px_rgba(0,0,0,0.7))] ${latin ? "text-[34px] leading-[1.05]" : "text-[24px] leading-[1.35]"}`} translate="no">
                   {words.art[0]}
                   <br />
                   {words.art[1]}
                 </span>
-                <span className="h-[2px] w-12 rounded-full bg-[#ffd66b]" />
+                <span className="h-[2px] w-12 rounded-full bg-pf-ffd66b" />
               </div>
             </div>
           </div>
         </div>
 
         <div className="notranslate flex flex-col gap-1.5" translate="no">
-          <h2 className="font-serif text-2xl font-bold text-maroon">{words.title}</h2>
+          <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{words.title}</h2>
           <p className="text-sm leading-relaxed text-[#595656]">{words.body}</p>
         </div>
 
         <button
           type="button"
           onClick={onClose}
-          className="rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-8 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5"
+          className="rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-8 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgb(var(--pf-f47700,244_119_0)/0.35)] transition-transform hover:-translate-y-0.5"
         >
           <span className="notranslate" translate="no">{words.ok}</span>
         </button>
