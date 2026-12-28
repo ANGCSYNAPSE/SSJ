@@ -88,7 +88,7 @@ export default function StoriesSoon() {
             <Diya className="h-8 w-8 sm:h-11 sm:w-11" />
             <p className="font-serif text-lg font-bold leading-tight text-[#3e1815] sm:text-2xl">{"Our first stories will be with you soon"}</p>
             <p className="text-[13px] leading-relaxed text-[#595656] sm:text-[15px]">{"Our seva is just beginning. When the people we serve and the people who serve share their story, you will read it here."}</p>
-            <Link href="/signup?register=volunteer" className="mt-1 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-2 text-[13px] font-bold sm:px-6 sm:py-2.5 sm:text-sm text-white shadow-[0_10px_22px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5">
+            <Link href="/events" className="mt-1 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-2 text-[13px] font-bold sm:px-6 sm:py-2.5 sm:text-sm text-white shadow-[0_10px_22px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5">
               {"Be part of the first story"}
             </Link>
           </div>

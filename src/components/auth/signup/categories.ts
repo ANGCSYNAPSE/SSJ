@@ -223,45 +223,8 @@ export const VOLUNTEER_SKILLS = [
 ];
 export const VOLUNTEER_AVAILABILITY = ["Weekends", "Weekday evenings", "Weekdays", "Any day", "Only for special events"];
 
+// No volunteer registration: volunteering is per event (a person applies to help at an event from its page).
 export const CATEGORIES: Category[] = [
-  {
-    key: "volunteer",
-    label: "Volunteer",
-    blurb: "Give your time to seva. It is free to join.",
-    icon: HandHeart,
-    free: true,
-    accountLabels: { name: "Full Name", namePlaceholder: "Enter your full name", mobile: "Phone Number", email: "Email Address" },
-    fromAccount: {},
-    steps: [
-      {
-        title: "Where you live",
-        blurb: "So we know which seva could be near you.",
-        fields: [
-          { key: "city", label: "City", type: "text", required: true, placeholder: "Your city", half: true },
-          state(),
-        ],
-      },
-      {
-        title: "How you would like to help",
-        blurb: "Choose the seva that calls you. You can change this later from your profile.",
-        fields: [
-          {
-            key: "interests", label: "Seva you would like to help with", type: "multi", required: true,
-            options: VOLUNTEER_INTERESTS, requiredMessage: "Choose at least one seva.",
-          },
-          { key: "skills", label: "Your skills (optional)", type: "multi", options: VOLUNTEER_SKILLS },
-          {
-            key: "availability", label: "When can you help?", type: "select", required: true,
-            options: VOLUNTEER_AVAILABILITY, requiredMessage: "Please choose when you can help.",
-          },
-          {
-            key: "about", label: "Anything you would like us to know (optional)", type: "textarea",
-            placeholder: "For example, where you can help, or why you want to volunteer",
-          },
-        ],
-      },
-    ],
-  },
   {
     key: "artist",
     label: "Artist",

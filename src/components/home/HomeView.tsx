@@ -87,15 +87,15 @@ export default function HomeView() {
     },
     {
       q: "How do I join Shyam Jagat Foundation?",
-      a: "Create your account in a few minutes and choose how you wish to take part: as a volunteer, devotee, artist, temple or more.",
+      a: "Create your account in a few minutes and choose how you wish to take part: as a devotee, artist, temple or more.",
       href: "/signup",
       cta: "Join us",
     },
     {
       q: "How can I volunteer?",
-      a: "Volunteering is free. Pick \"Volunteer\" while signing up, tell us your city and what you can help with, and our team will reach out.",
-      href: "/signup?register=volunteer",
-      cta: "Become a volunteer",
+      a: "Volunteers help at our events. Open an event and apply to help as a volunteer; our team will confirm your place.",
+      href: "/events",
+      cta: "See events",
     },
     {
       q: "How can I give seva?",

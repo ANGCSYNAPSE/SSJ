@@ -232,7 +232,8 @@ export default function DonationPage() {
 
   // Someone signed in has no need of the signup page (it sends them to the home page), so these go to their own profile.
   const joinHref = user ? "/profile" : "/signup";
-  const volunteerHref = user ? "/profile" : "/signup?register=volunteer";
+  // Volunteering is per event: a person applies to help at an event from its page.
+  const volunteerHref = "/events";
 
   return (
     <>
@@ -508,9 +509,9 @@ export default function DonationPage() {
               </div>
             </div>
             <p className="font-serif text-3xl font-extrabold text-[#3d1010]">Free</p>
-            <p className="text-[15px] leading-relaxed text-[#444]">Offer your time and skills to seva near you. You choose the seva you would like to help with, and our team gets in touch.</p>
+            <p className="text-[15px] leading-relaxed text-[#444]">Offer your time at our events. Open an event and apply to help as a volunteer; our team confirms.</p>
             <Link href={volunteerHref} className="mt-auto flex h-[52px] items-center justify-center rounded-2xl border-[1.5px] border-[#3d1010] text-sm font-bold uppercase text-[#3d1010] transition-colors hover:bg-[#3d1010]/5">
-              {user ? "Go to my profile" : "Join as a volunteer"}
+              {"Volunteer at an event"}
             </Link>
           </div>
           <div className="flex flex-col gap-5 rounded-[28px] bg-[#3d1010] p-8 shadow-[0_0_60px_rgba(232,119,34,0.21),0_18px_44px_rgba(0,0,0,0.15)] lg:p-10">
@@ -571,7 +572,7 @@ export default function DonationPage() {
             Donate Today
           </a>
           <Link href={volunteerHref} className="rounded-full border-2 border-[#3d1010] bg-[#fdf6ec] px-9 py-4 text-[15px] font-semibold text-[#3d1010] transition-colors hover:bg-[#3d1010]/5">
-            {user ? "Go to my profile" : "Become a Volunteer"}
+            {"Volunteer at an event"}
           </Link>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-5">

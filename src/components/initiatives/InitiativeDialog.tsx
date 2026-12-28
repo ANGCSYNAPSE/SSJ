@@ -83,7 +83,7 @@ export default function InitiativeDialog({ item, onClose }: { item: Initiative |
                 <HandHeart className="h-4 w-4" aria-hidden />
                 {"Give this seva"}
               </button>
-              <Link href="/signup?register=volunteer" onClick={onClose} className="rounded-xl bg-white/95 px-5 py-3 text-sm font-bold text-[#6b1f1f] shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-all hover:-translate-y-0.5 hover:bg-white sm:text-[15px]">
+              <Link href="/events" onClick={onClose} className="rounded-xl bg-white/95 px-5 py-3 text-sm font-bold text-[#6b1f1f] shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-all hover:-translate-y-0.5 hover:bg-white sm:text-[15px]">
                 {"Volunteer with us"}
               </Link>
               <Link href="/contact" onClick={onClose} className="rounded-xl border border-white/70 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/25 sm:text-[15px]">

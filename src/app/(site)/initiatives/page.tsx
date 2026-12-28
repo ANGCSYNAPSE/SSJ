@@ -26,9 +26,9 @@ const contributions = [
   {
     icon: HandHelping, tone: "#c2570c", pattern: "mandala" as DharmaPattern,
     title: "Volunteer",
-    desc: "Give your time and skills to seva in your own neighbourhood, however much or little you can.",
-    cta: "Join as Volunteer",
-    href: "/signup?register=volunteer",
+    desc: "Give your time at our events and seva drives: open an event and apply to help, however much or little you can.",
+    cta: "Volunteer at an event",
+    href: "/events",
   },
   {
     icon: HandHeart, tone: "#b4233a", pattern: "ripples" as DharmaPattern,
@@ -108,8 +108,8 @@ export default function InitiativesPage() {
             {"We believe seva grows best when it grows slowly and honestly. We begin with what we can do well, with the help of volunteers, members and supporters, and we share openly where and when each service is available. Thank you for being part of it."}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Link href="/signup?register=volunteer" className="rounded-lg bg-[#e47105] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90">
-              {"Join as Volunteer"}
+            <Link href="/events" className="rounded-lg bg-[#e47105] px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90">
+              {"Volunteer at an event"}
             </Link>
             <Link
               href="/seva"

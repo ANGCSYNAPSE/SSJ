@@ -14,7 +14,7 @@ const EN = {
   search: "Search by name or city",
   none: "No volunteer matches your search.",
   empty: "Our volunteers will be shown here soon.",
-  join: "Become a volunteer",
+  join: "Volunteer at an event",
   more: (n: number) => `Show ${n} more`,
 };
 const HI: typeof EN = {
@@ -25,7 +25,7 @@ const HI: typeof EN = {
   search: "नाम या शहर से खोजें",
   none: "आपकी खोज से कोई स्वयंसेवक नहीं मिला।",
   empty: "हमारे स्वयंसेवक जल्द ही यहाँ दिखेंगे।",
-  join: "स्वयंसेवक बनें",
+  join: "किसी कार्यक्रम में सेवा दें",
   more: (n) => `${n} और देखें`,
 };
 
@@ -69,7 +69,7 @@ export default function TeamVolunteers() {
           </div>
           <div className="flex items-center gap-3">
             {data.total > 0 && <span className="rounded-full bg-[#fff1dc] px-3 py-1.5 text-xs font-bold text-[#7a1f1f]">{t.count(data.total)}</span>}
-            <Link href="/signup?register=volunteer" className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-105">
+            <Link href="/events" className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-105">
               <HandHeart className="h-4 w-4" aria-hidden />
               {t.join}
             </Link>
