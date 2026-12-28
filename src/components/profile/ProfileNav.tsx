@@ -121,7 +121,7 @@ export function ProfileSidebar<K extends string>({
   const [state, setState] = useState<{ at: string | null; open: string | null }>({ at: current, open: current });
   const open = state.at === current ? state.open : current;
   return (
-    <aside aria-label="Profile sections" style={{ width }} className="fixed bottom-4 left-4 top-32 z-30 hidden flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#4d1313]/95 via-[#3a0f0f]/95 to-[#240707]/95 text-white shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
+    <aside aria-label="Profile sections" style={{ width, backgroundImage: "var(--rk-panel, linear-gradient(180deg, rgb(77 19 19 / 0.95), rgb(58 15 15 / 0.95) 50%, rgb(36 7 7 / 0.95)))" }} className="fixed bottom-4 left-4 top-32 z-30 hidden flex-col overflow-hidden rounded-[28px] border border-white/10 text-white transition-[background-image] duration-700 shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
       <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-[#f6dc8c]/10" />
       {onWidth && <SideResizer width={width} onWidth={onWidth} />}
 
@@ -197,41 +197,41 @@ export function ProfileSidebar<K extends string>({
         })}
       </nav>
 
-      {/* the calls at the foot: three small tiles side by side */}
-      <div className="relative grid grid-cols-3 gap-1.5 border-t border-white/10 px-3 pb-3.5 pt-3">
+      {/* the calls at the foot: three slim rows, as before */}
+      <div className="relative flex flex-col gap-1.5 px-4 pb-4 pt-2">
         {upgrade && (
           <FootTile
             onClick={() => onChoose(upgrade.key)}
             on={tab === upgrade.key}
             icon={UsersRound}
             label={word("Join Team")}
-            tone="bg-gradient-to-br from-[#ffe08a] to-[#d4a017] text-[#6b1f1f] shadow-[0_6px_14px_rgba(212,160,23,0.4)]"
+            tone="bg-gradient-to-br from-[#ffe08a] to-[#d4a017] text-[#6b1f1f] shadow-[0_4px_10px_rgba(212,160,23,0.4)]"
           />
         )}
         {onUpgradeProfile && (
-          <FootTile onClick={onUpgradeProfile} icon={Sparkles} label={word("Upgrade profile")} tone="bg-gradient-to-br from-[#fdf0d5] to-[#f3d9a4] text-[#7a1f1f] shadow-[0_6px_14px_rgba(243,217,164,0.35)]" />
+          <FootTile onClick={onUpgradeProfile} icon={Sparkles} label={word("Upgrade profile")} tone="bg-gradient-to-br from-[#fdf0d5] to-[#f3d9a4] text-[#7a1f1f] shadow-[0_4px_10px_rgba(243,217,164,0.35)]" />
         )}
-        <FootTile href="/seva#give-seva" icon={HandHeart} label={word("Give seva")} tone="bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white shadow-[0_6px_14px_rgba(244,119,0,0.45)]" />
+        <FootTile href="/seva#give-seva" icon={HandHeart} label={word("Give seva")} tone="bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white shadow-[0_4px_10px_rgba(244,119,0,0.45)]" />
       </div>
     </aside>
   );
 }
 
-/** One of the small calls at the foot of the panel: a round icon with its name under it. */
+/** One of the calls at the foot of the panel: a slim row, a small round icon and its name. */
 function FootTile({ icon: Icon, label, tone, onClick, href, on = false }: { icon: LucideIcon; label: string; tone: string; onClick?: () => void; href?: string; on?: boolean }) {
   const body = (
     <>
-      <span className={cn("flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110", tone)}>
-        <Icon className="h-4 w-4" aria-hidden />
+      <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110", tone)}>
+        <Icon className="h-3.5 w-3.5" aria-hidden />
       </span>
-      <span translate="no" className="notranslate line-clamp-2 text-center text-[10.5px] font-bold leading-tight text-[#f3dfc0] group-hover:text-white">
+      <span translate="no" className="notranslate min-w-0 truncate font-serif text-[13px] font-bold leading-tight text-[#f3dfc0] group-hover:text-white">
         {label}
       </span>
     </>
   );
   const frame = cn(
-    "group flex min-w-0 flex-col items-center justify-start gap-1.5 rounded-2xl border px-1 py-2.5 transition-all duration-300 hover:-translate-y-0.5",
-    on ? "border-[#ffd66b]/80 bg-[#ffd66b]/15" : "border-white/10 bg-white/[0.06] hover:border-[#e0b94f]/50 hover:bg-white/10",
+    "group flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left backdrop-blur transition-all duration-300 hover:-translate-y-0.5",
+    on ? "border-[#ffd66b] bg-[#ffd66b]/20" : "border-[#e0b94f]/40 bg-white/[0.07] hover:bg-white/15",
   );
   return href ? (
     <Link href={href} className={frame}>

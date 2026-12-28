@@ -9,6 +9,7 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 import RegistrationGate from "@/components/payments/RegistrationGate";
 import TopBar from "@/components/layout/TopBar";
 import { SITE } from "@/lib/constants";
+import { metalOf, rankLook, useMyRank } from "@/lib/ranks";
 
 const ProfileAvatarContext = createContext<(url: string | null) => void>(() => {});
 
@@ -26,14 +27,20 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
   const [avatar, setAvatar] = useState<string | null>(null);
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
+  // the rank's colours for the whole profile: the page, the side panel and the banner (none for a volunteer or no rank)
+  const rank = useMyRank(!!user && user.access !== "volunteer")?.rank;
+  const look = rankLook(metalOf(rank?.tier));
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-gradient-to-br from-[#fff4e4] via-[#fffaf1] to-[#fdecd8]">
-      {/* soft light behind the glass: saffron, maroon and gold, kept still while the page scrolls */}
+    <div
+      className="relative flex min-h-screen flex-col bg-gradient-to-br from-[#fff4e4] via-[#fffaf1] to-[#fdecd8]"
+      style={look ? ({ ...look, backgroundImage: "var(--rk-page)" } as React.CSSProperties) : undefined}
+    >
+      {/* soft light behind the glass (saffron, maroon and gold, or the rank's own colours), kept still while the page scrolls */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#f47700]/20 blur-[120px]" />
-        <div className="absolute -right-32 top-[28%] h-[560px] w-[560px] rounded-full bg-[#6b1f1f]/[0.14] blur-[130px]" />
-        <div className="absolute -bottom-40 left-[30%] h-[480px] w-[480px] rounded-full bg-[#e0b94f]/25 blur-[120px]" />
+        <div className="absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#f47700]/20 blur-[120px] transition-colors duration-700" style={look ? { backgroundColor: "var(--rk-blob-1)" } : undefined} />
+        <div className="absolute -right-32 top-[28%] h-[560px] w-[560px] rounded-full bg-[#6b1f1f]/[0.14] blur-[130px] transition-colors duration-700" style={look ? { backgroundColor: "var(--rk-blob-2)" } : undefined} />
+        <div className="absolute -bottom-40 left-[30%] h-[480px] w-[480px] rounded-full bg-[#e0b94f]/25 blur-[120px] transition-colors duration-700" style={look ? { backgroundColor: "var(--rk-blob-3)" } : undefined} />
       </div>
       <TopBar />
       <header className="fixed inset-x-0 top-10 z-50 border-b border-white/60 bg-white/80 shadow-[0_6px_24px_rgba(107,31,31,0.06)] backdrop-blur-xl">

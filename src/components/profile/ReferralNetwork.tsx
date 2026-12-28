@@ -263,11 +263,16 @@ export interface NetworkMe {
 function TopCard({ name, photoUrl, label, location, direct, network, rank, onBack, main = false }: { name: string; photoUrl: string | null; label: string | null; location: string | null; direct: number; network: number; rank: Rank | null; onBack?: () => void; main?: boolean }) {
   const { t } = useCopy(EN, HI);
   const ring = rankRing(rank);
+  // the card takes on the rank's colours (its own, for me); the saffron sunrise otherwise
+  const metal = metalOf(rank?.tier);
   const total = Math.max(network, direct);
   return (
-    <div className="relative z-10 w-full max-w-[216px] sm:max-w-[300px] rounded-[28px] bg-gradient-to-br from-[#ffd66b] via-[#e87722] to-[#7d2412] p-[2px] shadow-[0_24px_48px_-16px_rgba(125,36,18,0.45)]">
+    <div
+      className="relative z-10 w-full max-w-[216px] sm:max-w-[300px] rounded-[28px] bg-gradient-to-br from-[#ffd66b] via-[#e87722] to-[#7d2412] p-[2px] shadow-[0_24px_48px_-16px_rgba(125,36,18,0.35)]"
+      style={metal ? { backgroundImage: `linear-gradient(135deg, ${metal.hi}, ${metal.mid} 50%, ${metal.lo})` } : undefined}
+    >
       <div className="overflow-hidden rounded-[26px] bg-gradient-to-b from-white to-[#fff8ee] text-center">
-        <div className="relative h-14 sm:h-[78px]" style={{ background: "linear-gradient(118deg,#3e0d0d 0%,#7d2412 38%,#c8530e 72%,#f2a63b 100%)" }}>
+        <div className="relative h-14 sm:h-[78px]" style={{ background: metal ? `linear-gradient(118deg, color-mix(in srgb, ${metal.lo} 80%, #000) 0%, ${metal.lo} 35%, ${metal.mid} 78%, ${metal.hi} 100%)` : "linear-gradient(118deg,#3e0d0d 0%,#7d2412 38%,#c8530e 72%,#f2a63b 100%)" }}>
           <span aria-hidden className="absolute inset-0 opacity-[0.18] [background-image:radial-gradient(circle_at_1px_1px,#ffe9b0_1px,transparent_0)] [background-size:13px_13px]" />
           <span aria-hidden className="absolute -top-10 left-1/2 h-28 w-48 -translate-x-1/2 rounded-full bg-[#ffd66b]/30 blur-2xl" />
           <span aria-hidden className="absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-[#ffe9b0] to-transparent" />
@@ -387,7 +392,7 @@ function NetworkTree({ me }: { me: NetworkMe }) {
                 <TopCard
                   name={displayPersonName(top ? top.name : me.name, hindi)}
                   photoUrl={top ? top.photoUrl : me.photoUrl}
-                  label={top ? null : me.main ? t.mainAccount : t.you}
+                  label={top || me.main ? null : t.you}
                   location={top?.location ? say(top.location) : null}
                   direct={top ? top.direct : me.direct}
                   network={top ? top.network : me.network}

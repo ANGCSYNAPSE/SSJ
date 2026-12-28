@@ -26,9 +26,9 @@ const EN = {
   addThese: "Add these details",
   showContact: "Show my phone, email and address to people I share with",
   showContactText: "Printed cards always show them. Turn on to show them online too.",
-  print: "Download for printing (PDF)",
-  picture: "Save as picture",
-  share: "Share my card",
+  print: "PDF",
+  picture: "Picture",
+  share: "Share",
   open: "Open my card page",
   nowShared: "Your card can now be shared.",
   nowPrivate: "Your card is private again.",
@@ -57,9 +57,9 @@ const HI: typeof EN = {
   addThese: "ये विवरण जोड़ें",
   showContact: "जिनसे साझा करूँ, उन्हें मेरा फ़ोन, ईमेल और पता दिखाएँ",
   showContactText: "प्रिंट कार्ड पर ये हमेशा रहते हैं। ऑनलाइन भी दिखाने के लिए चालू करें।",
-  print: "प्रिंट के लिए डाउनलोड करें (पीडीएफ़)",
-  picture: "चित्र के रूप में सहेजें",
-  share: "मेरा कार्ड साझा करें",
+  print: "पीडीएफ़",
+  picture: "चित्र",
+  share: "साझा करें",
   open: "मेरा कार्ड पेज खोलें",
   nowShared: "अब आपका कार्ड साझा किया जा सकता है।",
   nowPrivate: "आपका कार्ड फिर से निजी है।",
@@ -171,40 +171,63 @@ export default function DigitalCardSection({ syncKey, onEdit, aside }: { syncKey
     }
   }
 
+  const small = (tone: string) => cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all hover:-translate-y-0.5 disabled:opacity-60", tone);
+
   const shareButton = (
     <button
       type="button"
       onClick={() => setSharing(!data.enabled)}
       disabled={busy}
-      className={cn("flex shrink-0 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all hover:-translate-y-0.5 disabled:opacity-60", data.enabled ? "border border-[#d4af37]/60 bg-white text-maroon hover:bg-[#fff8ec]" : "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white shadow-[0_10px_24px_rgba(244,119,0,0.35)]")}
+      className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all hover:-translate-y-0.5 disabled:opacity-60", data.enabled ? "border border-[#d4af37]/60 bg-white text-maroon hover:bg-[#fff8ec]" : "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white shadow-[0_6px_14px_rgba(244,119,0,0.3)]")}
     >
-      {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : data.enabled ? <EyeOff className="h-4 w-4" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
+      {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : data.enabled ? <EyeOff className="h-3.5 w-3.5" aria-hidden /> : <Share2 className="h-3.5 w-3.5" aria-hidden />}
       <span>{data.enabled ? t.makePrivate : t.turnOn}</span>
     </button>
   );
 
   return (
-    <section key={`${hindi}-${data.enabled}-${missing.join()}`} {...asWritten(hindi, "relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/40 bg-gradient-to-br from-[#fffdf8] via-[#fff7e6] to-[#fdecc8] p-5 shadow-[0_16px_40px_rgba(107,31,31,0.08)] sm:p-6")}>
+    <section key={`${hindi}-${data.enabled}-${missing.join()}`} {...asWritten(hindi, "relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/40 bg-gradient-to-br from-[#fffdf8] via-[#fff7e6] to-[#fdecc8] p-4 shadow-[0_16px_40px_rgba(107,31,31,0.08)] sm:p-5")}>
       <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
       <Mandala className="gs-spin-slow pointer-events-none absolute -right-24 -top-24 -z-10 h-[360px] w-[360px] text-[#e47105]/15" />
       <Mandala petals={12} className="hl-spin-rev pointer-events-none absolute -bottom-28 -left-24 -z-10 h-[300px] w-[300px] text-[#c2570c]/10" />
 
-      <div className={cn("gap-4", aside ? "grid lg:grid-cols-[minmax(0,1fr)_272px] lg:items-start" : "flex flex-wrap items-start justify-between")}>
-        <div className={cn("min-w-0", aside ? "flex flex-col items-start gap-3" : "max-w-[640px]")}>
-          <div>
-          <h2 className="font-serif text-2xl font-bold text-[#6b1f1f]">{t.title}</h2>
-          <p className="mt-1.5 flex items-start gap-1.5 text-sm leading-relaxed text-[#595656]">
-            {!data.enabled && <Lock className="mt-1 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden />}
+      {/* the top: the title and what sharing means on the left, the small actions on the right */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">
+          <h2 className="font-serif text-xl font-bold text-[#6b1f1f] sm:text-2xl">{t.title}</h2>
+          <p className="mt-0.5 flex items-start gap-1.5 text-[13px] leading-snug text-[#595656]">
+            {!data.enabled && <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden />}
             {data.enabled ? t.shared : t.private}
           </p>
-          </div>
-          {aside && shareButton}
         </div>
-        {aside ? <div className="min-w-0">{aside}</div> : shareButton}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={() => save("print")} disabled={busy} className={small("bg-[#6b1f1f] text-white shadow-sm")}>
+            <Printer className="h-3.5 w-3.5" aria-hidden />
+            {t.print}
+          </button>
+          <button type="button" onClick={() => save("picture")} disabled={busy} className={small("border border-[#e47105]/70 bg-white text-[#e47105] hover:bg-[#fff3e6]")}>
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            {t.picture}
+          </button>
+          {data.enabled && (
+            <>
+              <button type="button" onClick={share} className={small("bg-[#e47105] text-white shadow-sm")}>
+                <Share2 className="h-3.5 w-3.5" aria-hidden />
+                {t.share}
+              </button>
+              <a href={link} target="_blank" rel="noopener noreferrer" title={t.open} aria-label={t.open} className={small("border border-[#e0b94f]/60 bg-white text-[#e47105] hover:bg-[#fff8ec]")}>
+                <Link2 className="h-3.5 w-3.5" aria-hidden />
+              </a>
+            </>
+          )}
+          {shareButton}
+        </div>
       </div>
+      {aside && <div className="mt-3">{aside}</div>}
+      {message && <p key={said} className={cn("mt-2 text-[13px]", message.kind === "error" ? "text-red-600" : "text-green-700")}>{said}</p>}
 
       {missing.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e0b94f]/50 bg-white/80 px-3.5 py-2 text-[13px] text-[#3e1815]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e0b94f]/50 bg-white/80 px-3 py-1.5 text-[13px] text-[#3e1815]">
           <p>
             {`${t.fill} `}
             <strong>{missing.join(", ")}</strong>
@@ -219,40 +242,17 @@ export default function DigitalCardSection({ syncKey, onEdit, aside }: { syncKey
       )}
 
       {data.showContact !== undefined && (
-        <label className="mt-3 flex cursor-pointer items-center gap-2.5 px-1 text-[13px] text-[#3e1815]" title={t.showContactText}>
+        <label className="mt-2.5 flex w-fit cursor-pointer items-center gap-2 px-1 text-[12.5px] text-[#3e1815]" title={t.showContactText}>
           <input type="checkbox" checked={data.showContact} disabled={busy} onChange={(e) => setShowContact(e.target.checked)} className="h-4 w-4 shrink-0 accent-[#e47105]" />
           <strong className="font-semibold">{t.showContact}</strong>
         </label>
       )}
 
       {/* the card, hanging from its rail */}
-      <div className="mt-4 rounded-3xl bg-gradient-to-b from-[#f7e7c6]/70 to-[#fbf1da]/60 -mx-3 px-2 pb-8 pt-5 shadow-[inset_0_2px_16px_rgba(107,31,31,0.08)] sm:mx-0 sm:px-6">
+      <div className="mt-3 rounded-3xl bg-gradient-to-b from-[#f7e7c6]/70 to-[#fbf1da]/60 -mx-3 px-2 pb-5 pt-3 shadow-[inset_0_2px_16px_rgba(107,31,31,0.08)] sm:mx-0 sm:px-5">
         <HangingCards card={card} url={link} locked={!data.enabled} />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => save("print")} disabled={busy} className="flex items-center gap-2 rounded-xl bg-[#6b1f1f] px-5 py-3 text-sm font-bold text-white shadow transition-all hover:-translate-y-0.5 disabled:opacity-60">
-          <Printer className="h-4 w-4" aria-hidden />
-          {t.print}
-        </button>
-        <button type="button" onClick={() => save("picture")} disabled={busy} className="flex items-center gap-2 rounded-xl border border-[#e47105] bg-white px-5 py-3 text-sm font-bold text-[#e47105] transition-all hover:-translate-y-0.5 hover:bg-[#e47105]/10 disabled:opacity-60">
-          <Download className="h-4 w-4" aria-hidden />
-          {t.picture}
-        </button>
-        {data.enabled && (
-          <>
-            <button type="button" onClick={share} className="flex items-center gap-2 rounded-xl bg-[#e47105] px-5 py-3 text-sm font-bold text-white shadow transition-all hover:-translate-y-0.5 hover:opacity-95">
-              <Share2 className="h-4 w-4" aria-hidden />
-              {t.share}
-            </button>
-            <a href={link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-1 text-sm font-semibold text-[#e47105] hover:underline">
-              <Link2 className="h-4 w-4" aria-hidden />
-              {t.open}
-            </a>
-          </>
-        )}
-      </div>
-      {message && <p key={said} className={cn("mt-3 text-sm", message.kind === "error" ? "text-red-600" : "text-green-700")}>{said}</p>}
 
       {/* Kept off-screen: the picture that "Save as picture" downloads. */}
       <div aria-hidden style={{ position: "fixed", left: -10000, top: 0 }}>

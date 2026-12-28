@@ -406,6 +406,8 @@ function DashboardView() {
   // phone numbers can be verified once texting codes is set up on the server
   const canVerify = data.phoneVerification !== false;
   const feeDue = user?.registrationFee === "pending" || user?.registrationFee === "partial";
+  // the title on the top line, beside Back (the overview and the single pages carry their own)
+  const pageTitle = DETAIL_TABS.includes(shownTab) ? "My details" : ACTIVITY_TABS.includes(shownTab) ? "My activities" : REWARD_TABS.includes(shownTab) ? "Rewards" : shownTab === "payments" ? "Payment history" : shownTab === "notifications" ? "Notifications" : shownTab === "settings" ? "Settings" : null;
   const incomplete = profiles.filter((p) => !p.isComplete).length;
   // How much is done: the account's details (80%), the registration fee (10%) and the roles' details (10%). 100% only when
   // nothing at all is left: then the bar goes away.
@@ -512,25 +514,38 @@ function DashboardView() {
       <ProfileSidebar key={stamp} groups={groups} tab={navTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={filled} percentNote={filledNote} tag={tag} upgrade={tabs.some((t) => t.key === "upgrade") ? { key: "upgrade" } : undefined} onUpgradeProfile={() => setUpgradingProfile(true)} width={sideWidth} onWidth={setSideWidth} />
 
       <div className="mx-auto max-w-[1080px] px-3 pt-4 sm:px-6 lg:px-8 lg:pt-8">
-        {/* back to the section seen before (from the overview: back to the page before the profile) */}
-        <button
-          type="button"
-          onClick={() => {
-            const previous = trail[trail.length - 1];
-            if (previous) {
-              setTrail((t) => t.slice(0, -1));
-              setTab(previous);
-              window.history.replaceState(null, "", `#${previous}`);
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            } else if (shownTab !== "overview") choose("overview");
-            else if (window.history.length > 1) window.history.back();
-            else window.location.assign("/");
-          }}
-          className="mb-4 hidden items-center md:inline-flex gap-1.5 rounded-full border border-[#e0b94f]/70 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-maroon shadow-sm backdrop-blur transition-all hover:-translate-x-0.5 hover:bg-[#fff4d6]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          {"Back"}
-        </button>
+        {/* one line at the top: Back, the section's title, and on the right the fee note (and "Upgrade profile" in My details) */}
+        <div className="mb-4 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2 sm:mb-5">
+          {/* back to the section seen before (from the overview: back to the page before the profile) */}
+          <button
+            type="button"
+            onClick={() => {
+              const previous = trail[trail.length - 1];
+              if (previous) {
+                setTrail((t) => t.slice(0, -1));
+                setTab(previous);
+                window.history.replaceState(null, "", `#${previous}`);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              } else if (shownTab !== "overview") choose("overview");
+              else if (window.history.length > 1) window.history.back();
+              else window.location.assign("/");
+            }}
+            className="hidden shrink-0 items-center md:inline-flex gap-1.5 rounded-full border border-[#e0b94f]/70 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-maroon shadow-sm backdrop-blur transition-all hover:-translate-x-0.5 hover:bg-[#fff4d6]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            {"Back"}
+          </button>
+          {pageTitle && <h2 className="font-serif text-2xl font-bold leading-tight text-maroon">{pageTitle}</h2>}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+            {(shownTab === "overview" || shownTab === "personal") && feeDue && <RegistrationFeeCard pill onPaid={() => void Promise.all([load(), refreshUser()])} />}
+            {DETAIL_TABS.includes(shownTab) && (
+              <button type="button" onClick={() => setUpgradingProfile(true)} className="flex min-h-9 items-center gap-1.5 rounded-full border border-[#e0b94f]/70 bg-gradient-to-r from-[#fffaf0] to-[#fdf0d5] px-4 text-xs font-bold text-[#6b1f1f] shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:text-sm">
+                <Sparkles className="h-4 w-4 text-[#e47105]" aria-hidden />
+                {"Upgrade profile"}
+              </button>
+            )}
+          </div>
+        </div>
         <div key={shownTab} role="tabpanel" className="gs-slide flex min-w-0 flex-col gap-4 sm:gap-8">
           {shownTab === "overview" && short && (
             <>
@@ -556,17 +571,6 @@ function DashboardView() {
               <OverviewFacts key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} upgradedUntil={data.upgradeTerm?.until} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={canVerify ? setVerifyingPhone : undefined} noPhoneCheck={!canVerify} />
               <VolunteerUpgrade onRegistrations={() => setUpgradingProfile(true)} />
             </>
-          )}
-
-          {shownTab === "overview" && feeDue && (
-            <button type="button" onClick={() => choose("membership")} className="group -mb-1 flex w-fit max-w-full items-center gap-2 self-end rounded-full border border-[#f3c9bd]/80 bg-[#fff6f1]/90 py-1 pl-2.5 pr-1 text-[12px] text-[#8b3a1f] shadow-sm backdrop-blur transition-all hover:border-[#e8a48f] hover:bg-[#fff1ea] sm:-mb-3">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f47700]/50" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#e2571b]" />
-              </span>
-              <span className="truncate font-medium">{user?.registrationFee === "partial" ? "Registration fee balance pending" : "Registration fee pending"}</span>
-              <span className="shrink-0 rounded-full bg-gradient-to-r from-[#f47700] to-[#ff9417] px-2.5 py-0.5 text-[11px] font-bold text-white transition-transform group-hover:translate-x-0.5">{"Pay now"}</span>
-            </button>
           )}
 
           {shownTab === "overview" && !short && (
@@ -619,38 +623,22 @@ function DashboardView() {
           )}
 
           {DETAIL_TABS.includes(shownTab) && (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-serif text-2xl font-bold text-maroon">{"My details"}</h2>
-                {/* on a computer this is also at the foot of the side panel */}
-                <button type="button" onClick={() => setUpgradingProfile(true)} className="flex min-h-9 items-center gap-1.5 rounded-full border border-[#e0b94f]/70 bg-gradient-to-r from-[#fffaf0] to-[#fdf0d5] px-4 text-xs font-bold text-[#6b1f1f] shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:text-sm">
-                  <Sparkles className="h-4 w-4 text-[#e47105]" aria-hidden />
-                  {"Upgrade profile"}
-                </button>
-              </div>
-              <SectionTabs label="Parts of my details" items={detailTabs} on={shownTab} onChoose={choose} />
-            </div>
+            <SectionTabs label="Parts of my details" items={detailTabs} on={shownTab} onChoose={choose} />
           )}
 
           {ACTIVITY_TABS.includes(shownTab) && (
-            <div className="flex flex-col gap-4">
-              <h2 className="font-serif text-2xl font-bold text-maroon">{"My activities"}</h2>
-              <SectionTabs label="Parts of my activities" items={activityTabs} on={shownTab} onChoose={choose} />
-            </div>
+            <SectionTabs label="Parts of my activities" items={activityTabs} on={shownTab} onChoose={choose} />
           )}
 
           {REWARD_TABS.includes(shownTab) && (
-            <div className="flex flex-col gap-4">
-              <h2 className="font-serif text-2xl font-bold text-maroon">{"Rewards"}</h2>
-              <SectionTabs label="Parts of rewards" items={rewardTabs} on={shownTab} onChoose={choose} />
-            </div>
+            <SectionTabs label="Parts of rewards" items={rewardTabs} on={shownTab} onChoose={choose} />
           )}
 
           {shownTab === "personal" && (
             <>
-              {/* the membership card first, with the registration fee as a small box at its side */}
+              {/* the membership card first */}
               <div id="my-card" className="scroll-mt-32">
-                <DigitalCardSection syncKey={cardKey} onEdit={() => setEditing(true)} aside={<RegistrationFeeCard compact />} />
+                <DigitalCardSection syncKey={cardKey} onEdit={() => setEditing(true)} />
               </div>
               <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={canVerify ? () => setVerifyingPhone("mobile") : undefined} />
               {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
@@ -674,10 +662,6 @@ function DashboardView() {
 
           {shownTab === "payments" && (
             <>
-              <div>
-                <h2 className="font-serif text-2xl font-bold text-maroon">{"Payment history"}</h2>
-                <p className="mt-1 text-sm text-[#595656]">{"Your receipts and offerings."}</p>
-              </div>
               <Link href="/seva#give-seva" className="group flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-4 text-white shadow-[0_12px_28px_rgba(244,119,0,0.3)] transition-transform hover:-translate-y-1">
                 <span>
                   <span className="block font-serif text-xl font-bold">Give seva</span>

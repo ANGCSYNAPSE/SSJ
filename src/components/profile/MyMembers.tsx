@@ -203,11 +203,8 @@ function Card({ person, self = false, isMain = false, open = false, onToggle }: 
         self ? "border-2 border-[#7a1f1f] bg-gradient-to-b from-[#fff6dc] to-white" : "border-[#e0b94f]/50 bg-[#fffdf8]",
       )}
     >
-      {self && (
-        <span className="absolute -top-2.5 flex items-center gap-1 rounded-full bg-[#7a1f1f] px-2.5 py-0.5 text-[10px] font-bold text-[#ffe9b0]">
-          {isMain && <Crown className="h-3 w-3" aria-hidden />}
-          {isMain ? t.main : t.me}
-        </span>
+      {self && !isMain && (
+        <span className="absolute -top-2.5 flex items-center gap-1 rounded-full bg-[#7a1f1f] px-2.5 py-0.5 text-[10px] font-bold text-[#ffe9b0]">{t.me}</span>
       )}
       {person.photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

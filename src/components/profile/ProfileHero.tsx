@@ -94,7 +94,7 @@ export default function ProfileHero({
       <div
         aria-hidden
         className={cn("absolute inset-0 -z-20 transition-[background] duration-700", !metal && "bg-gradient-to-br from-[#2a0b0b]/95 via-[#5a1a14]/90 to-[#2a0b0b]/95")}
-        style={metal ? { background: `linear-gradient(135deg, ${metal.deep[0]}f2, ${metal.deep[1]}e6 50%, ${metal.deep[2]}f2)` } : undefined}
+        style={metal ? { backgroundImage: `var(--rk-banner, linear-gradient(135deg, ${metal.deep[0]}, ${metal.deep[1]} 50%, ${metal.deep[2]}))`, opacity: 0.93 } : undefined}
       />
       <div aria-hidden className="absolute inset-0 -z-20 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,rgb(var(--acc))_1px,transparent_0)] [background-size:22px_22px]" />
       <Mandala className={cn("pointer-events-none absolute top-1/2 -z-10 hidden h-[420px] w-[420px] -translate-y-1/2 text-[color:rgb(var(--acc)/0.14)] lg:block", right ? "-left-28" : "-right-28")} />

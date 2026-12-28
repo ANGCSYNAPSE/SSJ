@@ -107,11 +107,14 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
 
   return (
     <div className={cn("min-w-0 w-full", !embedded && "mx-auto max-w-3xl px-4 py-10 sm:py-14")}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Heading className="font-serif text-3xl font-bold text-maroon">{"Notifications"}</Heading>
-          <p className="mt-1 text-sm text-[#595656]">{"Events, seva drives, updates and the status of your registration."}</p>
-        </div>
+      <div className={cn("flex flex-wrap items-end justify-between gap-3", embedded && unread === 0 && "hidden")}>
+        {/* in the profile the title sits on the top line, beside Back */}
+        {!embedded && (
+          <div>
+            <Heading className="font-serif text-3xl font-bold text-maroon">{"Notifications"}</Heading>
+            <p className="mt-1 text-sm text-[#595656]">{"Events, seva, updates and your registration."}</p>
+          </div>
+        )}
         {unread > 0 && (
           <button
             type="button"

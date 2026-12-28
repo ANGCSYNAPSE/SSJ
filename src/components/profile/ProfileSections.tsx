@@ -366,10 +366,6 @@ export function AccountSettings() {
   return (
     <div className="flex flex-col gap-4">
       {changing && <ChangePasswordDialog onClose={() => setChanging(false)} />}
-      <div>
-        <h2 className="font-serif text-2xl font-bold text-maroon">{"Settings"}</h2>
-        <p className="mt-1 text-sm text-[#595656]">{"Your sign-in and password."}</p>
-      </div>
       <button type="button" onClick={() => setChanging(true)} className={row}>
         <span className={icon}>
           <KeyRound className="h-5 w-5" aria-hidden />

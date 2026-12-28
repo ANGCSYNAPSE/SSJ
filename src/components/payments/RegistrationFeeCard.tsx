@@ -23,12 +23,15 @@ export default function RegistrationFeeCard({
   onPaid,
   onSkip,
   compact = false,
+  pill = false,
 }: {
   onPaid?: () => void;
   /** What "Skip for now" leads to, while online payment is paused (nothing: the message just closes). */
   onSkip?: () => void;
   /** A small box (for the side of the membership card): what is paid and pending, and "Pay now" opens the full form. */
   compact?: boolean;
+  /** Just a small light note ("Registration fee pending · Pay now") for the top of the page; nothing once paid. */
+  pill?: boolean;
 }) {
   const [fee, setFee] = useState<FeeStatus | null>(null);
   const [open, setOpen] = useState(false);
@@ -104,6 +107,8 @@ export default function RegistrationFeeCard({
       setBusy(false);
     }
   }
+
+  if (pill && (fee.status === "paid" || fee.status === "free")) return null;
 
   if (fee.status === "paid" && compact) {
     return (
@@ -252,6 +257,32 @@ export default function RegistrationFeeCard({
     </section>
   );
 
+  const modal = open && (
+    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
+      <div role="dialog" aria-modal="true" aria-label="Registration fee" className="gs-rise relative max-h-[92dvh] w-full max-w-[520px] overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+        <button type="button" onClick={() => setOpen(false)} disabled={busy} aria-label="Close" className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#f6f1ea] text-[#6b1f1f] hover:bg-[#efe5d8] disabled:opacity-50">
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+        {full}
+      </div>
+    </div>
+  );
+
+  if (pill)
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)} className="group flex w-fit max-w-full items-center gap-2 rounded-full border border-[#f3c9bd]/80 bg-[#fff6f1]/90 py-1 pl-2.5 pr-1 text-[12px] text-[#8b3a1f] shadow-sm backdrop-blur transition-all hover:border-[#e8a48f] hover:bg-[#fff1ea]">
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f47700]/50" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#e2571b]" />
+          </span>
+          <span className="truncate font-medium">{partial ? `${rupees(fee.balance)} fee balance pending` : "Registration fee pending"}</span>
+          <span className="shrink-0 rounded-full bg-gradient-to-r from-[#f47700] to-[#ff9417] px-2.5 py-0.5 text-[11px] font-bold text-white transition-transform group-hover:translate-x-0.5">{partial ? "Pay balance" : "Pay now"}</span>
+        </button>
+        {modal}
+      </>
+    );
+
   if (!compact) return full;
 
   // the small box at the side of the membership card; "Pay now" opens the whole form over the page
@@ -284,16 +315,7 @@ export default function RegistrationFeeCard({
         </button>
         {fee.minimum < fee.total && !partial && <p className="mt-1.5 text-center text-[10.5px] text-[#8a8580]">{`Start with ${rupees(fee.minimum)} if you like`}</p>}
       </div>
-      {open && (
-        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Registration fee" className="gs-rise relative max-h-[92dvh] w-full max-w-[520px] overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-            <button type="button" onClick={() => setOpen(false)} disabled={busy} aria-label="Close" className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#f6f1ea] text-[#6b1f1f] hover:bg-[#efe5d8] disabled:opacity-50">
-              <X className="h-4 w-4" aria-hidden />
-            </button>
-            {full}
-          </div>
-        </div>
-      )}
+      {modal}
     </>
   );
 }

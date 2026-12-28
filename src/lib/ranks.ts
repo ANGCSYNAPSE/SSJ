@@ -171,6 +171,24 @@ export const METALS: Record<RankTier, Metal> = {
 
 export const metalOf = (tier: string | null | undefined): Metal | null => (tier && tier in METALS ? METALS[tier as RankTier] : null);
 
+/**
+ * The colours the whole profile takes on for a rank, as CSS variables: a light wash for the page (--rk-page, --rk-blob-*),
+ * a deep tone of the rank for the side panel (--rk-panel) and a softer one for the banner (--rk-banner). Nothing for no rank.
+ */
+export function rankLook(metal: Metal | null): Record<string, string> | undefined {
+  if (!metal) return undefined;
+  const mix = (a: string, pa: number, b: string) => `color-mix(in srgb, ${a} ${pa}%, ${b})`;
+  return {
+    "--rk-accent": metal.accent,
+    "--rk-page": `linear-gradient(135deg, ${mix(metal.wash, 85, "#ffffff")}, #fffdf9 45%, ${mix(metal.mid, 16, "#ffffff")})`,
+    "--rk-blob-1": mix(metal.mid, 24, "transparent"),
+    "--rk-blob-2": mix(metal.accent, 14, "transparent"),
+    "--rk-blob-3": mix(metal.hi, 40, "transparent"),
+    "--rk-panel": `linear-gradient(180deg, ${mix(metal.lo, 82, "#000000")}, ${mix(metal.lo, 62, "#000000")} 55%, ${mix(metal.lo, 45, "#000000")})`,
+    "--rk-banner": `linear-gradient(135deg, ${mix(metal.lo, 72, "#000000")}, ${metal.lo} 50%, ${mix(metal.lo, 62, "#000000")})`,
+  };
+}
+
 /** The rank's name: "Gold", in Hindi "गोल्ड" when the name is the standard one (an earlier ladder's "Silver 2" becomes "सिल्वर 2"). */
 export const rankName = (rank: Pick<Rank, "name" | "tier" | "division">, hindi = false) => {
   const metal = metalOf(rank.tier);
