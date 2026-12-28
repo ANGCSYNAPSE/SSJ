@@ -1,5 +1,6 @@
 import { CalendarHeart, Clock, ExternalLink, Landmark, MapPin, Navigation, Sparkles, Train } from "lucide-react";
-import MandirBanner from "@/components/mandir/MandirBanner";
+import Image from "next/image";
+import { siteImage } from "@/lib/siteImage";
 import JsonLd from "@/components/seo/JsonLd";
 import { PUBLIC_URL, absoluteMedia, breadcrumbSchema } from "@/lib/seo";
 import { mapsUrl, type Mandir } from "@/lib/mandirs";
@@ -47,12 +48,27 @@ export default function MandirDetail({ mandir: m }: { mandir: Mandir }) {
           breadcrumbSchema([{ name: m.name, path: "/mandir" }]),
         ]}
       />
-      <MandirBanner mandir={m} />
+      {/* the temple picture at the top, as the Mandir page always had it */}
+      <section className="relative -mt-[112px] flex min-h-[520px] w-full items-center justify-center overflow-hidden pt-[112px]">
+        <Image src={siteImage("/images/about/Hero.png")} alt="" fill priority sizes="100vw" className="object-cover object-center" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#140505]/40 to-[#140505]/70" />
+        <div className="relative flex flex-col items-center gap-4 px-6 text-center">
+          <p className="text-xl uppercase tracking-wide text-white/90">{"|| जय श्री श्याम ||"}</p>
+          <h1 className="font-serif text-4xl font-bold text-white sm:text-7xl">{"Mandir"}</h1>
+          <p className="text-lg font-light text-white/90 sm:text-[22px]">{"मंदिर"}</p>
+        </div>
+      </section>
 
       <section className="bg-cream px-6 py-12 lg:px-10 lg:py-16">
         <div className="mx-auto grid max-w-[1200px] gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="flex min-w-0 flex-col gap-6">
-            <Section icon={Landmark} title="About the mandir">
+            <Section icon={Landmark} title={m.name}>
+              {m.image && (
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl">
+                  <Image src={m.image} alt={m.name} fill sizes="(min-width: 1024px) 780px, 100vw" className="object-cover" style={{ objectPosition: m.imageFocus ?? "50% 50%" }} />
+                </div>
+              )}
+              <p className="font-semibold text-[#c2570c]">{`${m.hindi} · ${m.district}, ${m.state}`}</p>
               <p className="text-[15px] leading-relaxed text-[#444]">{m.about}</p>
               <p className="text-sm text-[#6b4a4a]">
                 <span className="font-bold text-[#3e1815]">{"Deity: "}</span>

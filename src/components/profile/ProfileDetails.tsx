@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, CircleDashed, Link2, Mail, Phone, Plus, ShieldCheck, Smartphone, UserRound } from "lucide-react";
+import { BadgeCheck, CircleDashed, Link2, Mail, Phone, Plus, Smartphone, UserRound } from "lucide-react";
 import { PLATFORMS, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
 import { displayPersonName, useHindi, useHindiWords } from "@/lib/hindi";
@@ -142,7 +142,6 @@ export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashb
       <div className="mt-4 flex flex-wrap gap-2">
         <Check icon={Mail} ok={Boolean(account.emailVerified)} yes="Email verified" no="Email not verified" />
         {(account.mobileVerified || onVerifyPhone) && <Check icon={Smartphone} ok={Boolean(account.mobileVerified)} yes="Phone verified" no="Phone not verified" action={onVerifyPhone} />}
-        <Check icon={ShieldCheck} ok={Boolean(account.isVerified)} yes="Verified by the team" no="Awaiting team verification" />
       </div>
     </CardShell>
   );
