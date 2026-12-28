@@ -538,7 +538,6 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
       )}
 
       {data?.ledger && <NetworkLevels data={data} me={{ name: me?.name ?? user?.fullName ?? "", photoUrl: me?.photoUrl ?? null, main: me?.main ?? data.isMain }} />}
-      {data?.ledger && <Milestones data={data} />}
 
       <HowItWorks joiner={reward.joiner} owner={reward.owner} />
 
@@ -556,7 +555,177 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
           )}
         </section>
       )}
-      {data?.ledger && <PointsHistory />}
+    </div>
+  );
+}
+
+const TAB_EN = {
+  loading: "Loading…",
+  failed: "This could not be loaded.",
+  retry: "Try again",
+  noRanks: "Ranks will show here once your network starts to grow.",
+  rules: "How points are earned",
+  rulesText: "Every entry below is worked out with these rates. Your network level 1 is the people who join with your code; level 2 is the people they bring, and so on.",
+  welcomeRow: "Joining Shyam Jagat",
+  bonusRow: "Joining with someone's code (extra)",
+  level: (from: number, to: number) => (from === to ? `Network level ${from}` : `Network levels ${from}–${to}`),
+  levelOne: "Network level 1 · joins with your code",
+  beyond: (from: number) => `Network level ${from} and beyond`,
+  each: (n: number) => `${n} point${n === 1 ? "" : "s"} each`,
+  where: "Where your points came from",
+  parts: {
+    welcome: "Joining points",
+    bonus: "Joining bonus",
+    direct: "People who used your code",
+    chain: "Your wider network",
+    main: "Joined without a code",
+    milestone: "Rank bonuses",
+    seva: "Seva",
+    adjustment: "Set by the team",
+    promotion: "Offers",
+    redeemed: "Used on payments",
+    refund: "Given back",
+  } as Record<string, string>,
+  times: (n: number) => `${n} time${n === 1 ? "" : "s"}`,
+};
+const TAB_HI: typeof TAB_EN = {
+  loading: "लोड हो रहा है…",
+  failed: "यह लोड नहीं हो सका।",
+  retry: "फिर प्रयास करें",
+  noRanks: "आपका नेटवर्क बढ़ने पर रैंक यहाँ दिखेंगी।",
+  rules: "अंक कैसे मिलते हैं",
+  rulesText: "नीचे का हर अंक इन्हीं दरों से गिना गया है। नेटवर्क स्तर 1 वे लोग हैं जो आपके कोड से जुड़े; स्तर 2 वे जिन्हें वे लाए, और इसी तरह आगे।",
+  welcomeRow: "श्याम जगत से जुड़ने पर",
+  bonusRow: "किसी के कोड से जुड़ने पर (अतिरिक्त)",
+  level: (from, to) => (from === to ? `नेटवर्क स्तर ${from}` : `नेटवर्क स्तर ${from}–${to}`),
+  levelOne: "नेटवर्क स्तर 1 · आपके कोड से जुड़ने वाले",
+  beyond: (from) => `नेटवर्क स्तर ${from} और आगे`,
+  each: (n) => `हर एक पर ${n} अंक`,
+  where: "आपके अंक कहाँ से आए",
+  parts: {
+    welcome: "जुड़ने के अंक",
+    bonus: "जुड़ने का बोनस",
+    direct: "आपके कोड से जुड़े लोग",
+    chain: "आपका बड़ा नेटवर्क",
+    main: "बिना कोड के जुड़े",
+    milestone: "रैंक बोनस",
+    seva: "सेवा",
+    adjustment: "टीम द्वारा",
+    promotion: "ऑफ़र",
+    redeemed: "भुगतान में उपयोग",
+    refund: "वापस मिले",
+  },
+  times: (n) => `${n} बार`,
+};
+
+/** The rates, from the rules the team set: one row for each run of network levels that pay the same. */
+function PointsRules({ rules }: { rules: NonNullable<ReferralSummary["rules"]> }) {
+  const { t, hindi } = useCopy(TAB_EN, TAB_HI);
+  const runs: { from: number; to: number; points: number }[] = [];
+  rules.levelPoints.forEach((points, i) => {
+    const last = runs.at(-1);
+    if (last && last.points === points && i > 1) last.to = i + 1;
+    else runs.push({ from: i + 1, to: i + 1, points });
+  });
+  const rows = [
+    ...(rules.welcomePoints ? [{ label: t.welcomeRow, points: rules.welcomePoints }] : []),
+    ...(rules.referralBonusPoints ? [{ label: t.bonusRow, points: rules.referralBonusPoints }] : []),
+    ...runs.filter((r) => r.points > 0).map((r) => ({ label: r.from === 1 && r.to === 1 ? t.levelOne : t.level(r.from, r.to), points: r.points })),
+    ...(rules.deeperPoints > 0 ? [{ label: t.beyond(rules.levelPoints.length + 1), points: rules.deeperPoints }] : []),
+  ];
+  return (
+    <section {...asWritten(hindi, "rounded-[28px] border border-pf-e0b94f/40 bg-white p-5 shadow-sm sm:p-7")}>
+      <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">{t.rules}</h3>
+      <p className="mt-1 text-sm text-[#6b6b6b]">{t.rulesText}</p>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+        {rows.map((r) => (
+          <li key={r.label} className="flex items-center justify-between gap-3 rounded-xl bg-[#fffaf2] px-3.5 py-2.5 text-sm">
+            <span className="text-pf-3e1815">{r.label}</span>
+            <span className="shrink-0 font-extrabold text-[#1e7b3a]">{`+${r.points}`}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Waiting({ failed, retry }: { failed: boolean; retry: () => void }) {
+  const { t } = useCopy(TAB_EN, TAB_HI);
+  if (!failed) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-pf-e47105" aria-label={t.loading} /></div>;
+  return (
+    <div className="flex flex-col items-center gap-3 py-12 text-center">
+      <p className="text-sm text-[#6b6b6b]">{t.failed}</p>
+      <button type="button" onClick={retry} className="rounded-xl bg-pf-e47105 px-5 py-2.5 text-sm font-bold text-white">{t.retry}</button>
+    </div>
+  );
+}
+
+/** Rewards → My rank: the rank I hold, how far to the next, and the whole ladder. */
+export function MyRankTab() {
+  const { data, failed, retry } = useReferrals();
+  const { t } = useCopy(TAB_EN, TAB_HI);
+  if (!data) return <Waiting failed={failed} retry={retry} />;
+  if (!data.ledger || !(data.milestones ?? []).length) return <p className="rounded-2xl border border-dashed border-pf-d4af37/50 px-4 py-10 text-center text-sm text-[#8a8580]">{t.noRanks}</p>;
+  return (
+    <div className="flex flex-col gap-6">
+      <Milestones data={data} />
+    </div>
+  );
+}
+
+/** Rewards → Points history: my totals, where they came from, the rates, and every entry with how it was worked out. */
+export function PointsHistoryTab() {
+  const { data, failed, retry } = useReferrals();
+  const { t: s } = useCopy(EN, HI);
+  const { t, hindi } = useCopy(TAB_EN, TAB_HI);
+  if (!data) return <Waiting failed={failed} retry={retry} />;
+  const stats = data.ledger
+    ? [
+        { icon: Star, label: s.total, value: data.points },
+        { icon: Users, label: s.joined, value: data.count },
+        { icon: Network, label: s.myNetwork, value: data.network ?? data.count },
+        { icon: Share2, label: s.fromNetwork, value: data.referralPoints ?? 0 },
+      ]
+    : [
+        { icon: Star, label: s.total, value: data.points },
+        { icon: Users, label: s.joined, value: data.count },
+        { icon: Share2, label: s.fromCode, value: data.referralPoints ?? data.points },
+        { icon: Gift, label: s.welcome, value: data.welcomeEarned ?? 0 },
+      ];
+  const parts = Object.entries(data.breakdown?.parts ?? {}).filter(([, v]) => v && v.points !== 0);
+  return (
+    <div {...asWritten(hindi, "flex flex-col gap-6")}>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((x) => (
+          <div key={x.label} className="flex items-center gap-3 rounded-2xl border border-pf-d4af37/30 bg-white px-3.5 py-3.5 shadow-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pf-fff1d8 text-pf-e47105">
+              <x.icon className="h-5 w-5" aria-hidden />
+            </span>
+            <span className="min-w-0">
+              <span className="notranslate block text-2xl font-extrabold leading-tight text-pf-6b1f1f" translate="no">{x.value.toLocaleString("en-IN")}</span>
+              <span className="block text-[11px] leading-snug text-[#6b6b6b]">{x.label}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      {parts.length > 0 && (
+        <section className="rounded-[28px] border border-pf-e0b94f/40 bg-white p-5 shadow-sm sm:p-7">
+          <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">{t.where}</h3>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {parts.map(([key, v]) => (
+              <li key={key} className="flex items-center justify-between gap-3 rounded-xl bg-[#fffaf2] px-3.5 py-2.5 text-sm">
+                <span className="min-w-0">
+                  <span className="block font-semibold text-pf-3e1815">{t.parts[key] ?? key}</span>
+                  <span className="block text-[11px] text-[#8a8580]">{t.times(v.count)}</span>
+                </span>
+                <span className={cn("shrink-0 font-extrabold", v.points < 0 ? "text-[#8b1d12]" : "text-[#1e7b3a]")}>{`${v.points > 0 ? "+" : ""}${v.points.toLocaleString("en-IN")}`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {data.rules && <PointsRules rules={data.rules} />}
+      {data.ledger && <PointsHistory rules={data.rules} />}
     </div>
   );
 }

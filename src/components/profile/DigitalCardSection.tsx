@@ -34,8 +34,7 @@ const EN = {
   nowPrivate: "Your card is private again.",
   contactOn: "Your phone and email now show on your card.",
   contactOff: "Your phone and email are hidden from your card.",
-  copied: "Link copied. Paste it anywhere to share.",
-  noCopy: "Could not copy the link.",
+  pdfSaved: "Your card is saved as a PDF (front and back). Attach it in WhatsApp or any app to share.",
   noSave: "Could not save the card. Please try again.",
   noChange: "Could not change this. Please try again.",
   noLoad: "Could not load your card.",
@@ -65,8 +64,7 @@ const HI: typeof EN = {
   nowPrivate: "आपका कार्ड फिर से निजी है।",
   contactOn: "अब आपका फ़ोन और ईमेल कार्ड पर दिखेंगे।",
   contactOff: "आपका फ़ोन और ईमेल कार्ड से छिपा दिए गए हैं।",
-  copied: "लिंक कॉपी हो गया। साझा करने के लिए कहीं भी चिपकाएँ।",
-  noCopy: "लिंक कॉपी नहीं हो सका।",
+  pdfSaved: "आपका कार्ड पीडीएफ़ (आगे और पीछे) में सहेज लिया गया है। साझा करने के लिए इसे व्हाट्सऐप या किसी भी ऐप में जोड़ें।",
   noSave: "कार्ड सहेजा नहीं जा सका। कृपया फिर प्रयास करें।",
   noChange: "यह बदला नहीं जा सका। कृपया फिर प्रयास करें।",
   noLoad: "आपका कार्ड नहीं खुल सका।",
@@ -154,9 +152,14 @@ export default function DigitalCardSection({ syncKey, onEdit, aside }: { syncKey
   ].filter(Boolean) as string[];
 
   async function share() {
-    const result = await shareCard(exportRef.current, link, data!.card.name);
-    if (result === "copied") setMessage({ kind: "info", key: "copied" });
-    else if (result === "failed") setMessage({ kind: "error", key: "noCopy" });
+    setBusy(true);
+    try {
+      const result = await shareCard(exportRef.current, data!.card.name);
+      if (result === "saved") setMessage({ kind: "info", key: "pdfSaved" });
+      else if (result === "failed") setMessage({ kind: "error", key: "noSave" });
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function save(as: "picture" | "print") {
@@ -209,12 +212,12 @@ export default function DigitalCardSection({ syncKey, onEdit, aside }: { syncKey
             <Download className="h-3.5 w-3.5" aria-hidden />
             {t.picture}
           </button>
+          <button type="button" onClick={share} disabled={busy} className={small("bg-pf-e47105 text-white shadow-sm")}>
+            <Share2 className="h-3.5 w-3.5" aria-hidden />
+            {t.share}
+          </button>
           {data.enabled && (
             <>
-              <button type="button" onClick={share} className={small("bg-pf-e47105 text-white shadow-sm")}>
-                <Share2 className="h-3.5 w-3.5" aria-hidden />
-                {t.share}
-              </button>
               <a href={link} target="_blank" rel="noopener noreferrer" title={t.open} aria-label={t.open} className={small("border border-pf-e0b94f/60 bg-white text-pf-e47105 hover:bg-[#fff8ec]")}>
                 <Link2 className="h-3.5 w-3.5" aria-hidden />
               </a>

@@ -28,7 +28,7 @@ function Section({ title, theme, children }: { title: string; theme: ListingThem
 }
 
 /** The photographs, opened large one at a time. Arrow keys move between them; Escape closes. */
-function Gallery({ photos, name }: { photos: string[]; name: string }) {
+export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const shown = open !== null;
   useEffect(() => {

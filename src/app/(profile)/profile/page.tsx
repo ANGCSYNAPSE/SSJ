@@ -5,7 +5,7 @@ import NotificationInbox from "@/components/notifications/NotificationInbox";
 import { useProfileHeaderAvatar } from "@/components/profile/ProfileShell";
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, Sparkles, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
+import { ArrowLeft, History, Trophy, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, Sparkles, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, useSideWidth, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import UpgradeProfileDialog from "@/components/profile/UpgradeProfileDialog";
 import RequireAuth from "@/components/auth/RequireAuth";
@@ -24,7 +24,7 @@ import VolunteerCard from "@/components/profile/VolunteerCard";
 import VolunteerUpgrade from "@/components/profile/VolunteerUpgrade";
 import DigitalCardSection from "@/components/profile/DigitalCardSection";
 import CertificateSection from "@/components/profile/CertificateSection";
-import ReferralSection, { ReferralStrip } from "@/components/profile/ReferralSection";
+import ReferralSection, { MyRankTab, PointsHistoryTab, ReferralStrip } from "@/components/profile/ReferralSection";
 import MyMembers from "@/components/profile/MyMembers";
 import Transactions from "@/components/payments/Transactions";
 import MyCertificates from "@/components/profile/MyCertificates";
@@ -202,18 +202,20 @@ type TabKey =
   | "referrals"
   | "members"
   | "points"
+  | "rank"
+  | "history"
   | "payments"
   | "notifications"
   | "reviews"
   | "settings";
-const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "points", "payments", "notifications", "reviews", "settings"];
+const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "points", "rank", "history", "payments", "notifications", "reviews", "settings"];
 
 /** What a volunteer-only account (free, nothing else done yet) sees. */
 const SHORT_TABS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
 
 /** The sections shown as tabs under "My details", and under "Rewards". */
 const DETAIL_TABS: TabKey[] = ["personal", "requests", "gallery", "certificates", "upgrade", "team"];
-const REWARD_TABS: TabKey[] = ["referrals", "points"];
+const REWARD_TABS: TabKey[] = ["referrals", "rank", "history", "points"];
 const ACTIVITY_TABS: TabKey[] = ["events", "seva", "reviews"];
 
 /**
@@ -423,14 +425,15 @@ function DashboardView() {
   let shownTab: TabKey = tab === "membership" ? "personal" : tab;
   if (shownTab === "upgrade" && data.upgradeTerm) shownTab = "team";
   if (shownTab === "team" && !inTeam) shownTab = "upgrade";
-  // roles the team has not approved yet are under "My requests" (shown only while there is one); approved ones under My details
+  // "My roles" (a tab of My details, beside Join Team): the approved roles, then the ones waiting for the team
   const requests = profiles.filter((p) => p.status !== "approved");
   const approvedRoles = profiles.filter((p) => p.status === "approved");
   const pendingCustom = customRoles.filter((r) => r.status === "pending");
   const waitingCount = requests.length + pendingCustom.length;
   // while one request waits for the team, "Upgrade profile" is not offered (one at a time)
   const waitingRequest = profiles.some((p) => p.status === "pending") || pendingCustom.length > 0;
-  if (shownTab === "requests" && !waitingCount) shownTab = "personal";
+  const rolesCount = profiles.length + pendingCustom.length;
+  if (shownTab === "requests" && !rolesCount) shownTab = "personal";
   if (short && !SHORT_TABS.includes(shownTab)) shownTab = "overview";
   // the side panel marks the heading the section is under
   const navTab: TabKey = DETAIL_TABS.includes(shownTab) ? "personal" : REWARD_TABS.includes(shownTab) ? "referrals" : ACTIVITY_TABS.includes(shownTab) ? "events" : shownTab;
@@ -453,7 +456,7 @@ function DashboardView() {
   const allTabs: NavTab<TabKey>[] = [
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
     { key: "personal", label: "My details", short: "Details", icon: UserRound, badge: incomplete || undefined },
-    { key: "requests", label: "My requests", short: "Requests", icon: ClipboardList, badge: waitingCount || undefined },
+    { key: "requests", label: "My roles", short: "Roles", icon: ClipboardList, badge: waitingCount || undefined },
     { key: "events", label: "My events", short: "Events", icon: CalendarCheck },
     { key: "seva", label: "My seva activities", short: "Seva", icon: HandHeart },
     { key: "certificates", label: "My certificates", short: "Certificates", icon: Award },
@@ -464,13 +467,15 @@ function DashboardView() {
     { key: "referrals", label: data.isMainAccount ? "My referrals & connections" : "My referrals", short: data.isMainAccount ? "Network" : "Refer", icon: Gift },
     { key: "members", label: "My devotees", short: "Devotees", icon: Users },
     { key: "points", label: "Points & rewards", short: "Points", icon: Star },
+    { key: "rank", label: "My rank", short: "Rank", icon: Trophy },
+    { key: "history", label: "Points history", short: "History", icon: History },
     { key: "payments", label: "Payment history", short: "Payments", icon: Wallet },
     { key: "notifications", label: "Notifications", short: "Alerts", icon: Bell, badge: notifications.unread || undefined },
     { key: "reviews", label: "Reviews & feedback", short: "Reviews", icon: MessageSquareText },
     { key: "settings", label: "Settings", short: "Settings", icon: Settings },
   ];
   // while a post from an upgrade runs (a year), there is no upgrading: the section is not shown
-  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm) && !(t.key === "requests" && !waitingCount));
+  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm) && !(t.key === "requests" && !rolesCount));
   // the sections under a few headings, so the list stays short; a heading left with nothing in it is not shown
   const of = (...keys: TabKey[]) => keys.map((k) => tabs.find((t) => t.key === k)).filter((t): t is NavTab<TabKey> => Boolean(t));
   const groups: NavGroup<TabKey>[] = [
@@ -492,13 +497,15 @@ function DashboardView() {
   const has = (k: TabKey) => tabs.some((t) => t.key === k);
   const detailTabs = ([
     { key: "personal", label: "My details", icon: UserRound, dot: feeDue },
-    { key: "requests", label: "My requests", icon: ClipboardList, dot: requests.some((p) => !p.isComplete) },
+    { key: "requests", label: waitingCount ? `My roles · ${waitingCount} pending` : "My roles", icon: ClipboardList, dot: profiles.some((p) => !p.isComplete) },
     { key: "gallery", label: "My gallery", icon: Images },
     { key: "certificates", label: "My certificates", icon: Award },
     ...(inTeam ? [{ key: "team", label: "My team", icon: Network }] : has("upgrade") ? [{ key: "upgrade", label: "Join Team", icon: UsersRound }] : []),
   ] as SectionTab[]).filter((t) => has(t.key));
   const rewardTabs = ([
     { key: "referrals", label: data.isMainAccount ? "Referrals & connections" : "My referrals", icon: Gift },
+    { key: "rank", label: "My rank", icon: Trophy },
+    { key: "history", label: "Points history", icon: History },
     { key: "points", label: "Points & rewards", icon: Star },
   ] as SectionTab[]).filter((t) => has(t.key));
   const activityTabs = ([
@@ -507,7 +514,9 @@ function DashboardView() {
     { key: "reviews", label: "Reviews", icon: MessageSquareText },
   ] as SectionTab[]).filter((t) => has(t.key));
   // the foundation's own account shows no label under its name
-  const tag = data.isMainAccount ? "" : data.volunteer ? "Volunteer" : "Devotee";
+  // Everyone starts as a User; an approved role (Artist, Temple ...) becomes the label, else Volunteer or a paid Devotee.
+  const roleLabels = approvedRoles.map((p) => categoryByKey(p.category)?.label).filter((k): k is string => Boolean(k));
+  const tag = data.isMainAccount ? "" : roleLabels.length ? roleLabels.join(" · ") : data.volunteer ? "Volunteer" : data.isDevotee ? "Devotee" : "User";
   // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
   // made afresh whenever that data changes, so a saved detail appears at once.
   const stamp = JSON.stringify([account, data.completion, profiles.map((p) => [p.category, p.status, p.completion, p.missing.length]), data.volunteer, donations, notifications.unread]);
@@ -676,25 +685,27 @@ function DashboardView() {
               </div>
               <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={canVerify ? () => setVerifyingPhone("mobile") : undefined} />
               {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
+            </>
+          )}
+
+          {/* My roles: the approved ones first, then those asked for from "Upgrade profile" that the team has not approved yet */}
+          {shownTab === "requests" && (
+            <div id="my-requests" className="flex scroll-mt-32 flex-col gap-4">
               {/* the roles they registered in (artist, temple ...): fill in what is missing right here; new ones come from "Upgrade profile" */}
               {approvedRoles.length > 0 && (
                 <div id="my-registrations" className="flex scroll-mt-32 flex-col gap-4">
                   <div className="flex flex-wrap items-end justify-between gap-2">
                     <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">
-                      {"My roles"}
-                      {incomplete ? <span className="ml-2 rounded-full bg-[#fde4dc] px-2 py-0.5 align-middle text-[11px] font-bold text-[#8b1d12]">{`${incomplete} to finish`}</span> : null}
+                      {"Approved roles"}
+                      {approvedRoles.some((p) => !p.isComplete) ? <span className="ml-2 rounded-full bg-[#fde4dc] px-2 py-0.5 align-middle text-[11px] font-bold text-[#8b1d12]">{`${approvedRoles.filter((p) => !p.isComplete).length} to finish`}</span> : null}
                     </h3>
                     <p className="text-xs text-[#595656]">{"Fill in the details right here, and save as you go."}</p>
                   </div>
                   {approvedRoles.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
                 </div>
               )}
-            </>
-          )}
-
-          {/* roles asked for from "Upgrade profile" that the team has not approved yet: their forms, to finish while waiting */}
-          {shownTab === "requests" && (
-            <div id="my-requests" className="flex scroll-mt-32 flex-col gap-4">
+              {waitingCount > 0 && approvedRoles.length > 0 && <h3 className="mt-2 font-serif text-xl font-bold text-pf-6b1f1f">{"Pending approval"}</h3>}
+              {waitingCount > 0 && (
               <div className="flex items-start gap-3 rounded-2xl border border-pf-f1d9a8 bg-pf-fff1d8/60 px-4 py-3">
                 <ClipboardList className="mt-0.5 h-5 w-5 shrink-0 text-pf-e47105" aria-hidden />
                 <p className="text-sm text-[#595656]">
@@ -702,6 +713,7 @@ function DashboardView() {
                   {requests.some((p) => !p.isComplete) ? "Fill in what is missing below, so it can be approved." : "You will get a notification once it is approved."}
                 </p>
               </div>
+              )}
               {requests.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
               {pendingCustom.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-start gap-3 rounded-2xl border border-pf-f0e3cc bg-white px-4 py-3.5 shadow-sm sm:px-5">
@@ -756,6 +768,8 @@ function DashboardView() {
 
           {shownTab === "seva" && <MySeva />}
 
+          {shownTab === "rank" && <MyRankTab />}
+          {shownTab === "history" && <PointsHistoryTab />}
           {shownTab === "points" && <PointsRewards onReferrals={() => choose("referrals")} onSeva={() => choose("seva")} />}
 
           {shownTab === "reviews" && <MyReviews onEvents={() => choose("events")} />}

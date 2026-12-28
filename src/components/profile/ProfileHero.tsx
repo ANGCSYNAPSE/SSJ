@@ -159,7 +159,19 @@ export default function ProfileHero({
           {/* with the photo on the right, the text starts at the card's left edge, where the rank medal hangs: step past it */}
           <p className={cn("text-sm font-semibold tracking-wide text-[color:rgb(var(--acc))]", right && rank && "lg:pl-16")}>{"|| Jai Shri Shyam ||"}</p>
           <FitName text={displayPersonName(account.fullName, hindi)} hindi={hindi} />
-          <span aria-hidden className="mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r from-[color:rgb(var(--acc))] to-transparent" />
+          {/* their line, right under the name and lined up with it */}
+          {account.bio ? (
+            <p className="mt-1.5 w-full max-w-[560px] text-center font-serif text-sm italic leading-relaxed text-white/90 sm:text-lg lg:text-left">
+              <FitLine text={`“${account.bio}”`} min={9} />
+            </p>
+          ) : (
+            <button type="button" onClick={onEdit} className="mt-1.5 text-sm font-semibold text-[color:rgb(var(--acc))] underline-offset-4 hover:underline">
+              {"+ Write a line about yourself"}
+            </button>
+          )}
+
+          {/* a soft line between who they are and where they are */}
+          <span aria-hidden className="mt-3 h-px w-28 rounded-full bg-gradient-to-r from-transparent via-white/35 to-transparent lg:from-white/35 lg:via-white/15" />
           <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80 lg:justify-start">
             {account.location && (
               <span className="inline-flex items-center gap-1.5">
@@ -173,17 +185,6 @@ export default function ProfileHero({
               {joined}
             </span>
           </p>
-
-          {/* their line, right under where they are and since when */}
-          {account.bio ? (
-            <p className="mt-3 w-full max-w-[560px] font-serif text-sm italic leading-relaxed text-white/90 sm:text-lg">
-              <FitLine text={`“${account.bio}”`} min={9} />
-            </p>
-          ) : (
-            <button type="button" onClick={onEdit} className="mt-3 text-sm font-semibold text-[color:rgb(var(--acc))] underline-offset-4 hover:underline">
-              {"+ Write a line about yourself"}
-            </button>
-          )}
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-bold lg:justify-start">
             {(data.posts ?? []).map((p) => (

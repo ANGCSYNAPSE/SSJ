@@ -2,7 +2,7 @@ import { siteImage } from "@/lib/siteImage";
 import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
-import ListingBrowser from "@/components/directory/ListingBrowser";
+import ArtistDirectory from "@/components/artists/ArtistDirectory";
 import LatestPosts from "@/components/blog/LatestPosts";
 
 export default function ArtistsPage() {
@@ -36,15 +36,7 @@ export default function ArtistsPage() {
         </div>
       </section>
 
-      <ListingBrowser
-        lift
-        kinds={["artist", "dancer", "musician"]}
-        words={{
-          plural: "Artists",
-          searchPlaceholder: "Search by name, art or city...",
-          register: { href: "/signup?register=artist", label: "Register as Artist" },
-        }}
-      />
+      <ArtistDirectory />
 
       <AdSlot size="leaderboard" />
 

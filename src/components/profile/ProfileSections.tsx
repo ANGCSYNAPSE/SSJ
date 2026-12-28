@@ -6,7 +6,6 @@ import ChangePasswordDialog from "@/components/profile/ChangePasswordDialog";
 import { Award, BadgeCheck, CalendarCheck, CalendarDays, ChevronRight, CircleAlert, CreditCard, UsersRound, Gift, HandHeart, Hash, KeyRound, Loader2, Mail, MapPin, Network, Phone, ShieldCheck, Star, UserRound } from "lucide-react";
 import { overviewApi, walletApi, type MyReview, type ProfileOverview, type Wallet } from "@/lib/api";
 import { eventDate } from "@/lib/events";
-import { PointsHistory } from "@/components/profile/ReferralNetwork";
 import { cn } from "@/lib/utils";
 
 /** The team a post is in ("State Team"). An older server cannot say which team of India it is, so then it is left out. */
@@ -292,7 +291,6 @@ export function PointsRewards({ onReferrals, onSeva }: { onReferrals: () => void
           ))}
         </dl>
       )}
-      <PointsHistory />
     </div>
   );
 }

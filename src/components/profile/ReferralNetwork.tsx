@@ -73,6 +73,8 @@ const EN = {
   released: "Payment did not go through: the points stayed yours",
   notCounted: "No longer counted: the person left",
   levelTag: (n: number) => `Level ${n}`,
+  pays: (level: number, n: number) => `Level ${level} of your network pays ${n} point${n === 1 ? "" : "s"} a person`,
+  earlierRate: "given at an earlier rate",
   myRank: "My rank",
   ranksText: (basis: "network" | "direct"): string =>
     basis === "direct"
@@ -146,6 +148,8 @@ const HI: typeof EN = {
   released: "भुगतान नहीं हुआ: पॉइंट्स आपके ही रहे",
   notCounted: "अब नहीं गिने जाते: व्यक्ति ने खाता छोड़ दिया",
   levelTag: (n) => `स्तर ${n}`,
+  pays: (level, n) => `आपके नेटवर्क का स्तर ${level}: हर व्यक्ति पर ${n} अंक`,
+  earlierRate: "पहले की दर से मिले",
   myRank: "मेरी रैंक",
   ranksText: (basis) =>
     basis === "direct"
@@ -631,7 +635,7 @@ function PlainMilestones({ data, list, title }: { data: ReferralSummary; list: R
 }
 
 /** Every point I was given or that was taken back, newest first. */
-export function PointsHistory() {
+export function PointsHistory({ rules }: { rules?: ReferralSummary["rules"] }) {
   const { t, hindi } = useCopy(EN, HI);
   const [rows, setRows] = useState<PointsEntry[] | null>(null);
   const [more, setMore] = useState(false);
@@ -695,6 +699,17 @@ export function PointsHistory() {
                   {" · "}
                   {shortDate(r.createdAt, hindi)}
                 </p>
+                {/* how a referral's points were worked out: the level it came from and what that level pays */}
+                {r.kind === "referral" && rules && (() => {
+                  const level = r.level ?? 1;
+                  const rate = level <= rules.levelPoints.length ? rules.levelPoints[level - 1] ?? 0 : rules.deeperPoints;
+                  return (
+                    <p className="text-[11px] text-pf-9a7a52">
+                      {t.pays(level, rate)}
+                      {rate !== r.points && r.points > 0 ? ` · ${t.earlierRate}` : ""}
+                    </p>
+                  );
+                })()}
                 {r.status === "reversed" ? (
                   <p className="text-[11px] text-[#8b1d12]">{t.reversed}</p>
                 ) : r.status === "reserved" ? (

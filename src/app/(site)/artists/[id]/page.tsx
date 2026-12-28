@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ListingProfile from "@/components/directory/ListingProfile";
+import ArtistProfile from "@/components/artists/ArtistProfile";
 import { listingMeta } from "@/lib/seoData";
 
 export function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
@@ -7,5 +7,5 @@ export function generateMetadata({ params }: { params: { id: string } }): Promis
 }
 
 export default function ArtistProfilePage({ params }: { params: { id: string } }) {
-  return <ListingProfile id={params.id} kinds={["artist", "dancer", "musician"]} />;
+  return <ArtistProfile id={params.id} />;
 }

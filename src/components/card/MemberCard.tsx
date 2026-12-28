@@ -474,23 +474,46 @@ export async function downloadCardPicture(node: HTMLElement, name: string) {
 }
 
 /**
- * Shares the card itself as a picture, with its link, where the device can (WhatsApp and the rest show the card large);
- * anywhere else only the link, as shareCardLink.
+ * The card as a PDF: one page holding the front above the back, at the true size of an identity card (85.6 × 54 mm) with a
+ * small margin. `node` holds the two sides, each marked data-card-side.
  */
-export async function shareCard(node: HTMLElement | null, url: string, name: string): Promise<"shared" | "copied" | "failed"> {
-  const text = `${name} on Shyam Jagat Foundation\n${url}`;
-  const canShareFiles = node && navigator.canShare?.({ files: [new File([""], "card.png", { type: "image/png" })] });
-  if (canShareFiles) {
+export async function cardPdf(node: HTMLElement, name: string): Promise<File> {
+  const sides = Array.from(node.querySelectorAll<HTMLElement>("[data-card-side]"));
+  const width = 85.6;
+  const height = (width * CARD_H) / CARD_W;
+  const margin = 4;
+  const pictures: PdfPicture[] = [];
+  for (const [i, side] of sides.entries()) {
+    const canvas = await toCanvas(side, { pixelRatio: 4, cacheBust: true, backgroundColor: "#ffffff" });
+    pictures.push({ jpeg: await canvasToJpeg(canvas), pixelWidth: canvas.width, pixelHeight: canvas.height, x: margin, y: margin + i * (height + margin), width, height });
+  }
+  const blob = makePdf(width + margin * 2, margin + sides.length * (height + margin), pictures);
+  return new File([blob], `shyam-jagat-card-${fileSlug(name)}.pdf`, { type: "application/pdf" });
+}
+
+/**
+ * Shares the card as a PDF of its two sides, and nothing else (no link, no words). Where the device cannot hand a file to
+ * another app (most computers), the PDF is saved instead.
+ */
+export async function shareCard(node: HTMLElement | null, name: string): Promise<"shared" | "saved" | "failed"> {
+  if (!node) return "failed";
+  let pdf: File;
+  try {
+    pdf = await cardPdf(node, name);
+  } catch {
+    return "failed";
+  }
+  if (navigator.canShare?.({ files: [pdf] })) {
     try {
-      const blob = await (await fetch(await cardPicture(node))).blob();
-      await navigator.share({ files: [new File([blob], `shyam-jagat-card-${fileSlug(name)}.png`, { type: "image/png" })], title: "Shyam Jagat Foundation", text });
+      await navigator.share({ files: [pdf] });
       return "shared";
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return "shared"; // the person closed the sheet
-      // the picture could not be made or took too long for the browser to allow the sheet: the link alone still can
+      // the browser would not open the sheet (making the PDF took too long after the tap): it is saved instead
     }
   }
-  return shareCardLink(url, name);
+  saveFile(pdf, pdf.name);
+  return "saved";
 }
 
 /**

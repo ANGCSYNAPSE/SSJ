@@ -151,7 +151,7 @@ export function RankDialog({ my, hindi, onClose: close }: { my: MyRank; hindi: b
               {hindi ? "जय श्री श्याम" : "Jai Shri Shyam"}
             </button>
             <Link
-              href="/profile#referrals"
+              href="/profile#rank"
               onClick={close}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-105"
               style={{ background: `linear-gradient(to right, ${metal.lo}, ${metal.mid})` }}

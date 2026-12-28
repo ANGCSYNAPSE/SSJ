@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Facebook, FileDown, ImageDown, Instagram, Linkedin, Loader2, MessageCircle, Share2, Smartphone, X } from "lucide-react";
 import CertificatePreview from "@/components/certificate/CertificatePreview";
-import { CERT_H, CERT_W, drawCertificate, drawShare, shareCaption, type CertificateData, type CertificateDesign, type CertificateLang, type ShareShape } from "@/lib/certificate";
+import { CERT_H, CERT_W, drawCertificate, type CertificateData, type CertificateDesign, type CertificateLang, type ShareShape } from "@/lib/certificate";
 import { CONTACT } from "@/lib/constants";
 import { canvasToBlob, canvasToJpeg, fileSlug, makePdf, saveFile } from "@/lib/pdf";
 import { asWritten, useCopy } from "@/lib/hindi";
@@ -30,11 +30,11 @@ const EN = {
   shareNow: "Share now",
   publicTitle: "Make my certificate page public",
   publicText: "Then the link in your post opens a page that confirms the certificate is genuine. This also shares your digital card.",
-  noShareFiles: "The pictures for posting could not be made. You can still download the certificate.",
-  sheetFailed: "The share sheet could not open. Use “Download picture” and post it from the app.",
-  pickInstagram: "Choose Instagram in the list. The words are copied: paste them as your caption.",
+  noShareFiles: "The PDF for sharing could not be made. You can still download the certificate.",
+  sheetFailed: "The share sheet could not open. Download the PDF and send it from the app.",
+  pickInstagram: "Choose Instagram in the list.",
   pickStatus: "Choose WhatsApp, then “My status”.",
-  saved: "The picture is saved and the words are copied. Attach the picture to your post and paste the words.",
+  saved: "The certificate PDF is saved. Attach it in the app that opened.",
   failed: "Could not make the file. Please try again.",
 };
 
@@ -48,11 +48,11 @@ const HI: typeof EN = {
   shareNow: "अभी साझा करें",
   publicTitle: "मेरा प्रमाणपत्र पेज सार्वजनिक करें",
   publicText: "तब आपकी पोस्ट का लिंक एक ऐसा पेज खोलेगा जो बताता है कि प्रमाणपत्र असली है। इससे आपका डिजिटल कार्ड भी साझा होता है।",
-  noShareFiles: "पोस्ट के लिए चित्र नहीं बन सके। आप प्रमाणपत्र फिर भी डाउनलोड कर सकते हैं।",
-  sheetFailed: "साझा करने का विकल्प नहीं खुला। “चित्र डाउनलोड करें” दबाएँ और ऐप से पोस्ट करें।",
-  pickInstagram: "सूची में इंस्टाग्राम चुनें। संदेश कॉपी हो गया है: उसे कैप्शन में चिपकाएँ।",
+  noShareFiles: "साझा करने के लिए पीडीएफ़ नहीं बन सकी। आप प्रमाणपत्र फिर भी डाउनलोड कर सकते हैं।",
+  sheetFailed: "साझा करने का विकल्प नहीं खुला। पीडीएफ़ डाउनलोड करें और ऐप से भेजें।",
+  pickInstagram: "सूची में इंस्टाग्राम चुनें।",
   pickStatus: "व्हाट्सऐप चुनें, फिर “मेरा स्टेटस”।",
-  saved: "चित्र सहेज लिया गया है और संदेश कॉपी हो गया है। चित्र को अपनी पोस्ट में जोड़ें और संदेश चिपकाएँ।",
+  saved: "प्रमाणपत्र की पीडीएफ़ सहेज ली गई है। खुले हुए ऐप में इसे जोड़ें।",
   failed: "फ़ाइल नहीं बन सकी। कृपया फिर प्रयास करें।",
 };
 
@@ -89,7 +89,8 @@ export default function CertificateDialog({ data, lang, onLang, design, link, is
   onClose: () => void;
 }) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
-  const [files, setFiles] = useState<Record<ShareShape, File> | null>(null);
+  // the certificate itself as an A4 PDF: what every share sends (no words, no extra picture around it)
+  const [pdf, setPdf] = useState<File | null>(null);
   const [saving, setSaving] = useState<"pdf" | "png" | null>(null);
   // Which message to show (kept as a key, so it follows the language).
   const [note, setNote] = useState<keyof typeof EN | null>(null);
@@ -108,50 +109,40 @@ export default function CertificateDialog({ data, lang, onLang, design, link, is
     };
   }, [onClose]);
 
-  // The pictures to post are made as soon as the preview is drawn: a phone only opens its share sheet for a tap, so nothing
-  // may be left to wait for when the button is pressed.
+  // The PDF to share is made as soon as the preview is drawn: a phone only opens its share sheet for a tap, so nothing may be
+  // left to wait for when the button is pressed.
   useEffect(() => {
-    setFiles(null);
+    setPdf(null);
     if (!canvas) return;
     let cancelled = false;
     (async () => {
-      const made = await Promise.all(
-        (["square", "story", "wide"] as const).map(async (shape) => {
-          const blob = await canvasToBlob(drawShare(canvas, shape, lang, CONTACT.website, design));
-          return [shape, new File([blob], `shyam-jagat-${shape}-${slug}.png`, { type: "image/png" })] as const;
-        }),
-      );
-      if (!cancelled) setFiles(Object.fromEntries(made) as Record<ShareShape, File>);
+      const full = await drawCertificate(data, lang, design, 1);
+      const blob = makePdf(297, 210, [{ jpeg: await canvasToJpeg(full), pixelWidth: CERT_W, pixelHeight: CERT_H, x: 0, y: 0, width: 297, height: 210 }]);
+      if (!cancelled) setPdf(new File([blob], `shyam-jagat-certificate-${slug}.pdf`, { type: "application/pdf" }));
     })().catch(() => !cancelled && setNote("noShareFiles"));
     return () => {
       cancelled = true;
     };
-  }, [canvas, lang, design, slug]);
-
-  const caption = shareCaption(lang, link);
-  const copy = () => void navigator.clipboard?.writeText(caption).catch(() => undefined);
+  }, [canvas, data, lang, design, slug]);
 
   function post(target: Target) {
-    if (!files) return;
-    const chosen = TARGETS.find((t) => t.key === target);
-    const file = files[chosen?.shape ?? "square"];
+    if (!pdf) return;
     setNote(null);
-    copy(); // some apps (Instagram) drop the words that come with a picture, so they are on the clipboard too
-    if (navigator.canShare?.({ files: [file] })) {
-      navigator.share({ files: [file], text: caption }).catch((err) => {
+    if (navigator.canShare?.({ files: [pdf] })) {
+      navigator.share({ files: [pdf] }).catch((err) => {
         if (!(err instanceof DOMException && err.name === "AbortError")) setNote("sheetFailed");
       });
       if (target === "instagram") setNote("pickInstagram");
       if (target === "status") setNote("pickStatus");
       return;
     }
-    // A computer: open the site first (a browser allows a new tab only straight from the click), then save the picture.
+    // A computer cannot hand a file to an app: the PDF is saved, and the app opened, to attach it there.
     const open = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
-    if (target === "whatsapp" || target === "status") open(`https://wa.me/?text=${encodeURIComponent(caption)}`);
-    if (target === "linkedin") open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`);
-    if (target === "facebook") open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`);
+    if (target === "whatsapp" || target === "status") open("https://web.whatsapp.com/");
+    if (target === "linkedin") open("https://www.linkedin.com/feed/");
+    if (target === "facebook") open("https://www.facebook.com/");
     if (target === "instagram") open("https://www.instagram.com/");
-    saveFile(file, file.name);
+    saveFile(pdf, pdf.name);
     setNote("saved");
   }
 
@@ -208,14 +199,14 @@ export default function CertificateDialog({ data, lang, onLang, design, link, is
 
             <section className="flex flex-col gap-2.5 rounded-2xl border border-[#e0b94f]/50 bg-white p-4">
               <h3 className="font-serif text-lg font-bold text-[#6b1f1f]">{words.share}</h3>
-              <button type="button" onClick={() => post("any")} disabled={!files} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-4 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(244,119,0,0.35)] disabled:opacity-50">
-                {files ? <Share2 className="h-4 w-4" aria-hidden /> : <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              <button type="button" onClick={() => post("any")} disabled={!pdf} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-4 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(244,119,0,0.35)] disabled:opacity-50">
+                {pdf ? <Share2 className="h-4 w-4" aria-hidden /> : <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                 {/* One label throughout: words that change here are missed by the page translation. */}
                 <span>{words.shareNow}</span>
               </button>
               <div className="grid grid-cols-2 gap-2">
                 {TARGETS.map((t) => (
-                  <button key={t.key} type="button" onClick={() => post(t.key)} disabled={!files} className="notranslate flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[12.5px] font-bold text-white last:col-span-2 disabled:opacity-50" style={{ background: t.colour }} translate="no">
+                  <button key={t.key} type="button" onClick={() => post(t.key)} disabled={!pdf} className="notranslate flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[12.5px] font-bold text-white last:col-span-2 disabled:opacity-50" style={{ background: t.colour }} translate="no">
                     <t.icon className="h-4 w-4 shrink-0" aria-hidden />
                     {hindi ? t.hindi : t.label}
                   </button>
