@@ -18,13 +18,13 @@ export const hasCertificate = (kinds: string[] | undefined) => Array.isArray(kin
 
 const EN = {
   title: "My Certificate of Appreciation",
-  intro: "With love from the Shyam Jagat Foundation family. Print it and frame it, or share your joy with others.",
+  intro: "Print it, frame it or share it.",
   preview: "Preview",
   previewMine: "Preview my certificate",
   previewAll: "Preview, print and share",
   failed: "Your certificate could not be loaded.",
   retry: "Try again",
-  locked: "Your certificate is ready for you as soon as you join as a devotee (or an approved volunteer) of Shyam Jagat Foundation.",
+  locked: "Ready once you join as a devotee or approved volunteer.",
   join: "Join as a devotee",
   loading: "Loading",
 };

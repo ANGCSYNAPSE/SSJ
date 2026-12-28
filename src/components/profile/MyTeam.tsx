@@ -142,7 +142,7 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
 
       {data.appointments.length === 0 ? (
         <section className="flex flex-col items-start gap-3 rounded-2xl border border-[#d4af37]/30 bg-white p-6">
-          <p className="text-sm text-[#595656]">{"You are not part of a team yet. Join the national, state, district or local team in your place."}</p>
+          <p className="text-sm text-[#595656]">{"Not in a team yet."}</p>
           <Link href="/team" className="text-sm font-bold text-primary hover:underline">
             {"Explore Our Team →"}
           </Link>
@@ -201,7 +201,7 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
                 </button>
               ) : (
                 <p className="rounded-xl bg-[#fff8e6] px-4 py-3 text-sm text-[#8a6100]">
-                  {"Online payment opens soon. The team will contact you to collect this (cash, UPI or bank transfer); your application then goes for approval."}
+                  {"The team will contact you to collect this."}
                 </p>
               ))}
             {a.responsibilities && (
@@ -222,7 +222,7 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
                 </div>
                 {a.reportsTo.length + a.colleagues.length + (a.under?.length ?? 0) === 0 ? (
                   <p className="text-sm text-[#6b6b6b]">
-                    {`No one else is appointed in ${a.path.at(-1)?.name ?? "your place"} yet. Everyone who joins your team here, or in the places inside it, will show here.`}
+                    {`No one else in ${a.path.at(-1)?.name ?? "your place"} yet.`}
                   </p>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-3">
@@ -329,7 +329,7 @@ function ChangeCard({ change, online, busy, onAccept, onDecline, onPay }: { chan
       </div>
       {change.reason && <p className="text-sm text-[#595656]">{change.reason}</p>}
       {change.quote && <Lines quote={change.quote} />}
-      <p className="text-xs text-[#8c8c8c]">{"Your designation changes only after this is paid and approved. Until then you keep your current one."}</p>
+      <p className="text-xs text-[#8c8c8c]">{"Changes once paid and approved."}</p>
       <div className="flex flex-wrap gap-3">
         {change.status === "offered" && (
           <button type="button" disabled={busy} onClick={onAccept} className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">

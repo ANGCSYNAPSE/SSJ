@@ -39,13 +39,13 @@ function CompleteProfile() {
       <div className="flex flex-col items-center gap-3 py-6 text-center">
         <h1 className="font-serif text-2xl font-bold text-maroon">{"Nothing to complete yet"}</h1>
         <p className="max-w-[320px] text-sm text-muted-foreground">
-          {"You haven't registered as an artist, temple, dharamshala or mandal. You can do that any time."}
+          {"You haven't registered as an artist, temple, dharamshala or mandal. Use Upgrade profile in your profile any time."}
         </p>
         <Link
-          href="/register"
+          href="/profile#personal"
           className="mt-2 w-full rounded-[14px] bg-gradient-to-r from-primary to-primary-dark py-2 text-center text-base font-semibold text-white"
         >
-          {"See registration options"}
+          {"Back to my profile"}
         </Link>
       </div>
     );

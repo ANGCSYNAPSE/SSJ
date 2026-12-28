@@ -58,9 +58,9 @@ export function StatCard({ data, onGo }: { data: Dashboard; onGo: (tab: Overview
 export function ReportTiles({ data, onGo }: { data: Dashboard; onGo: (tab: OverviewTab) => void }) {
   const toFill = data.profiles.reduce((n, p) => n + p.missing.length, 0) + data.completion.missingAccount.length;
   const tiles: { label: string; value: string; icon: typeof Bell; tone: string; tab: OverviewTab }[] = [
-    { label: "Offerings made", value: String(data.donations.count), icon: HandHeart, tone: "from-[#ff8a5b] to-[#ff4d6d]", tab: "payments" },
+    { label: "Offerings made", value: String(data.donations.count), icon: HandHeart, tone: "from-[#f47700] to-[#c2570c]", tab: "payments" },
     { label: "Details to fill", value: String(toFill), icon: ClipboardList, tone: "from-[#7a1f2f] to-[#2d0b3a]", tab: toFill > 0 && data.profiles.some((p) => p.missing.length) ? "registrations" : "profile" },
-    { label: "New messages", value: String(data.notifications.unread), icon: Bell, tone: "from-[#8a5cff] to-[#4a2fbd]", tab: "messages" },
+    { label: "New messages", value: String(data.notifications.unread), icon: Bell, tone: "from-[#b8860b] to-[#7a4a06]", tab: "messages" },
   ];
   return (
     <div className="grid grid-cols-3 gap-3 sm:gap-4">
@@ -96,7 +96,7 @@ export function ActivityList({ data }: { data: Dashboard }) {
       {items.length === 0 ? (
         <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[#e0b94f]/70 bg-[#fffaf1] px-5 py-9 text-center">
           <HandHeart className="h-7 w-7 text-[#e47105]" aria-hidden />
-          <p className="max-w-[300px] text-sm text-[#6b6b6b]">{"Nothing here yet. When you give seva or the team writes to you, it appears here."}</p>
+          <p className="max-w-[300px] text-sm text-[#6b6b6b]">{"Nothing here yet."}</p>
           <Link href="/seva#give-seva" className="rounded-full bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(244,119,0,0.3)] transition-transform hover:-translate-y-0.5">
             {"Give seva"}
           </Link>
@@ -112,12 +112,12 @@ export function ActivityList({ data }: { data: Dashboard }) {
                   seva ? (
                     <SevaArt seva={seva} float={false} className="h-[60px] w-[60px] shrink-0 rounded-xl" />
                   ) : (
-                    <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff8a5b] to-[#ff4d6d] text-white">
+                    <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#f47700] to-[#ffb347] text-white shadow-[0_6px_14px_rgba(244,119,0,0.3)]">
                       <HandHeart className="h-6 w-6" aria-hidden />
                     </span>
                   )
                 ) : (
-                  <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8a5cff] to-[#4a2fbd] text-white">
+                  <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#7a1f1f] via-[#5a1616] to-[#3a0f0f] text-[#ffd66b] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_14px_rgba(58,15,15,0.25)]">
                     <MessageCircle className="h-6 w-6" aria-hidden />
                   </span>
                 )}

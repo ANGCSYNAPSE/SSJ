@@ -11,7 +11,7 @@ const EN = {
   addSecond: "Add a second code",
   changeSecond: "Change my second code",
   label: "My new code",
-  hint: "Any 4 to 20 letters or numbers: your name (RAMESHSHARMA) or your mobile number. Your old code and links keep working.",
+  hint: "4–20 letters or numbers. Old links keep working.",
   checking: "Checking",
   save: "Save code",
   cancel: "Cancel",

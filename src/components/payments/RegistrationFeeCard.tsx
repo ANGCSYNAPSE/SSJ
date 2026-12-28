@@ -5,7 +5,7 @@ import PolicyLink from "@/components/legal/PolicyDialog";
 import PaymentPausedDialog from "@/components/payments/PaymentPausedDialog";
 import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
-import { BadgeCheck, CircleAlert, Loader2, ShieldCheck } from "lucide-react";
+import { BadgeCheck, CircleAlert, IndianRupee, Loader2, ShieldCheck, X } from "lucide-react";
 import { ApiError, paymentsApi, type FeeStatus } from "@/lib/api";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
 import { cn } from "@/lib/utils";
@@ -19,8 +19,19 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "n
  * what is pending, and lets them pay the minimum, the whole amount, or their own amount in
  * between. Checkout is Razorpay's own window; the server checks the signature.
  */
-export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () => void; /** What "Skip for now" leads to, while online payment is paused (nothing: the message just closes). */ onSkip?: () => void }) {
+export default function RegistrationFeeCard({
+  onPaid,
+  onSkip,
+  compact = false,
+}: {
+  onPaid?: () => void;
+  /** What "Skip for now" leads to, while online payment is paused (nothing: the message just closes). */
+  onSkip?: () => void;
+  /** A small box (for the side of the membership card): what is paid and pending, and "Pay now" opens the full form. */
+  compact?: boolean;
+}) {
   const [fee, setFee] = useState<FeeStatus | null>(null);
+  const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(false);
@@ -77,7 +88,7 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
       apply(result.fee);
       if (result.confirming) {
         // Razorpay has not confirmed the money yet: it is not counted until it does, and nothing is charged twice.
-        setMessage({ kind: "info", text: "Your payment is being confirmed. It will appear here shortly. Please do not pay again." });
+        setMessage({ kind: "info", text: "Confirming your payment. Please don't pay again." });
         return;
       }
       setMessage({ kind: "info", text: "Payment received. Thank you!" });
@@ -92,6 +103,22 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
     } finally {
       setBusy(false);
     }
+  }
+
+  if (fee.status === "paid" && compact) {
+    return (
+      <div className="flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50/90 px-4 py-3 backdrop-blur">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-600 text-white">
+          <BadgeCheck className="h-5 w-5" aria-hidden />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-bold text-green-900">{"Registration fee paid"}</span>
+          <span className="block truncate text-[11.5px] text-green-800">
+            {rupees(fee.paid)} received{fee.receipt && ` · ${fee.receipt}`}
+          </span>
+        </span>
+      </div>
+    );
   }
 
   if (fee.status === "paid") {
@@ -115,8 +142,8 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
   // A volunteer who has paid nothing: nothing is owed. This is only an offer to become a member, in a calm, optional tone.
   const free = fee.status === "free";
 
-  return (
-    <section className={cn("rounded-2xl border bg-white p-5 shadow-sm", free ? "border-[#d4af37]/40" : partial ? "border-amber-300" : "border-red-200")}>
+  const full = (
+    <section className={cn("rounded-2xl bg-white p-5", compact ? "pr-12 pt-6" : cn("border shadow-sm", free ? "border-[#d4af37]/40" : partial ? "border-amber-300" : "border-red-200"))}>
       <div className="flex items-start gap-3">
         <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", free ? "bg-[#fff1d8] text-[#e47105]" : partial ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-600")}>
           <CircleAlert className="h-5 w-5" aria-hidden />
@@ -127,9 +154,9 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
           </h2>
           <p className="text-sm text-[#595656]">
             {free
-              ? `Your volunteer account is free, and nothing is due. If you would also like paid membership, the registration fee is ${rupees(fee.total)}.${fee.minimum < fee.total ? ` You can start with ${rupees(fee.minimum)} and pay the rest later.` : ""}`
+              ? `Nothing is due. Paid membership is ${rupees(fee.total)}.${fee.minimum < fee.total ? ` You can start with ${rupees(fee.minimum)} and pay the rest later.` : ""}`
               : partial
-              ? "Thank you for your payment. You can pay the rest whenever you like."
+              ? "Thank you! Pay the rest any time."
               : `The registration fee is ${rupees(fee.total)}.${fee.minimum < fee.total ? ` You can start with just ${rupees(fee.minimum)} and pay the rest later.` : ""}`}
           </p>
         </div>
@@ -223,5 +250,50 @@ export default function RegistrationFeeCard({ onPaid, onSkip }: { onPaid?: () =>
         {"."}
       </p>
     </section>
+  );
+
+  if (!compact) return full;
+
+  // the small box at the side of the membership card; "Pay now" opens the whole form over the page
+  const percent = free ? 0 : Math.round((fee.paid / fee.total) * 100);
+  return (
+    <>
+      <div className={cn("rounded-2xl border bg-white/85 p-4 shadow-[0_10px_26px_rgba(107,31,31,0.08)] backdrop-blur", free ? "border-[#e0b94f]/50" : partial ? "border-amber-200" : "border-[#f3c9bd]")}>
+        <div className="flex items-center gap-2.5">
+          <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", free ? "bg-[#fff1d8] text-[#e47105]" : partial ? "bg-amber-100 text-amber-700" : "bg-[#fde4dc] text-[#b4321f]")}>
+            <IndianRupee className="h-4 w-4" aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13.5px] font-bold leading-tight text-maroon">{free ? "Membership fee (optional)" : partial ? "Fee balance pending" : "Registration fee pending"}</span>
+            <span className="block text-[11.5px] text-[#8a8580]">{free ? `${rupees(fee.total)} for paid membership` : `${rupees(fee.balance)} of ${rupees(fee.total)} to pay`}</span>
+          </span>
+        </div>
+        {!free && (
+          <div className="mt-3">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f3e3c3]">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffb347] transition-all duration-700" style={{ width: `${percent}%` }} />
+            </div>
+            <div className="mt-1 flex justify-between text-[11px] font-semibold">
+              <span className="text-green-700">Paid {rupees(fee.paid)}</span>
+              <span className="text-[#b4321f]">Pending {rupees(fee.balance)}</span>
+            </div>
+          </div>
+        )}
+        <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-4 py-2 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(244,119,0,0.3)] transition-all hover:-translate-y-0.5">
+          {free ? "Become a member" : partial ? "Pay the balance" : "Pay now"}
+        </button>
+        {fee.minimum < fee.total && !partial && <p className="mt-1.5 text-center text-[10.5px] text-[#8a8580]">{`Start with ${rupees(fee.minimum)} if you like`}</p>}
+      </div>
+      {open && (
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Registration fee" className="gs-rise relative max-h-[92dvh] w-full max-w-[520px] overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+            <button type="button" onClick={() => setOpen(false)} disabled={busy} aria-label="Close" className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#f6f1ea] text-[#6b1f1f] hover:bg-[#efe5d8] disabled:opacity-50">
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+            {full}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

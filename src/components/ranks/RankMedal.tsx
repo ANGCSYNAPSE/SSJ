@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { metalOf, rankName, type Rank } from "@/lib/ranks";
+import { metalOf, rankName, type Emblem as EmblemKind, type Rank } from "@/lib/ranks";
 
 /** A point on the circle round the medal's middle (angles in degrees, 0 = right, 90 = down). */
 const at = (r: number, deg: number) => {
@@ -53,6 +53,81 @@ const serrated = (n: number, outer: number, inner: number) =>
     const p = at(i % 2 ? inner : outer, (360 / (n * 2)) * i - 90);
     return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
   }).join(" ");
+
+/**
+ * What stands in the middle of a medal of the new ranks (they have no step number): a star, a pearl, a cut gem, a diamond or a
+ * crown, struck up from the face. Drawn round (50, 52) in the medal's 100-wide box; `dy` moves it (the ribbon's medal is lower).
+ */
+function Emblem({ kind, fill, edge, filter, dy = 0, scale = 1 }: { kind: EmblemKind; fill: string; edge: string; filter?: string; dy?: number; scale?: number }) {
+  const common = { fill, stroke: edge, strokeWidth: 1.4, strokeLinejoin: "round" as const, paintOrder: "stroke" as const };
+  const facet = { fill: "none", stroke: edge, strokeOpacity: 0.55, strokeWidth: 0.9, strokeLinejoin: "round" as const };
+  let shape;
+  switch (kind) {
+    case "stars":
+      shape = (
+        <>
+          <polygon points={star(50, 51, 15)} {...common} />
+          <polygon points={star(31, 62, 6.5)} {...common} />
+          <polygon points={star(69, 62, 6.5)} {...common} />
+        </>
+      );
+      break;
+    case "pearl":
+      shape = (
+        <>
+          <circle cx="50" cy="53" r="13.5" {...common} />
+          <circle cx="45.5" cy="48" r="4" fill="#fff" opacity="0.7" />
+        </>
+      );
+      break;
+    case "gem":
+      shape = (
+        <>
+          <polygon points="37,45 43,36 57,36 63,45 50,69" {...common} />
+          <path d="M37 45 H63 M43 36 L47 45 L50 36 L53 45 L57 36 M47 45 L50 69 L53 45" {...facet} />
+        </>
+      );
+      break;
+    case "diamond":
+      shape = (
+        <>
+          <polygon points="33,45 41,35 59,35 67,45 50,70" {...common} />
+          <path d="M33 45 H67 M41 35 L46 45 L50 35 L54 45 L59 35 M46 45 L50 70 L54 45" {...facet} />
+        </>
+      );
+      break;
+    case "diamonds":
+      shape = (
+        <>
+          {[39, 61].map((x) => (
+            <g key={x}>
+              <polygon points={`${x - 11},47 ${x - 6},40 ${x + 6},40 ${x + 11},47 ${x},64`} {...common} />
+              <path d={`M${x - 11} 47 H${x + 11} M${x - 3} 47 L${x} 64 L${x + 3} 47`} {...facet} />
+            </g>
+          ))}
+        </>
+      );
+      break;
+    case "crown":
+      shape = (
+        <>
+          <path d="M33 63 L30 40 L41 50 L50 35 L59 50 L70 40 L67 63 Z" {...common} />
+          <rect x="33" y="62" width="34" height="6" rx="1.5" {...common} />
+          {[30, 50, 70].map((x, i) => (
+            <circle key={x} cx={x} cy={i === 1 ? 34 : 39.5} r="2.4" {...common} />
+          ))}
+        </>
+      );
+      break;
+    default:
+      shape = <polygon points={star(50, 53, 17)} {...common} />;
+  }
+  return (
+    <g filter={filter} transform={`translate(0 ${dy}) translate(50 52) scale(${scale}) translate(-50 -52)`}>
+      {shape}
+    </g>
+  );
+}
 
 /**
  * The medal for a rank, as an award rosette struck in its metal: a serrated edge, a bevelled ring with a row of beads, a
@@ -192,9 +267,8 @@ export default function RankMedal({ rank, size = 48, className, ribbons = true }
             <polygon points={star(50, 76.5, 2.6)} />
           </>
         )}
-        {[42, 50, 58].map((x, i) => (
-          <polygon key={x} points={star(x, i === 1 ? 22.6 : 24, rich ? 2.7 : 3.6)} opacity={i < lit ? 1 : 0.35} />
-        ))}
+        {(step || rich) &&
+          [42, 50, 58].map((x, i) => <polygon key={x} points={star(x, i === 1 ? 22.6 : 24, rich ? 2.7 : 3.6)} opacity={i < lit ? 1 : 0.35} />)}
       </g>
 
       {/* the step, standing up from the face with a dark edge round it */}
@@ -214,7 +288,9 @@ export default function RankMedal({ rank, size = 48, className, ribbons = true }
         >
           {step}
         </text>
-      ) : null}
+      ) : (
+        <Emblem kind={metal.emblem} fill={rich ? u("num") : metal.ink} edge={metal.lo} filter={raise} scale={rich ? 0.92 : 1.12} dy={rich ? 2 : 3} />
+      )}
 
       {/* the sheen of polished metal */}
       <circle cx="50" cy="50" r="40" fill={u("sheen")} />
@@ -317,13 +393,15 @@ export function RankRibbon({ rank, className, hang = false }: { rank: Pick<Rank,
         <text x="50" y={cy + 11} textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontWeight="700" fontSize="30" fill={metal.ink} filter={u("raise")}>
           {step}
         </text>
-      ) : null}
+      ) : (
+        <Emblem kind={metal.emblem} fill={metal.ink} edge={metal.lo} filter={u("raise")} dy={cy - 50 + 4} scale={0.82} />
+      )}
       <path d={`M27 ${cy - 10} A24 24 0 0 1 44 ${cy - 23}`} fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   );
 }
 
-/** "🏅 Silver 2" as a small pill in the rank's colour. */
+/** "🏅 Gold" as a small pill in the rank's colour. */
 export function RankChip({ rank, hindi = false, className }: { rank: Rank; hindi?: boolean; className?: string }) {
   const metal = metalOf(rank.tier);
   if (!metal) return null;

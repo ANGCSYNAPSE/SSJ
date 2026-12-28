@@ -123,7 +123,7 @@ export default function RegistrationEditor({
     <div ref={top} className="scroll-mt-32 px-5 py-6 sm:px-6">
       <p className="mb-5 rounded-xl bg-[#fff8ec] px-4 py-3 text-sm text-[#595656]">
         {missing.length > 0
-          ? `Fill in what you can; ${missing.length} required detail${missing.length === 1 ? " is" : "s are"} still missing. You can save now and finish later.`
+          ? `${missing.length} detail${missing.length === 1 ? "" : "s"} missing. Save now, finish later.`
           : "Everything required is filled in. Change anything you like, then save."}
       </p>
 

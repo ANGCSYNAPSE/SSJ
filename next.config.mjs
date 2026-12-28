@@ -60,8 +60,11 @@ const nextConfig = {
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       // The Donation page is hidden for now and Give Seva takes its place. Its code stays in app/(site)/donation: delete this line to bring it back.
       { source: "/donation", destination: "/seva", permanent: false },
-      // Joining a team is done from the profile now ("Upgrade membership"); old links to the form go there.
+      // Joining a team is done from the profile now ("Join Team"); old links to the form go there.
       { source: "/team/join", destination: "/profile#upgrade", permanent: true },
+      // The old registration pages are gone: each role is joined with the sign-up form (or "Upgrade profile" when signed in).
+      { source: "/register", destination: "/signup", permanent: true },
+      ...["artist", "dancer", "musician", "temple", "dharamshala", "mandal"].map((role) => ({ source: `/${role}-registration`, destination: `/signup?register=${role}`, permanent: true })),
     ];
   },
   async headers() {

@@ -35,7 +35,7 @@ export default function ProfileGallery() {
     <>
       <div>
         <h2 className="font-serif text-2xl font-bold text-maroon">{"My gallery"}</h2>
-        <p className="mt-1 text-sm text-[#595656]">{"Share a photograph or a video under each seva you have given. It appears in the website gallery only after our team has approved it."}</p>
+        <p className="mt-1 text-sm text-[#595656]">{"Add photos or videos of your seva. Shown after approval."}</p>
       </div>
 
       {failed ? (
@@ -48,7 +48,7 @@ export default function ProfileGallery() {
             <HandHeart className="h-7 w-7" aria-hidden />
           </span>
           <h3 className="font-serif text-xl font-bold text-maroon">{"Your folders appear here after you give a seva"}</h3>
-          <p className="max-w-[460px] text-sm leading-relaxed text-[#595656]">{"Each seva you give gets its own folder. You can then add a photograph or a video of it for the gallery."}</p>
+          <p className="max-w-[460px] text-sm leading-relaxed text-[#595656]">{"Give a seva to add its photos here."}</p>
           <Link href="/seva#give-seva" className="mt-1 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-3 text-sm font-bold text-white shadow-[0_10px_22px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5">
             {"Give seva"}
           </Link>

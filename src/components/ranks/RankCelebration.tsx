@@ -8,7 +8,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import RankMedal from "@/components/ranks/RankMedal";
 import { useHindi } from "@/lib/hindi";
-import { forgetMyRank, markRankSeen, metalOf, rankName, refreshMyRank, useMyRank, type MyRank } from "@/lib/ranks";
+import { forgetMyRank, markRankSeen, metalOf, rankName, rankTagline, refreshMyRank, useMyRank, type MyRank } from "@/lib/ranks";
 
 /** Looks again at most this often when moving between pages (news also arrives with the notification check). */
 const RECHECK_MS = 30_000;
@@ -124,11 +124,16 @@ export function RankDialog({ my, hindi, onClose: close }: { my: MyRank; hindi: b
             </span>
             {hindi ? " हैं" : ""}
           </h2>
+          {rankTagline(news, hindi) && (
+            <p className="-mt-1 text-sm font-semibold" style={{ color: metal.accent }}>
+              {rankTagline(news, hindi)}
+            </p>
+          )}
           <p className="text-sm text-[#6b6b6b]">
             {hindi
               ? `${my.size.toLocaleString("en-IN")} लोग आपके परिवार से जुड़ चुके हैं।`
               : `${my.size.toLocaleString("en-IN")} ${my.size === 1 ? "person has" : "people have"} joined your family.`}
-            {news.steps > 1 ? (hindi ? ` आपने एक साथ ${news.steps} चरण पार किए!` : ` You climbed ${news.steps} steps at once!`) : ""}
+            {news.steps > 1 ? (hindi ? ` आपने एक साथ ${news.steps} रैंक पार कीं!` : ` You climbed ${news.steps} ranks at once!`) : ""}
           </p>
           {news.points > 0 && (
             <p className="rounded-full px-4 py-1.5 text-sm font-bold" style={{ background: metal.wash, color: metal.lo }}>

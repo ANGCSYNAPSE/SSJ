@@ -133,7 +133,7 @@ function EmailVerified({ start, onNext }: { start: SignupStart; onNext: () => vo
               <b>Pay the registration fee.</b>{" "}
               <span className="text-muted-foreground">
                 {fee.paused
-                  ? `It is ${rupees(fee.total)}. Online payment is not working just now, so you can skip it and pay later.`
+                  ? `It is ${rupees(fee.total)}.`
                   : fee.minimum < fee.total ? `It is ${rupees(fee.total)}; you can pay as little as ${rupees(fee.minimum)} now and the rest later.` : `It is ${rupees(fee.total)}.`}
               </span>
             </span>
@@ -432,7 +432,7 @@ function PayStep({
       <p className="max-w-[360px] text-sm text-muted-foreground">
         Email verified. The registration fee is <b className="text-maroon">{rupees(fee.total)}</b>.{" "}
         {paused ? (
-          "Online payment is not working just now, so please skip it for now. You can pay later from your profile."
+          "Your account is created as soon as the payment succeeds."
         ) : (
           fee.minimum < fee.total ? (
             <>
@@ -506,17 +506,6 @@ function PayStep({
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         Pay {valid ? rupees(value) : ""} & create account
       </button>
-      {paused && (
-        <button
-          type="button"
-          onClick={() => void skip()}
-          disabled={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-[14px] border-2 border-primary py-2.5 text-base font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-60"
-        >
-          Skip for now
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </button>
-      )}
       <PaymentPausedDialog open={notice} busy={busy} error={error} onSkip={() => void skip()} onClose={() => setNotice(false)} />
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <ShieldCheck className="h-4 w-4" aria-hidden /> Payments are processed securely by Razorpay.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download, EyeOff, Link2, Loader2, Lock, Printer, Share2 } from "lucide-react";
 import { ApiError, cardApi, overviewApi, type MemberCardData, type MyCard } from "@/lib/api";
 import { CardPair, downloadCardPicture, downloadCardPrint, shareCard } from "@/components/card/MemberCard";
@@ -12,20 +12,20 @@ import { cn } from "@/lib/utils";
 
 const EN = {
   title: "My Membership Card",
-  shared: "Your card is shareable. Anyone with the link, or the QR code on the back, can see your name, photo, city, membership number, approved registrations and referral code. Your phone, email and address show to them only if you switch that on below.",
-  private: "Your card is private: only you can see it. Switch sharing on to get a link and a QR code that others can open.",
+  shared: "Shared: anyone with your link or QR code can see your card.",
+  private: "Private: only you can see it. Turn sharing on to get a link and QR code.",
   logo: "Your QR code carries the Shyam Jagat Foundation logo in its centre.",
   makePrivate: "Make it private",
   turnOn: "Turn on sharing",
   lockedTitle: "The QR code and the link do not open yet.",
-  lockedText: "While sharing is off, anyone who scans it sees nothing. Turn sharing on, and the card opens for them.",
+  lockedText: "Sharing is off, so the QR code shows nothing.",
   fill: "To fill your card, add:",
   photo: "your photo",
   city: "your city",
   address: "your address",
   addThese: "Add these details",
   showContact: "Show my phone, email and address to people I share with",
-  showContactText: "The card you download or print always carries them. When this is on, anyone with your link sees them too.",
+  showContactText: "Printed cards always show them. Turn on to show them online too.",
   print: "Download for printing (PDF)",
   picture: "Save as picture",
   share: "Share my card",
@@ -43,8 +43,8 @@ const EN = {
 
 const HI: typeof EN = {
   title: "मेरा सदस्यता कार्ड",
-  shared: "आपका कार्ड साझा किया जा सकता है। जिसके पास लिंक या पीछे का क्यूआर कोड है, वह आपका नाम, फ़ोटो, शहर, सदस्यता क्रमांक, स्वीकृत पंजीकरण और रेफ़रल कोड देख सकता है। फ़ोन, ईमेल और पता तभी दिखते हैं जब आप नीचे यह विकल्प चालू करें।",
-  private: "आपका कार्ड निजी है: इसे केवल आप देख सकते हैं। ऐसा लिंक और क्यूआर कोड पाने के लिए, जिसे दूसरे खोल सकें, साझा करना चालू करें।",
+  shared: "साझा: आपके लिंक या क्यूआर कोड से कोई भी आपका कार्ड देख सकता है।",
+  private: "निजी: केवल आप देख सकते हैं। लिंक और क्यूआर कोड के लिए साझा करना चालू करें।",
   logo: "आपके क्यूआर कोड के बीच में श्याम जगत फाउंडेशन का चिह्न है।",
   makePrivate: "निजी करें",
   turnOn: "साझा करना चालू करें",
@@ -56,7 +56,7 @@ const HI: typeof EN = {
   address: "आपका पता",
   addThese: "ये विवरण जोड़ें",
   showContact: "जिनसे साझा करूँ, उन्हें मेरा फ़ोन, ईमेल और पता दिखाएँ",
-  showContactText: "डाउनलोड या प्रिंट किए गए कार्ड पर ये हमेशा रहते हैं। यह चालू होने पर आपके लिंक वाले लोग भी इन्हें देख सकते हैं।",
+  showContactText: "प्रिंट कार्ड पर ये हमेशा रहते हैं। ऑनलाइन भी दिखाने के लिए चालू करें।",
   print: "प्रिंट के लिए डाउनलोड करें (पीडीएफ़)",
   picture: "चित्र के रूप में सहेजें",
   share: "मेरा कार्ड साझा करें",
@@ -79,7 +79,7 @@ const HI: typeof EN = {
  *
  * The link is built from the address of the site the person is on, so the QR and the link always open this site's own card page.
  */
-export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: string; onEdit?: () => void }) {
+export default function DigitalCardSection({ syncKey, onEdit, aside }: { syncKey?: string; onEdit?: () => void; /** a small box beside the heading, in the same frame (the registration fee) */ aside?: ReactNode }) {
   const [data, setData] = useState<MyCard | null>(null);
   const [postUntil, setPostUntil] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
@@ -171,29 +171,36 @@ export default function DigitalCardSection({ syncKey, onEdit }: { syncKey?: stri
     }
   }
 
+  const shareButton = (
+    <button
+      type="button"
+      onClick={() => setSharing(!data.enabled)}
+      disabled={busy}
+      className={cn("flex shrink-0 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all hover:-translate-y-0.5 disabled:opacity-60", data.enabled ? "border border-[#d4af37]/60 bg-white text-maroon hover:bg-[#fff8ec]" : "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white shadow-[0_10px_24px_rgba(244,119,0,0.35)]")}
+    >
+      {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : data.enabled ? <EyeOff className="h-4 w-4" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
+      <span>{data.enabled ? t.makePrivate : t.turnOn}</span>
+    </button>
+  );
+
   return (
     <section key={`${hindi}-${data.enabled}-${missing.join()}`} {...asWritten(hindi, "relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/40 bg-gradient-to-br from-[#fffdf8] via-[#fff7e6] to-[#fdecc8] p-5 shadow-[0_16px_40px_rgba(107,31,31,0.08)] sm:p-6")}>
       <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
       <Mandala className="gs-spin-slow pointer-events-none absolute -right-24 -top-24 -z-10 h-[360px] w-[360px] text-[#e47105]/15" />
       <Mandala petals={12} className="hl-spin-rev pointer-events-none absolute -bottom-28 -left-24 -z-10 h-[300px] w-[300px] text-[#c2570c]/10" />
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-[640px]">
+      <div className={cn("gap-4", aside ? "grid lg:grid-cols-[minmax(0,1fr)_272px] lg:items-start" : "flex flex-wrap items-start justify-between")}>
+        <div className={cn("min-w-0", aside ? "flex flex-col items-start gap-3" : "max-w-[640px]")}>
+          <div>
           <h2 className="font-serif text-2xl font-bold text-[#6b1f1f]">{t.title}</h2>
           <p className="mt-1.5 flex items-start gap-1.5 text-sm leading-relaxed text-[#595656]">
             {!data.enabled && <Lock className="mt-1 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden />}
             {data.enabled ? t.shared : t.private}
           </p>
+          </div>
+          {aside && shareButton}
         </div>
-        <button
-          type="button"
-          onClick={() => setSharing(!data.enabled)}
-          disabled={busy}
-          className={cn("flex shrink-0 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all hover:-translate-y-0.5 disabled:opacity-60", data.enabled ? "border border-[#d4af37]/60 bg-white text-maroon hover:bg-[#fff8ec]" : "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white shadow-[0_10px_24px_rgba(244,119,0,0.35)]")}
-        >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : data.enabled ? <EyeOff className="h-4 w-4" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
-          <span>{data.enabled ? t.makePrivate : t.turnOn}</span>
-        </button>
+        {aside ? <div className="min-w-0">{aside}</div> : shareButton}
       </div>
 
       {missing.length > 0 && (

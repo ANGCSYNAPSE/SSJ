@@ -31,7 +31,7 @@ export default function VolunteerUpgrade({ onRegistrations }: { onRegistrations:
           {"Want to do more?"}
         </h2>
         <p className="mt-1 max-w-[640px] text-sm leading-relaxed text-[#595656]">
-          {"Give a seva, pay the membership fee, or register as an artist, temple or mandal. Do any one, and your full profile opens with the same login:"}
+          {"Do any one to open your full profile:"}
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {OPENS.map(({ icon: Icon, text }) => (

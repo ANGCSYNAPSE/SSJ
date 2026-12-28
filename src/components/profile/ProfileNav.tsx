@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ChevronDown, Crown, HandHeart, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { BadgeCheck, ChevronDown, HandHeart, Sparkles, UsersRound, type LucideIcon } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { displayPersonName, useHindi } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
@@ -45,12 +45,14 @@ const HI: Record<string, string> = {
   Rewards: "पुरस्कार",
   Alerts: "सूचनाएँ",
   Card: "कार्ड",
-  "Upgrade membership": "सदस्यता अपग्रेड करें",
-  Upgrade: "अपग्रेड",
+  "Join Team": "टीम से जुड़ें",
+  "Upgrade profile": "प्रोफ़ाइल अपग्रेड करें",
+  "Give seva": "सेवा दें",
+  "Profile complete": "प्रोफ़ाइल पूरी",
+  "Registration fee pending": "पंजीकरण शुल्क बाकी",
+  "Details to add": "विवरण भरना बाकी",
   "My devotees": "मेरे भक्त",
   Devotees: "भक्त",
-  Now: "अभी",
-  "National, State, District and more": "राष्ट्रीय, प्रदेश, जिला और भी",
 };
 function useWord() {
   const hindi = useHindi();
@@ -87,8 +89,12 @@ export function ProfileSidebar<K extends string>({
   name,
   avatarUrl,
   percent,
+  percentNote,
   tag,
   upgrade,
+  onUpgradeProfile,
+  width = SIDE.initial,
+  onWidth,
 }: {
   groups: NavGroup<K>[];
   tab: K;
@@ -96,9 +102,16 @@ export function ProfileSidebar<K extends string>({
   name: string;
   avatarUrl: string | null;
   percent: number;
+  /** what is still left, under the bar ("Registration fee pending") */
+  percentNote?: string | null;
   tag: string;
-  /** The section with the member upgrade (National ... Village member): a call to it at the foot, with the level held now. */
-  upgrade?: { key: K; level?: string | null };
+  /** The section to join a team (National ... Village): a call to it at the foot. */
+  upgrade?: { key: K };
+  /** Opens the list of roles to register in (artist, temple ...): a call to it at the foot. */
+  onUpgradeProfile?: () => void;
+  /** The panel's width; dragging its right edge changes it. */
+  width?: number;
+  onWidth?: (n: number) => void;
 }) {
   const hindi = useHindi();
   const displayName = displayPersonName(name, hindi);
@@ -108,8 +121,9 @@ export function ProfileSidebar<K extends string>({
   const [state, setState] = useState<{ at: string | null; open: string | null }>({ at: current, open: current });
   const open = state.at === current ? state.open : current;
   return (
-    <aside aria-label="Profile sections" className="fixed bottom-4 left-4 top-32 z-30 hidden w-[252px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#4d1313]/95 via-[#3a0f0f]/95 to-[#240707]/95 text-white shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
+    <aside aria-label="Profile sections" style={{ width }} className="fixed bottom-4 left-4 top-32 z-30 hidden flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#4d1313]/95 via-[#3a0f0f]/95 to-[#240707]/95 text-white shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
       <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-[#f6dc8c]/10" />
+      {onWidth && <SideResizer width={width} onWidth={onWidth} />}
 
       {/* the person */}
       <div className="relative px-5 pb-5 pt-6">
@@ -124,18 +138,27 @@ export function ProfileSidebar<K extends string>({
           </span>
           <span className="min-w-0 flex-1">
             <span key={displayName} lang={hindi ? "hi" : undefined} className="notranslate block [overflow-wrap:anywhere] font-serif text-[17px] font-bold leading-normal" translate="no">{displayName}</span>
-            <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffd66b]">{tag}</span>
+            {tag && <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffd66b]">{tag}</span>}
           </span>
         </div>
-        <div className="mt-4">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-white/70">
-            <span>{"Profile filled"}</span>
-            <span className="notranslate text-[#ffd66b]" translate="no">{percent}%</span>
+        {/* how much is filled; once nothing at all is left, the bar gives way to a small "complete" mark */}
+        {percent >= 100 ? (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-[#ffd66b]">
+            <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
+            <Label text={word("Profile complete")} />
+          </p>
+        ) : (
+          <div className="mt-4">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-white/70">
+              <span>{"Profile filled"}</span>
+              <span className="notranslate text-[#ffd66b]" translate="no">{percent}%</span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffd04f] transition-all duration-700" style={{ width: `${percent}%` }} />
+            </div>
+            {percentNote && <Label text={word(percentNote)} className="mt-1 block text-[10.5px] text-[#ffb8a0]" />}
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffd04f] transition-all duration-700" style={{ width: `${percent}%` }} />
-          </div>
-        </div>
+        )}
       </div>
 
       <span aria-hidden className="mx-5 h-px bg-gradient-to-r from-transparent via-[#e0b94f]/50 to-transparent" />
@@ -174,38 +197,124 @@ export function ProfileSidebar<K extends string>({
         })}
       </nav>
 
-      {/* the calls at the foot */}
-      <div className="relative flex flex-col gap-2 px-4 pb-4 pt-2">
+      {/* the calls at the foot: three small tiles side by side */}
+      <div className="relative grid grid-cols-3 gap-1.5 border-t border-white/10 px-3 pb-3.5 pt-3">
         {upgrade && (
-          <button
-            type="button"
+          <FootTile
             onClick={() => onChoose(upgrade.key)}
-            aria-current={tab === upgrade.key ? "page" : undefined}
-            className={cn(
-              "group flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left backdrop-blur transition-all duration-300 hover:-translate-y-0.5",
-              tab === upgrade.key ? "border-[#ffd66b] bg-[#ffd66b]/20" : "border-[#e0b94f]/50 bg-gradient-to-r from-[#ffd66b]/15 to-white/5 hover:bg-white/15",
-            )}
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffe08a] to-[#d4a017] text-[#6b1f1f] shadow-[0_6px_14px_rgba(212,160,23,0.4)]">
-              <Crown className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="min-w-0 leading-tight">
-              <Label text={word("Upgrade membership")} className="block font-serif text-[14px] font-bold" />
-              <span className="block truncate text-[10.5px] text-white/70">{upgrade.level ? `${word("Now")}: ${upgrade.level}` : word("National, State, District and more")}</span>
-            </span>
-          </button>
+            on={tab === upgrade.key}
+            icon={UsersRound}
+            label={word("Join Team")}
+            tone="bg-gradient-to-br from-[#ffe08a] to-[#d4a017] text-[#6b1f1f] shadow-[0_6px_14px_rgba(212,160,23,0.4)]"
+          />
         )}
-        <Link href="/seva#give-seva" className="group flex items-center gap-2.5 rounded-xl border border-[#e0b94f]/50 bg-white/10 px-3 py-2 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] shadow-[0_6px_14px_rgba(244,119,0,0.45)]">
-            <HandHeart className="h-4 w-4" aria-hidden />
-          </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block font-serif text-[14px] font-bold">{"Give seva"}</span>
-            <span className="block truncate text-[10.5px] text-white/70">{"Food, cows, children and more"}</span>
-          </span>
-        </Link>
+        {onUpgradeProfile && (
+          <FootTile onClick={onUpgradeProfile} icon={Sparkles} label={word("Upgrade profile")} tone="bg-gradient-to-br from-[#fdf0d5] to-[#f3d9a4] text-[#7a1f1f] shadow-[0_6px_14px_rgba(243,217,164,0.35)]" />
+        )}
+        <FootTile href="/seva#give-seva" icon={HandHeart} label={word("Give seva")} tone="bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white shadow-[0_6px_14px_rgba(244,119,0,0.45)]" />
       </div>
     </aside>
+  );
+}
+
+/** One of the small calls at the foot of the panel: a round icon with its name under it. */
+function FootTile({ icon: Icon, label, tone, onClick, href, on = false }: { icon: LucideIcon; label: string; tone: string; onClick?: () => void; href?: string; on?: boolean }) {
+  const body = (
+    <>
+      <span className={cn("flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110", tone)}>
+        <Icon className="h-4 w-4" aria-hidden />
+      </span>
+      <span translate="no" className="notranslate line-clamp-2 text-center text-[10.5px] font-bold leading-tight text-[#f3dfc0] group-hover:text-white">
+        {label}
+      </span>
+    </>
+  );
+  const frame = cn(
+    "group flex min-w-0 flex-col items-center justify-start gap-1.5 rounded-2xl border px-1 py-2.5 transition-all duration-300 hover:-translate-y-0.5",
+    on ? "border-[#ffd66b]/80 bg-[#ffd66b]/15" : "border-white/10 bg-white/[0.06] hover:border-[#e0b94f]/50 hover:bg-white/10",
+  );
+  return href ? (
+    <Link href={href} className={frame}>
+      {body}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} aria-current={on ? "page" : undefined} className={frame}>
+      {body}
+    </button>
+  );
+}
+
+/** The panel's width: 252 to start with (as it always was), 220 to 380 when dragged, kept on this computer. */
+export const SIDE = { initial: 252, min: 220, max: 380, key: "sj-profile-sidebar-width" };
+const clampSide = (n: number) => Math.min(SIDE.max, Math.max(SIDE.min, Math.round(n)));
+
+/** The panel's width and a way to change it (saved for next time). Starts at the usual width until the page has loaded. */
+export function useSideWidth() {
+  const [width, setWidth] = useState(SIDE.initial);
+  useEffect(() => {
+    try {
+      const n = Number(window.localStorage.getItem(SIDE.key));
+      if (Number.isFinite(n) && n > 0) setWidth(clampSide(n));
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const set = useCallback((n: number) => {
+    const next = clampSide(n);
+    setWidth(next);
+    try {
+      if (next === SIDE.initial) window.localStorage.removeItem(SIDE.key);
+      else window.localStorage.setItem(SIDE.key, String(next));
+    } catch {
+      /* private mode: kept until the page is closed */
+    }
+  }, []);
+  return [width, set] as const;
+}
+
+/** The handle on the panel's right edge: drag it, use the arrow keys, or double-click it to go back to the usual width. */
+function SideResizer({ width, onWidth }: { width: number; onWidth: (n: number) => void }) {
+  const [dragging, setDragging] = useState(false);
+  function start(e: ReactPointerEvent<HTMLDivElement>) {
+    e.preventDefault();
+    const from = e.clientX;
+    const base = width;
+    setDragging(true);
+    const move = (ev: PointerEvent) => onWidth(base + ev.clientX - from);
+    const stop = () => {
+      setDragging(false);
+      document.body.style.removeProperty("cursor");
+      document.body.style.removeProperty("user-select");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+    };
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+  }
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize the menu"
+      aria-valuemin={SIDE.min}
+      aria-valuemax={SIDE.max}
+      aria-valuenow={width}
+      tabIndex={0}
+      title="Drag to resize · double-click to reset"
+      onPointerDown={start}
+      onDoubleClick={() => onWidth(SIDE.initial)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") onWidth(width - 16);
+        else if (e.key === "ArrowRight") onWidth(width + 16);
+        else return;
+        e.preventDefault();
+      }}
+      className="group absolute inset-y-6 right-0 z-20 w-2.5 cursor-col-resize focus:outline-none"
+    >
+      <span className={cn("absolute inset-y-0 right-0.5 w-[3px] rounded-full transition-colors", dragging ? "bg-[#ffd66b]" : "bg-transparent group-hover:bg-[#ffd66b]/60 group-focus-visible:bg-[#ffd66b]")} />
+    </div>
   );
 }
 

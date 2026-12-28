@@ -84,7 +84,7 @@ export default function MySeva() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl font-bold text-maroon">{"My seva activities"}</h2>
-          <p className="mt-1 text-sm text-[#595656]">{"The seva you give your time to. Once the team verifies it, it earns points and a certificate."}</p>
+          <p className="mt-1 text-sm text-[#595656]">{"Verified seva earns points and a certificate."}</p>
         </div>
         <button type="button" onClick={() => setReporting(true)} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow">
           <Plus className="h-4 w-4" aria-hidden />
@@ -289,7 +289,7 @@ function ReportDialog({ onClose, onSent }: { onClose: () => void; onSent: () => 
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="text-xs text-[#6b4f4f]">{"Seva you did on your own, in the last year. The team checks it before it counts."}</p>
+        <p className="text-xs text-[#6b4f4f]">{"Seva you did yourself. The team checks it."}</p>
         <label className={label}>
           {"What seva did you do?"}
           <input value={form.title} onChange={(e) => set({ title: e.target.value.slice(0, 200) })} className={field} />

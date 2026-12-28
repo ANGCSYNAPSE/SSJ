@@ -349,7 +349,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
 
         {step === 3 && (
           <>
-            <Heading title="Tell us about yourself" text="We already have your name and contact details, so there are only a few questions." />
+            <Heading title="Tell us about yourself" text="Just a few questions." />
             <Applicant applicant={applicant} />
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <Field label="Current occupation" required error={errors.occupation}>

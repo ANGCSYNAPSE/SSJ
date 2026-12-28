@@ -54,7 +54,6 @@ const pageRoutes: Record<string, string[]> = {
   "Contact Page": ["/contact"],
   "Aarti & Darshan Page": ["/aarti"],
   "Team Pages": ["/team"],
-  "Registration Pages": ["/artist-registration", "/dancer-registration", "/musician-registration", "/temple-registration", "/dharamshala-registration", "/mandal-registration"],
 };
 
 const priorityRank = { high: 0, medium: 1, low: 2 } as const;

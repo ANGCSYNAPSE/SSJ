@@ -169,7 +169,7 @@ export function LinksCard({ account, onEdit }: { account: Dashboard["account"]; 
           </div>
           <div>
             <p className="font-serif text-xl font-bold text-[#6b1f1f]">{"Let people find you"}</p>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-[#6b6b6b]">{"Add your YouTube channel, Instagram or website. They appear on your profile and on your digital card."}</p>
+            <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-[#6b6b6b]">{"Add YouTube, Instagram or your website."}</p>
           </div>
           <button type="button" onClick={onEdit} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5">
             <Plus className="h-4 w-4" aria-hidden />

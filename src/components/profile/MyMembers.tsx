@@ -13,7 +13,7 @@ const STEP = 12;
 
 const EN = {
   title: "My Devotees",
-  text: "Everyone who joined through you, drawn as a family tree: you at the top, the people you invited below you, and the people they invited below them. Press “Show” on a card to open the people below it.",
+  text: "Everyone who joined through you. Press “Show” to open a branch.",
   me: "Me",
   main: "Main account",
   points: (n: number) => `${n.toLocaleString("en-IN")} points`,
@@ -23,7 +23,7 @@ const EN = {
   more: (n: number) => `+${n} more`,
   joined: "Joined",
   direct: "Joined directly",
-  empty: "Nobody has joined through you yet. Share your referral code: when someone registers with it, they appear here under you.",
+  empty: "No one yet. Share your code to grow your family.",
   share: "Share my code",
   loading: "Loading",
   failed: "Could not load this. Please try again.",
@@ -33,7 +33,7 @@ const EN = {
 
 const HI: typeof EN = {
   title: "मेरे भक्त",
-  text: "आपके द्वारा जुड़े सभी लोग, परिवार-वृक्ष की तरह: सबसे ऊपर आप, आपके नीचे वे लोग जिन्हें आपने बुलाया, और उनके नीचे वे जिन्हें उन्होंने बुलाया। किसी कार्ड पर “देखें” दबाकर उसके नीचे के लोग खोलें।",
+  text: "आपके द्वारा जुड़े सभी लोग। शाखा खोलने के लिए “देखें” दबाएँ।",
   me: "मैं",
   main: "मुख्य खाता",
   points: (n) => `${n.toLocaleString("hi-IN")} अंक`,

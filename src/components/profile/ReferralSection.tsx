@@ -11,6 +11,7 @@ import { referralLink as linkFor, referralLinkText } from "@/lib/referral";
 import { displayPersonName, asWritten, kindName, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { Milestones, NetworkLevels, PointsHistory } from "@/components/profile/ReferralNetwork";
 import FitLine from "@/components/profile/FitLine";
+import { cn } from "@/lib/utils";
 import ReferralCodeEditor from "@/components/profile/ReferralCodeEditor";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -24,8 +25,8 @@ const EN = {
   // `parts`: the joining points everyone gets, and those added for using a code
   intro: (friend: number, you: number, parts: { welcome: number; bonus: number } | null) =>
     parts
-      ? `Share your code or link with family and friends. Everyone who joins gets ${parts.welcome} joining points, and ${parts.bonus} more for using your code: ${friend} points in all. For each person who joins with your code, you get ${you} points.`
-      : `Share your code or link with family and friends. Each person who joins with your code gets ${friend} points, and you get ${you} points for each of them.`,
+      ? `Share your code: friends get ${friend} points, you get ${you}.`
+      : `Share your code: friends get ${friend} points, you get ${you}.`,
   friendParts: (p: { welcome: number; bonus: number }) => `${p.welcome} for joining + ${p.bonus} for your code`,
   youEach: "for each person who joins",
   friendGets: "Your friend gets",
@@ -55,17 +56,17 @@ const EN = {
   invitedCode: "You joined with a referral code",
   myNetwork: "My whole network",
   fromNetwork: "Earned from referrals",
-  chain: (next: number) => `When someone you invited brings a new person, you get ${next} points more for that person too.`,
+  chain: (next: number) => `+${next} points when your invitees bring someone.`,
   chainDeeper: (p: number) => `You also get ${p} points for every new person further down your network.`,
   team: (n: number) => (n === 1 ? "+1 in their network" : `+${n} in their network`),
   how: "How it works",
   steps: (friend: number, you: number) => [
     { title: "Share your code", text: "Send your code or link to a friend or family member." },
     { title: "They register", text: "They write your code while registering, or open your link." },
-    { title: "Both of you earn", text: `They get ${friend} points and you get ${you} points, once their registration is complete.` },
+    { title: "Both of you earn", text: `They get ${friend}, you get ${you} points.` },
   ],
   who: "Who used my code",
-  none: "No one has joined with your code yet. Share your invite to earn your first points.",
+  none: "No one yet. Share your code to earn points.",
   joinedOn: "Joined",
   seeCard: "See their card",
   verified: "Verified",
@@ -73,7 +74,7 @@ const EN = {
   soon: "Your referral code is not ready yet",
   soonText: "Refer and earn is being switched on. Please try again in a little while.",
   retry: "Try again",
-  strip: "Referral points",
+  strip: "Points",
   people: (n: number) => (n === 1 ? "1 person joined" : `${n} people joined`),
   stripText: (friend: number, you: number) => `Share your code: your friend gets ${friend} points and you get ${you}.`,
   invite: "Invite",
@@ -84,8 +85,8 @@ const HI: typeof EN = {
   title: "रेफ़र करें और अंक पाएँ",
   intro: (friend, you, parts) =>
     parts
-      ? `अपना कोड या लिंक परिवार और मित्रों को भेजें। जुड़ने वाले हर व्यक्ति को जुड़ने के ${parts.welcome} अंक और आपका कोड उपयोग करने के ${parts.bonus} अंक मिलते हैं: कुल ${friend} अंक। आपके कोड से जुड़ने वाले हर व्यक्ति पर आपको ${you} अंक मिलते हैं।`
-      : `अपना कोड या लिंक परिवार और मित्रों को भेजें। आपके कोड से जुड़ने वाले हर व्यक्ति को ${friend} अंक मिलते हैं, और हर व्यक्ति पर आपको ${you} अंक।`,
+      ? `अपना कोड भेजें: मित्रों को ${friend} अंक, आपको ${you}।`
+      : `अपना कोड भेजें: मित्रों को ${friend} अंक, आपको ${you}।`,
   friendParts: (p) => `जुड़ने के ${p.welcome} + आपके कोड के ${p.bonus}`,
   youEach: "हर जुड़ने वाले व्यक्ति पर",
   friendGets: "आपके मित्र को मिलेंगे",
@@ -133,7 +134,7 @@ const HI: typeof EN = {
   soon: "आपका रेफ़रल कोड अभी तैयार नहीं है",
   soonText: "रेफ़र करें और अंक पाएँ सुविधा चालू की जा रही है। कृपया थोड़ी देर बाद फिर प्रयास करें।",
   retry: "फिर प्रयास करें",
-  strip: "रेफ़रल अंक",
+  strip: "अंक",
   people: (n) => `${n} लोग जुड़े`,
   stripText: (friend, you) => `अपना कोड साझा करें: आपके मित्र को ${friend} अंक और आपको ${you} अंक मिलेंगे।`,
   invite: "निमंत्रण भेजें",
@@ -257,15 +258,17 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
   return (
     <section key={`${hindi}-${data.points}-${data.count}`} {...asWritten(hindi, "relative flex flex-col gap-3 overflow-hidden sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 rounded-[28px] bg-gradient-to-r from-[#6b1f1f] via-[#8a2a1a] to-[#b24a0c] p-4 text-white shadow-[0_16px_40px_rgba(107,31,31,0.25)] sm:p-6")}>
       <Mandala className="gs-spin-slow pointer-events-none absolute -right-16 -top-20 h-64 w-64 text-[#ffd66b]/15" />
-      <div className="relative">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd66b]">{t.strip}</p>
-        <p className="font-serif text-3xl font-bold leading-tight sm:text-4xl">{data.points}</p>
-        <p className="text-xs text-white/80">{t.people(data.count)}</p>
+      {/* all their points (the welcome bonus included), in a raised light box */}
+      <div className="relative mb-1.5 flex min-w-[132px] shrink-0 flex-col items-center justify-center self-start rounded-2xl border border-white/80 bg-gradient-to-b from-[#fffaf0] via-[#fff1d6] to-[#ffdca0] px-5 py-3 text-center text-[#6b1f1f] shadow-[0_6px_0_#d39a45,0_14px_26px_rgba(0,0,0,0.28),inset_0_2px_0_rgba(255,255,255,0.95),inset_0_-2px_6px_rgba(178,74,12,0.15)] sm:self-center">
+        <p className={cn("font-bold uppercase text-[#b24a0c]", hindi ? "text-xs" : "text-[11px] tracking-[0.2em]")}>{t.strip}</p>
+        <p className="mt-0.5 font-serif text-3xl font-bold leading-none [text-shadow:0_1px_0_#fff,0_2px_0_rgba(178,74,12,0.25)] sm:text-4xl">{data.points}</p>
+        <p className="mt-1 text-xs font-medium text-[#8a5a3c]">{t.people(data.count)}</p>
       </div>
-      <div className="relative min-w-0 sm:flex-[1_1_18rem]">
+      {/* the line and the code, centred against the points box */}
+      <div className="relative flex min-w-0 flex-col justify-center sm:flex-[1_1_18rem] sm:self-center">
         <p className="text-sm text-white/90">{t.stripText(reward.joiner, reward.owner)}</p>
         {/* the pencil sits right after the code; a long code shrinks to fit instead of pushing it off */}
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="mt-2 flex items-center gap-2">
           <p className="notranslate min-w-0 font-extrabold text-[#ffe08f]" translate="no">
             <FitLine text={data.code} className="text-base tracking-[0.1em] sm:text-xl" />
           </p>

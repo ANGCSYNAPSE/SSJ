@@ -95,6 +95,7 @@ export default function CategoryWizard({
   existing,
   resume,
   skipAccount = false,
+  adding = false,
 }: {
   category: Category;
   onBack: () => void;
@@ -103,14 +104,17 @@ export default function CategoryWizard({
   resume?: SignupResume;
   /** The account is already known (they signed in with Google): start at the role's own details. Needs `resume`. */
   skipAccount?: boolean;
+  /** A signed-in person registering in one more role (Upgrade profile): no account step and no fee, just the role's form. */
+  adding?: boolean;
 }) {
   const { adopt, refreshUser } = useAuth();
   const toast = useToast();
   const complete = Boolean(existing);
   // Registering: the photo is asked once, for the account, and not again in the role's own form.
-  const category = useMemo(() => (complete ? role : withoutPhotoField(role)), [complete, role]);
-  const rolePhoto = !complete && allFields(role).some((f) => f.key === PHOTO_FIELD);
-  const noAccountStep = complete || Boolean(skipAccount && resume);
+  // Adding a role to an account: the role's own photo field stays in its form (the account step, which asks it, is skipped).
+  const category = useMemo(() => (complete || adding ? role : withoutPhotoField(role)), [complete, adding, role]);
+  const rolePhoto = !complete && !adding && allFields(role).some((f) => f.key === PHOTO_FIELD);
+  const noAccountStep = complete || adding || Boolean(skipAccount && resume);
   const steps: (Step | "account")[] = noAccountStep ? [...category.steps] : ["account", ...category.steps];
   const firstProfileStep = noAccountStep ? 0 : 1;
   const profileFields = allFields(category);
@@ -332,6 +336,13 @@ export default function CategoryWizard({
     setFormError([]);
     try {
       const profile = buildPayload(category, values);
+      if (adding) {
+        // Signed in already: the role is added to the account; its files go up after (finish).
+        await registrationsApi.add(category.key, profile);
+        await refreshUser();
+        await finish(profile);
+        return;
+      }
       if (!complete) {
         for (const [key, source] of Object.entries(category.fromAccount)) {
           profile[key] = account[source];
@@ -511,12 +522,14 @@ export default function CategoryWizard({
       <div ref={top} className="flex flex-col items-center gap-3 py-6 text-center">
         <CheckCircle2 className="h-12 w-12 text-primary" aria-hidden />
         <h1 className="font-serif text-2xl font-bold text-maroon">
-          {complete ? "Profile Saved" : category.free ? "You are a Volunteer" : "Registration Submitted"}
+          {complete ? "Profile Saved" : category.free && !adding ? "You are a Volunteer" : "Registration Submitted"}
         </h1>
         <p className="max-w-[340px] text-sm text-muted-foreground">
           {complete
             ? "Thank you! Your changes are saved and our seva team will see the updated details."
-            : category.free
+            : adding
+              ? `Thank you! Your ${category.label.toLowerCase()} registration is with our seva team. They usually review it within 24–48 hours, and you can follow it in My details on your profile.`
+              : category.free
               ? "Thank you for offering your time! Your volunteer account is ready, and it is free. Our team will get in touch when seva begins in your area. You can sign in any time with your email and password."
               : `Thank you! Your ${category.label.toLowerCase()} registration is with our seva team. They usually review it within 24–48 hours, and you can sign in any time with your email and password.`}
         </p>
@@ -535,7 +548,7 @@ export default function CategoryWizard({
           </p>
         )}
         <Link
-          href="/"
+          href={adding ? "/profile#personal" : "/"}
           className="mt-2 w-full rounded-[14px] bg-gradient-to-r from-primary to-primary-dark py-2 text-center text-base font-semibold text-white"
         >
           {"Continue"}
@@ -697,7 +710,7 @@ export default function CategoryWizard({
           </div>
         ) : (
           <>
-            {!complete && index === firstProfileStep && (
+            {!complete && !adding && index === firstProfileStep && (
               <PhotoPicker
                 pendingId={signup?.pendingId}
                 supported={photoSupported}

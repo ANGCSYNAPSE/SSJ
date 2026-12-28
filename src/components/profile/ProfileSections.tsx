@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import ChangePasswordDialog from "@/components/profile/ChangePasswordDialog";
-import { Award, BadgeCheck, CalendarCheck, CalendarDays, ChevronRight, CircleAlert, CreditCard, Crown, Gift, HandHeart, Hash, KeyRound, Loader2, Mail, MapPin, Network, Phone, ShieldCheck, Star, UserRound } from "lucide-react";
+import { Award, BadgeCheck, CalendarCheck, CalendarDays, ChevronRight, CircleAlert, CreditCard, UsersRound, Gift, HandHeart, Hash, KeyRound, Loader2, Mail, MapPin, Network, Phone, ShieldCheck, Star, UserRound } from "lucide-react";
 import { overviewApi, walletApi, type MyReview, type ProfileOverview, type Wallet } from "@/lib/api";
 import { eventDate } from "@/lib/events";
 import { PointsHistory } from "@/components/profile/ReferralNetwork";
@@ -47,7 +47,7 @@ export function OverviewFacts({
 }: {
   syncKey?: string;
   showPoints?: boolean;
-  /** When the level they upgraded to runs out (the dashboard's upgrade term): no "Upgrade membership" until then. */
+  /** When the level they upgraded to runs out (the dashboard's upgrade term): no "Join Team" until then. */
   upgradedUntil?: string | null;
   onGo: (tab: "membership" | "upgrade" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings" | "personal") => void;
   /** Where their WhatsApp is: on the mobile number (verified with it) or on another number. Left out by an older server. */
@@ -112,8 +112,8 @@ export function OverviewFacts({
           <div className={cn("relative mt-auto grid w-full gap-2 pt-5", !locked && "grid-cols-2")}>
             {!locked && (
               <button type="button" onClick={() => onGo("upgrade")} className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#ffe08a] to-[#e0b94f] px-3 py-2.5 text-xs font-bold text-[#6b1f1f] shadow transition-transform hover:-translate-y-0.5">
-                <Crown className="h-4 w-4 shrink-0" aria-hidden />
-                <span className="truncate">{"Upgrade membership"}</span>
+                <UsersRound className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="truncate">{"Join Team"}</span>
               </button>
             )}
             <button
@@ -259,8 +259,8 @@ export function PointsRewards({ onReferrals, onSeva }: { onReferrals: () => void
         <h2 className="font-serif text-2xl font-bold text-maroon">{"Points & rewards"}</h2>
         <p className="mt-1 text-sm text-[#595656]">
           {wallet
-            ? `Earn points by joining, bringing others in, reaching milestones and verified seva. Use them for a discount on seva and the registration fee: ${wallet.pointsPerRupee === 1 ? "1 point" : `${wallet.pointsPerRupee} points`} = ₹1.`
-            : "Points come from joining, bringing others in, reaching milestones and verified seva."}
+            ? `Use points on seva and fees: ${wallet.pointsPerRupee === 1 ? "1 point" : `${wallet.pointsPerRupee} points`} = ₹1.`
+            : "Earn points by inviting people and doing seva."}
         </p>
       </div>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-4 rounded-2xl bg-gradient-to-r from-[#6b1f1f] to-[#3d0a0a] p-4 text-white shadow sm:flex sm:flex-wrap sm:gap-4 sm:p-5">

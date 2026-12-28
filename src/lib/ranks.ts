@@ -3,11 +3,33 @@
 import { useEffect, useState } from "react";
 import { request } from "@/lib/api";
 
-/** The seven metals, lowest first. Each has three steps: 3, then 2, then 1. */
-export const RANK_TIERS = ["bronze", "silver", "gold", "platinum", "diamond", "crown", "arc"] as const;
-export type RankTier = (typeof RANK_TIERS)[number];
+/** The twenty ranks, lowest first: Star to Crown Ambassador. Each is one step. */
+export const RANK_TIERS = [
+  "star",
+  "super_star",
+  "bronze",
+  "silver",
+  "gold",
+  "platinum",
+  "pearl",
+  "topaz",
+  "emerald",
+  "sapphire",
+  "ruby",
+  "opal",
+  "diamond",
+  "double_diamond",
+  "blue_diamond",
+  "black_diamond",
+  "crown",
+  "crown_diamond",
+  "royal_ambassador",
+  "crown_ambassador",
+] as const;
+/** A rank of the ladder, or "arc" from the earlier ladder (seven metals of three steps), which a person may still hold. */
+export type RankTier = (typeof RANK_TIERS)[number] | "arc";
 
-/** A rank as anyone may see it: "Silver 2". */
+/** A rank as anyone may see it: "Gold" (the earlier ladder's ranks also had a step: "Silver 2"). */
 export interface Rank {
   name: string;
   tier: RankTier;
@@ -24,10 +46,19 @@ export interface MyRank {
   news: (Rank & { steps: number; points: number; benefits: string | null; achievedAt: string }) | null;
 }
 
-/** How each metal looks: the medal's metal, its face, the ink of its number, its ribbon, and the colour a card takes on. */
+/** What stands in the middle of the medal. */
+export type Emblem = "star" | "stars" | "pearl" | "gem" | "diamond" | "diamonds" | "crown";
+
+/**
+ * How each rank looks: the medal's metal, its face, the ink on it, its ribbon, the colour a card takes on, and the colours the
+ * profile's banner takes on (`deep`, a dark gradient, and `glow`, the light lines and words on it).
+ */
 export interface Metal {
   label: string;
   hindi: string;
+  /** A few words about the rank: "The first star", "शुरुआती तारा". */
+  tagline: string;
+  taglineHi: string;
   hi: string;
   mid: string;
   lo: string;
@@ -38,26 +69,118 @@ export interface Metal {
   accent: string;
   /** A soft wash of the colour, behind the chip. */
   wash: string;
-  /** The rim's colours, when not hi → mid → lo (Arc's is many-coloured). */
+  /** The rim's colours, when not hi → mid → lo (some gems are many-coloured). */
   rim?: string[];
+  emblem: Emblem;
+  /** The profile banner's background, a dark gradient: from, middle, to. */
+  deep: [string, string, string];
+  /** The banner's light colour, as "r g b" (its frame, its pattern, its gold words). */
+  glow: string;
 }
 
+type Look = Omit<Metal, "label" | "hindi" | "tagline" | "taglineHi">;
+const look = (label: string, hindi: string, tagline: string, taglineHi: string, rest: Look): Metal => ({ label, hindi, tagline, taglineHi, ...rest });
+
 export const METALS: Record<RankTier, Metal> = {
-  bronze: { label: "Bronze", hindi: "कांस्य", hi: "#f8d0a8", mid: "#c27a3e", lo: "#6e3a13", face: ["#e9a86c", "#94552a"], ink: "#5a2c0b", ribbon: ["#d8914b", "#9a5a26"], accent: "#b8692d", wash: "#fbeee2" },
-  silver: { label: "Silver", hindi: "रजत", hi: "#ffffff", mid: "#c3c9d1", lo: "#6f7885", face: ["#f3f5f8", "#a7afba"], ink: "#4a525e", ribbon: ["#e3936f", "#b0603f"], accent: "#8d96a3", wash: "#f1f3f6" },
-  gold: { label: "Gold", hindi: "स्वर्ण", hi: "#fff3c0", mid: "#e2ad2f", lo: "#8a5a08", face: ["#ffd96e", "#c48b19"], ink: "#704304", ribbon: ["#f2c75c", "#b8851a"], accent: "#d49a17", wash: "#fff6dc" },
-  platinum: { label: "Platinum", hindi: "प्लैटिनम", hi: "#ffffff", mid: "#b8cde1", lo: "#4f6b88", face: ["#eef4fa", "#98b0c8"], ink: "#2f4a66", ribbon: ["#7ea6cc", "#46698f"], accent: "#5f84aa", wash: "#edf3f9" },
-  diamond: { label: "Diamond", hindi: "हीरक", hi: "#f2feff", mid: "#68d3f1", lo: "#156b94", face: ["#d4f6ff", "#43b7df"], ink: "#0b4a6a", ribbon: ["#43b9e2", "#167dab"], accent: "#1f9bcf", wash: "#e6f8fd" },
-  crown: { label: "Crown", hindi: "मुकुट", hi: "#f4e6ff", mid: "#a265e2", lo: "#45166f", face: ["#d7b4ff", "#7a39c0"], ink: "#fff0b3", ribbon: ["#f2c75c", "#b8851a"], accent: "#8445c8", wash: "#f4ecfd" },
-  arc: { label: "Arc", hindi: "आर्क", hi: "#ffe6b5", mid: "#f2711d", lo: "#7a1c0d", face: ["#ffb760", "#c13f0b"], ink: "#fff5da", ribbon: ["#9b2222", "#5e1010"], accent: "#d9480f", wash: "#fff0e4", rim: ["#fff1b0", "#f7a21b", "#e8461b", "#b3155a", "#6a1b9a", "#f7a21b"] },
+  star: look("Star", "स्टार", "The first star", "शुरुआती तारा", {
+    hi: "#fff6c8", mid: "#f4c542", lo: "#8a6410", face: ["#ffe27a", "#c9961c"], ink: "#5c3d05", ribbon: ["#5b67d8", "#2b2f86"], accent: "#c9961c", wash: "#fff8dd",
+    emblem: "star", deep: ["#141a4a", "#26307a", "#0e1236"], glow: "255 214 107",
+  }),
+  super_star: look("Super Star", "सुपर स्टार", "A shining star", "चमकता सितारा", {
+    hi: "#fffbe0", mid: "#ffb703", lo: "#9a4a00", face: ["#ffd65c", "#e08a00"], ink: "#5a2a00", ribbon: ["#e63946", "#9d0208"], accent: "#e08a00", wash: "#fff4d6",
+    emblem: "stars", deep: ["#3a0a2e", "#6b1450", "#22061c"], glow: "255 196 77",
+  }),
+  bronze: look("Bronze", "ब्रॉन्ज़", "Bronze medal level", "कांस्य पदक स्तर", {
+    hi: "#f8d0a8", mid: "#c27a3e", lo: "#6e3a13", face: ["#e9a86c", "#94552a"], ink: "#5a2c0b", ribbon: ["#d8914b", "#9a5a26"], accent: "#b8692d", wash: "#fbeee2",
+    emblem: "star", deep: ["#2b140a", "#5c2d14", "#1e0d06"], glow: "240 186 130",
+  }),
+  silver: look("Silver", "सिल्वर", "Silver level", "रजत स्तर", {
+    hi: "#ffffff", mid: "#c3c9d1", lo: "#6f7885", face: ["#f3f5f8", "#a7afba"], ink: "#4a525e", ribbon: ["#e3936f", "#b0603f"], accent: "#8d96a3", wash: "#f1f3f6",
+    emblem: "star", deep: ["#1c2128", "#3a4350", "#12161b"], glow: "220 228 238",
+  }),
+  gold: look("Gold", "गोल्ड", "Gold level", "स्वर्ण स्तर", {
+    hi: "#fff3c0", mid: "#e2ad2f", lo: "#8a5a08", face: ["#ffd96e", "#c48b19"], ink: "#704304", ribbon: ["#f2c75c", "#b8851a"], accent: "#d49a17", wash: "#fff6dc",
+    emblem: "star", deep: ["#2e1d02", "#5e3c06", "#1d1201"], glow: "255 214 107",
+  }),
+  platinum: look("Platinum", "प्लैटिनम", "Platinum level", "प्लैटिनम स्तर", {
+    hi: "#ffffff", mid: "#b8cde1", lo: "#4f6b88", face: ["#eef4fa", "#98b0c8"], ink: "#2f4a66", ribbon: ["#7ea6cc", "#46698f"], accent: "#5f84aa", wash: "#edf3f9",
+    emblem: "star", deep: ["#16222f", "#2f4a66", "#0e1620"], glow: "200 220 240",
+  }),
+  pearl: look("Pearl", "पर्ल", "Pearl level", "मोती स्तर", {
+    hi: "#ffffff", mid: "#efe3ea", lo: "#8c6f80", face: ["#fff9fc", "#d9c3d0"], ink: "#5b3f50", ribbon: ["#f2b8cf", "#b5718f"], accent: "#b58aa2", wash: "#fbf3f7",
+    emblem: "pearl", deep: ["#2a1622", "#563046", "#1a0d15"], glow: "248 226 238",
+  }),
+  topaz: look("Topaz", "टोपाज़", "Topaz level", "पुखराज स्तर", {
+    hi: "#fff0c2", mid: "#f3a530", lo: "#8a4b07", face: ["#ffd27a", "#d6801a"], ink: "#5a2e02", ribbon: ["#f6b84b", "#b86b12"], accent: "#d6801a", wash: "#fff3df",
+    emblem: "gem", deep: ["#2e1503", "#6a3407", "#1d0d02"], glow: "255 199 112",
+  }),
+  emerald: look("Emerald", "एमराल्ड", "Emerald level", "पन्ना स्तर", {
+    hi: "#d9ffe9", mid: "#2fbf71", lo: "#0b5a33", face: ["#8ef0b8", "#1d9a58"], ink: "#053d22", ribbon: ["#3ccf86", "#127a46"], accent: "#1d9a58", wash: "#e6f8ee",
+    emblem: "gem", deep: ["#04261a", "#0b4d33", "#02180f"], glow: "130 235 178",
+  }),
+  sapphire: look("Sapphire", "सैफायर", "Sapphire level", "नीलम स्तर", {
+    hi: "#dfe9ff", mid: "#3a66e0", lo: "#0f2a7a", face: ["#8eaaff", "#2448b8"], ink: "#e8eeff", ribbon: ["#4c78f0", "#1b3aa0"], accent: "#2a52c8", wash: "#e9efff",
+    emblem: "gem", deep: ["#07143d", "#14307e", "#040c28"], glow: "150 180 255",
+  }),
+  ruby: look("Ruby", "रूबी", "Ruby level", "माणिक स्तर", {
+    hi: "#ffd6de", mid: "#d61f45", lo: "#6e0a1f", face: ["#ff7d97", "#b3132f"], ink: "#fff0f3", ribbon: ["#e0365a", "#8f0e28"], accent: "#c0183a", wash: "#fdecef",
+    emblem: "gem", deep: ["#2e0510", "#650d22", "#1d030a"], glow: "255 140 165",
+  }),
+  opal: look("Opal", "ओपल", "Opal gem level", "ओपल रत्न स्तर", {
+    hi: "#ffffff", mid: "#a9e4e8", lo: "#4c6f9a", face: ["#f2fbff", "#9ad0e6"], ink: "#2f4d73", ribbon: ["#c6a7ef", "#7d5bc4"], accent: "#6b8fc4", wash: "#eef8fb",
+    rim: ["#ffffff", "#bfefff", "#f9c6e8", "#c9b6ff", "#b8f5d8", "#ffe9b3"], emblem: "gem", deep: ["#13213a", "#2c3f6b", "#1f1236"], glow: "196 228 248",
+  }),
+  diamond: look("Diamond", "डायमंड", "Diamond level", "हीरा स्तर", {
+    hi: "#f2feff", mid: "#68d3f1", lo: "#156b94", face: ["#d4f6ff", "#43b7df"], ink: "#0b4a6a", ribbon: ["#43b9e2", "#167dab"], accent: "#1f9bcf", wash: "#e6f8fd",
+    emblem: "diamond", deep: ["#06283a", "#0f5274", "#041a26"], glow: "150 228 252",
+  }),
+  double_diamond: look("Double Diamond", "डबल डायमंड", "Twice the diamond", "दोहरा हीरा", {
+    hi: "#f5fdff", mid: "#8fd8f5", lo: "#1d5f8a", face: ["#e0f7ff", "#5bbbe3"], ink: "#0d3d5c", ribbon: ["#5ec4ec", "#1f7fb0"], accent: "#2b8fc2", wash: "#e9f8fd",
+    emblem: "diamonds", deep: ["#082033", "#16466b", "#051421"], glow: "176 232 255",
+  }),
+  blue_diamond: look("Blue Diamond", "ब्लू डायमंड", "The blue diamond", "नीला हीरा", {
+    hi: "#e3f2ff", mid: "#1e7bff", lo: "#0a2f7a", face: ["#8cc4ff", "#1a5fd6"], ink: "#eaf4ff", ribbon: ["#2f8cff", "#0f45b0"], accent: "#1a66e0", wash: "#e6f0ff",
+    emblem: "diamond", deep: ["#04123a", "#0b2f86", "#020a24"], glow: "120 182 255",
+  }),
+  black_diamond: look("Black Diamond", "ब्लैक डायमंड", "The black diamond", "काला हीरा", {
+    hi: "#e8eaee", mid: "#50555e", lo: "#0b0c0f", face: ["#8a909a", "#23262c"], ink: "#f4f5f7", ribbon: ["#3a3e46", "#111317"], accent: "#3c4049", wash: "#eceef1",
+    rim: ["#f5f6f8", "#9aa0aa", "#2b2e34", "#0b0c0f", "#9aa0aa", "#f5f6f8"], emblem: "diamond", deep: ["#08090b", "#1d2026", "#030304"], glow: "214 218 226",
+  }),
+  crown: look("Crown", "क्राउन", "Crown holder", "ताज धारक", {
+    hi: "#f4e6ff", mid: "#a265e2", lo: "#45166f", face: ["#d7b4ff", "#7a39c0"], ink: "#fff0b3", ribbon: ["#f2c75c", "#b8851a"], accent: "#8445c8", wash: "#f4ecfd",
+    emblem: "crown", deep: ["#1f0836", "#45166f", "#140422"], glow: "255 222 140",
+  }),
+  crown_diamond: look("Crown Diamond", "क्राउन डायमंड", "Crown and diamond", "ताज और हीरा", {
+    hi: "#f3ecff", mid: "#8c6cf0", lo: "#2c1a73", face: ["#cbbcff", "#6a48d6"], ink: "#fff3c4", ribbon: ["#f2c75c", "#b8851a"], accent: "#6f4fd8", wash: "#f1edff",
+    rim: ["#fff3c4", "#e2ad2f", "#c9b6ff", "#7d5bd6", "#bfefff", "#e2ad2f"], emblem: "crown", deep: ["#120b3a", "#2c1a73", "#0a0624"], glow: "214 200 255",
+  }),
+  royal_ambassador: look("Royal Ambassador", "रॉयल एम्बेसडर", "Royal representative", "शाही प्रतिनिधि", {
+    hi: "#ffe9b0", mid: "#b8862b", lo: "#4a1410", face: ["#ffd27a", "#9c2a1e"], ink: "#fff3d0", ribbon: ["#8b1a1a", "#4d0b0b"], accent: "#a8321f", wash: "#fbeee6",
+    rim: ["#fff1b0", "#e2ad2f", "#9c2a1e", "#5e1010", "#e2ad2f", "#fff1b0"], emblem: "crown", deep: ["#2a0606", "#5e1010", "#1a0303"], glow: "255 214 107",
+  }),
+  crown_ambassador: look("Crown Ambassador", "क्राउन एम्बेसडर", "The highest peak", "सर्वोच्च शिखर", {
+    hi: "#fff6d0", mid: "#e2b13a", lo: "#2a1a02", face: ["#ffe08a", "#3a2a08"], ink: "#ffe9a0", ribbon: ["#1c1c1c", "#000000"], accent: "#c99a22", wash: "#fff7e0",
+    rim: ["#fff7d0", "#f2c75c", "#8a5a08", "#151515", "#f2c75c", "#fff7d0"], emblem: "crown", deep: ["#0b0904", "#2a210b", "#050402"], glow: "255 222 125",
+  }),
+  // from the earlier ladder: someone may still hold it until the new ranks are in place
+  arc: look("Arc", "आर्क", "", "", {
+    hi: "#ffe6b5", mid: "#f2711d", lo: "#7a1c0d", face: ["#ffb760", "#c13f0b"], ink: "#fff5da", ribbon: ["#9b2222", "#5e1010"], accent: "#d9480f", wash: "#fff0e4",
+    rim: ["#fff1b0", "#f7a21b", "#e8461b", "#b3155a", "#6a1b9a", "#f7a21b"], emblem: "crown", deep: ["#2a0b0b", "#5a1a14", "#2a0b0b"], glow: "255 214 107",
+  }),
 };
 
 export const metalOf = (tier: string | null | undefined): Metal | null => (tier && tier in METALS ? METALS[tier as RankTier] : null);
 
-/** "Silver 2", in Hindi "रजत 2" when the name is the standard one. */
+/** The rank's name: "Gold", in Hindi "गोल्ड" when the name is the standard one (an earlier ladder's "Silver 2" becomes "सिल्वर 2"). */
 export const rankName = (rank: Pick<Rank, "name" | "tier" | "division">, hindi = false) => {
   const metal = metalOf(rank.tier);
   return hindi && metal && rank.name === `${metal.label} ${rank.division ?? ""}`.trim() ? `${metal.hindi} ${rank.division ?? ""}`.trim() : rank.name;
+};
+
+/** The few words about a rank ("The first star"), or "" for none. */
+export const rankTagline = (rank: Pick<Rank, "tier"> | null | undefined, hindi = false) => {
+  const metal = metalOf(rank?.tier);
+  return metal ? (hindi ? metal.taglineHi : metal.tagline) : "";
 };
 
 export const rankApi = {

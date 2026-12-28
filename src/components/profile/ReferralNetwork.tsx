@@ -5,14 +5,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles, UserPlus, Users } from "lucide-react";
 import AvatarStack from "@/components/ui/AvatarStack";
 import { referralApi, type NetworkPerson, type PointsEntry, type ReferralMilestone, type ReferralSummary } from "@/lib/api";
-import { METALS, RANK_TIERS, metalOf, rankName, useMyRank, type Rank, type RankTier } from "@/lib/ranks";
+import { METALS, RANK_TIERS, metalOf, rankName, rankTagline, useMyRank, type Rank, type RankTier } from "@/lib/ranks";
 import RankMedal, { rankRing } from "@/components/ranks/RankMedal";
 import { displayPersonName, asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
 
 const EN = {
   network: "My network",
-  networkText: "Everyone who joined through you: the people you invited, the people they invited, and so on.",
+  networkText: "Everyone who joined through you.",
   level: (n: number) => (n === 1 ? "Invited by me" : `Level ${n}`),
   levelHint: (n: number) => (n === 1 ? "" : `${n - 1} ${n === 2 ? "step" : "steps"} below`),
   earns: (p: number) => `${p} points each`,
@@ -76,9 +76,9 @@ const EN = {
   myRank: "My rank",
   ranksText: (basis: "network" | "direct"): string =>
     basis === "direct"
-      ? "Every metal has three steps: 3, then 2, then 1. You climb as more people join with your own code."
-      : "Every metal has three steps: 3, then 2, then 1. You climb as your whole network grows.",
-  noRank: "No rank yet. When the first person joins with your code, you become Bronze 3.",
+      ? "You climb as more people join with your code."
+      : "You climb as your network grows.",
+  noRank: "No rank yet. Your first invite makes you a Star.",
   toNext: (n: number, name: string) => `${n} more ${n === 1 ? "person" : "people"} to ${name}`,
   top: "You have reached the highest rank. Jai Shri Shyam!",
   inYourNetwork: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "person" : "people"} counted`,
@@ -149,9 +149,9 @@ const HI: typeof EN = {
   myRank: "मेरी रैंक",
   ranksText: (basis) =>
     basis === "direct"
-      ? "हर धातु के तीन चरण हैं: 3, फिर 2, फिर 1। आपके अपने कोड से अधिक लोग जुड़ने पर आप आगे बढ़ते हैं।"
-      : "हर धातु के तीन चरण हैं: 3, फिर 2, फिर 1। आपका पूरा नेटवर्क बढ़ने पर आप आगे बढ़ते हैं।",
-  noRank: "अभी कोई रैंक नहीं। जब पहला व्यक्ति आपके कोड से जुड़ेगा, आप कांस्य 3 बनेंगे।",
+      ? "आपके कोड से अधिक लोग जुड़ने पर आप आगे बढ़ते हैं।"
+      : "आपका नेटवर्क बढ़ने पर आप आगे बढ़ते हैं।",
+  noRank: "अभी कोई रैंक नहीं। पहले आमंत्रण पर आप स्टार बनेंगे।",
   toNext: (n, name) => `${name} तक ${n} और लोग`,
   top: "आप सबसे ऊँची रैंक पर पहुँच गए हैं। जय श्री श्याम!",
   inYourNetwork: (n) => `${n.toLocaleString("en-IN")} लोग गिने गए`,
@@ -496,7 +496,8 @@ export function Milestones({ data }: { data: ReferralSummary }) {
   const platinumIndex = RANK_TIERS.indexOf("platinum");
   const unlockedHigherTiers = RANK_TIERS.slice(platinumIndex).some((tier) => reached.some((step) => step.tier === tier));
   // the metals, in order, each with its steps
-  const tiers = RANK_TIERS.map((tier) => ({ tier, steps: ranks.filter((m) => m.tier === tier) })).filter((g) => g.steps.length);
+  // (an earlier ladder's metal, Arc, is shown after them if the person still holds a step of it)
+  const tiers = ([...RANK_TIERS, "arc"] as RankTier[]).map((tier) => ({ tier, steps: ranks.filter((m) => m.tier === tier) })).filter((g) => g.steps.length);
   const asRank = (m: ReferralMilestone) => ({ name: m.name, tier: m.tier as RankTier, division: m.division ?? null });
 
   return (
@@ -507,13 +508,18 @@ export function Milestones({ data }: { data: ReferralSummary }) {
           {current ? (
             <RankMedal rank={asRank(current)} size={92} />
           ) : (
-            <RankMedal rank={{ name: "Bronze 3", tier: "bronze", division: 3 }} size={92} className="opacity-30 grayscale" />
+            <RankMedal rank={{ name: "Star", tier: "star", division: null }} size={92} className="opacity-30 grayscale" />
           )}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9a7a52]">{t.myRank}</p>
             <h3 className="notranslate font-serif text-3xl font-bold" translate="no" style={{ color: metal ? metal.lo : "#6b1f1f" }}>
               {current ? rankName(asRank(current), hindi) : "—"}
             </h3>
+            {current && rankTagline(asRank(current), hindi) && (
+              <p className="text-xs font-semibold" style={{ color: metal?.accent }}>
+                {rankTagline(asRank(current), hindi)}
+              </p>
+            )}
             <p className="mt-0.5 text-sm text-[#6b6b6b]">{current ? t.inYourNetwork(size) : t.noRank}</p>
             {next ? (
               <div className="mt-3 max-w-[420px]">
@@ -541,13 +547,13 @@ export function Milestones({ data }: { data: ReferralSummary }) {
         {/* the ladder */}
         <div className="border-t border-[#f0e2c8] px-5 py-5 sm:px-7">
           <p className="text-sm text-[#6b6b6b]">{t.ranksText(data.rules?.milestoneBasis ?? "network")}</p>
-          <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          <ol className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-5 lg:grid-cols-10">
             {tiers.map(({ tier, steps }) => {
               const m = METALS[tier];
               const holds = steps.some((s) => s.achievedAt);
               return (
-                <li key={tier} className={cn("flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3", !unlockedHigherTiers && RANK_TIERS.indexOf(tier) > platinumIndex && "max-sm:hidden")} style={{ borderColor: holds ? m.mid : "#efe4d2", background: holds ? m.wash : "#fffdf8" }}>
-                  <span className="text-xs font-bold" style={{ color: holds ? m.lo : "#a8998a" }}>
+                <li key={tier} className={cn("flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3", !unlockedHigherTiers && (RANK_TIERS as readonly string[]).indexOf(tier) > platinumIndex && "max-sm:hidden")} style={{ borderColor: holds ? m.mid : "#efe4d2", background: holds ? m.wash : "#fffdf8" }}>
+                  <span className="min-h-[2rem] text-center text-[11px] font-bold leading-tight" style={{ color: holds ? m.lo : "#a8998a" }}>
                     {hindi ? m.hindi : m.label}
                   </span>
                   <div className="flex items-end gap-0.5">

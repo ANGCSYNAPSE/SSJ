@@ -1,7 +1,7 @@
 "use client";
 
 import { siteImage } from "@/lib/siteImage";
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import FitLine from "@/components/profile/FitLine";
 import { Calendar, Camera, Crown, HandHeart, Loader2, MapPin, PanelLeft, PanelRight, Pencil, QrCode, ShieldCheck } from "lucide-react";
@@ -10,7 +10,7 @@ import { filledLinks, handleOf } from "@/components/profile/socialLinks";
 import type { Dashboard } from "@/lib/api";
 import { displayPersonName, useHindi, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
-import { useMyRank } from "@/lib/ranks";
+import { metalOf, useMyRank } from "@/lib/ranks";
 import { RankChip, RankRibbon, rankRing } from "@/components/ranks/RankMedal";
 
 const initialsOf = (name: string) =>
@@ -66,6 +66,9 @@ export default function ProfileHero({
   // my referral rank: the photo's ring turns its metal, and its medal hangs on a ribbon from the card's top edge
   const rank = useMyRank()?.rank ?? null;
   const ring = rankRing(rank);
+  // the banner takes on the rank's colours: its own dark background and its light lines and words (gold with no rank)
+  const metal = metalOf(rank?.tier);
+  const theme = { "--acc": metal?.glow ?? "255 214 107" } as CSSProperties;
 
   const round = "flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/20 active:scale-95";
   const links = filledLinks(account.socialLinks);
@@ -76,7 +79,7 @@ export default function ProfileHero({
   const toggle = onLayout && (
     <div role="radiogroup" aria-label="Photo side" className="hidden items-center rounded-full lg:flex border border-white/25 bg-black/25 p-1 text-[11px] font-bold backdrop-blur">
       {(["left", "right"] as const).map((side) => (
-        <button key={side} type="button" role="radio" aria-checked={layout === side} onClick={() => onLayout(side)} className={cn("flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors", layout === side ? "bg-[#ffd66b] text-[#4a1414] shadow" : "text-white/80 hover:text-white")}>
+        <button key={side} type="button" role="radio" aria-checked={layout === side} onClick={() => onLayout(side)} className={cn("flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors", layout === side ? "bg-[color:rgb(var(--acc))] text-[#4a1414] shadow" : "text-white/80 hover:text-white")}>
           {side === "left" ? <PanelLeft className="h-3.5 w-3.5" aria-hidden /> : <PanelRight className="h-3.5 w-3.5" aria-hidden />}
           {side === "left" ? "Photo left" : "Photo right"}
         </button>
@@ -85,16 +88,20 @@ export default function ProfileHero({
   );
 
   return (
-    <section className="relative isolate overflow-hidden rounded-[28px] border border-[#e0b94f]/40 px-4 pb-5 pt-14 sm:pb-7 sm:pt-16 text-white shadow-[0_22px_54px_rgba(58,15,15,0.25)] sm:px-9 lg:py-9">
+    <section style={theme} className="relative isolate overflow-hidden rounded-[28px] border border-[color:rgb(var(--acc)/0.4)] px-4 pb-5 pt-14 sm:pb-7 sm:pt-16 text-white shadow-[0_22px_54px_rgba(58,15,15,0.25)] sm:px-9 lg:py-9">
       {/* the background: the temple at dusk, a warm wash, a mandala behind the photo, a fine gold pattern and a double gold frame */}
       <Image src={siteImage("/images/baba-shyam/abode/evening.png")} alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="-z-30 object-cover object-[50%_30%] opacity-45" />
-      <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-br from-[#2a0b0b]/95 via-[#5a1a14]/90 to-[#2a0b0b]/95" />
-      <div aria-hidden className="absolute inset-0 -z-20 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#ffd66b_1px,transparent_0)] [background-size:22px_22px]" />
-      <Mandala className={cn("pointer-events-none absolute top-1/2 -z-10 hidden h-[420px] w-[420px] -translate-y-1/2 text-[#ffd66b]/[0.14] lg:block", right ? "-left-28" : "-right-28")} />
-      <span aria-hidden className="pointer-events-none absolute inset-2.5 -z-10 rounded-[22px] border border-[#ffd66b]/25" />
-      <span aria-hidden className="pointer-events-none absolute inset-4 -z-10 rounded-[18px] border border-dashed border-[#ffd66b]/15" />
-      <span aria-hidden className="absolute inset-x-16 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffd66b] to-transparent" />
-      <span aria-hidden className="absolute inset-x-16 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffd66b]/70 to-transparent" />
+      <div
+        aria-hidden
+        className={cn("absolute inset-0 -z-20 transition-[background] duration-700", !metal && "bg-gradient-to-br from-[#2a0b0b]/95 via-[#5a1a14]/90 to-[#2a0b0b]/95")}
+        style={metal ? { background: `linear-gradient(135deg, ${metal.deep[0]}f2, ${metal.deep[1]}e6 50%, ${metal.deep[2]}f2)` } : undefined}
+      />
+      <div aria-hidden className="absolute inset-0 -z-20 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,rgb(var(--acc))_1px,transparent_0)] [background-size:22px_22px]" />
+      <Mandala className={cn("pointer-events-none absolute top-1/2 -z-10 hidden h-[420px] w-[420px] -translate-y-1/2 text-[color:rgb(var(--acc)/0.14)] lg:block", right ? "-left-28" : "-right-28")} />
+      <span aria-hidden className="pointer-events-none absolute inset-2.5 -z-10 rounded-[22px] border border-[color:rgb(var(--acc)/0.25)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-4 -z-10 rounded-[18px] border border-dashed border-[color:rgb(var(--acc)/0.15)]" />
+      <span aria-hidden className="absolute inset-x-16 top-0 h-[2px] bg-gradient-to-r from-transparent via-[color:rgb(var(--acc))] to-transparent" />
+      <span aria-hidden className="absolute inset-x-16 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[color:rgb(var(--acc)/0.7)] to-transparent" />
 
       {/* in the top left corner, clear of the photo below it, whichever side the photo is on */}
       {rank && (
@@ -151,18 +158,18 @@ export default function ProfileHero({
         {/* the name and the rest */}
         <div className="flex w-full min-w-0 flex-1 flex-col items-center lg:items-start">
           {/* with the photo on the right, the text starts at the card's left edge, where the rank medal hangs: step past it */}
-          <p className={cn("text-sm font-semibold tracking-wide text-[#ffd66b]", right && rank && "lg:pl-16")}>{"|| Jai Shri Shyam ||"}</p>
+          <p className={cn("text-sm font-semibold tracking-wide text-[color:rgb(var(--acc))]", right && rank && "lg:pl-16")}>{"|| Jai Shri Shyam ||"}</p>
           <FitName text={displayPersonName(account.fullName, hindi)} hindi={hindi} />
-          <span aria-hidden className="mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r from-[#ffd66b] to-transparent" />
+          <span aria-hidden className="mt-2 h-[3px] w-24 rounded-full bg-gradient-to-r from-[color:rgb(var(--acc))] to-transparent" />
           <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/80 lg:justify-start">
             {account.location && (
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-[#ffd66b]" aria-hidden />
+                <MapPin className="h-4 w-4 text-[color:rgb(var(--acc))]" aria-hidden />
                 <span className="notranslate" translate="no">{say(account.location)}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1.5">
-              <Calendar className="h-4 w-4 text-[#ffd66b]" aria-hidden />
+              <Calendar className="h-4 w-4 text-[color:rgb(var(--acc))]" aria-hidden />
               {"Since "}
               {joined}
             </span>
@@ -174,7 +181,7 @@ export default function ProfileHero({
               <FitLine text={`“${account.bio}”`} min={9} />
             </p>
           ) : (
-            <button type="button" onClick={onEdit} className="mt-3 text-sm font-semibold text-[#ffd66b] underline-offset-4 hover:underline">
+            <button type="button" onClick={onEdit} className="mt-3 text-sm font-semibold text-[color:rgb(var(--acc))] underline-offset-4 hover:underline">
               {"+ Write a line about yourself"}
             </button>
           )}
@@ -198,7 +205,7 @@ export default function ProfileHero({
               </span>
             )}
             {data.volunteer && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd66b]/60 bg-white/10 px-3.5 py-1.5 text-[#ffe9b0]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[color:rgb(var(--acc)/0.6)] bg-white/10 px-3.5 py-1.5 text-[color:rgb(var(--acc))]">
                 <HandHeart className="h-4 w-4" aria-hidden /> Volunteer
               </span>
             )}
@@ -213,18 +220,18 @@ export default function ProfileHero({
         </div>
 
         {/* the links, after the name (and before the photo when it is on the right): a quiet list set off by a thin gold line */}
-        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[#ffd66b]/25 pt-5 lg:self-center", many ? "lg:w-[380px]" : "lg:w-[270px]", " lg:border-t-0 lg:py-2", "lg:items-start lg:border-l lg:pl-6", right && "lg:order-2 lg:mr-2")}>
+        <div className={cn("flex w-full shrink-0 flex-col items-center border-t border-[color:rgb(var(--acc)/0.25)] pt-5 lg:self-center", many ? "lg:w-[380px]" : "lg:w-[270px]", " lg:border-t-0 lg:py-2", "lg:items-start lg:border-l lg:pl-6", right && "lg:order-2 lg:mr-2")}>
           {/* wide letter spacing suits capitals; it pulls Hindi letters and their matras apart, so Hindi keeps its own spacing */}
           <p
             className={cn(
-              "mb-3 font-bold uppercase text-[#ffd66b]/85",
+              "mb-3 font-bold uppercase text-[color:rgb(var(--acc)/0.85)]",
               hindi ? "text-xs tracking-normal" : "text-[10.5px] tracking-[0.24em]",
             )}
           >
             {"Find me on"}
           </p>
           {links.length === 0 ? (
-            <button type="button" onClick={onEdit} className="text-sm font-semibold text-[#ffd66b] underline-offset-4 hover:underline">
+            <button type="button" onClick={onEdit} className="text-sm font-semibold text-[color:rgb(var(--acc))] underline-offset-4 hover:underline">
               {"+ Add my links"}
             </button>
           ) : (
@@ -238,7 +245,7 @@ export default function ProfileHero({
                     {/* the whole name or address, wrapping onto a second line when it is long (room below keeps the tails of g, p and y) */}
                     <span className="hidden min-w-0 flex-1 sm:block">
                       <span className={cn("block truncate font-semibold uppercase leading-4 text-white/55", hindi ? "text-[11px]" : "text-[10px] tracking-wider")}>{p.label}</span>
-                      <span className={cn("notranslate line-clamp-2 block pb-0.5 font-semibold leading-[1.35] text-white [overflow-wrap:anywhere] group-hover:text-[#ffd66b]", many ? "text-[12.5px]" : "text-sm")} translate="no">
+                      <span className={cn("notranslate line-clamp-2 block pb-0.5 font-semibold leading-[1.35] text-white [overflow-wrap:anywhere] group-hover:text-[color:rgb(var(--acc))]", many ? "text-[12.5px]" : "text-sm")} translate="no">
                         {handleOf(p, p.href) || p.label}
                       </span>
                     </span>

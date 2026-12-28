@@ -1015,6 +1015,8 @@ export interface UpgradeRequest {
   application?: { occupation?: string; organisation?: string; experience?: string; about?: string; why?: string } | null;
   /** when the team approved it and set the fee (then it can be paid) */
   acceptedAt: string | null;
+  /** when the team started looking at a new request ("Under review"); null = not yet */
+  underReviewAt?: string | null;
   level: string;
   levelName: string;
   fromLevel: string | null;

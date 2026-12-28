@@ -183,7 +183,7 @@ export default function EditProfileDialog({
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#f0e6d9] px-6 py-5 sm:px-8">
           <div>
             <h2 className="font-serif text-2xl font-bold text-[#6b1f1f]">{"Edit your profile"}</h2>
-            <p className="mt-1 text-sm text-[#6b6b6b]">{"This is what appears on your profile and, if you share it, on your digital card."}</p>
+            <p className="mt-1 text-sm text-[#6b6b6b]">{"Shown on your profile and card."}</p>
           </div>
           <button type="button" onClick={onClose} disabled={saving} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdf6ec] text-[#3e1815] transition-colors hover:bg-[#f3e3c3]">
             <X className="h-5 w-5" />
