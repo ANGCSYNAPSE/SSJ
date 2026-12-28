@@ -3,7 +3,6 @@ import { PUBLIC_URL } from "@/lib/seo";
 import { LISTING_PATH, blogPosts, listingsOf, publicEvents, type ListingKind } from "@/lib/seoData";
 import { DEVOTION_ITEMS } from "@/lib/data/devotion";
 import { OBSERVANCES } from "@/lib/data/observances";
-import { MANDIRS } from "@/lib/mandirs";
 
 /** /sitemap.xml: every public page, with the blog posts, events and directory profiles the backend has published. Rebuilt hourly. */
 export const revalidate = 3600;
@@ -42,7 +41,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...PAGES.map((p) => ({ url: at(p.path), lastModified: now, changeFrequency: p.freq, priority: p.priority })),
     ...DEVOTION_ITEMS.filter((d) => d.slug !== "darshan").map((d) => ({ url: at(`/aarti/${d.slug}`), changeFrequency: "monthly" as const, priority: 0.7 })),
-    ...MANDIRS.map((m) => ({ url: at(`/mandir/${m.slug}`), changeFrequency: "monthly" as const, priority: 0.7 })),
     ...OBSERVANCES.map((o) => ({ url: at(`/events/${o.slug}`), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...events
       .filter((e) => e.status !== "draft")

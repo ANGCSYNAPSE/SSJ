@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Khatu Shyam Mandirs",
+  title: "Shri Khatu Shyam Ji Mandir",
   description:
-    "Famous Baba Shyam temples: Khatu Shyam Ji and other Shyam mandirs, with darshan timings, how to reach and what to see.",
+    "Shri Khatu Shyam Ji Mandir, Khatu, Rajasthan: its story, darshan and aarti timings, festivals, what to see and how to reach.",
   path: "/mandir",
 });
 

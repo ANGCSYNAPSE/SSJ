@@ -1096,6 +1096,24 @@ export interface DesignationSeat {
   holders: SeatHolder[];
 }
 
+/** A role that is not in the list, asked for from "Upgrade profile" and decided by the team. */
+export interface CustomRoleRequest {
+  id: string;
+  role: string;
+  about: string;
+  status: "pending" | "approved" | "rejected" | "cancelled";
+  adminNote: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+}
+
+export const roleRequestsApi = {
+  /** Theirs, newest first (an empty list from a server without them yet). */
+  mine: () => request<CustomRoleRequest[]>("/me/role-requests", { method: "GET", auth: true }),
+  send: (body: { role: string; about?: string }) => request<CustomRoleRequest>("/me/role-requests", { body, auth: true }),
+  takeBack: (id: string) => request<CustomRoleRequest>(`/me/role-requests/${id}`, { method: "DELETE", auth: true }),
+};
+
 export const upgradesApi = {
   /** The posts at a place for a team, with who holds each and whether it is full. Missing from an older server. */
   seats: (level: string, area: string) => request<DesignationSeat[]>(`/me/upgrades/seats?${new URLSearchParams({ level, area })}`, { method: "GET", auth: true }),

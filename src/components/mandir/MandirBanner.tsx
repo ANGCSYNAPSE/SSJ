@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowLeft, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import ListingArt from "@/components/directory/ListingArt";
 import { seedOf } from "@/lib/listingThemes";
 import type { Mandir } from "@/lib/mandirs";
@@ -36,9 +35,6 @@ export default function MandirBanner({ mandir: m }: { mandir: Mandir }) {
 
       <div className="mx-auto flex min-h-[340px] max-w-[1200px] flex-col justify-center px-6 py-12 lg:min-h-[420px] lg:px-10 lg:py-16">
         <div className="flex min-w-0 flex-col items-start gap-4">
-          <Link href="/mandir" className="flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> {"All mandirs"}
-          </Link>
           <h1 className="font-serif text-4xl font-bold leading-[1.1] text-white sm:text-5xl lg:text-[60px]">{m.name}</h1>
           <p className="text-2xl font-semibold" style={{ color: theme.gold }}>
             {m.hindi}

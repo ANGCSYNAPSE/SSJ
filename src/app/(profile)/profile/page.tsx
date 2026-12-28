@@ -5,7 +5,7 @@ import NotificationInbox from "@/components/notifications/NotificationInbox";
 import { useProfileHeaderAvatar } from "@/components/profile/ProfileShell";
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Award, Bell, Menu, CalendarCheck, Gift, Images, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, Sparkles, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, Sparkles, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, useSideWidth, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import UpgradeProfileDialog from "@/components/profile/UpgradeProfileDialog";
 import RequireAuth from "@/components/auth/RequireAuth";
@@ -34,7 +34,7 @@ import { AccountSettings, MyReviews, OverviewFacts, PointsRewards } from "@/comp
 import MyTeam from "@/components/profile/MyTeam";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { categoryByKey, type Field } from "@/components/auth/signup/categories";
-import { ApiError, meApi, uploadsApi, type Dashboard, type DashboardProfile } from "@/lib/api";
+import { ApiError, meApi, roleRequestsApi, uploadsApi, type CustomRoleRequest, type Dashboard, type DashboardProfile } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import AdSlot from "@/components/ui/AdSlot";
 import PhotoCropDialog from "@/components/ui/PhotoCropDialog";
@@ -191,6 +191,7 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
 type TabKey =
   | "overview"
   | "personal"
+  | "requests"
   | "gallery"
   | "events"
   | "seva"
@@ -205,13 +206,13 @@ type TabKey =
   | "notifications"
   | "reviews"
   | "settings";
-const TAB_KEYS: TabKey[] = ["overview", "personal", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "points", "payments", "notifications", "reviews", "settings"];
+const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "points", "payments", "notifications", "reviews", "settings"];
 
 /** What a volunteer-only account (free, nothing else done yet) sees. */
-const SHORT_TABS: TabKey[] = ["overview", "personal", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
+const SHORT_TABS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
 
 /** The sections shown as tabs under "My details", and under "Rewards". */
-const DETAIL_TABS: TabKey[] = ["personal", "gallery", "certificates", "upgrade", "team"];
+const DETAIL_TABS: TabKey[] = ["personal", "requests", "gallery", "certificates", "upgrade", "team"];
 const REWARD_TABS: TabKey[] = ["referrals", "points"];
 const ACTIVITY_TABS: TabKey[] = ["events", "seva", "reviews"];
 
@@ -223,7 +224,8 @@ const LEGACY: Record<string, { tab: TabKey; scroll?: string }> = {
   profile: { tab: "overview" },
   card: { tab: "personal", scroll: "my-card" },
   "my-card": { tab: "personal", scroll: "my-card" },
-  registrations: { tab: "personal", scroll: "my-registrations" },
+  registrations: { tab: "requests" },
+  requests: { tab: "requests" },
   messages: { tab: "notifications" },
   certificate: { tab: "certificates", scroll: "my-certificate" },
   "my-certificates": { tab: "certificates" },
@@ -289,10 +291,29 @@ function DashboardView() {
   }, []);
 
   const load = () =>
-    meApi
-      .dashboard()
-      .then(setData)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load your dashboard."));
+    Promise.all([
+      meApi
+        .dashboard()
+        .then(setData)
+        .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load your dashboard.")),
+      roleRequestsApi
+        .mine()
+        .then(setCustomRoles)
+        .catch(() => {}),
+    ]).then(() => undefined);
+
+  /** They take back a custom role still waiting for the team. */
+  async function takeBack(id: string) {
+    setTakingBack(id);
+    try {
+      await roleRequestsApi.takeBack(id);
+      await load();
+    } catch {
+      await load();
+    } finally {
+      setTakingBack(null);
+    }
+  }
 
   useEffect(() => {
     load();
@@ -324,6 +345,9 @@ function DashboardView() {
   const [showQr, setShowQr] = useState(false);
   // "Upgrade profile": the list of roles to register in
   const [upgradingProfile, setUpgradingProfile] = useState(false);
+  // roles not in the list that they asked for (an empty list from a server without them yet)
+  const [customRoles, setCustomRoles] = useState<CustomRoleRequest[]>([]);
+  const [takingBack, setTakingBack] = useState<string | null>(null);
   // the side panel can be dragged wider or narrower; the page moves with it
   const [sideWidth, setSideWidth] = useSideWidth();
   const openCard = () => setShowQr(true);
@@ -399,6 +423,14 @@ function DashboardView() {
   let shownTab: TabKey = tab === "membership" ? "personal" : tab;
   if (shownTab === "upgrade" && data.upgradeTerm) shownTab = "team";
   if (shownTab === "team" && !inTeam) shownTab = "upgrade";
+  // roles the team has not approved yet are under "My requests" (shown only while there is one); approved ones under My details
+  const requests = profiles.filter((p) => p.status !== "approved");
+  const approvedRoles = profiles.filter((p) => p.status === "approved");
+  const pendingCustom = customRoles.filter((r) => r.status === "pending");
+  const waitingCount = requests.length + pendingCustom.length;
+  // while one request waits for the team, "Upgrade profile" is not offered (one at a time)
+  const waitingRequest = profiles.some((p) => p.status === "pending") || pendingCustom.length > 0;
+  if (shownTab === "requests" && !waitingCount) shownTab = "personal";
   if (short && !SHORT_TABS.includes(shownTab)) shownTab = "overview";
   // the side panel marks the heading the section is under
   const navTab: TabKey = DETAIL_TABS.includes(shownTab) ? "personal" : REWARD_TABS.includes(shownTab) ? "referrals" : ACTIVITY_TABS.includes(shownTab) ? "events" : shownTab;
@@ -421,6 +453,7 @@ function DashboardView() {
   const allTabs: NavTab<TabKey>[] = [
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
     { key: "personal", label: "My details", short: "Details", icon: UserRound, badge: incomplete || undefined },
+    { key: "requests", label: "My requests", short: "Requests", icon: ClipboardList, badge: waitingCount || undefined },
     { key: "events", label: "My events", short: "Events", icon: CalendarCheck },
     { key: "seva", label: "My seva activities", short: "Seva", icon: HandHeart },
     { key: "certificates", label: "My certificates", short: "Certificates", icon: Award },
@@ -437,7 +470,7 @@ function DashboardView() {
     { key: "settings", label: "Settings", short: "Settings", icon: Settings },
   ];
   // while a post from an upgrade runs (a year), there is no upgrading: the section is not shown
-  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm));
+  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm) && !(t.key === "requests" && !waitingCount));
   // the sections under a few headings, so the list stays short; a heading left with nothing in it is not shown
   const of = (...keys: TabKey[]) => keys.map((k) => tabs.find((t) => t.key === k)).filter((t): t is NavTab<TabKey> => Boolean(t));
   const groups: NavGroup<TabKey>[] = [
@@ -459,6 +492,7 @@ function DashboardView() {
   const has = (k: TabKey) => tabs.some((t) => t.key === k);
   const detailTabs = ([
     { key: "personal", label: "My details", icon: UserRound, dot: feeDue },
+    { key: "requests", label: "My requests", icon: ClipboardList, dot: requests.some((p) => !p.isComplete) },
     { key: "gallery", label: "My gallery", icon: Images },
     { key: "certificates", label: "My certificates", icon: Award },
     ...(inTeam ? [{ key: "team", label: "My team", icon: Network }] : has("upgrade") ? [{ key: "upgrade", label: "Join Team", icon: UsersRound }] : []),
@@ -481,7 +515,7 @@ function DashboardView() {
   return (
     <div className="profile-glass pb-32 lg:pb-12 lg:pl-[calc(var(--side-w)+28px)]" style={{ "--side-w": `${sideWidth}px` } as CSSProperties}>
       {showQr && <MyQrDialog onClose={() => setShowQr(false)} />}
-      {upgradingProfile && <UpgradeProfileDialog profiles={profiles} onClose={() => setUpgradingProfile(false)} />}
+      {upgradingProfile && <UpgradeProfileDialog profiles={profiles} onClose={() => setUpgradingProfile(false)} onSent={() => { setUpgradingProfile(false); void load(); choose("requests"); }} />}
       {verifyingPhone && (
         <VerifyPhoneDialog
           channel={verifyingPhone}
@@ -511,7 +545,7 @@ function DashboardView() {
       )}
 
       {/* the way round the account: a panel down the left on a computer, a floating bar at the foot on a phone */}
-      <ProfileSidebar key={stamp} groups={groups} tab={navTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={filled} percentNote={filledNote} tag={tag} upgrade={tabs.some((t) => t.key === "upgrade") ? { key: "upgrade" } : undefined} onUpgradeProfile={() => setUpgradingProfile(true)} width={sideWidth} onWidth={setSideWidth} />
+      <ProfileSidebar key={stamp} groups={groups} tab={navTab} onChoose={(t) => choose(t)} name={account.fullName} avatarUrl={account.avatarUrl} percent={filled} percentNote={filledNote} tag={tag} upgrade={tabs.some((t) => t.key === "upgrade") ? { key: "upgrade" } : undefined} onUpgradeProfile={waitingRequest ? undefined : () => setUpgradingProfile(true)} width={sideWidth} onWidth={setSideWidth} />
 
       <div className="mx-auto max-w-[1080px] px-3 pt-4 sm:px-6 lg:px-8 lg:pt-8">
         {/* one line at the top: Back, the section's title, and on the right the fee note (and "Upgrade profile" in My details) */}
@@ -538,7 +572,7 @@ function DashboardView() {
           {pageTitle && <h2 className="font-serif text-2xl font-bold leading-tight text-pf-6b1f1f">{pageTitle}</h2>}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {(shownTab === "overview" || shownTab === "personal") && feeDue && <RegistrationFeeCard pill onPaid={() => void Promise.all([load(), refreshUser()])} />}
-            {DETAIL_TABS.includes(shownTab) && (
+            {DETAIL_TABS.includes(shownTab) && !waitingRequest && (
               <button type="button" onClick={() => setUpgradingProfile(true)} className="flex min-h-9 items-center gap-1.5 rounded-full border border-pf-e0b94f/70 bg-gradient-to-r from-[#fffaf0] to-pf-fdf0d5 px-4 text-xs font-bold text-pf-6b1f1f shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:text-sm">
                 <Sparkles className="h-4 w-4 text-pf-e47105" aria-hidden />
                 {"Upgrade profile"}
@@ -643,7 +677,7 @@ function DashboardView() {
               <DetailsCard key={`details-p-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={canVerify ? () => setVerifyingPhone("mobile") : undefined} />
               {data.volunteer && <VolunteerCard key={`volunteer-p-${stamp}`} volunteer={data.volunteer} />}
               {/* the roles they registered in (artist, temple ...): fill in what is missing right here; new ones come from "Upgrade profile" */}
-              {profiles.length > 0 && (
+              {approvedRoles.length > 0 && (
                 <div id="my-registrations" className="flex scroll-mt-32 flex-col gap-4">
                   <div className="flex flex-wrap items-end justify-between gap-2">
                     <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">
@@ -652,10 +686,46 @@ function DashboardView() {
                     </h3>
                     <p className="text-xs text-[#595656]">{"Fill in the details right here, and save as you go."}</p>
                   </div>
-                  {profiles.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+                  {approvedRoles.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
                 </div>
               )}
             </>
+          )}
+
+          {/* roles asked for from "Upgrade profile" that the team has not approved yet: their forms, to finish while waiting */}
+          {shownTab === "requests" && (
+            <div id="my-requests" className="flex scroll-mt-32 flex-col gap-4">
+              <div className="flex items-start gap-3 rounded-2xl border border-pf-f1d9a8 bg-pf-fff1d8/60 px-4 py-3">
+                <ClipboardList className="mt-0.5 h-5 w-5 shrink-0 text-pf-e47105" aria-hidden />
+                <p className="text-sm text-[#595656]">
+                  <b className="text-pf-6b1f1f">{waitingCount === 1 ? "1 request is" : `${waitingCount} requests are`} with the team.</b>{" "}
+                  {requests.some((p) => !p.isComplete) ? "Fill in what is missing below, so it can be approved." : "You will get a notification once it is approved."}
+                </p>
+              </div>
+              {requests.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+              {pendingCustom.map((r) => (
+                <div key={r.id} className="flex flex-wrap items-start gap-3 rounded-2xl border border-pf-f0e3cc bg-white px-4 py-3.5 shadow-sm sm:px-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white">
+                    <Sparkles className="h-4 w-4" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="font-serif text-lg font-bold text-pf-6b1f1f">{r.role}</span>
+                      <span className="rounded-full bg-pf-fff1d8 px-2 py-0.5 text-[11px] font-bold text-pf-c2570c">{"Waiting for the team"}</span>
+                    </p>
+                    {r.about && <p className="mt-0.5 whitespace-pre-line text-sm text-[#595656]">{r.about}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={takingBack === r.id}
+                    onClick={() => void takeBack(r.id)}
+                    className="min-h-9 rounded-full border border-pf-e0b94f/70 px-4 text-xs font-bold text-pf-6b1f1f transition-colors hover:bg-pf-fff1d8 disabled:opacity-60"
+                  >
+                    {takingBack === r.id ? "Taking back…" : "Take back"}
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
 
           {shownTab === "gallery" && <ProfileGallery />}

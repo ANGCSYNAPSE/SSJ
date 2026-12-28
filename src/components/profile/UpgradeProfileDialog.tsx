@@ -1,17 +1,48 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Sparkles, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, PenLine, Sparkles, X } from "lucide-react";
 import { CATEGORIES } from "@/components/auth/signup/categories";
-import type { DashboardProfile } from "@/lib/api";
+import { ApiError, roleRequestsApi, type DashboardProfile } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
  * "Upgrade profile": every role a person can register in (artist, musician, dancer, temple, dharamshala, mandal). A new
- * one opens its sign-up form; one they already have opens its own form to finish or update.
+ * one opens its sign-up form; one they already have opens its own form to finish or update. A role not in the list is asked
+ * for in the last box: they name it, say what they do, and the team decides.
  */
-export default function UpgradeProfileDialog({ profiles, onClose }: { profiles: Pick<DashboardProfile, "category" | "missing">[]; onClose: () => void }) {
+export default function UpgradeProfileDialog({
+  profiles,
+  onClose,
+  onSent,
+}: {
+  profiles: Pick<DashboardProfile, "category" | "missing">[];
+  onClose: () => void;
+  onSent?: () => void;
+}) {
+  const [custom, setCustom] = useState(false);
+  const [role, setRole] = useState("");
+  const [about, setAbout] = useState("");
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    const name = role.trim();
+    if (name.length < 2) return setProblem("Name the role (at least 2 letters).");
+    setSending(true);
+    setProblem(null);
+    try {
+      await roleRequestsApi.send({ role: name, about: about.trim() || undefined });
+      onSent?.();
+    } catch (err) {
+      setProblem(err instanceof ApiError ? err.message : "Could not send it. Please try again.");
+    } finally {
+      setSending(false);
+    }
+  }
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -75,6 +106,58 @@ export default function UpgradeProfileDialog({ profiles, onClose }: { profiles: 
               </li>
             );
           })}
+          {/* a role not in the list */}
+          <li className={cn(custom && "sm:col-span-2")}>
+            {custom ? (
+              <form onSubmit={send} className="flex flex-col gap-2.5 rounded-2xl border border-pf-e0b94f bg-[#fffdf8] p-3.5">
+                <p className="flex items-center gap-2 text-[15px] font-bold text-pf-3e1815">
+                  <PenLine className="h-4 w-4 text-pf-e47105" aria-hidden /> {"Custom role"}
+                </p>
+                <input
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  maxLength={80}
+                  autoFocus
+                  placeholder="Role name, e.g. Kirtan organiser"
+                  aria-label="Role name"
+                  className="h-10 rounded-xl border border-pf-f0e3cc bg-white px-3 text-sm outline-none focus:border-pf-e0b94f"
+                />
+                <textarea
+                  value={about}
+                  onChange={(e) => setAbout(e.target.value)}
+                  maxLength={1000}
+                  rows={3}
+                  placeholder="What you do (optional)"
+                  aria-label="What you do"
+                  className="resize-none rounded-xl border border-pf-f0e3cc bg-white px-3 py-2 text-sm outline-none focus:border-pf-e0b94f"
+                />
+                {problem && <p className="text-xs font-semibold text-[#b91c1c]">{problem}</p>}
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setCustom(false)} className="min-h-9 rounded-full px-4 text-xs font-bold text-[#595656] hover:bg-pf-fff1d8">
+                    {"Cancel"}
+                  </button>
+                  <button type="submit" disabled={sending} className="flex min-h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-5 text-xs font-bold text-white disabled:opacity-60">
+                    {sending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />} {"Send request"}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCustom(true)}
+                className="group flex h-full w-full items-center gap-3 rounded-2xl border border-dashed border-pf-e0b94f bg-[#fffdf8] px-3.5 py-3 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-pf-e47105"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-pf-e0b94f text-pf-e47105">
+                  <PenLine className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-bold text-pf-3e1815">{"Custom role"}</span>
+                  <span className="block text-[11.5px] leading-snug text-[#8a8580]">{"Your role is not listed? Name it and tell us what you do."}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-pf-e47105 transition-transform group-hover:translate-x-1" aria-hidden />
+              </button>
+            )}
+          </li>
         </ul>
       </div>
     </div>
