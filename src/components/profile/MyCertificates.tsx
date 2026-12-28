@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const STATUS: Record<MyCertificate["status"], { label: string; style: string }> = {
   issued: { label: "Valid", style: "bg-[#eaf7ee] text-[#1e7b3a]" },
-  pending: { label: "Waiting for approval", style: "bg-[#fff6e0] text-[#8a5a00]" },
+  pending: { label: "Waiting for approval", style: "bg-pf-fff6e0 text-pf-8a5a00" },
   revoked: { label: "Revoked", style: "bg-[#fdf0ef] text-[#8b1d12]" },
   replaced: { label: "Replaced", style: "bg-[#eef0f3] text-[#6b6b6b]" },
   ended: { label: "Ended", style: "bg-[#eef0f3] text-[#6b6b6b]" },
@@ -35,9 +35,9 @@ export default function MyCertificates() {
   }, []);
 
   return (
-    <section id="my-certificates" className="flex scroll-mt-32 flex-col gap-4 rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
+    <section id="my-certificates" className="flex scroll-mt-32 flex-col gap-4 rounded-2xl border border-pf-d4af37/30 bg-white p-5 shadow-sm sm:p-6">
       <div>
-        <h2 className="font-serif text-2xl font-bold text-maroon">{"My certificates"}</h2>
+        <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{"My certificates"}</h2>
         <p className="mt-1 text-sm text-[#595656]">{"Your certificates, each with a number anyone can check."}</p>
       </div>
 
@@ -45,23 +45,23 @@ export default function MyCertificates() {
         <p className="text-sm text-[#8b1d12]">{"Your certificates could not be loaded. Please reload the page."}</p>
       ) : !items ? (
         <div className="flex justify-center py-6">
-          <Loader2 className="h-5 w-5 animate-spin text-primary" aria-label="Loading" />
+          <Loader2 className="h-5 w-5 animate-spin text-pf-e87722" aria-label="Loading" />
         </div>
       ) : items.length === 0 ? (
-        <p className="rounded-xl bg-[#fffbf3] px-4 py-5 text-center text-sm text-[#6b4f4f]">
+        <p className="rounded-xl bg-[#fffbf3] px-4 py-5 text-center text-sm text-pf-6b4f4f">
           {"No certificates yet."}
         </p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {items.map((c) => (
-            <li key={c.id} className="flex items-start gap-3 rounded-xl border border-[#d4af37]/30 bg-[#fffdf8] p-4">
+            <li key={c.id} className="flex items-start gap-3 rounded-xl border border-pf-d4af37/30 bg-[#fffdf8] p-4">
               {c.status === "pending" ? (
-                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#b8860b]" aria-hidden />
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-pf-b8860b" aria-hidden />
               ) : (
-                <Award className={cn("mt-0.5 h-5 w-5 shrink-0", c.status === "issued" ? "text-primary" : "text-[#b5b5b5]")} aria-hidden />
+                <Award className={cn("mt-0.5 h-5 w-5 shrink-0", c.status === "issued" ? "text-pf-e87722" : "text-[#b5b5b5]")} aria-hidden />
               )}
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="text-sm font-bold text-[#3e1815]">{c.typeName}</p>
+                <p className="text-sm font-bold text-pf-3e1815">{c.typeName}</p>
                 <p className="line-clamp-2 text-xs text-[#595656]">{c.title}</p>
                 <p className="text-[11px] text-[#8c8c8c]">
                   <span translate="no" className="notranslate font-mono">
@@ -73,7 +73,7 @@ export default function MyCertificates() {
                 <div className="mt-1 flex items-center gap-2">
                   <span className={cn("rounded-md px-2 py-0.5 text-[11px] font-bold", STATUS[c.status].style)}>{STATUS[c.status].label}</span>
                   {c.status !== "pending" && (
-                    <Link href={`/certificates/${c.number}`} className="ml-auto rounded-lg border border-primary px-3 py-1 text-xs font-bold text-primary hover:bg-cream">
+                    <Link href={`/certificates/${c.number}`} className="ml-auto rounded-lg border border-pf-e87722 px-3 py-1 text-xs font-bold text-pf-e87722 hover:bg-pf-fdf6ec">
                       {c.status === "issued" ? "View, save or share" : "View"}
                     </Link>
                   )}

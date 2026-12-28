@@ -66,7 +66,7 @@ export default function MyMembers({ onShare }: { onShare: () => void }) {
   if (!data || !user)
     return (
       <div className="flex justify-center py-16">
-        <Loader2 className="h-7 w-7 animate-spin text-[#e47105]" aria-label={t.loading} />
+        <Loader2 className="h-7 w-7 animate-spin text-pf-e47105" aria-label={t.loading} />
       </div>
     );
 
@@ -85,13 +85,13 @@ export default function MyMembers({ onShare }: { onShare: () => void }) {
   };
 
   return (
-    <section {...asWritten(hindi, "rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7")}>
-      <h2 className="flex items-center gap-2 font-serif text-2xl font-bold text-[#6b1f1f]">
-        <Users className="h-6 w-6 text-[#e47105]" aria-hidden />
+    <section {...asWritten(hindi, "rounded-[28px] border border-pf-e0b94f/40 bg-white p-5 shadow-sm sm:p-7")}>
+      <h2 className="flex items-center gap-2 font-serif text-2xl font-bold text-pf-6b1f1f">
+        <Users className="h-6 w-6 text-pf-e47105" aria-hidden />
         {t.title}
       </h2>
       <p className="mt-1 text-sm text-[#6b6b6b]">{t.text}</p>
-      <p className="mt-3 text-sm font-semibold text-[#6b4f4f]">{t.totals(direct, network)}</p>
+      <p className="mt-3 text-sm font-semibold text-pf-6b4f4f">{t.totals(direct, network)}</p>
 
       {direct === 0 ? (
         <div className="mt-5 flex flex-col items-center gap-4">
@@ -102,11 +102,11 @@ export default function MyMembers({ onShare }: { onShare: () => void }) {
               </li>
             </ul>
           </div>
-          <p className="max-w-md rounded-2xl border border-dashed border-[#d4af37]/50 px-4 py-5 text-center text-sm text-[#8a8580]">{t.empty}</p>
+          <p className="max-w-md rounded-2xl border border-dashed border-pf-d4af37/50 px-4 py-5 text-center text-sm text-[#8a8580]">{t.empty}</p>
           <button
             type="button"
             onClick={onShare}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-2.5 text-sm font-bold text-white shadow"
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-5 py-2.5 text-sm font-bold text-white shadow"
           >
             <Gift className="h-4 w-4" aria-hidden />
             {t.share}
@@ -114,7 +114,7 @@ export default function MyMembers({ onShare }: { onShare: () => void }) {
         </div>
       ) : (
         <>
-          <p className="mt-1 text-xs text-[#9a7a52] sm:hidden">{t.scroll}</p>
+          <p className="mt-1 text-xs text-pf-9a7a52 sm:hidden">{t.scroll}</p>
           <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-4 sm:-mx-7 sm:px-7">
             <div className="org-tree mx-auto w-max min-w-full">
               <ul>
@@ -183,7 +183,7 @@ function Children({ parent }: { parent?: string }) {
           <button
             type="button"
             onClick={() => setShown((n) => n + STEP)}
-            className="flex h-[120px] w-[140px] items-center justify-center rounded-2xl border-2 border-dashed border-[#e0b94f] bg-[#fffaf0] text-sm font-bold text-[#e47105] hover:bg-[#fff1d8]"
+            className="flex h-[120px] w-[140px] items-center justify-center rounded-2xl border-2 border-dashed border-pf-e0b94f bg-[#fffaf0] text-sm font-bold text-pf-e47105 hover:bg-pf-fff1d8"
           >
             {t.more(rest)}
           </button>
@@ -200,40 +200,40 @@ function Card({ person, self = false, isMain = false, open = false, onToggle }: 
     <div
       className={cn(
         "relative flex w-[150px] flex-col items-center gap-1 rounded-2xl border px-2.5 pb-2.5 pt-3.5 text-center shadow-sm sm:w-[176px]",
-        self ? "border-2 border-[#7a1f1f] bg-gradient-to-b from-[#fff6dc] to-white" : "border-[#e0b94f]/50 bg-[#fffdf8]",
+        self ? "border-2 border-pf-7a1f1f bg-gradient-to-b from-pf-fff6dc to-white" : "border-pf-e0b94f/50 bg-[#fffdf8]",
       )}
     >
       {self && !isMain && (
-        <span className="absolute -top-2.5 flex items-center gap-1 rounded-full bg-[#7a1f1f] px-2.5 py-0.5 text-[10px] font-bold text-[#ffe9b0]">{t.me}</span>
+        <span className="absolute -top-2.5 flex items-center gap-1 rounded-full bg-pf-7a1f1f px-2.5 py-0.5 text-[10px] font-bold text-pf-ffe9b0">{t.me}</span>
       )}
       {person.photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={person.photoUrl} alt="" loading="lazy" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-[#f0dcae]" />
+        <img src={person.photoUrl} alt="" loading="lazy" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-pf-f0dcae" />
       ) : (
-        <span className="notranslate flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f] ring-2 ring-[#f0dcae]" translate="no">
+        <span className="notranslate flex h-12 w-12 items-center justify-center rounded-full bg-pf-fdf0d5 font-serif text-lg font-bold text-pf-7a1f1f ring-2 ring-pf-f0dcae" translate="no">
           {initials(displayPersonName(person.name, hindi))}
         </span>
       )}
-      <p key={displayPersonName(person.name, hindi)} className="notranslate w-full truncate text-sm font-bold text-[#4a0e0e]" translate="no" title={displayPersonName(person.name, hindi)}>
+      <p key={displayPersonName(person.name, hindi)} className="notranslate w-full truncate text-sm font-bold text-pf-4a0e0e" translate="no" title={displayPersonName(person.name, hindi)}>
         {displayPersonName(person.name, hindi)}
       </p>
       {person.location && (
-        <p className="flex w-full items-center justify-center gap-1 text-[11px] text-[#6b4f4f]">
-          <MapPin className="h-3 w-3 shrink-0 text-[#e47105]" aria-hidden />
+        <p className="flex w-full items-center justify-center gap-1 text-[11px] text-pf-6b4f4f">
+          <MapPin className="h-3 w-3 shrink-0 text-pf-e47105" aria-hidden />
           <span key={say(person.location)} className="notranslate truncate" translate="no">
             {say(person.location)}
           </span>
         </p>
       )}
       {person.points !== undefined && (
-        <p className="flex items-center gap-1 text-xs font-extrabold text-[#7a1f1f]">
-          <Star className="h-3 w-3 fill-[#e0b94f] text-[#e0b94f]" aria-hidden />
+        <p className="flex items-center gap-1 text-xs font-extrabold text-pf-7a1f1f">
+          <Star className="h-3 w-3 fill-pf-e0b94f text-pf-e0b94f" aria-hidden />
           {t.points(person.points)}
         </p>
       )}
-      <p className="text-[11px] text-[#9a7a52]">{t.below(person.direct, person.network)}</p>
+      <p className="text-[11px] text-pf-9a7a52">{t.below(person.direct, person.network)}</p>
       {!self && (
-        <p className="text-[10px] text-[#b09a7a]">
+        <p className="text-[10px] text-pf-b09a7a">
           {person.viaCode === false ? t.direct : `${t.joined} ${shortDate(person.joinedAt, hindi)}`}
         </p>
       )}
@@ -242,7 +242,7 @@ function Card({ person, self = false, isMain = false, open = false, onToggle }: 
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="mt-1 flex items-center gap-1 rounded-full bg-[#fff1d8] px-3 py-0.5 text-[11px] font-bold text-[#e47105] hover:bg-[#ffe6b8]"
+          className="mt-1 flex items-center gap-1 rounded-full bg-pf-fff1d8 px-3 py-0.5 text-[11px] font-bold text-pf-e47105 hover:bg-pf-ffe6b8"
         >
           {open ? <ChevronUp className="h-3 w-3" aria-hidden /> : <ChevronDown className="h-3 w-3" aria-hidden />}
           {open ? t.hide : t.show(person.direct)}

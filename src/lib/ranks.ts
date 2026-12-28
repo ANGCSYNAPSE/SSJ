@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import palette from "./profile-palette.json";
 import { request } from "@/lib/api";
 
 /** The twenty ranks, lowest first: Star to Crown Ambassador. Each is one step. */
@@ -172,21 +173,118 @@ export const METALS: Record<RankTier, Metal> = {
 export const metalOf = (tier: string | null | undefined): Metal | null => (tier && tier in METALS ? METALS[tier as RankTier] : null);
 
 /**
- * The colours the whole profile takes on for a rank, as CSS variables: a light wash for the page (--rk-page, --rk-blob-*),
- * a deep tone of the rank for the side panel (--rk-panel) and a softer one for the banner (--rk-banner). Nothing for no rank.
+ * How the whole profile is coloured for a rank. Every colour of the profile belongs to one of four families: the saffron
+ * (buttons, links, the active tab), the maroon (headings, the side panel, the banner, dark text), the gold (frames, rings,
+ * highlights) and the cream (the light washes behind everything). A rank gives each family a hue (OKLCH degrees) and how
+ * strong it is (its chroma, as a share of the saffron look's); every colour keeps its own lightness, so light stays light
+ * and the design reads the same, only in the rank's colours. `lift` makes the maroon family a little lighter (or darker);
+ * `pl` darkens the saffron family's buttons and links, so cool colours stay rich and white words on them stay clear.
  */
-export function rankLook(metal: Metal | null): Record<string, string> | undefined {
-  if (!metal) return undefined;
-  const mix = (a: string, pa: number, b: string) => `color-mix(in srgb, ${a} ${pa}%, ${b})`;
-  return {
-    "--rk-accent": metal.accent,
-    "--rk-page": `linear-gradient(135deg, ${mix(metal.wash, 85, "#ffffff")}, #fffdf9 45%, ${mix(metal.mid, 16, "#ffffff")})`,
-    "--rk-blob-1": mix(metal.mid, 24, "transparent"),
-    "--rk-blob-2": mix(metal.accent, 14, "transparent"),
-    "--rk-blob-3": mix(metal.hi, 40, "transparent"),
-    "--rk-panel": `linear-gradient(180deg, ${mix(metal.lo, 82, "#000000")}, ${mix(metal.lo, 62, "#000000")} 55%, ${mix(metal.lo, 45, "#000000")})`,
-    "--rk-banner": `linear-gradient(135deg, ${mix(metal.lo, 72, "#000000")}, ${metal.lo} 50%, ${mix(metal.lo, 62, "#000000")})`,
+type Family = "p" | "d" | "g" | "t";
+type Grade = Record<Family, [hue: number, strength: number]> & { lift: number; pl: number };
+
+export const RANK_GRADES: Partial<Record<RankTier, Grade>> = {
+  // indigo night with starlight gold
+  star: { p: [272, 0.8], d: [276, 0.85], g: [88, 1], t: [275, 1.12], lift: 0.04, pl: -0.13 },
+  // rose and pink with gold
+  super_star: { p: [358, 0.85], d: [352, 0.85], g: [82, 1], t: [355, 1.04], lift: 0.04, pl: -0.07 },
+  // warm copper
+  bronze: { p: [46, 0.72], d: [44, 0.8], g: [62, 0.8], t: [55, 1.04], lift: 0.05, pl: -0.07 },
+  // cool slate and silver
+  silver: { p: [255, 0.32], d: [256, 0.38], g: [248, 0.16], t: [250, 0.35], lift: 0.08, pl: -0.12 },
+  // bright yellow gold
+  gold: { p: [82, 0.92], d: [68, 0.8], g: [94, 1], t: [92, 1.2], lift: 0.05, pl: -0.05 },
+  // icy steel blue
+  platinum: { p: [244, 0.45], d: [246, 0.48], g: [232, 0.3], t: [240, 0.51], lift: 0.08, pl: -0.12 },
+  // blush pearl and mauve
+  pearl: { p: [350, 0.45], d: [344, 0.48], g: [40, 0.32], t: [350, 0.51], lift: 0.07, pl: -0.1 },
+  // honey amber with chocolate
+  topaz: { p: [68, 0.9], d: [52, 0.75], g: [86, 1], t: [76, 1.2], lift: 0.05, pl: -0.03 },
+  // emerald green with gold
+  emerald: { p: [158, 0.78], d: [162, 0.72], g: [92, 0.85], t: [155, 0.88], lift: 0.05, pl: -0.09 },
+  // deep royal blue
+  sapphire: { p: [264, 0.85], d: [266, 0.82], g: [244, 0.6], t: [262, 0.88], lift: 0.05, pl: -0.14 },
+  // ruby red with gold
+  ruby: { p: [16, 0.95], d: [14, 0.9], g: [84, 0.9], t: [12, 0.88], lift: 0.04, pl: -0.07 },
+  // sea teal with a lilac shimmer
+  opal: { p: [198, 0.55], d: [214, 0.58], g: [300, 0.32], t: [196, 0.77], lift: 0.06, pl: -0.11 },
+  // clear sky-blue diamond
+  diamond: { p: [226, 0.7], d: [236, 0.72], g: [214, 0.5], t: [222, 0.8], lift: 0.06, pl: -0.11 },
+  // aqua and ice
+  double_diamond: { p: [204, 0.52], d: [222, 0.52], g: [240, 0.36], t: [208, 0.67], lift: 0.07, pl: -0.11 },
+  // vivid azure
+  blue_diamond: { p: [252, 0.95], d: [258, 0.88], g: [228, 0.6], t: [250, 0.96], lift: 0.05, pl: -0.13 },
+  // graphite and silver
+  black_diamond: { p: [262, 0.14], d: [262, 0.08], g: [252, 0.1], t: [262, 0.16], lift: 0, pl: -0.12 },
+  // royal purple with gold
+  crown: { p: [302, 0.75], d: [306, 0.8], g: [88, 1], t: [302, 0.93], lift: 0.05, pl: -0.11 },
+  // violet with ice
+  crown_diamond: { p: [288, 0.75], d: [286, 0.8], g: [236, 0.48], t: [288, 0.93], lift: 0.05, pl: -0.12 },
+  // burgundy with antique gold
+  royal_ambassador: { p: [20, 0.78], d: [22, 0.9], g: [84, 0.9], t: [32, 0.88], lift: 0.02, pl: -0.09 },
+  // black and gold
+  crown_ambassador: { p: [84, 0.72], d: [78, 0.45], g: [90, 1], t: [88, 1.12], lift: -0.04, pl: -0.06 },
+};
+
+/* OKLCH to sRGB (as "r g b"), pulling the chroma in until the colour fits the screen's range. */
+function toRgb(l: number, c: number, h: number): string {
+  const rad = (h * Math.PI) / 180;
+  const make = (chroma: number) => {
+    const a = chroma * Math.cos(rad);
+    const b = chroma * Math.sin(rad);
+    const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const lin = [
+      4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+      -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+      -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+    ];
+    return lin.map((v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
   };
+  let lo = 0;
+  let hi = c;
+  let rgb = make(c);
+  if (rgb.some((v) => v < -0.001 || v > 1.001)) {
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) / 2;
+      const test = make(mid);
+      if (test.some((v) => v < -0.001 || v > 1.001)) hi = mid;
+      else lo = mid;
+    }
+    rgb = make(lo);
+  }
+  return rgb.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255)).join(" ");
+}
+
+/** Every colour the profile uses, with its family and its OKLCH lightness, chroma and hue (made from the profile's old colours). */
+const PROFILE_PALETTE = palette as Record<string, { f: Family | null; l: number; c: number; h: number }>;
+
+const looks = new Map<string, Record<string, string>>();
+
+/**
+ * The CSS variables that colour the profile for a rank: one per profile colour (--pf-f47700 …), set on the profile's frame.
+ * Nothing for no rank (or the earlier ladder's Arc): every colour then falls back to the saffron look.
+ */
+export function rankLook(metal: Metal | null, tier?: string | null): Record<string, string> | undefined {
+  const grade = (tier && RANK_GRADES[tier as RankTier]) || null;
+  if (!metal || !grade) return undefined;
+  const cached = looks.get(tier!);
+  if (cached) return cached;
+  const vars: Record<string, string> = {};
+  for (const [hex, colour] of Object.entries(PROFILE_PALETTE)) {
+    if (!colour.f) continue;
+    const [hue, strength] = grade[colour.f];
+    const l =
+      colour.f === "d" && colour.l < 0.6
+        ? Math.min(0.62, Math.max(0.12, colour.l + grade.lift))
+        : colour.f === "p" && colour.l < 0.85
+          ? Math.max(0.3, colour.l + grade.pl)
+          : colour.l;
+    vars[`--pf-${hex}`] = toRgb(l, colour.c * strength, hue);
+  }
+  looks.set(tier!, vars);
+  return vars;
 }
 
 /** The rank's name: "Gold", in Hindi "गोल्ड" when the name is the standard one (an earlier ladder's "Silver 2" becomes "सिल्वर 2"). */

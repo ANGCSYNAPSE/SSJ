@@ -16,7 +16,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "n
 const STATUS: Record<UpgradeRequest["status"], { label: string; style: string }> = {
   requested: { label: "Sent · with the team", style: "bg-blue-50 text-blue-800" },
   pending_payment: { label: "Approved · fee to pay", style: "bg-amber-50 text-amber-800" },
-  pending_approval: { label: "Paid · waiting for approval", style: "bg-[#fff1d8] text-[#b45309]" },
+  pending_approval: { label: "Paid · waiting for approval", style: "bg-pf-fff1d8 text-[#b45309]" },
   approved: { label: "Approved", style: "bg-green-50 text-green-800" },
   rejected: { label: "Not approved", style: "bg-red-50 text-red-700" },
   cancelled: { label: "Cancelled", style: "bg-[#f3f1ee] text-[#6b6b6b]" },
@@ -57,17 +57,17 @@ export default function MemberUpgrade({ applicant }: { applicant: ApplicantDetai
   const past = data.requests.filter((r) => r.id !== open?.id);
 
   return (
-    <section className="rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-pf-d4af37/30 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#d4af37] text-white">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pf-f47700 to-pf-d4af37 text-white">
           <Crown className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-serif text-xl font-bold text-maroon">Apply for Team Membership</h2>
+          <h2 className="font-serif text-xl font-bold text-pf-6b1f1f">Apply for Team Membership</h2>
           <p className="text-sm text-[#595656]">
             {data.current ? (
               <>
-                You are a <b className="text-maroon">{data.current.name}</b>. Apply to serve in a bigger team or in a post: our team will review your request.
+                You are a <b className="text-pf-6b1f1f">{data.current.name}</b>. Apply to serve in a bigger team or in a post: our team will review your request.
               </>
             ) : (
               "Serve Baba Shyam's devotees. Fill this short form and our team will review it."
@@ -85,14 +85,14 @@ export default function MemberUpgrade({ applicant }: { applicant: ApplicantDetai
         <div className="gs-rise mt-5 flex flex-wrap items-start gap-3 rounded-2xl border border-green-200 bg-green-50/50 p-4 sm:p-5">
           <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-green-700" aria-hidden />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#9a7a52]">Your post</p>
-            <p className="font-serif text-lg font-bold leading-tight text-[#3e1815]">{postOf({ designation: data.term.designation, levelName: data.term.levelName })}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-pf-9a7a52">Your post</p>
+            <p className="font-serif text-lg font-bold leading-tight text-pf-3e1815">{postOf({ designation: data.term.designation, levelName: data.term.levelName })}</p>
             {data.term.area && (
-              <p translate="no" className="notranslate text-[13px] text-[#6b4f4f]">
+              <p translate="no" className="notranslate text-[13px] text-pf-6b4f4f">
                 {data.term.area}
               </p>
             )}
-            <p className="mt-1.5 text-sm text-[#6b4f4f]">{`Your term runs until ${day(data.term.until)}.`}</p>
+            <p className="mt-1.5 text-sm text-pf-6b4f4f">{`Your term runs until ${day(data.term.until)}.`}</p>
           </div>
         </div>
       ) : open ? (
@@ -119,14 +119,14 @@ export default function MemberUpgrade({ applicant }: { applicant: ApplicantDetai
       {message && <p className={cn("mt-4 text-sm", message.kind === "error" ? "text-red-600" : "text-green-700")}>{message.text}</p>}
 
       {past.length > 0 && (
-        <ul className="mt-5 flex flex-col divide-y divide-[#f0dcae] border-t border-[#f0dcae]">
+        <ul className="mt-5 flex flex-col divide-y divide-pf-f0dcae border-t border-pf-f0dcae">
           {past.slice(0, 5).map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
-              <span className="font-semibold text-[#3e1815]">{postOf(r)}</span>
-              {r.area && <span className="notranslate text-xs text-[#8a6a4a]" translate="no">{r.area}</span>}
+              <span className="font-semibold text-pf-3e1815">{postOf(r)}</span>
+              {r.area && <span className="notranslate text-xs text-pf-8a6a4a" translate="no">{r.area}</span>}
               <span className="text-xs text-[#8a8580]">{day(r.createdAt)}</span>
               <span className={cn("ml-auto rounded-md px-2 py-0.5 text-[11px] font-bold", r.status === "requested" && r.underReviewAt ? REVIEW.style : STATUS[r.status].style)}>{r.status === "requested" && r.underReviewAt ? REVIEW.label : STATUS[r.status].label}</span>
-              {r.status === "rejected" && r.adminNote && <p className="w-full text-xs text-[#6b4f4f]">{r.adminNote}</p>}
+              {r.status === "rejected" && r.adminNote && <p className="w-full text-xs text-pf-6b4f4f">{r.adminNote}</p>}
             </li>
           ))}
         </ul>
@@ -174,20 +174,20 @@ function OpenRequest({
   }
 
   return (
-    <div className={cn("gs-rise mt-5 flex flex-col gap-4 rounded-2xl border p-4 sm:p-5", toPay ? "border-green-200 bg-green-50/50" : "border-[#f1d9a8] bg-[#fffaf0]")}>
+    <div className={cn("gs-rise mt-5 flex flex-col gap-4 rounded-2xl border p-4 sm:p-5", toPay ? "border-green-200 bg-green-50/50" : "border-pf-f1d9a8 bg-[#fffaf0]")}>
       <div className="flex flex-wrap items-start gap-3">
-        {toPay ? <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-green-700" aria-hidden /> : <Clock className="mt-0.5 h-6 w-6 shrink-0 text-[#d48a12]" aria-hidden />}
+        {toPay ? <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-green-700" aria-hidden /> : <Clock className="mt-0.5 h-6 w-6 shrink-0 text-pf-d48a12" aria-hidden />}
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#9a7a52]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-pf-9a7a52">
             {r.status === "requested" ? (r.underReviewAt ? "Under review" : "Request sent") : toPay ? "Approved by the team" : r.status === "pending_approval" ? "Paid · waiting for approval" : "Waiting for the fee"}
           </p>
-          <p className="font-serif text-lg font-bold leading-tight text-[#3e1815]">{postOf(r)}</p>
+          <p className="font-serif text-lg font-bold leading-tight text-pf-3e1815">{postOf(r)}</p>
           {r.area && (
-            <p translate="no" className="notranslate text-[13px] text-[#6b4f4f]">
+            <p translate="no" className="notranslate text-[13px] text-pf-6b4f4f">
               {r.area}
             </p>
           )}
-          <p className="mt-1.5 text-sm text-[#6b4f4f]">
+          <p className="mt-1.5 text-sm text-pf-6b4f4f">
             {r.status === "requested"
               ? r.underReviewAt
                 ? `Our team is reviewing it. Nothing to pay yet.`
@@ -198,10 +198,10 @@ function OpenRequest({
                   ? `Paid ${inr(r.payable)}${r.points ? ` + ${r.points} points` : ""}${r.paidAt ? ` on ${day(r.paidAt)}` : ""}. The team will approve it soon.`
                   : `The fee of ${inr(r.payable)} is to be paid to the team. They will contact you.`}
           </p>
-          {r.adminNote && toPay && <p className="mt-1 text-[13px] italic text-[#6b4f4f]">“{r.adminNote}”</p>}
+          {r.adminNote && toPay && <p className="mt-1 text-[13px] italic text-pf-6b4f4f">“{r.adminNote}”</p>}
         </div>
         {(r.status === "requested" || r.status === "pending_payment") && (
-          <button type="button" onClick={() => void cancel()} disabled={busy} className="flex items-center gap-1 rounded-lg border border-[#e0c9a6] px-3 py-1.5 text-xs font-bold text-[#6b1f1f] hover:bg-white disabled:opacity-60">
+          <button type="button" onClick={() => void cancel()} disabled={busy} className="flex items-center gap-1 rounded-lg border border-pf-e0c9a6 px-3 py-1.5 text-xs font-bold text-pf-6b1f1f hover:bg-white disabled:opacity-60">
             <X className="h-3.5 w-3.5" aria-hidden /> Cancel request
           </button>
         )}
@@ -211,7 +211,7 @@ function OpenRequest({
         <button
           type="button"
           onClick={() => setPaying(true)}
-          className="flex items-center justify-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5"
+          className="flex items-center justify-center gap-2 self-start rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5"
         >
           <Wallet className="h-4 w-4" aria-hidden />
           {paymentsPaused ? "Complete my request" : `Pay ${inr(r.amount)}`}
@@ -310,11 +310,11 @@ function PayDialog({
         onClick={(e) => e.stopPropagation()}
         className="gs-rise flex max-h-[94vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
       >
-        <div className="relative bg-gradient-to-br from-[#5a1414] via-[#7d2412] to-[#b5470d] px-6 pb-6 pt-6 text-white">
+        <div className="relative bg-gradient-to-br from-pf-5a1414 via-pf-7d2412 to-pf-b5470d px-6 pb-6 pt-6 text-white">
           <button type="button" onClick={onClose} disabled={!!busy} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25">
             <X className="h-5 w-5" />
           </button>
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#ffd66b]">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-pf-ffd66b">
             <BadgeCheck className="h-4 w-4" aria-hidden /> Approved by the team
           </p>
           <h2 className="mt-1.5 font-serif text-2xl font-bold leading-tight">{postOf(r)}</h2>
@@ -326,11 +326,11 @@ function PayDialog({
         </div>
 
         <div className="flex flex-col gap-4 overflow-y-auto p-6">
-          <div className="flex items-end justify-between gap-3 rounded-2xl border border-[#f0dcae] bg-[#fffaf0] px-4 py-3">
-            <span className="text-sm font-semibold text-[#6b4f4f]">Fee set by the team</span>
-            <span className="font-serif text-2xl font-bold text-maroon">{inr(r.amount)}</span>
+          <div className="flex items-end justify-between gap-3 rounded-2xl border border-pf-f0dcae bg-[#fffaf0] px-4 py-3">
+            <span className="text-sm font-semibold text-pf-6b4f4f">Fee set by the team</span>
+            <span className="font-serif text-2xl font-bold text-pf-6b1f1f">{inr(r.amount)}</span>
           </div>
-          {r.adminNote && <p className="text-[13px] italic text-[#6b4f4f]">“{r.adminNote}”</p>}
+          {r.adminNote && <p className="text-[13px] italic text-pf-6b4f4f">“{r.adminNote}”</p>}
 
           {paymentsPaused ? (
             <>
@@ -341,12 +341,12 @@ function PayDialog({
                 type="button"
                 onClick={() => void skip()}
                 disabled={!!busy}
-                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-60"
               >
                 {busy === "skip" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
                 Continue without paying now
               </button>
-              <button type="button" disabled className="flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#e8d7bf] py-2.5 text-sm font-bold text-[#b3a99c]">
+              <button type="button" disabled className="flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-pf-e8d7bf py-2.5 text-sm font-bold text-[#b3a99c]">
                 <Wallet className="h-4 w-4" aria-hidden /> Pay online (paused)
               </button>
             </>
@@ -357,7 +357,7 @@ function PayDialog({
                 type="button"
                 onClick={() => void pay()}
                 disabled={!!busy}
-                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-60"
               >
                 {busy === "pay" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Wallet className="h-4 w-4" aria-hidden />}
                 {`Pay ${inr(points ? points.payable : r.amount)}`}
@@ -365,7 +365,7 @@ function PayDialog({
             </>
           )}
           {error && <p className="text-sm text-red-600">{error}</p>}
-          <button type="button" onClick={onClose} disabled={!!busy} className="text-sm font-semibold text-[#8a8580] hover:text-[#3e1815]">
+          <button type="button" onClick={onClose} disabled={!!busy} className="text-sm font-semibold text-[#8a8580] hover:text-pf-3e1815">
             Later
           </button>
         </div>

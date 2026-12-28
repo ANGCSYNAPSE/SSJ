@@ -120,12 +120,12 @@ export default function VerifyPhoneDialog({ channel = "mobile", onClose, onVerif
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: copy.wash, color: copy.colour }}>
             {done ? <CheckCircle2 className="h-6 w-6" aria-hidden /> : <Icon className="h-6 w-6" aria-hidden />}
           </span>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-full text-[#8a8580] hover:bg-[#f4ece2] hover:text-maroon">
+          <button type="button" onClick={onClose} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-full text-[#8a8580] hover:bg-[#f4ece2] hover:text-pf-6b1f1f">
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="px-6 pb-6">
-          <h2 className="mt-3 font-serif text-xl font-bold text-maroon">{done ? "Verified" : copy.title}</h2>
+          <h2 className="mt-3 font-serif text-xl font-bold text-pf-6b1f1f">{done ? "Verified" : copy.title}</h2>
           <p className="mt-1 min-h-[40px] text-sm text-[#595656]">
             {done ? (
               `Your ${copy.what} is verified. Thank you!`
@@ -134,7 +134,7 @@ export default function VerifyPhoneDialog({ channel = "mobile", onClose, onVerif
             ) : (
               <>
                 {sent.auto ? "Your code for " : "Enter the code we sent to "}
-                <b className="notranslate text-maroon" translate="no">
+                <b className="notranslate text-pf-6b1f1f" translate="no">
                   {sent.mobile}
                 </b>
                 {sent.auto ? " is filled in for you." : `. It is valid for ${sent.minutes} minutes.`}
@@ -158,7 +158,7 @@ export default function VerifyPhoneDialog({ channel = "mobile", onClose, onVerif
                 onKeyDown={(e) => e.key === "Backspace" && !digits[i] && i > 0 && boxes.current[i - 1]?.focus()}
                 className={cn(
                   "h-12 w-11 rounded-xl border text-center text-lg font-bold transition-all focus:outline-none disabled:bg-white",
-                  done ? "border-[#1e9e55] !bg-[#e3f6ea] text-[#1e7b3a]" : d ? "scale-105 border-[#e87722] text-maroon" : "border-[#d4af37]/50 text-maroon focus:border-[#e87722]",
+                  done ? "border-[#1e9e55] !bg-pf-e3f6ea text-[#1e7b3a]" : d ? "scale-105 border-pf-e87722 text-pf-6b1f1f" : "border-pf-d4af37/50 text-pf-6b1f1f focus:border-pf-e87722",
                 )}
               />
             ))}

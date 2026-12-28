@@ -96,24 +96,24 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
       "Payment received. Thank you!",
     );
 
-  if (error) return <p className="rounded-2xl border border-[#d4af37]/30 bg-white p-6 text-sm text-[#8b1d12]">{error}</p>;
+  if (error) return <p className="rounded-2xl border border-pf-d4af37/30 bg-white p-6 text-sm text-[#8b1d12]">{error}</p>;
   if (!data)
     return (
-      <p role="status" className="flex items-center gap-2 rounded-2xl border border-[#d4af37]/30 bg-white p-6 text-sm text-[#8c8c8c]">
+      <p role="status" className="flex items-center gap-2 rounded-2xl border border-pf-d4af37/30 bg-white p-6 text-sm text-[#8c8c8c]">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {"Loading your team…"}
       </p>
     );
 
   return (
     <>
-      <section className="flex flex-col gap-4 rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
+      <section className="flex flex-col gap-4 rounded-2xl border border-pf-d4af37/30 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl font-bold text-maroon">{"My team"}</h2>
+            <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{"My team"}</h2>
             <p className="text-sm text-[#6b6b6b]">{"Your membership and your place in Shyam Jagat Foundation's teams."}</p>
           </div>
           {onJoin && (
-            <button type="button" onClick={onJoin} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white">
+            <button type="button" onClick={onJoin} className="flex items-center gap-2 rounded-lg bg-pf-e87722 px-4 py-2.5 text-sm font-bold text-white">
               <UserPlus className="h-4 w-4" aria-hidden /> {"Join a team"}
             </button>
           )}
@@ -123,7 +123,7 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
           <Stat label="Paid (verified)" value={rupees(data.paid.total)} />
           <Stat label="Still to pay" value={rupees(data.owed)} warn={data.owed > 0} />
         </div>
-        {data.membership && data.membership.benefits.length > 0 && <p className="text-xs text-[#6b4f4f]">{data.membership.benefits.join(" · ")}</p>}
+        {data.membership && data.membership.benefits.length > 0 && <p className="text-xs text-pf-6b4f4f">{data.membership.benefits.join(" · ")}</p>}
       </section>
 
       {(data.statement?.changes ?? [])
@@ -141,24 +141,24 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
         ))}
 
       {data.appointments.length === 0 ? (
-        <section className="flex flex-col items-start gap-3 rounded-2xl border border-[#d4af37]/30 bg-white p-6">
+        <section className="flex flex-col items-start gap-3 rounded-2xl border border-pf-d4af37/30 bg-white p-6">
           <p className="text-sm text-[#595656]">{"Not in a team yet."}</p>
-          <Link href="/team" className="text-sm font-bold text-primary hover:underline">
+          <Link href="/team" className="text-sm font-bold text-pf-e87722 hover:underline">
             {"Explore Our Team →"}
           </Link>
         </section>
       ) : (
         data.appointments.map((a) => (
-          <section key={a.id} className="flex flex-col gap-4 rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
+          <section key={a.id} className="flex flex-col gap-4 rounded-2xl border border-pf-d4af37/30 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#9a7a52]">{a.teamName}</p>
-                <h3 className="font-serif text-xl font-bold text-[#3e1815]">{a.designation}</h3>
+                <p className="text-xs font-bold uppercase tracking-wide text-pf-9a7a52">{a.teamName}</p>
+                <h3 className="font-serif text-xl font-bold text-pf-3e1815">{a.designation}</h3>
                 <p className="text-sm text-[#6b6b6b]">
                   {a.path.map((b, i) => (
                     <span key={b.id}>
                       {i > 0 && " / "}
-                      <Link href={`/team/b/${b.id}`} translate={asWritten(b.name).translate} className={cn(asWritten(b.name).className, "hover:text-primary")}>
+                      <Link href={`/team/b/${b.id}`} translate={asWritten(b.name).translate} className={cn(asWritten(b.name).className, "hover:text-pf-e87722")}>
                         {b.name}
                       </Link>
                     </span>
@@ -194,29 +194,29 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
                   type="button"
                   disabled={busy !== null}
                   onClick={() => payNow(a.id, { appointmentId: a.id })}
-                  className="flex w-fit items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+                  className="flex w-fit items-center gap-2 rounded-lg bg-pf-e87722 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
                 >
                   {busy === a.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <CreditCard className="h-4 w-4" aria-hidden />}
                   {`Pay ${rupees(data.owed)} now`}
                 </button>
               ) : (
-                <p className="rounded-xl bg-[#fff8e6] px-4 py-3 text-sm text-[#8a6100]">
+                <p className="rounded-xl bg-pf-fff8e6 px-4 py-3 text-sm text-pf-8a6100">
                   {"The team will contact you to collect this."}
                 </p>
               ))}
             {a.responsibilities && (
               <div>
-                <p className="text-xs font-bold uppercase text-[#9a7a52]">{"Responsibilities"}</p>
+                <p className="text-xs font-bold uppercase text-pf-9a7a52">{"Responsibilities"}</p>
                 <p className="whitespace-pre-line text-sm text-[#595656]">{a.responsibilities}</p>
               </div>
             )}
             {a.benefits.length > 0 && <p className="text-sm text-[#595656]">{a.benefits.join(" · ")}</p>}
 
             {a.status === "approved" && (
-              <div className="flex flex-col gap-4 rounded-xl border border-[#f0e2cc] bg-[#fffdf9] p-4">
+              <div className="flex flex-col gap-4 rounded-xl border border-pf-f0e2cc bg-[#fffdf9] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-serif text-base font-bold text-maroon">{`My team in ${a.path.at(-1)?.name ?? a.teamName}`}</p>
-                  <Link href={`/team/b/${a.bodyId}`} className="text-xs font-bold text-primary hover:underline">
+                  <p className="font-serif text-base font-bold text-pf-6b1f1f">{`My team in ${a.path.at(-1)?.name ?? a.teamName}`}</p>
+                  <Link href={`/team/b/${a.bodyId}`} className="text-xs font-bold text-pf-e87722 hover:underline">
                     {"Open the team page →"}
                   </Link>
                 </div>
@@ -255,9 +255,9 @@ export default function MyTeam({ onJoin }: { /** opens the application form; lef
 
 function Stat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
-    <div className="rounded-xl bg-cream px-4 py-3">
-      <p className="text-[11px] font-bold uppercase text-[#9a7a52]">{label}</p>
-      <p className={cn("text-xl font-extrabold", warn ? "text-[#b45309]" : "text-maroon")}>{value}</p>
+    <div className="rounded-xl bg-pf-fdf6ec px-4 py-3">
+      <p className="text-[11px] font-bold uppercase text-pf-9a7a52">{label}</p>
+      <p className={cn("text-xl font-extrabold", warn ? "text-[#b45309]" : "text-pf-6b1f1f")}>{value}</p>
     </div>
   );
 }
@@ -265,7 +265,7 @@ function Stat({ label, value, warn }: { label: string; value: string; warn?: boo
 function People({ title, people }: { title: string; people: (TeamColleague & { place?: string })[] }) {
   return (
     <div>
-      <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase text-[#9a7a52]">
+      <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase text-pf-9a7a52">
         <Users className="h-3.5 w-3.5" aria-hidden /> {title}
       </p>
       <ul className="flex flex-col gap-2">
@@ -273,7 +273,7 @@ function People({ title, people }: { title: string; people: (TeamColleague & { p
           <li key={p.userId} className="flex items-center gap-3">
             <Avatar name={p.name} photoUrl={p.photoUrl} size={36} />
             <span className="min-w-0">
-              <span translate="no" className="notranslate block truncate text-sm font-bold text-[#3e1815]">
+              <span translate="no" className="notranslate block truncate text-sm font-bold text-pf-3e1815">
                 {p.name}
               </span>
               <span className="text-xs text-[#6b6b6b]">
@@ -299,14 +299,14 @@ const CHANGE_STATUS: Record<TeamChange["status"], string> = {
 
 function Lines({ quote }: { quote: TeamFeeQuote }) {
   return (
-    <div className="rounded-xl border border-[#f0e2cc] p-3 text-sm">
+    <div className="rounded-xl border border-pf-f0e2cc p-3 text-sm">
       {quote.lines.map((l) => (
         <p key={l.key} className="flex justify-between gap-3 py-0.5 text-[#595656]">
           <span>{l.label}</span>
           <span className={l.amount < 0 ? "font-semibold text-[#1e7b3a]" : ""}>{l.amount < 0 ? `−${rupees(-l.amount)}` : rupees(l.amount)}</span>
         </p>
       ))}
-      <p className="mt-1 flex justify-between border-t border-[#f0e2cc] pt-1 font-bold text-[#3e1815]">
+      <p className="mt-1 flex justify-between border-t border-pf-f0e2cc pt-1 font-bold text-pf-3e1815">
         <span>{"To pay"}</span>
         <span>{rupees(quote.due)}</span>
       </p>
@@ -318,11 +318,11 @@ function Lines({ quote }: { quote: TeamFeeQuote }) {
 function ChangeCard({ change, online, busy, onAccept, onDecline, onPay }: { change: TeamChange; online: boolean; busy: boolean; onAccept: () => void; onDecline: () => void; onPay: () => void }) {
   const due = change.quote?.due ?? 0;
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border-2 border-primary/40 bg-[#fffaf3] p-5 shadow-sm sm:p-6">
+    <section className="flex flex-col gap-3 rounded-2xl border-2 border-pf-e87722/40 bg-[#fffaf3] p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-primary">{change.initiatedBy === "admin" ? "Designation change offered" : "Your change request"}</p>
-          <h3 className="font-serif text-xl font-bold text-[#3e1815]">{`${change.fromDesignation} → ${change.toDesignation}`}</h3>
+          <p className="text-xs font-bold uppercase tracking-wide text-pf-e87722">{change.initiatedBy === "admin" ? "Designation change offered" : "Your change request"}</p>
+          <h3 className="font-serif text-xl font-bold text-pf-3e1815">{`${change.fromDesignation} → ${change.toDesignation}`}</h3>
           <p className="text-sm text-[#6b6b6b]">{change.fromBody === change.toBody ? change.toBody : `${change.fromBody} → ${change.toBody}`}</p>
         </div>
         <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">{CHANGE_STATUS[change.status]}</span>
@@ -332,19 +332,19 @@ function ChangeCard({ change, online, busy, onAccept, onDecline, onPay }: { chan
       <p className="text-xs text-[#8c8c8c]">{"Changes once paid and approved."}</p>
       <div className="flex flex-wrap gap-3">
         {change.status === "offered" && (
-          <button type="button" disabled={busy} onClick={onAccept} className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={onAccept} className="flex items-center gap-2 rounded-lg bg-pf-e87722 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             {due > 0 ? "Accept" : "Accept the change"}
           </button>
         )}
         {change.status === "awaiting_payment" && due > 0 &&
           (online ? (
-            <button type="button" disabled={busy} onClick={onPay} className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={onPay} className="flex items-center gap-2 rounded-lg bg-pf-e87722 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <CreditCard className="h-4 w-4" aria-hidden />}
               {`Pay ${rupees(due)} now`}
             </button>
           ) : (
-            <p className="rounded-xl bg-[#fff8e6] px-4 py-2.5 text-sm text-[#8a6100]">{`Online payment opens soon. The team will contact you to collect ${rupees(due)}.`}</p>
+            <p className="rounded-xl bg-pf-fff8e6 px-4 py-2.5 text-sm text-pf-8a6100">{`Online payment opens soon. The team will contact you to collect ${rupees(due)}.`}</p>
           ))}
         {(change.status === "offered" || change.status === "awaiting_payment") && (
           <button type="button" disabled={busy} onClick={onDecline} className="rounded-lg border border-[#c0392b] px-5 py-2.5 text-sm font-bold text-[#c0392b] disabled:opacity-60">
@@ -361,9 +361,9 @@ function Account({ statement }: { statement: NonNullable<Data["statement"]> }) {
   const b = statement.balance;
   const CHARGE = { membership: "Membership", designation: "Designation", credit: "Credit on your account" };
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
-      <h3 className="font-serif text-xl font-bold text-maroon">{"My payment breakdown"}</h3>
-      <div className="rounded-xl border border-[#f0e2cc] p-3 text-sm">
+    <section className="flex flex-col gap-4 rounded-2xl border border-pf-d4af37/30 bg-white p-5 shadow-sm sm:p-6">
+      <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">{"My payment breakdown"}</h3>
+      <div className="rounded-xl border border-pf-f0e2cc p-3 text-sm">
         <p className="flex justify-between py-0.5 text-[#595656]">
           <span>{"Total of my fees"}</span>
           <span>{rupees(b.total)}</span>
@@ -372,17 +372,17 @@ function Account({ statement }: { statement: NonNullable<Data["statement"]> }) {
           <span>{"Paid (verified)"}</span>
           <span className="font-semibold text-[#1e7b3a]">{`−${rupees(b.paid)}`}</span>
         </p>
-        <p className="mt-1 flex justify-between border-t border-[#f0e2cc] pt-1 font-bold text-[#3e1815]">
+        <p className="mt-1 flex justify-between border-t border-pf-f0e2cc pt-1 font-bold text-pf-3e1815">
           <span>{b.due > 0 ? "Still to pay" : b.spare > 0 ? "Credit on my account" : "Balance"}</span>
           <span>{rupees(b.due > 0 ? b.due : b.spare)}</span>
         </p>
       </div>
       {statement.payments.length > 0 && (
-        <ul className="flex flex-col divide-y divide-[#f0dcae]">
+        <ul className="flex flex-col divide-y divide-pf-f0dcae">
           {statement.payments.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <span>
-                <span className="font-semibold text-[#3e1815]">{p.label}</span>
+                <span className="font-semibold text-pf-3e1815">{p.label}</span>
                 <span className="text-[#8c8c8c]">{` · ${METHOD[p.method] ?? p.method} · ${date(p.at)}${p.reference ? ` · ${p.reference}` : ""}`}</span>
                 {p.refunded > 0 && <span className="block text-xs text-[#8b1d12]">{`${rupees(p.refunded)} refunded`}</span>}
                 {p.status === "pending" && <span className="block text-xs text-[#8c8c8c]">{"Being confirmed"}</span>}
@@ -396,7 +396,7 @@ function Account({ statement }: { statement: NonNullable<Data["statement"]> }) {
       )}
       {statement.allocations.length > 0 && (
         <div>
-          <p className="mb-1 text-xs font-bold uppercase text-[#9a7a52]">{"What my payments paid for"}</p>
+          <p className="mb-1 text-xs font-bold uppercase text-pf-9a7a52">{"What my payments paid for"}</p>
           <ul className="flex flex-col gap-1 text-sm">
             {statement.allocations.map((a, i) => (
               <li key={i} className="flex justify-between gap-3 text-[#595656]">

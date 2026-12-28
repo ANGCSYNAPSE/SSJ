@@ -75,9 +75,9 @@ export default function MyEvents() {
 
   if (error) {
     return (
-      <section className="flex flex-col items-start gap-3 rounded-2xl border border-[#d4af37]/30 bg-white p-6">
+      <section className="flex flex-col items-start gap-3 rounded-2xl border border-pf-d4af37/30 bg-white p-6">
         <p className="text-sm text-[#8b1d12]">{error}</p>
-        <button type="button" onClick={load} className="rounded-lg border border-primary px-4 py-2 text-sm font-bold text-primary">
+        <button type="button" onClick={load} className="rounded-lg border border-pf-e87722 px-4 py-2 text-sm font-bold text-pf-e87722">
           {"Try again"}
         </button>
       </section>
@@ -86,7 +86,7 @@ export default function MyEvents() {
 
   if (!events) {
     return (
-      <section role="status" className="flex items-center gap-2 rounded-2xl border border-[#d4af37]/30 bg-white p-6 text-sm text-[#8c8c8c]">
+      <section role="status" className="flex items-center gap-2 rounded-2xl border border-pf-d4af37/30 bg-white p-6 text-sm text-[#8c8c8c]">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
         {"Loading your events…"}
       </section>
@@ -98,16 +98,16 @@ export default function MyEvents() {
 
   return (
     <>
-      <section className="flex flex-col gap-5 rounded-2xl border border-[#d4af37]/30 bg-white p-5 shadow-sm sm:p-6">
+      <section className="flex flex-col gap-5 rounded-2xl border border-pf-d4af37/30 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl font-bold text-maroon">{"My events"}</h2>
+            <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{"My events"}</h2>
             <p className="text-sm text-[#6b6b6b]">{"The events you joined, and how each went."}</p>
           </div>
-          <select aria-label="Filter my events" value={filter} onChange={(event) => setFilter(event.target.value as ListKey)} className="min-h-11 w-full rounded-xl border border-[#d4af37]/40 bg-[#fff8ec] px-3 text-sm font-semibold text-maroon sm:hidden">
+          <select aria-label="Filter my events" value={filter} onChange={(event) => setFilter(event.target.value as ListKey)} className="min-h-11 w-full rounded-xl border border-pf-d4af37/40 bg-[#fff8ec] px-3 text-sm font-semibold text-pf-6b1f1f sm:hidden">
             {LISTS.map(({ key, label, test }) => <option key={key} value={key}>{label} ({events.filter(test).length})</option>)}
           </select>
-          <div className="hidden flex-wrap gap-1 rounded-2xl bg-cream p-1 sm:flex">
+          <div className="hidden flex-wrap gap-1 rounded-2xl bg-pf-fdf6ec p-1 sm:flex">
             {LISTS.map(({ key, label, test }) => {
               const count = events.filter(test).length;
               return (
@@ -116,7 +116,7 @@ export default function MyEvents() {
                   type="button"
                   onClick={() => setFilter(key)}
                   aria-pressed={filter === key}
-                  className={cn("rounded-full px-3 py-1 text-xs font-bold", filter === key ? "bg-primary text-white" : "text-[#3e1815]", !count && filter !== key && "opacity-50")}
+                  className={cn("rounded-full px-3 py-1 text-xs font-bold", filter === key ? "bg-pf-e87722 text-white" : "text-pf-3e1815", !count && filter !== key && "opacity-50")}
                 >
                   {label}
                   <span translate="no" className="notranslate ml-1 opacity-80">
@@ -129,9 +129,9 @@ export default function MyEvents() {
         </div>
 
         {shown.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 rounded-xl bg-cream p-5">
+          <div className="flex flex-col items-start gap-3 rounded-xl bg-pf-fdf6ec p-5">
             <p className="text-sm text-[#595656]">{events.length ? "Nothing here." : "You have not joined any event yet."}</p>
-            <Link href="/events" className="text-sm font-bold text-primary hover:underline">
+            <Link href="/events" className="text-sm font-bold text-pf-e87722 hover:underline">
               {"See upcoming events"}
             </Link>
           </div>
@@ -143,7 +143,7 @@ export default function MyEvents() {
               const reviewable =
                 item.phase === "ended" && item.reviewsEnabled !== false && item.registrationStatus === "approved" && item.attendance !== "absent" && !item.reviewStatus;
               return (
-                <li key={item.registrationId} className="flex gap-4 rounded-xl border border-[#d4af37]/25 p-3 sm:p-4">
+                <li key={item.registrationId} className="flex gap-4 rounded-xl border border-pf-d4af37/25 p-3 sm:p-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.image ? mediaUrl(item.image) : siteImage("/images/events/hero.png")}
@@ -151,7 +151,7 @@ export default function MyEvents() {
                     className="h-20 w-20 shrink-0 rounded-lg object-cover sm:h-24 sm:w-24"
                   />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <Link href={href} className="truncate font-serif text-lg font-bold text-[#3e1815] hover:text-primary">
+                    <Link href={href} className="truncate font-serif text-lg font-bold text-pf-3e1815 hover:text-pf-e87722">
                       {item.title}
                     </Link>
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6b6b6b]">
@@ -165,19 +165,19 @@ export default function MyEvents() {
                       </span>
                     </p>
                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <span className="rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-bold text-[#3e1815]">{ROLE[item.role]}</span>
+                      <span className="rounded-full bg-pf-fdf6ec px-2.5 py-0.5 text-[11px] font-bold text-pf-3e1815">{ROLE[item.role]}</span>
                       <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", state.tone)}>{state.label}</span>
                       {item.certificateNumber && (
                         <Link
                           href={`/certificates/${item.certificateNumber}`}
-                          className="flex items-center gap-1 rounded-full bg-[#fff4d6] px-2.5 py-0.5 text-[11px] font-bold text-[#8a6100]"
+                          className="flex items-center gap-1 rounded-full bg-pf-fff4d6 px-2.5 py-0.5 text-[11px] font-bold text-pf-8a6100"
                         >
                           <Award className="h-3 w-3" aria-hidden />
                           {"Certificate"}
                         </Link>
                       )}
                       {reviewable && (
-                        <Link href={href} className="flex items-center gap-1 text-[11px] font-bold text-primary hover:underline">
+                        <Link href={href} className="flex items-center gap-1 text-[11px] font-bold text-pf-e87722 hover:underline">
                           <Star className="h-3 w-3" aria-hidden />
                           {"Write a review"}
                         </Link>

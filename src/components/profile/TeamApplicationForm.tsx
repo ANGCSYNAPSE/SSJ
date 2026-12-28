@@ -82,8 +82,8 @@ const MIN = 10;
 
 const tidy = (s: string) => s.replace(/›/g, " ").trim().replace(/\s+/g, " ");
 const inputClass =
-  "w-full rounded-xl border bg-white px-3.5 py-3 text-[15px] text-[#3e1815] shadow-sm transition placeholder:text-[#8a8580] focus:border-[#e87722] focus:outline-none focus:ring-2 focus:ring-[#e87722]/20";
-const border = (error?: string) => (error ? "border-red-400" : "border-[#e8d7bf]");
+  "w-full rounded-xl border bg-white px-3.5 py-3 text-[15px] text-pf-3e1815 shadow-sm transition placeholder:text-[#8a8580] focus:border-pf-e87722 focus:outline-none focus:ring-2 focus:ring-pf-e87722/20";
+const border = (error?: string) => (error ? "border-red-400" : "border-pf-e8d7bf");
 
 /**
  * "Apply for Team Membership", one question at a time: the team, the place in it, the post they would like, a little about
@@ -299,7 +299,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
                     <span className="min-w-0 flex-1">
                       {/* the name, and beside it whether it is filled or how many places are left */}
                       <span className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="text-[15px] font-semibold leading-snug text-[#3e1815]">{d}</span>
+                        <span className="text-[15px] font-semibold leading-snug text-pf-3e1815">{d}</span>
                         {full ? (
                           <span className="text-[11px] font-semibold text-[#b91c1c]">{"Filled"}</span>
                         ) : seat?.seatsLeft != null && seat.holders.length > 0 ? (
@@ -320,7 +320,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
                                 setHolder(h);
                               }}
                               title={`See ${h.name}'s profile`}
-                              className="pointer-events-auto flex max-w-full cursor-pointer items-center gap-1 rounded-full border border-[#e8d7bf] bg-white py-px pl-px pr-2 text-[11px] font-semibold text-[#6b1f1f] opacity-100 transition hover:border-[#e87722] hover:text-[#e87722]"
+                              className="pointer-events-auto flex max-w-full cursor-pointer items-center gap-1 rounded-full border border-pf-e8d7bf bg-white py-px pl-px pr-2 text-[11px] font-semibold text-pf-6b1f1f opacity-100 transition hover:border-pf-e87722 hover:text-pf-e87722"
                             >
                               <Avatar name={h.name} photoUrl={h.photoUrl} size={16} />
                               <span translate="no" className="notranslate truncate">
@@ -328,7 +328,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
                               </span>
                             </button>
                           ))}
-                          {seat.holders.length > 3 && <span className="text-[11px] font-semibold text-[#8a7560]">{`+${seat.holders.length - 3} more`}</span>}
+                          {seat.holders.length > 3 && <span className="text-[11px] font-semibold text-pf-8a7560">{`+${seat.holders.length - 3} more`}</span>}
                         </span>
                       )}
                     </span>
@@ -391,18 +391,18 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
             <div className="flex flex-col gap-3">
               <div className="grid gap-3 lg:grid-cols-3">
                 <Summary title="Selected team" onEdit={() => goTo(0)} disabled={busy}>
-                  <p className="font-serif text-lg font-bold text-[#3e1815]">{level.name}</p>
+                  <p className="font-serif text-lg font-bold text-pf-3e1815">{level.name}</p>
                 </Summary>
                 <Summary title="Selected location" onEdit={fields.length ? () => goTo(1) : undefined} disabled={busy}>
-                  <p className="flex items-start gap-1.5 font-semibold text-[#3e1815]">
-                    <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#e87722]" aria-hidden />
+                  <p className="flex items-start gap-1.5 font-semibold text-pf-3e1815">
+                    <MapPin className="mt-1 h-4 w-4 shrink-0 text-pf-e87722" aria-hidden />
                     <span translate={fields.length ? "no" : undefined} className={cn("min-w-0 break-words", fields.length > 0 && "notranslate")}>
                       {fields.length ? place : level.wherever}
                     </span>
                   </p>
                 </Summary>
                 <Summary title="Requested designation" onEdit={() => goTo(2)} disabled={busy}>
-                  <p className="break-words font-semibold text-[#3e1815]">{post}</p>
+                  <p className="break-words font-semibold text-pf-3e1815">{post}</p>
                 </Summary>
               </div>
               <Summary title="Personal details" onEdit={() => goTo(3)} disabled={busy}>
@@ -428,9 +428,9 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
         </p>
       )}
 
-      <div className="flex flex-col-reverse gap-3 border-t border-[#f0e2cc] pt-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col-reverse gap-3 border-t border-pf-f0e2cc pt-5 sm:flex-row sm:items-center">
         {step > 0 && (
-          <button type="button" onClick={back} disabled={busy} className="flex items-center justify-center gap-2 rounded-xl border border-[#e0c9a6] bg-white px-5 py-3 text-sm font-bold text-[#6b1f1f] transition hover:bg-[#fff8ec] disabled:opacity-60">
+          <button type="button" onClick={back} disabled={busy} className="flex items-center justify-center gap-2 rounded-xl border border-pf-e0c9a6 bg-white px-5 py-3 text-sm font-bold text-pf-6b1f1f transition hover:bg-[#fff8ec] disabled:opacity-60">
             <ArrowLeft className="h-4 w-4" aria-hidden />
             <span>Back</span>
           </button>
@@ -441,7 +441,7 @@ export default function TeamApplicationForm({ data, applicant, onSent }: { data:
           onClick={() => (step === REVIEW ? void submit() : next())}
           disabled={busy}
           className={cn(
-            "flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-7 py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-60",
+            "flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-7 py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-60",
             step !== REVIEW && "sm:ml-auto",
           )}
         >
@@ -528,11 +528,11 @@ function Stepper({ step, canOpen, onOpen }: { step: number; canOpen: (s: number)
       {/* on a phone: the step's name and a bar */}
       <div className="sm:hidden">
         <p className="flex items-baseline justify-between gap-3 text-[13px]">
-          <span className="font-bold text-maroon">{STEPS[step]}</span>
-          <span className="text-[#8a6a4a]">{`Step ${step + 1} of ${STEPS.length}`}</span>
+          <span className="font-bold text-pf-6b1f1f">{STEPS[step]}</span>
+          <span className="text-pf-8a6a4a">{`Step ${step + 1} of ${STEPS.length}`}</span>
         </p>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f3e3c3]">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffb347] transition-all duration-500" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-pf-f3e3c3">
+          <div className="h-full rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ffb347 transition-all duration-500" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
         </div>
       </div>
       <ol className="hidden items-center sm:flex">
@@ -544,14 +544,14 @@ function Stepper({ step, canOpen, onOpen }: { step: number; canOpen: (s: number)
                 <span
                   className={cn(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold transition-colors",
-                    s === step ? "bg-[#e87722] text-white ring-4 ring-[#e87722]/20" : done ? "bg-maroon text-white" : "border border-[#e0cdae] bg-white text-[#8a6a4a]",
+                    s === step ? "bg-pf-e87722 text-white ring-4 ring-pf-e87722/20" : done ? "bg-pf-6b1f1f text-white" : "border border-pf-e0cdae bg-white text-pf-8a6a4a",
                   )}
                 >
                   {done ? <Check className="h-4 w-4" aria-hidden /> : s + 1}
                 </span>
-                <span className={cn("hidden text-[13px] font-semibold lg:block", s === step ? "text-[#3e1815]" : "text-[#8a6a4a]")}>{name}</span>
+                <span className={cn("hidden text-[13px] font-semibold lg:block", s === step ? "text-pf-3e1815" : "text-pf-8a6a4a")}>{name}</span>
               </button>
-              {s < STEPS.length - 1 && <span aria-hidden className={cn("mx-2 h-0.5 min-w-3 flex-1 rounded-full", done ? "bg-maroon" : "bg-[#f0e2cc]")} />}
+              {s < STEPS.length - 1 && <span aria-hidden className={cn("mx-2 h-0.5 min-w-3 flex-1 rounded-full", done ? "bg-pf-6b1f1f" : "bg-pf-f0e2cc")} />}
             </li>
           );
         })}
@@ -562,9 +562,9 @@ function Stepper({ step, canOpen, onOpen }: { step: number; canOpen: (s: number)
 
 const optionClass = (on: boolean, shut = false, dark = false) =>
   cn(
-    "relative flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#e87722]/50 has-[:focus-visible]:ring-offset-2",
-    shut ? cn("cursor-not-allowed opacity-60", dark ? "border-[#e0c193] bg-[#f7e2c0]" : "border-[#eee7dd] bg-[#faf7f3]") : "cursor-pointer",
-    !shut && (on ? "border-[#e87722] bg-gradient-to-br from-[#fff3e0] to-[#ffe7c2] shadow-sm" : dark ? "border-[#e0c193] bg-[#f7e2c0] hover:border-[#d9a55c] hover:shadow-sm" : "border-[#eadfd2] bg-white hover:border-[#e8b678] hover:shadow-sm"),
+    "relative flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pf-e87722/50 has-[:focus-visible]:ring-offset-2",
+    shut ? cn("cursor-not-allowed opacity-60", dark ? "border-pf-e0c193 bg-pf-f7e2c0" : "border-[#eee7dd] bg-[#faf7f3]") : "cursor-pointer",
+    !shut && (on ? "border-pf-e87722 bg-gradient-to-br from-pf-fff3e0 to-pf-ffe7c2 shadow-sm" : dark ? "border-pf-e0c193 bg-pf-f7e2c0 hover:border-pf-d9a55c hover:shadow-sm" : "border-[#eadfd2] bg-white hover:border-pf-e8b678 hover:shadow-sm"),
   );
 
 function TeamCard({ level, on, open, onChoose }: { level: TeamLevel; on: boolean; open: boolean; onChoose: () => void }) {
@@ -573,14 +573,14 @@ function TeamCard({ level, on, open, onChoose }: { level: TeamLevel; on: boolean
   return (
     <label className={cn(optionClass(on, !open, level.apart), "items-start")}>
       <input type="radio" name="team-level" className="sr-only" checked={on} disabled={!open} onChange={onChoose} />
-      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors", on ? "bg-gradient-to-br from-[#f47700] to-[#d4af37] text-white" : level.apart ? "bg-[#7a1f1f] text-[#ffe0a3]" : "bg-[#fdf1df] text-[#c2560c]")}>
+      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors", on ? "bg-gradient-to-br from-pf-f47700 to-pf-d4af37 text-white" : level.apart ? "bg-pf-7a1f1f text-pf-ffe0a3" : "bg-pf-fdf1df text-pf-c2560c")}>
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-serif text-[17px] font-bold leading-tight text-[#3e1815]">{level.name}</span>
-        <span className="mt-1 block text-[13px] leading-snug text-[#5c4a42]">{open || soon ? level.description : "Not open for applications just now."}</span>
+        <span className="block font-serif text-[17px] font-bold leading-tight text-pf-3e1815">{level.name}</span>
+        <span className="mt-1 block text-[13px] leading-snug text-pf-5c4a42">{open || soon ? level.description : "Not open for applications just now."}</span>
       </span>
-      {soon ? <span className="shrink-0 rounded-full bg-[#7a1f1f] px-2.5 py-1 text-[11px] font-bold text-[#ffe0a3]">{"Coming soon"}</span> : <Dot on={on} />}
+      {soon ? <span className="shrink-0 rounded-full bg-pf-7a1f1f px-2.5 py-1 text-[11px] font-bold text-pf-ffe0a3">{"Coming soon"}</span> : <Dot on={on} />}
     </label>
   );
 }
@@ -610,7 +610,7 @@ function asPerson(h: SeatHolder): PlacePerson {
 
 function Dot({ on }: { on: boolean }) {
   return (
-    <span aria-hidden className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors", on ? "border-[#e87722] bg-[#e87722] text-white" : "border-[#d9c8b0] bg-white")}>
+    <span aria-hidden className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors", on ? "border-pf-e87722 bg-pf-e87722 text-white" : "border-pf-d9c8b0 bg-white")}>
       {on && <Check className="h-3 w-3" strokeWidth={3.5} />}
     </span>
   );
@@ -619,7 +619,7 @@ function Dot({ on }: { on: boolean }) {
 function Heading({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-4">
-      <h3 className="font-serif text-lg font-bold text-maroon sm:text-xl">{title}</h3>
+      <h3 className="font-serif text-lg font-bold text-pf-6b1f1f sm:text-xl">{title}</h3>
       <p className="mt-0.5 text-[13.5px] text-[#6b6b6b]">{text}</p>
     </div>
   );
@@ -655,7 +655,7 @@ function Field({
   const note = error ?? hint;
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", wide && "sm:col-span-2")}>
-      <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-1.5 text-[13.5px] font-semibold text-[#3e1815]">
+      <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-1.5 text-[13.5px] font-semibold text-pf-3e1815">
         <span>{label}</span>
         {required ? (
           <span aria-hidden className="text-red-600">
@@ -686,13 +686,13 @@ function Applicant({ applicant }: { applicant: ApplicantDetails }) {
         <Check className="h-4 w-4" aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="flex flex-wrap items-baseline gap-x-1.5 text-sm text-[#3e1815]">
+        <p className="flex flex-wrap items-baseline gap-x-1.5 text-sm text-pf-3e1815">
           <span>Applying as</span>
           <b translate="no" className="notranslate">
             {applicant.name}
           </b>
         </p>
-        <p translate="no" className="notranslate break-words text-xs text-[#6b5a52]">
+        <p translate="no" className="notranslate break-words text-xs text-pf-6b5a52">
           {[applicant.mobile, applicant.email].filter(Boolean).join(" · ")}
         </p>
       </div>
@@ -704,9 +704,9 @@ function Summary({ title, onEdit, disabled, children }: { title: string; onEdit?
   return (
     <section className="min-w-0 rounded-2xl border border-[#eadfd2] bg-[#fffdf9] p-4 sm:p-5">
       <div className="mb-2 flex min-h-[28px] items-center justify-between gap-3">
-        <h4 className="text-[13px] font-bold text-[#8a6a3f]">{title}</h4>
+        <h4 className="text-[13px] font-bold text-pf-8a6a3f">{title}</h4>
         {onEdit && (
-          <button type="button" onClick={onEdit} disabled={disabled} aria-label={`Edit ${title.toLowerCase()}`} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-bold text-[#c2560c] transition hover:bg-[#fff1dc] disabled:opacity-60">
+          <button type="button" onClick={onEdit} disabled={disabled} aria-label={`Edit ${title.toLowerCase()}`} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-bold text-pf-c2560c transition hover:bg-pf-fff1dc disabled:opacity-60">
             <Pencil className="h-3.5 w-3.5" aria-hidden />
             <span>Edit</span>
           </button>
@@ -722,8 +722,8 @@ function Detail({ label, value, wide, asIs }: { label: string; value?: string; w
   if (!value) return null;
   return (
     <div className={cn("min-w-0", wide && "sm:col-span-2")}>
-      <dt className="text-xs text-[#8a6a4a]">{label}</dt>
-      <dd translate={asIs ? "no" : undefined} className={cn("whitespace-pre-line break-words text-[15px] text-[#3e1815]", asIs && "notranslate")}>
+      <dt className="text-xs text-pf-8a6a4a">{label}</dt>
+      <dd translate={asIs ? "no" : undefined} className={cn("whitespace-pre-line break-words text-[15px] text-pf-3e1815", asIs && "notranslate")}>
         {value}
       </dd>
     </div>

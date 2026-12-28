@@ -78,20 +78,20 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
 
   if (!data || !card) {
     return failed ? (
-      <div className="rounded-2xl border border-[#d4af37]/30 bg-white p-6 text-center text-sm text-[#595656]">
+      <div className="rounded-2xl border border-pf-d4af37/30 bg-white p-6 text-center text-sm text-[#595656]">
         <span key={String(hindi)} {...asWritten(hindi)}>{`${t.failed} `}</span>
-        <button type="button" onClick={load} className="font-bold text-[#e47105] hover:underline">{t.retry}</button>
+        <button type="button" onClick={load} className="font-bold text-pf-e47105 hover:underline">{t.retry}</button>
       </div>
     ) : (
-      <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-[#e47105]" aria-label={t.loading} /></div>
+      <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-pf-e47105" aria-label={t.loading} /></div>
     );
   }
 
-  const shell = "relative overflow-hidden rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-[0_16px_40px_rgba(107,31,31,0.08)] sm:p-8";
+  const shell = "relative overflow-hidden rounded-[28px] border border-pf-e0b94f/40 bg-white p-5 shadow-[0_16px_40px_rgb(var(--pf-6b1f1f,107_31_31)/0.08)] sm:p-8";
   const heading = (
     <>
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
-      <h2 className="font-serif text-2xl font-bold text-[#6b1f1f]">{t.title}</h2>
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-pf-e47105 via-pf-ffd04f to-pf-e47105" />
+      <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{t.title}</h2>
     </>
   );
 
@@ -99,10 +99,10 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
     return (
       <section key={String(hindi)} {...asWritten(hindi, shell)}>
         {heading}
-        <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[#d4af37]/60 bg-[#fffbf3] px-5 py-8 text-center">
-          <Lock className="h-6 w-6 text-[#b8860b]" aria-hidden />
+        <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-pf-d4af37/60 bg-[#fffbf3] px-5 py-8 text-center">
+          <Lock className="h-6 w-6 text-pf-b8860b" aria-hidden />
           <p className="max-w-[460px] text-sm leading-relaxed text-[#595656]">{t.locked}</p>
-          <Link href="/complete-registration" className="rounded-xl bg-[#e47105] px-5 py-3 text-sm font-bold text-white">{t.join}</Link>
+          <Link href="/complete-registration" className="rounded-xl bg-pf-e47105 px-5 py-3 text-sm font-bold text-white">{t.join}</Link>
         </div>
       </section>
     );
@@ -132,16 +132,16 @@ export default function CertificateSection({ syncKey }: { syncKey?: string }) {
 
       {certificate && (
         <>
-          <button type="button" onClick={() => setOpen(true)} aria-label={t.previewMine} className="group relative mx-auto mt-5 block w-full max-w-[640px] overflow-hidden rounded-xl border border-[#e0b94f]/60 shadow-[0_18px_44px_rgba(61,10,10,0.18)]">
+          <button type="button" onClick={() => setOpen(true)} aria-label={t.previewMine} className="group relative mx-auto mt-5 block w-full max-w-[640px] overflow-hidden rounded-xl border border-pf-e0b94f/60 shadow-[0_18px_44px_rgb(var(--pf-3d0a0a,61_10_10)/0.18)]">
             <CertificatePreview data={certificate} lang={lang} design={design} scale={0.36} />
             <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/25">
-              <span className="flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#6b1f1f] opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+              <span className="flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-pf-6b1f1f opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
                 <Eye className="h-4 w-4" aria-hidden />
                 {t.preview}
               </span>
             </span>
           </button>
-          <button type="button" onClick={() => setOpen(true)} className="mx-auto mt-4 flex w-full max-w-[640px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5">
+          <button type="button" onClick={() => setOpen(true)} className="mx-auto mt-4 flex w-full max-w-[640px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgb(var(--pf-f47700,244_119_0)/0.35)] transition-transform hover:-translate-y-0.5">
             <Eye className="h-4 w-4" aria-hidden />
             {t.previewAll}
           </button>

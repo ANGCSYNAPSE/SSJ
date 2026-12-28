@@ -7,11 +7,11 @@ import { displayPersonName, useHindi, useHindiWords } from "@/lib/hindi";
 
 function CardShell({ title, hint, action, children, className = "", compact = false }: { title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; compact?: boolean }) {
   return (
-    <section className={`relative flex flex-col overflow-hidden rounded-[24px] border border-[#e0b94f]/40 bg-white shadow-[0_16px_40px_rgba(107,31,31,0.08)] ${compact ? "p-5 sm:p-6" : "p-6 sm:p-8"} ${className}`}>
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
+    <section className={`relative flex flex-col overflow-hidden rounded-[24px] border border-pf-e0b94f/40 bg-white shadow-[0_16px_40px_rgb(var(--pf-6b1f1f,107_31_31)/0.08)] ${compact ? "p-5 sm:p-6" : "p-6 sm:p-8"} ${className}`}>
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-pf-e47105 via-pf-ffd04f to-pf-e47105" />
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl font-bold text-[#6b1f1f]">{title}</h2>
+          <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{title}</h2>
           {hint && <p className="mt-3 text-sm leading-relaxed text-[#6b6b6b]">{hint}</p>}
         </div>
         {action}
@@ -23,7 +23,7 @@ function CardShell({ title, hint, action, children, className = "", compact = fa
 
 function EditButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="shrink-0 rounded-full border border-[#e0b94f] px-4 py-2 text-xs font-bold text-[#6b1f1f] transition-all hover:-translate-y-0.5 hover:bg-[#fff4d6]">
+    <button type="button" onClick={onClick} className="shrink-0 rounded-full border border-pf-e0b94f px-4 py-2 text-xs font-bold text-pf-6b1f1f transition-all hover:-translate-y-0.5 hover:bg-pf-fff4d6">
       {"Edit"}
     </button>
   );
@@ -35,7 +35,7 @@ function Check({ icon: Icon, ok, yes, no, action }: { icon: typeof Mail; ok: boo
     <div className={`flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${ok ? "border-green-200 bg-green-50 text-green-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
       <Icon className="h-4 w-4 shrink-0" aria-hidden />
       <span>{ok ? yes : no}</span>
-      {ok ? <BadgeCheck className="h-4 w-4 shrink-0 text-green-600" aria-label="Verified" /> : action ? <button type="button" onClick={action} className="rounded-full bg-[#e87722] px-2.5 py-0.5 text-[11px] font-bold text-white hover:opacity-90">{"Verify now"}</button> : <CircleDashed className="h-4 w-4 shrink-0 text-amber-500" aria-label="Not verified yet" />}
+      {ok ? <BadgeCheck className="h-4 w-4 shrink-0 text-green-600" aria-label="Verified" /> : action ? <button type="button" onClick={action} className="rounded-full bg-pf-e87722 px-2.5 py-0.5 text-[11px] font-bold text-white hover:opacity-90">{"Verify now"}</button> : <CircleDashed className="h-4 w-4 shrink-0 text-amber-500" aria-label="Not verified yet" />}
     </div>
   );
 }
@@ -47,15 +47,15 @@ const MARITAL: Record<string, string> = { single: "Single", married: "Married", 
 /** One line of the details: what it is, and the value (or a quiet dash). */
 function Row({ label, value, onAdd }: { label: string; value?: string | null; onAdd?: () => void }) {
   return (
-    <div className="flex min-w-0 items-baseline justify-between gap-3 border-b border-dashed border-[#f0e3cc] py-2 last:border-0">
-      <dt className="shrink-0 text-[12px] font-semibold text-[#a08b76]">{label}</dt>
-      <dd className="min-w-0 truncate text-right text-[14px] font-semibold text-[#3e1815]">
+    <div className="flex min-w-0 items-baseline justify-between gap-3 border-b border-dashed border-pf-f0e3cc py-2 last:border-0">
+      <dt className="shrink-0 text-[12px] font-semibold text-pf-a08b76">{label}</dt>
+      <dd className="min-w-0 truncate text-right text-[14px] font-semibold text-pf-3e1815">
         {value ? (
           <span className="notranslate" translate="no">
             {value}
           </span>
         ) : onAdd ? (
-          <button type="button" onClick={onAdd} className="text-[13px] font-semibold text-[#e47105] hover:underline">
+          <button type="button" onClick={onAdd} className="text-[13px] font-semibold text-pf-e47105 hover:underline">
             {"+ Add"}
           </button>
         ) : (
@@ -68,8 +68,8 @@ function Row({ label, value, onAdd }: { label: string; value?: string | null; on
 
 function Group({ icon: Icon, title, children }: { icon: typeof Mail; title: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-[#f0e3cc] bg-[#fffdf8] px-4 py-3">
-      <p className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#c2570c]">
+    <div className="min-w-0 rounded-2xl border border-pf-f0e3cc bg-[#fffdf8] px-4 py-3">
+      <p className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-pf-c2570c">
         <Icon className="h-3.5 w-3.5" aria-hidden />
         {title}
       </p>
@@ -128,7 +128,7 @@ export function DetailsCard({ account, onEdit, onVerifyPhone }: { account: Dashb
             <ul className="flex flex-wrap gap-x-4 gap-y-2 py-2">
               {links.map((p) => (
                 <li key={p.key}>
-                  <a href={account.socialLinks![p.key]!} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#3e1815] hover:text-[#e47105]">
+                  <a href={account.socialLinks![p.key]!} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-pf-3e1815 hover:text-pf-e47105">
                     <p.icon size={16} color={p.colour} />
                     <span className="notranslate" translate="no">{handleOf(p, account.socialLinks![p.key]) || p.label}</span>
                   </a>
@@ -159,7 +159,7 @@ export function LinksCard({ account, onEdit }: { account: Dashboard["account"]; 
   if (filled === 0) {
     return (
       <CardShell title="Links" action={<EditButton onClick={onEdit} />}>
-        <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-2xl border border-dashed border-[#e0b94f]/70 bg-gradient-to-b from-[#fffdf8] to-[#fff4dc] px-5 py-8 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-2xl border border-dashed border-pf-e0b94f/70 bg-gradient-to-b from-[#fffdf8] to-pf-fff4dc px-5 py-8 text-center">
           <div className="flex flex-wrap items-center justify-center gap-3" aria-hidden>
             {PLATFORMS.map((p, i) => (
               <span key={p.key} className="gs-float flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg" style={{ background: p.colour, animationDelay: `${i * 0.35}s` }}>
@@ -168,10 +168,10 @@ export function LinksCard({ account, onEdit }: { account: Dashboard["account"]; 
             ))}
           </div>
           <div>
-            <p className="font-serif text-xl font-bold text-[#6b1f1f]">{"Let people find you"}</p>
+            <p className="font-serif text-xl font-bold text-pf-6b1f1f">{"Let people find you"}</p>
             <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-[#6b6b6b]">{"Add YouTube, Instagram or your website."}</p>
           </div>
-          <button type="button" onClick={onEdit} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5">
+          <button type="button" onClick={onEdit} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-6 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgb(var(--pf-f47700,244_119_0)/0.35)] transition-transform hover:-translate-y-0.5">
             <Plus className="h-4 w-4" aria-hidden />
             {"Add my links"}
           </button>
@@ -191,22 +191,22 @@ export function LinksCard({ account, onEdit }: { account: Dashboard["account"]; 
                 <p.icon size={20} />
               </span>
               <span className="min-w-0 flex-1 text-left">
-                <span className="block text-sm font-bold text-[#3e1815]">{p.label}</span>
+                <span className="block text-sm font-bold text-pf-3e1815">{p.label}</span>
                 <span className={`notranslate block truncate text-xs ${href ? "text-[#6b6b6b]" : "text-[#a39a92]"}`} translate="no">
                   {href ? href.replace(/^https?:\/\/(www\.)?/, "") : "Not added yet"}
                 </span>
               </span>
-              {href ? <Link2 className="h-4 w-4 shrink-0 text-[#e47105]" aria-hidden /> : <Plus className="h-4 w-4 shrink-0 text-[#a39a92]" aria-hidden />}
+              {href ? <Link2 className="h-4 w-4 shrink-0 text-pf-e47105" aria-hidden /> : <Plus className="h-4 w-4 shrink-0 text-[#a39a92]" aria-hidden />}
             </>
           );
           return (
             <li key={p.key}>
               {href ? (
-                <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="group flex items-center gap-3 rounded-2xl border border-[#eadfd2] bg-[#fffaf3] p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#e0b94f] hover:shadow-md">
+                <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="group flex items-center gap-3 rounded-2xl border border-[#eadfd2] bg-[#fffaf3] p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-pf-e0b94f hover:shadow-md">
                   {inner}
                 </a>
               ) : (
-                <button type="button" onClick={onEdit} className="group flex w-full items-center gap-3 rounded-2xl border border-dashed border-[#d8cfc4] p-3 transition-colors hover:border-[#e47105] hover:bg-[#fffaf3]">
+                <button type="button" onClick={onEdit} className="group flex w-full items-center gap-3 rounded-2xl border border-dashed border-[#d8cfc4] p-3 transition-colors hover:border-pf-e47105 hover:bg-[#fffaf3]">
                   {inner}
                 </button>
               )}

@@ -121,29 +121,29 @@ export function ProfileSidebar<K extends string>({
   const [state, setState] = useState<{ at: string | null; open: string | null }>({ at: current, open: current });
   const open = state.at === current ? state.open : current;
   return (
-    <aside aria-label="Profile sections" style={{ width, backgroundImage: "var(--rk-panel, linear-gradient(180deg, rgb(77 19 19 / 0.95), rgb(58 15 15 / 0.95) 50%, rgb(36 7 7 / 0.95)))" }} className="fixed bottom-4 left-4 top-32 z-30 hidden flex-col overflow-hidden rounded-[28px] border border-white/10 text-white transition-[background-image] duration-700 shadow-[0_24px_60px_rgba(58,15,15,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
-      <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-[#f6dc8c]/10" />
+    <aside aria-label="Profile sections" style={{ width }} className="fixed bottom-4 left-4 top-32 z-30 hidden flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-pf-4d1313/95 via-pf-3a0f0f/95 to-pf-240707/95 text-white shadow-[0_24px_60px_rgb(var(--pf-3a0f0f,58_15_15)/0.35),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl lg:flex">
+      <Mandala className="gs-spin-slow pointer-events-none absolute -bottom-24 -left-24 h-[330px] w-[330px] text-pf-f6dc8c/10" />
       {onWidth && <SideResizer width={width} onWidth={onWidth} />}
 
       {/* the person */}
       <div className="relative px-5 pb-5 pt-6">
         <div className="flex items-center gap-3.5">
-          <span className="h-[52px] w-[52px] shrink-0 rounded-full bg-gradient-to-br from-[#ffe08a] via-[#e0b94f] to-[#b8860b] p-[2.5px] shadow-[0_8px_20px_rgba(0,0,0,0.4)]">
+          <span className="h-[52px] w-[52px] shrink-0 rounded-full bg-gradient-to-br from-pf-ffe08a via-pf-e0b94f to-pf-b8860b p-[2.5px] shadow-[0_8px_20px_rgba(0,0,0,0.4)]">
             {avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatarUrl} alt="" className="h-full w-full rounded-full object-cover" />
             ) : (
-              <span className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f]">{initialsOf(name)}</span>
+              <span className="flex h-full w-full items-center justify-center rounded-full bg-pf-fdf0d5 font-serif text-lg font-bold text-pf-7a1f1f">{initialsOf(name)}</span>
             )}
           </span>
           <span className="min-w-0 flex-1">
             <span key={displayName} lang={hindi ? "hi" : undefined} className="notranslate block [overflow-wrap:anywhere] font-serif text-[17px] font-bold leading-normal" translate="no">{displayName}</span>
-            {tag && <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffd66b]">{tag}</span>}
+            {tag && <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-pf-ffd66b">{tag}</span>}
           </span>
         </div>
         {/* how much is filled; once nothing at all is left, the bar gives way to a small "complete" mark */}
         {percent >= 100 ? (
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-[#ffd66b]">
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-pf-ffd66b">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
             <Label text={word("Profile complete")} />
           </p>
@@ -151,21 +151,21 @@ export function ProfileSidebar<K extends string>({
           <div className="mt-4">
             <div className="flex items-center justify-between text-[11px] font-semibold text-white/70">
               <span>{"Profile filled"}</span>
-              <span className="notranslate text-[#ffd66b]" translate="no">{percent}%</span>
+              <span className="notranslate text-pf-ffd66b" translate="no">{percent}%</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffd04f] transition-all duration-700" style={{ width: `${percent}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ffd04f transition-all duration-700" style={{ width: `${percent}%` }} />
             </div>
             {percentNote && <Label text={word(percentNote)} className="mt-1 block text-[10.5px] text-[#ffb8a0]" />}
           </div>
         )}
       </div>
 
-      <span aria-hidden className="mx-5 h-px bg-gradient-to-r from-transparent via-[#e0b94f]/50 to-transparent" />
+      <span aria-hidden className="mx-5 h-px bg-gradient-to-r from-transparent via-pf-e0b94f/50 to-transparent" />
 
       {/* the places of the account */}
       <nav className="no-scrollbar relative flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-5">
-        <p className="px-3 pb-1 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#e0b94f]/80">{"My account"}</p>
+        <p className="px-3 pb-1 text-[10.5px] font-bold uppercase tracking-[0.22em] text-pf-e0b94f/80">{"My account"}</p>
         {groups.map((g) => {
           // a group of one section is that section
           if (g.items.length === 1) return <SideItem key={g.key} item={g.items[0]} on={tab === g.items[0].key} onChoose={onChoose} word={word} />;
@@ -178,16 +178,16 @@ export function ProfileSidebar<K extends string>({
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setState({ at: current, open: expanded ? null : g.key })}
-                className={cn("group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-all duration-300 hover:bg-white/10", here ? "text-white" : "text-[#f3dfc0]")}
+                className={cn("group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-all duration-300 hover:bg-white/10", here ? "text-white" : "text-pf-f3dfc0")}
               >
-                <g.icon className={cn("h-[18px] w-[18px]", here && "text-[#ffd66b]")} aria-hidden />
+                <g.icon className={cn("h-[18px] w-[18px]", here && "text-pf-ffd66b")} aria-hidden />
                 <Label text={word(g.label)} className="flex-1" />
                 {!expanded && waiting ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{waiting}</span> : null}
-                {!expanded && dotOf(g) && <span aria-label="Something is due" className="h-2.5 w-2.5 rounded-full border-2 border-[#3a0f0f] bg-red-500" />}
-                <ChevronDown className={cn("h-4 w-4 text-[#e0b94f]/80 transition-transform duration-300", expanded && "rotate-180")} aria-hidden />
+                {!expanded && dotOf(g) && <span aria-label="Something is due" className="h-2.5 w-2.5 rounded-full border-2 border-pf-3a0f0f bg-red-500" />}
+                <ChevronDown className={cn("h-4 w-4 text-pf-e0b94f/80 transition-transform duration-300", expanded && "rotate-180")} aria-hidden />
               </button>
               {/* always on the page (only hidden), so the page translation reaches it too */}
-              <div hidden={!expanded} className="ml-5 mt-1 flex-col gap-1 border-l border-[#e0b94f]/25 pl-3 [&:not([hidden])]:flex">
+              <div hidden={!expanded} className="ml-5 mt-1 flex-col gap-1 border-l border-pf-e0b94f/25 pl-3 [&:not([hidden])]:flex">
                 {g.items.map((t) => (
                   <SideItem key={t.key} item={t} on={tab === t.key} onChoose={onChoose} word={word} small />
                 ))}
@@ -205,13 +205,13 @@ export function ProfileSidebar<K extends string>({
             on={tab === upgrade.key}
             icon={UsersRound}
             label={word("Join Team")}
-            tone="bg-gradient-to-br from-[#ffe08a] to-[#d4a017] text-[#6b1f1f] shadow-[0_4px_10px_rgba(212,160,23,0.4)]"
+            tone="bg-gradient-to-br from-pf-ffe08a to-pf-d4a017 text-pf-6b1f1f shadow-[0_4px_10px_rgb(var(--pf-d4a017,212_160_23)/0.4)]"
           />
         )}
         {onUpgradeProfile && (
-          <FootTile onClick={onUpgradeProfile} icon={Sparkles} label={word("Upgrade profile")} tone="bg-gradient-to-br from-[#fdf0d5] to-[#f3d9a4] text-[#7a1f1f] shadow-[0_4px_10px_rgba(243,217,164,0.35)]" />
+          <FootTile onClick={onUpgradeProfile} icon={Sparkles} label={word("Upgrade profile")} tone="bg-gradient-to-br from-pf-fdf0d5 to-pf-f3d9a4 text-pf-7a1f1f shadow-[0_4px_10px_rgb(var(--pf-f3d9a4,243_217_164)/0.35)]" />
         )}
-        <FootTile href="/seva#give-seva" icon={HandHeart} label={word("Give seva")} tone="bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white shadow-[0_4px_10px_rgba(244,119,0,0.45)]" />
+        <FootTile href="/seva#give-seva" icon={HandHeart} label={word("Give seva")} tone="bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white shadow-[0_4px_10px_rgb(var(--pf-f47700,244_119_0)/0.45)]" />
       </div>
     </aside>
   );
@@ -224,14 +224,14 @@ function FootTile({ icon: Icon, label, tone, onClick, href, on = false }: { icon
       <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110", tone)}>
         <Icon className="h-3.5 w-3.5" aria-hidden />
       </span>
-      <span translate="no" className="notranslate min-w-0 truncate font-serif text-[13px] font-bold leading-tight text-[#f3dfc0] group-hover:text-white">
+      <span translate="no" className="notranslate min-w-0 truncate font-serif text-[13px] font-bold leading-tight text-pf-f3dfc0 group-hover:text-white">
         {label}
       </span>
     </>
   );
   const frame = cn(
     "group flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left backdrop-blur transition-all duration-300 hover:-translate-y-0.5",
-    on ? "border-[#ffd66b] bg-[#ffd66b]/20" : "border-[#e0b94f]/40 bg-white/[0.07] hover:bg-white/15",
+    on ? "border-pf-ffd66b bg-pf-ffd66b/20" : "border-pf-e0b94f/40 bg-white/[0.07] hover:bg-white/15",
   );
   return href ? (
     <Link href={href} className={frame}>
@@ -313,7 +313,7 @@ function SideResizer({ width, onWidth }: { width: number; onWidth: (n: number) =
       }}
       className="group absolute inset-y-6 right-0 z-20 w-2.5 cursor-col-resize focus:outline-none"
     >
-      <span className={cn("absolute inset-y-0 right-0.5 w-[3px] rounded-full transition-colors", dragging ? "bg-[#ffd66b]" : "bg-transparent group-hover:bg-[#ffd66b]/60 group-focus-visible:bg-[#ffd66b]")} />
+      <span className={cn("absolute inset-y-0 right-0.5 w-[3px] rounded-full transition-colors", dragging ? "bg-pf-ffd66b" : "bg-transparent group-hover:bg-pf-ffd66b/60 group-focus-visible:bg-pf-ffd66b")} />
     </div>
   );
 }
@@ -328,16 +328,16 @@ function SideItem<K extends string>({ item: t, on, onChoose, word, small = false
         "group relative flex items-center gap-3 rounded-xl text-left font-semibold transition-all duration-300",
         small ? "px-3 py-2.5 text-[13px]" : "px-3.5 py-3 text-sm",
         on
-          ? "bg-gradient-to-r from-[#f47700]/35 via-[#f47700]/15 to-white/[0.04] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] after:absolute after:inset-y-1.5 after:right-0 after:w-[3px] after:rounded-full after:bg-[#ff9417] after:shadow-[0_0_12px_rgba(255,148,23,0.8)]"
-          : "text-[#f3dfc0] hover:translate-x-0.5 hover:bg-white/10",
+          ? "bg-gradient-to-r from-pf-f47700/35 via-pf-f47700/15 to-white/[0.04] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] after:absolute after:inset-y-1.5 after:right-0 after:w-[3px] after:rounded-full after:bg-pf-ff9417 after:shadow-[0_0_12px_rgb(var(--pf-ff9417,255_148_23)/0.8)]"
+          : "text-pf-f3dfc0 hover:translate-x-0.5 hover:bg-white/10",
       )}
     >
-      <t.icon className={cn(small ? "h-4 w-4" : "h-[18px] w-[18px]", "transition-transform duration-300", on ? "text-[#ffb347]" : "group-hover:scale-110")} aria-hidden />
+      <t.icon className={cn(small ? "h-4 w-4" : "h-[18px] w-[18px]", "transition-transform duration-300", on ? "text-pf-ffb347" : "group-hover:scale-110")} aria-hidden />
       <Label text={word(t.label)} className="flex-1" />
       {t.badge ? (
-        <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-[#ff9417] text-white" : "bg-red-500 text-white")}>{t.badge}</span>
+        <span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold", on ? "bg-pf-ff9417 text-white" : "bg-red-500 text-white")}>{t.badge}</span>
       ) : null}
-      {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full border-2 border-[#3a0f0f] bg-red-500" />}
+      {t.dot && <span aria-label="Fee balance due" className="h-2.5 w-2.5 rounded-full border-2 border-pf-3a0f0f bg-red-500" />}
     </button>
   );
 }
@@ -360,8 +360,8 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
       {groups
         .filter((g) => g.items.length > 1)
         .map((g) => (
-          <div key={g.key} hidden={menu !== g.key} className="mx-auto mb-2 max-h-[calc(100dvh-11rem)] max-w-[440px] flex-col gap-1 overflow-y-auto rounded-[22px] border border-[#e0b94f]/50 bg-white/95 p-2 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl [&:not([hidden])]:flex">
-            <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b8860b]">
+          <div key={g.key} hidden={menu !== g.key} className="mx-auto mb-2 max-h-[calc(100dvh-11rem)] max-w-[440px] flex-col gap-1 overflow-y-auto rounded-[22px] border border-pf-e0b94f/50 bg-white/95 p-2 shadow-[0_18px_40px_rgb(var(--pf-3a0f0f,58_15_15)/0.3)] backdrop-blur-xl [&:not([hidden])]:flex">
+            <p className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-pf-b8860b">
               <Label text={word(g.label)} />
             </p>
             {g.items.map((t) => {
@@ -375,7 +375,7 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
                     onChoose(t.key);
                   }}
                   aria-current={on ? "page" : undefined}
-                  className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-xs font-bold sm:text-sm", on ? "bg-gradient-to-r from-[#f47700] to-[#ff9417] text-white" : "text-[#3e1815] active:bg-[#fff1d8]")}
+                  className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-xs font-bold sm:text-sm", on ? "bg-gradient-to-r from-pf-f47700 to-pf-ff9417 text-white" : "text-pf-3e1815 active:bg-pf-fff1d8")}
                 >
                   <t.icon className="h-5 w-5 shrink-0" aria-hidden />
                   <Label text={word(t.label)} className="flex-1" />
@@ -386,12 +386,12 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
             })}
           </div>
         ))}
-      <div className="mx-auto max-w-[440px] rounded-[26px] border border-[#e0b94f]/50 bg-white/90 shadow-[0_18px_40px_rgba(58,15,15,0.3)] backdrop-blur-xl">
+      <div className="mx-auto max-w-[440px] rounded-[26px] border border-pf-e0b94f/50 bg-white/90 shadow-[0_18px_40px_rgb(var(--pf-3a0f0f,58_15_15)/0.3)] backdrop-blur-xl">
         <div className="relative grid p-1" style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}>
           <span
             aria-hidden
             hidden={index < 0}
-            className="absolute bottom-1 left-1 top-1 rounded-2xl bg-gradient-to-br from-[#f47700] to-[#ff9d2e] shadow-[0_8px_18px_rgba(244,119,0,0.4)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+            className="absolute bottom-1 left-1 top-1 rounded-2xl bg-gradient-to-br from-pf-f47700 to-pf-ff9d2e shadow-[0_8px_18px_rgb(var(--pf-f47700,244_119_0)/0.4)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
             style={{ width: `calc((100% - 0.5rem) / ${groups.length})`, transform: `translateX(${index * 100}%)` }}
           />
           {groups.map((g, i) => {
@@ -405,14 +405,14 @@ export function ProfileBottomNav<K extends string>({ groups, tab, onChoose }: { 
                 onClick={() => (single ? onChoose(g.items[0].key) : setMenu(menu === g.key ? null : g.key))}
                 aria-current={on ? "page" : undefined}
                 aria-expanded={single ? undefined : menu === g.key}
-                className="relative z-10 flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-maroon"
+                className="relative z-10 flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pf-6b1f1f"
               >
                 <span className="relative">
-                  <g.icon className={cn("h-4 w-4 sm:h-[18px] sm:w-[18px]", on ? "text-white" : "text-[#8a7a6a]")} aria-hidden />
+                  <g.icon className={cn("h-4 w-4 sm:h-[18px] sm:w-[18px]", on ? "text-white" : "text-pf-8a7a6a")} aria-hidden />
                   {waiting ? <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">{waiting}</span> : null}
                   {dotOf(g) && <span aria-label="Something is due" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />}
                 </span>
-                <Label text={word(single ? g.items[0].short : g.short)} className={cn("max-w-full [overflow-wrap:anywhere] text-center text-[9px] font-bold leading-tight sm:text-[10px]", on ? "text-white" : "text-[#8a7a6a]")} />
+                <Label text={word(single ? g.items[0].short : g.short)} className={cn("max-w-full [overflow-wrap:anywhere] text-center text-[9px] font-bold leading-tight sm:text-[10px]", on ? "text-white" : "text-pf-8a7a6a")} />
               </button>
             );
           })}

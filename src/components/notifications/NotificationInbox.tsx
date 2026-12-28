@@ -111,7 +111,7 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
         {/* in the profile the title sits on the top line, beside Back */}
         {!embedded && (
           <div>
-            <Heading className="font-serif text-3xl font-bold text-maroon">{"Notifications"}</Heading>
+            <Heading className="font-serif text-3xl font-bold text-pf-6b1f1f">{"Notifications"}</Heading>
             <p className="mt-1 text-sm text-[#595656]">{"Events, seva, updates and your registration."}</p>
           </div>
         )}
@@ -120,7 +120,7 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
             type="button"
             onClick={() => void read()}
             disabled={saving || loading}
-            className="flex items-center gap-1.5 rounded-lg border border-[#e87722] px-3 py-2 text-sm font-semibold text-[#e87722] transition-colors hover:bg-[#fde9c8]"
+            className="flex items-center gap-1.5 rounded-lg border border-pf-e87722 px-3 py-2 text-sm font-semibold text-pf-e87722 transition-colors hover:bg-pf-fde9c8"
           >
             <CheckCheck className="h-4 w-4" aria-hidden />
             {"Mark all as read"}
@@ -142,8 +142,8 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
             className={cn(
               "shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
               filter === f.key
-                ? "border-[#e87722] bg-[#e87722] text-white"
-                : "border-[#d4af37]/40 bg-white text-maroon hover:bg-[#fff8ec]",
+                ? "border-pf-e87722 bg-pf-e87722 text-white"
+                : "border-pf-d4af37/40 bg-white text-pf-6b1f1f hover:bg-[#fff8ec]",
             )}
           >
             {f.label}
@@ -151,7 +151,7 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
         ))}
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-white shadow-sm">
+      <div className="mt-5 overflow-hidden rounded-2xl border border-pf-d4af37/30 bg-white shadow-sm">
         {loading && (
           <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#595656]">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -165,8 +165,8 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
 
         {!loading && !failed && items.length === 0 && (
           <div className="px-6 py-16 text-center">
-            <Bell className="mx-auto h-9 w-9 text-[#d4af37]" aria-hidden />
-            <p className="mt-3 font-medium text-maroon">{filter === "unread" ? "Nothing unread" : "Nothing here yet"}</p>
+            <Bell className="mx-auto h-9 w-9 text-pf-d4af37" aria-hidden />
+            <p className="mt-3 font-medium text-pf-6b1f1f">{filter === "unread" ? "Nothing unread" : "Nothing here yet"}</p>
             <p className="mt-1 text-sm text-[#595656]">{"When there is an event, a seva drive or news from Shyam Jagat Foundation, you will see it here."}</p>
           </div>
         )}
@@ -177,21 +177,21 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
             return (
               <div
                 key={item.id}
-                className={cn("flex gap-4 border-b border-[#d4af37]/15 px-4 py-4 last:border-0 sm:px-5", !item.readAt && "bg-[#fffbf3]")}
+                className={cn("flex gap-4 border-b border-pf-d4af37/15 px-4 py-4 last:border-0 sm:px-5", !item.readAt && "bg-[#fffbf3]")}
               >
                 <span className={cn("mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full", meta.tint)}>
                   <meta.Icon className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                    <p className={cn("text-maroon", item.readAt ? "font-medium" : "font-semibold")}>{item.title ?? meta.label}</p>
+                    <p className={cn("text-pf-6b1f1f", item.readAt ? "font-medium" : "font-semibold")}>{item.title ?? meta.label}</p>
                     <span className="shrink-0 text-xs text-[#8a8585]">{timeAgo(item.createdAt)}</span>
                   </div>
                   <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere] text-sm leading-relaxed text-[#595656]">{item.message}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                    <span className="rounded-full bg-maroon/5 px-2 py-0.5 text-maroon">{meta.label}</span>
+                    <span className="rounded-full bg-pf-6b1f1f/5 px-2 py-0.5 text-pf-6b1f1f">{meta.label}</span>
                     {item.link && (
-                      <button type="button" onClick={() => open(item)} className="font-semibold text-[#e87722] hover:underline">
+                      <button type="button" onClick={() => open(item)} className="font-semibold text-pf-e87722 hover:underline">
                         {"Open"}
                       </button>
                     )}
@@ -202,7 +202,7 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
                     )}
                   </div>
                 </div>
-                {!item.readAt && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#e87722]" aria-label="Unread" />}
+                {!item.readAt && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-pf-e87722" aria-label="Unread" />}
               </div>
             );
           })}
@@ -214,7 +214,7 @@ export default function NotificationInbox({ embedded = false }: { embedded?: boo
             type="button"
             onClick={() => void loadMore()}
             disabled={more}
-            className="rounded-lg border border-[#d4af37]/50 bg-white px-5 py-2 text-sm font-semibold text-maroon transition-colors hover:bg-[#fff8ec] disabled:opacity-60"
+            className="rounded-lg border border-pf-d4af37/50 bg-white px-5 py-2 text-sm font-semibold text-pf-6b1f1f transition-colors hover:bg-[#fff8ec] disabled:opacity-60"
           >
             {more ? "Loading…" : "Load older"}
           </button>

@@ -205,23 +205,23 @@ function PersonCard({ person }: { person: ReferredPerson }) {
   const say = useHindiWords([person.location], hindi);
   const kinds = [person.isVolunteer && "Volunteer", ...person.types.map((k) => KIND[k] ?? k)].filter(Boolean) as string[];
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-2xl border border-[#e0b94f]/50 bg-[#fffaf0] shadow-[0_10px_24px_rgba(107,31,31,0.1)] transition-transform hover:-translate-y-1">
-      <div className="relative h-14 bg-gradient-to-br from-[#8a2222] to-[#4a0e0e]">
-        <Mandala className="pointer-events-none absolute -right-6 -top-8 h-28 w-28 text-[#f6dc8c]/30" />
-        <span className="absolute right-3 top-3 rounded-full bg-[#ffd04f] px-2.5 py-0.5 text-[11px] font-extrabold text-[#4a0e0e]">+{person.points}</span>
+    <article className="relative flex flex-col overflow-hidden rounded-2xl border border-pf-e0b94f/50 bg-[#fffaf0] shadow-[0_10px_24px_rgb(var(--pf-6b1f1f,107_31_31)/0.1)] transition-transform hover:-translate-y-1">
+      <div className="relative h-14 bg-gradient-to-br from-[#8a2222] to-pf-4a0e0e">
+        <Mandala className="pointer-events-none absolute -right-6 -top-8 h-28 w-28 text-pf-f6dc8c/30" />
+        <span className="absolute right-3 top-3 rounded-full bg-pf-ffd04f px-2.5 py-0.5 text-[11px] font-extrabold text-pf-4a0e0e">+{person.points}</span>
       </div>
       <div className="-mt-8 flex flex-1 flex-col items-center gap-2 px-4 pb-4 text-center">
-        <span className="relative h-16 w-16 rounded-full bg-gradient-to-br from-[#f9e29c] to-[#a8740c] p-[3px] shadow-md">
+        <span className="relative h-16 w-16 rounded-full bg-gradient-to-br from-pf-f9e29c to-pf-a8740c p-[3px] shadow-md">
           {person.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={person.photoUrl} alt="" className="h-full w-full rounded-full object-cover" />
           ) : (
-            <span className="notranslate flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-lg font-bold text-[#7a1f1f]" translate="no">{initials(displayPersonName(person.name, hindi))}</span>
+            <span className="notranslate flex h-full w-full items-center justify-center rounded-full bg-pf-fdf0d5 font-serif text-lg font-bold text-pf-7a1f1f" translate="no">{initials(displayPersonName(person.name, hindi))}</span>
           )}
         </span>
-        <p className="notranslate flex max-w-full items-center gap-1 font-serif text-[17px] font-bold text-[#4a0e0e]" translate="no">
+        <p className="notranslate flex max-w-full items-center gap-1 font-serif text-[17px] font-bold text-pf-4a0e0e" translate="no">
           <span key={displayPersonName(person.name, hindi)} className="truncate">{displayPersonName(person.name, hindi)}</span>
-          {person.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#b8860b]" aria-label={t.verified} />}
+          {person.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-pf-b8860b" aria-label={t.verified} />}
         </p>
         <div className="flex flex-wrap justify-center gap-1.5">
           {kinds.slice(0, 3).map((k) => (
@@ -229,15 +229,15 @@ function PersonCard({ person }: { person: ReferredPerson }) {
           ))}
         </div>
         {person.location && (
-          <p className="flex max-w-full items-center gap-1 text-xs text-[#6b4f4f]">
-            <MapPin className="h-3 w-3 shrink-0 text-[#e47105]" aria-hidden />
+          <p className="flex max-w-full items-center gap-1 text-xs text-pf-6b4f4f">
+            <MapPin className="h-3 w-3 shrink-0 text-pf-e47105" aria-hidden />
             <span key={say(person.location)} className="notranslate truncate" translate="no">{say(person.location)}</span>
           </p>
         )}
-        {person.team ? <p className="text-[11px] font-bold text-[#e47105]">{t.team(person.team)}</p> : null}
-        <p className="mt-auto pt-1 text-[11px] text-[#9a7a52]">{`${t.joinedOn}: ${shortDate(person.joinedAt, hindi)}`}</p>
+        {person.team ? <p className="text-[11px] font-bold text-pf-e47105">{t.team(person.team)}</p> : null}
+        <p className="mt-auto pt-1 text-[11px] text-pf-9a7a52">{`${t.joinedOn}: ${shortDate(person.joinedAt, hindi)}`}</p>
         {person.cardCode && (
-          <Link href={`/card/${person.cardCode}`} className="flex items-center gap-1 text-xs font-bold text-[#e47105] hover:underline">
+          <Link href={`/card/${person.cardCode}`} className="flex items-center gap-1 text-xs font-bold text-pf-e47105 hover:underline">
             {t.seeCard}
             <ArrowRight className="h-3 w-3" aria-hidden />
           </Link>
@@ -256,20 +256,20 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
   const [editing, setEditing] = useState(false);
   if (!data) return null;
   return (
-    <section key={`${hindi}-${data.points}-${data.count}`} {...asWritten(hindi, "relative flex flex-col gap-3 overflow-hidden sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 rounded-[28px] bg-gradient-to-r from-[#6b1f1f] via-[#8a2a1a] to-[#b24a0c] p-4 text-white shadow-[0_16px_40px_rgba(107,31,31,0.25)] sm:p-6")}>
-      <Mandala className="gs-spin-slow pointer-events-none absolute -right-16 -top-20 h-64 w-64 text-[#ffd66b]/15" />
+    <section key={`${hindi}-${data.points}-${data.count}`} {...asWritten(hindi, "relative flex flex-col gap-3 overflow-hidden sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 rounded-[28px] bg-gradient-to-r from-pf-6b1f1f via-pf-8a2a1a to-pf-b24a0c p-4 text-white shadow-[0_16px_40px_rgb(var(--pf-6b1f1f,107_31_31)/0.25)] sm:p-6")}>
+      <Mandala className="gs-spin-slow pointer-events-none absolute -right-16 -top-20 h-64 w-64 text-pf-ffd66b/15" />
       {/* all their points (the welcome bonus included), in a raised light box */}
-      <div className="relative mb-1.5 flex min-w-[132px] shrink-0 flex-col items-center justify-center self-start rounded-2xl border border-white/80 bg-gradient-to-b from-[#fffaf0] via-[#fff1d6] to-[#ffdca0] px-5 py-3 text-center text-[#6b1f1f] shadow-[0_6px_0_#d39a45,0_14px_26px_rgba(0,0,0,0.28),inset_0_2px_0_rgba(255,255,255,0.95),inset_0_-2px_6px_rgba(178,74,12,0.15)] sm:self-center">
-        <p className={cn("font-bold uppercase text-[#b24a0c]", hindi ? "text-xs" : "text-[11px] tracking-[0.2em]")}>{t.strip}</p>
-        <p className="mt-0.5 font-serif text-3xl font-bold leading-none [text-shadow:0_1px_0_#fff,0_2px_0_rgba(178,74,12,0.25)] sm:text-4xl">{data.points}</p>
-        <p className="mt-1 text-xs font-medium text-[#8a5a3c]">{t.people(data.count)}</p>
+      <div className="relative mb-1.5 flex min-w-[132px] shrink-0 flex-col items-center justify-center self-start rounded-2xl border border-white/80 bg-gradient-to-b from-[#fffaf0] via-pf-fff1d6 to-pf-ffdca0 px-5 py-3 text-center text-pf-6b1f1f shadow-[0_6px_0_#d39a45,0_14px_26px_rgba(0,0,0,0.28),inset_0_2px_0_rgba(255,255,255,0.95),inset_0_-2px_6px_rgb(var(--pf-b24a0c,178_74_12)/0.15)] sm:self-center">
+        <p className={cn("font-bold uppercase text-pf-b24a0c", hindi ? "text-xs" : "text-[11px] tracking-[0.2em]")}>{t.strip}</p>
+        <p className="mt-0.5 font-serif text-3xl font-bold leading-none [text-shadow:0_1px_0_#fff,0_2px_0_rgb(var(--pf-b24a0c,178_74_12)/0.25)] sm:text-4xl">{data.points}</p>
+        <p className="mt-1 text-xs font-medium text-pf-8a5a3c">{t.people(data.count)}</p>
       </div>
       {/* the line and the code, centred against the points box */}
       <div className="relative flex min-w-0 flex-col justify-center sm:flex-[1_1_18rem] sm:self-center">
         <p className="text-sm text-white/90">{t.stripText(reward.joiner, reward.owner)}</p>
         {/* the pencil sits right after the code; a long code shrinks to fit instead of pushing it off */}
         <div className="mt-2 flex items-center gap-2">
-          <p className="notranslate min-w-0 font-extrabold text-[#ffe08f]" translate="no">
+          <p className="notranslate min-w-0 font-extrabold text-pf-ffe08f" translate="no">
             <FitLine text={data.code} className="text-base tracking-[0.1em] sm:text-xl" />
           </p>
           <button
@@ -278,15 +278,15 @@ export function ReferralStrip({ onOpen }: { onOpen: () => void }) {
             title={t.editCode}
             aria-label={t.editCode}
             aria-expanded={editing}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#ffd66b]/60 text-[#ffe08f] transition-colors hover:bg-white/10"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-pf-ffd66b/60 text-pf-ffe08f transition-colors hover:bg-white/10"
           >
             <Pencil className="h-4 w-4" aria-hidden />
           </button>
         </div>
-        {data.codeOffer ? <p className="mt-1 text-xs font-bold text-[#ffe08f]">{t.offerBadge(data.codeOffer)}</p> : null}
+        {data.codeOffer ? <p className="mt-1 text-xs font-bold text-pf-ffe08f">{t.offerBadge(data.codeOffer)}</p> : null}
       </div>
       <div className="relative flex max-w-full flex-wrap gap-2">
-        <button type="button" onClick={share} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold sm:px-4 sm:text-sm text-[#6b1f1f] transition-transform hover:-translate-y-0.5">
+        <button type="button" onClick={share} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold sm:px-4 sm:text-sm text-pf-6b1f1f transition-transform hover:-translate-y-0.5">
           {copied === "link" ? <Check className="h-4 w-4" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
           <span key={String(copied)}>{copied === "link" ? t.copied : t.invite}</span>
         </button>
@@ -314,20 +314,20 @@ function HowItWorks({ joiner, owner }: { joiner: number; owner: number }) {
   const { t } = useCopy(EN, HI);
   const icons = [Send, UserPlus, Gift];
   return (
-    <section className="rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7">
-      <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{t.how}</h3>
+    <section className="rounded-[28px] border border-pf-e0b94f/40 bg-white p-5 shadow-sm sm:p-7">
+      <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">{t.how}</h3>
       <ol className="mt-5 grid gap-4 sm:grid-cols-3">
         {t.steps(joiner, owner).map((step, i) => {
           const Icon = icons[i];
           return (
             <li key={step.title} className="relative flex gap-3 rounded-2xl bg-[#fff8ec] p-4 sm:flex-col sm:items-center sm:text-center">
-              <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9d2e] text-white shadow-[0_8px_18px_rgba(244,119,0,0.35)]">
+              <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pf-f47700 to-pf-ff9d2e text-white shadow-[0_8px_18px_rgb(var(--pf-f47700,244_119_0)/0.35)]">
                 <Icon className="h-5 w-5" aria-hidden />
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#6b1f1f] text-[11px] font-bold">{i + 1}</span>
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-pf-6b1f1f text-[11px] font-bold">{i + 1}</span>
               </span>
               <span className="min-w-0">
-                <span className="block font-serif text-base font-bold text-[#4a0e0e]">{step.title}</span>
-                <span className="mt-1 block text-[13px] leading-relaxed text-[#6b4f4f]">{step.text}</span>
+                <span className="block font-serif text-base font-bold text-pf-4a0e0e">{step.title}</span>
+                <span className="mt-1 block text-[13px] leading-relaxed text-pf-6b4f4f">{step.text}</span>
               </span>
             </li>
           );
@@ -340,17 +340,17 @@ function HowItWorks({ joiner, owner }: { joiner: number; owner: number }) {
 /** One of my codes: what it is, the code, and buttons to copy and change it. */
 function CodeRow({ label, code, copied, onCopy, onEdit, copyLabel, editLabel }: { label: string; code: string; copied: boolean; onCopy: () => void; onEdit: () => void; copyLabel: string; editLabel: string }) {
   return (
-    <div className="flex items-center gap-1 rounded-2xl border border-[#eadfcd] bg-[#fffaf2] py-3 pl-3 pr-1 sm:gap-2 sm:pl-4 sm:pr-2">
+    <div className="flex items-center gap-1 rounded-2xl border border-pf-eadfcd bg-[#fffaf2] py-3 pl-3 pr-1 sm:gap-2 sm:pl-4 sm:pr-2">
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#a08b76]">{label}</p>
-        <p className="notranslate font-extrabold text-[#6b1f1f]" translate="no">
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-pf-a08b76">{label}</p>
+        <p className="notranslate font-extrabold text-pf-6b1f1f" translate="no">
           <FitLine text={code} className="text-sm tracking-wide sm:text-xl sm:tracking-[0.1em]" />
         </p>
       </div>
-      <button type="button" onClick={onCopy} title={copyLabel} aria-label={copyLabel} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#b8860b] transition-colors hover:bg-[#f6e9d2]">
+      <button type="button" onClick={onCopy} title={copyLabel} aria-label={copyLabel} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-pf-b8860b transition-colors hover:bg-pf-f6e9d2">
         {copied ? <Check className="h-5 w-5 text-green-600" aria-hidden /> : <Copy className="h-5 w-5" aria-hidden />}
       </button>
-      <button type="button" onClick={onEdit} title={editLabel} aria-label={editLabel} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#6b1f1f] transition-colors hover:bg-[#f6e9d2]">
+      <button type="button" onClick={onEdit} title={editLabel} aria-label={editLabel} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-pf-6b1f1f transition-colors hover:bg-pf-f6e9d2">
         <Pencil className="h-4 w-4" aria-hidden />
       </button>
     </div>
@@ -379,7 +379,7 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
   };
 
   if (!data && !failed) {
-    return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-[#e47105]" aria-label={t.loading} /></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-pf-e47105" aria-label={t.loading} /></div>;
   }
 
   const stats = data
@@ -408,13 +408,13 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
   // Made afresh when the language or a figure changes, so what is on the screen is never an older figure.
   return (
     <div key={`${hindi}-${data?.points}-${data?.count}-${failed}`} {...asWritten(hindi, "flex flex-col gap-6")}>
-      <section className="relative overflow-hidden rounded-[24px] border border-[#e0b94f]/40 bg-white p-5 shadow-[0_16px_40px_rgba(107,31,31,0.08)] sm:p-7">
-        <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#e47105] via-[#ffd04f] to-[#e47105]" />
+      <section className="relative overflow-hidden rounded-[24px] border border-pf-e0b94f/40 bg-white p-5 shadow-[0_16px_40px_rgb(var(--pf-6b1f1f,107_31_31)/0.08)] sm:p-7">
+        <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-pf-e47105 via-pf-ffd04f to-pf-e47105" />
         <div className="grid gap-7 lg:grid-cols-2 lg:gap-0">
           {/* what it is, what each side earns, and the QR code */}
           <div className="flex flex-col gap-5 lg:pr-8">
             <div>
-              <h2 className="font-serif text-2xl font-bold text-[#6b1f1f] sm:text-[28px]">{t.title}</h2>
+              <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f sm:text-[28px]">{t.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-[#6b6b6b]">{t.intro(reward.joiner, reward.owner, parts)}</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -423,30 +423,30 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
                 { who: t.youGet, value: reward.owner, icon: Gift, how: t.youEach },
               ].map((side) => (
                 <div key={side.who} className="flex min-w-0 flex-col items-start gap-2 rounded-2xl bg-[#fff6e8] p-3 sm:flex-row sm:items-center sm:gap-3 sm:px-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#e47105] shadow-sm">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pf-e47105 shadow-sm">
                     <side.icon className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs text-[#8a7d72]">{side.who}</span>
-                    <span className="block text-lg font-extrabold leading-tight text-[#6b1f1f]">
-                      {side.value} <span className="text-xs font-bold text-[#c2570c]">{t.points}</span>
+                    <span className="block text-xs text-pf-8a7d72">{side.who}</span>
+                    <span className="block text-lg font-extrabold leading-tight text-pf-6b1f1f">
+                      {side.value} <span className="text-xs font-bold text-pf-c2570c">{t.points}</span>
                     </span>
-                    {side.how && <span className="mt-0.5 block text-[11px] leading-snug text-[#8a7d72]">{side.how}</span>}
+                    {side.how && <span className="mt-0.5 block text-[11px] leading-snug text-pf-8a7d72">{side.how}</span>}
                   </span>
                 </div>
               ))}
             </div>
             {(level2 > 0 || beyond > 0) && (
-              <p className="-mt-2 text-xs leading-relaxed text-[#8a7d72]">{[level2 > 0 && t.chain(level2), beyond > 0 && t.chainDeeper(beyond)].filter(Boolean).join(" ")}</p>
+              <p className="-mt-2 text-xs leading-relaxed text-pf-8a7d72">{[level2 > 0 && t.chain(level2), beyond > 0 && t.chainDeeper(beyond)].filter(Boolean).join(" ")}</p>
             )}
             {data && qr && (
-              <div className="flex items-center gap-4 rounded-2xl border border-[#f0e3cc] p-3">
+              <div className="flex items-center gap-4 rounded-2xl border border-pf-f0e3cc p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qr} alt={t.qr} className="h-20 w-20 shrink-0 rounded-lg border border-[#f0e3cc] bg-white p-1" />
+                <img src={qr} alt={t.qr} className="h-20 w-20 shrink-0 rounded-lg border border-pf-f0e3cc bg-white p-1" />
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#3e1815]">{t.qr}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#8a7d72]">{t.qrText}</p>
-                  <a href={qr} download={`shyam-jagat-referral-${data.code}.png`} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#e47105] hover:underline">
+                  <p className="text-sm font-bold text-pf-3e1815">{t.qr}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-pf-8a7d72">{t.qrText}</p>
+                  <a href={qr} download={`shyam-jagat-referral-${data.code}.png`} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-pf-e47105 hover:underline">
                     <QrCode className="h-3.5 w-3.5" aria-hidden />
                     {t.qrSave}
                   </a>
@@ -457,7 +457,7 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
 
           {/* my codes and the ways to share them */}
           {data ? (
-            <div className="flex flex-col gap-3 lg:border-l lg:border-[#f0e3cc] lg:pl-8">
+            <div className="flex flex-col gap-3 lg:border-l lg:border-pf-f0e3cc lg:pl-8">
               <CodeRow label={t.myCode} code={data.code} copied={copiedText === data.code} onCopy={() => copyText(data.code)} onEdit={() => setEditingSlot(editingSlot === 1 ? null : 1)} copyLabel={t.copyCode} editLabel={t.editCode} />
               {editingSlot === 1 && <ReferralCodeEditor tone="light" current={data.code} startOpen onClose={() => setEditingSlot(null)} onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))} />}
 
@@ -466,16 +466,16 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
                   <CodeRow label={t.secondCode} code={data.secondCode} copied={copiedText === data.secondCode} onCopy={() => copyText(data.secondCode!)} onEdit={() => setEditingSlot(editingSlot === 2 ? null : 2)} copyLabel={t.copyCode} editLabel={t.editCode} />
                 ) : (
                   editingSlot !== 2 && (
-                    <button type="button" onClick={() => setEditingSlot(2)} className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-[#d9c7a8] px-4 py-3 text-sm font-semibold text-[#6b1f1f] transition-colors hover:border-[#e47105] hover:bg-[#fffaf2]">
-                      <Plus className="h-4 w-4 text-[#e47105]" aria-hidden />
+                    <button type="button" onClick={() => setEditingSlot(2)} className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-pf-d9c7a8 px-4 py-3 text-sm font-semibold text-pf-6b1f1f transition-colors hover:border-pf-e47105 hover:bg-[#fffaf2]">
+                      <Plus className="h-4 w-4 text-pf-e47105" aria-hidden />
                       {t.addSecond}
                     </button>
                   )
                 ))}
               {editingSlot === 2 && <ReferralCodeEditor tone="light" slot={2} current={data.secondCode ?? ""} startOpen onClose={() => setEditingSlot(null)} onChanged={() => window.dispatchEvent(new Event(ACCOUNT_CHANGED))} />}
 
-              <p className="notranslate mt-1 flex items-center gap-2 text-sm font-semibold text-[#6b1f1f]" translate="no">
-                <Link2 className="h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
+              <p className="notranslate mt-1 flex items-center gap-2 text-sm font-semibold text-pf-6b1f1f" translate="no">
+                <Link2 className="h-4 w-4 shrink-0 text-pf-e47105" aria-hidden />
                 <span className="min-w-0 break-all">{referralLinkText(data.code)}</span>
               </p>
 
@@ -484,21 +484,21 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
                   <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
                   <span className="whitespace-nowrap">{t.whatsappShort}</span>
                 </button>
-                <button type="button" onClick={share} className="flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl bg-[#e47105] px-2 text-[11px] sm:px-3 sm:text-sm font-bold text-white transition-opacity hover:opacity-90">
+                <button type="button" onClick={share} className="flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl bg-pf-e47105 px-2 text-[11px] sm:px-3 sm:text-sm font-bold text-white transition-opacity hover:opacity-90">
                   <Share2 className="h-4 w-4 shrink-0" aria-hidden />
                   <span className="whitespace-nowrap">{t.share}</span>
                 </button>
-                <button type="button" onClick={() => copy("link")} className="flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl border border-[#e0b94f] px-2 text-[11px] sm:px-3 sm:text-sm font-bold text-[#6b1f1f] transition-colors hover:bg-[#fff4d6]">
+                <button type="button" onClick={() => copy("link")} className="flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl border border-pf-e0b94f px-2 text-[11px] sm:px-3 sm:text-sm font-bold text-pf-6b1f1f transition-colors hover:bg-pf-fff4d6">
                   {copied === "link" ? <Check className="h-4 w-4 shrink-0" aria-hidden /> : <Link2 className="h-4 w-4 shrink-0" aria-hidden />}
                   <span key={String(copied)} className="whitespace-nowrap">{copied === "link" ? t.copied : t.copyLink}</span>
                 </button>
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#e0b94f] bg-[#fffaf2] px-4 py-6 text-center">
-              <p className="font-serif text-lg font-bold text-[#6b1f1f]">{t.soon}</p>
+            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-pf-e0b94f bg-[#fffaf2] px-4 py-6 text-center">
+              <p className="font-serif text-lg font-bold text-pf-6b1f1f">{t.soon}</p>
               <p className="text-sm text-[#6b6b6b]">{t.soonText}</p>
-              <button type="button" onClick={retry} disabled={loading} className="mt-1 flex items-center gap-2 rounded-xl bg-[#e47105] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-70">
+              <button type="button" onClick={retry} disabled={loading} className="mt-1 flex items-center gap-2 rounded-xl bg-pf-e47105 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-70">
                 <RotateCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} aria-hidden />
                 {t.retry}
               </button>
@@ -510,12 +510,12 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
       {data && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-[#d4af37]/30 bg-white px-3.5 py-3.5 shadow-sm">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-[#e47105]">
+            <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-pf-d4af37/30 bg-white px-3.5 py-3.5 shadow-sm">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pf-fff1d8 text-pf-e47105">
                 <s.icon className="h-5 w-5" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block text-2xl font-extrabold leading-tight text-maroon">{s.value}</span>
+                <span className="block text-2xl font-extrabold leading-tight text-pf-6b1f1f">{s.value}</span>
                 <span className="block text-[11px] leading-snug text-[#6b6b6b]">{s.label}</span>
               </span>
             </div>
@@ -524,8 +524,8 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
       )}
 
       {data?.invitedBy && (
-        <p className="flex items-center gap-2 rounded-2xl border border-[#d4af37]/30 bg-white px-4 py-3 text-sm text-[#3e1815]">
-          <UserPlus className="h-4 w-4 shrink-0 text-[#e47105]" aria-hidden />
+        <p className="flex items-center gap-2 rounded-2xl border border-pf-d4af37/30 bg-white px-4 py-3 text-sm text-pf-3e1815">
+          <UserPlus className="h-4 w-4 shrink-0 text-pf-e47105" aria-hidden />
           {data.invitedBy.name ? (
             <span>
               {`${t.invitedBy}: `}
@@ -543,10 +543,10 @@ export default function ReferralSection({ me }: { me?: { name: string; photoUrl:
       <HowItWorks joiner={reward.joiner} owner={reward.owner} />
 
       {data && (
-        <section className="rounded-[28px] border border-[#e0b94f]/40 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="font-serif text-xl font-bold text-[#6b1f1f]">{t.who}</h3>
+        <section className="rounded-[28px] border border-pf-e0b94f/40 bg-white p-5 shadow-sm sm:p-7">
+          <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">{t.who}</h3>
           {data.people.length === 0 ? (
-            <p className="mt-5 rounded-2xl border border-dashed border-[#d4af37]/50 px-4 py-8 text-center text-sm text-[#8a8580]">{t.none}</p>
+            <p className="mt-5 rounded-2xl border border-dashed border-pf-d4af37/50 px-4 py-8 text-center text-sm text-[#8a8580]">{t.none}</p>
           ) : (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {data.people.map((person) => (

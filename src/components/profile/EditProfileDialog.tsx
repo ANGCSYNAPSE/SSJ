@@ -8,7 +8,7 @@ import { PLATFORMS, handleOf, linkFrom } from "@/components/profile/socialLinks"
 import { ApiError, meApi, type Dashboard, type FamilyPerson, type LinkKey, type PersonalDetails } from "@/lib/api";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-[#e8ddd0] bg-white px-4 text-sm text-[#3e1815] placeholder-[#a39a92] shadow-sm transition focus:border-[#e87722] focus:outline-none focus:ring-4 focus:ring-[#e87722]/15";
+  "h-12 w-full rounded-xl border border-[#e8ddd0] bg-white px-4 text-sm text-pf-3e1815 placeholder-[#a39a92] shadow-sm transition focus:border-pf-e87722 focus:outline-none focus:ring-4 focus:ring-pf-e87722/15";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -16,7 +16,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function Part({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-3 mt-7 first:mt-0">
-      <h3 className="font-serif text-lg font-bold text-[#6b1f1f]">{title}</h3>
+      <h3 className="font-serif text-lg font-bold text-pf-6b1f1f">{title}</h3>
       {hint && <p className="text-sm text-[#6b6b6b]">{hint}</p>}
     </div>
   );
@@ -38,7 +38,7 @@ function Field({ label, optional = true, children, wide = false }: { label: stri
 function Tick({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className="inline-flex items-center gap-2 self-start text-[13px] font-semibold text-[#444]">
-      <span className={`flex h-5 w-5 items-center justify-center rounded-md border transition-colors ${checked ? "border-[#e87722] bg-[#e87722] text-white" : "border-[#d9cbb9] bg-white"}`}>
+      <span className={`flex h-5 w-5 items-center justify-center rounded-md border transition-colors ${checked ? "border-pf-e87722 bg-pf-e87722 text-white" : "border-pf-d9cbb9 bg-white"}`}>
         {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />}
       </span>
       {label}
@@ -182,17 +182,17 @@ export default function EditProfileDialog({
       <div role="dialog" aria-modal="true" aria-label="Edit profile" className="gs-rise relative flex max-h-[94vh] w-full max-w-[760px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#f0e6d9] px-6 py-5 sm:px-8">
           <div>
-            <h2 className="font-serif text-2xl font-bold text-[#6b1f1f]">{"Edit your profile"}</h2>
+            <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{"Edit your profile"}</h2>
             <p className="mt-1 text-sm text-[#6b6b6b]">{"Shown on your profile and card."}</p>
           </div>
-          <button type="button" onClick={onClose} disabled={saving} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdf6ec] text-[#3e1815] transition-colors hover:bg-[#f3e3c3]">
+          <button type="button" onClick={onClose} disabled={saving} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdf6ec] text-pf-3e1815 transition-colors hover:bg-pf-f3e3c3">
             <X className="h-5 w-5" />
           </button>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-8">
           <div className="mb-5">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e8ddd0] px-4 py-2 text-sm font-semibold text-maroon focus-within:ring-2 focus-within:ring-primary">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e8ddd0] px-4 py-2 text-sm font-semibold text-pf-6b1f1f focus-within:ring-2 focus-within:ring-pf-e87722">
               <Camera className="size-4" aria-hidden />
               {uploading ? "Uploading photo…" : "Change profile photo"}
               <input
@@ -222,7 +222,7 @@ export default function EditProfileDialog({
                 <Field label="Gender">
                   <div className="flex h-12 gap-2">
                     {GENDERS.map(([key, text]) => (
-                      <button key={key} type="button" onClick={() => setGender(gender === key ? null : key)} aria-pressed={gender === key} className={`flex-1 rounded-xl border text-sm font-semibold transition-colors ${gender === key ? "border-[#e87722] bg-[#fff1e3] text-[#9a4b06]" : "border-[#e8ddd0] text-[#5b4a40] hover:bg-[#fffaf3]"}`}>
+                      <button key={key} type="button" onClick={() => setGender(gender === key ? null : key)} aria-pressed={gender === key} className={`flex-1 rounded-xl border text-sm font-semibold transition-colors ${gender === key ? "border-pf-e87722 bg-pf-fff1e3 text-pf-9a4b06" : "border-[#e8ddd0] text-pf-5b4a40 hover:bg-[#fffaf3]"}`}>
                         {text}
                       </button>
                     ))}
@@ -233,8 +233,8 @@ export default function EditProfileDialog({
                 </Field>
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[13px] font-semibold text-[#444]">{"Mobile number"}</span>
-                  <span className={`flex h-12 items-center rounded-xl border bg-white ${fieldErrors.mobile ? "border-red-400" : "border-[#e8dccb]"} focus-within:border-[#e87722]`}>
-                    <span className="notranslate pl-4 pr-1 text-sm font-semibold text-[#5b4a40]" translate="no">
+                  <span className={`flex h-12 items-center rounded-xl border bg-white ${fieldErrors.mobile ? "border-red-400" : "border-pf-e8dccb"} focus-within:border-pf-e87722`}>
+                    <span className="notranslate pl-4 pr-1 text-sm font-semibold text-pf-5b4a40" translate="no">
                       {"+91"}
                     </span>
                     <input
@@ -244,14 +244,14 @@ export default function EditProfileDialog({
                       autoComplete="tel-national"
                       aria-label="Mobile number"
                       aria-invalid={Boolean(fieldErrors.mobile)}
-                      className="notranslate h-full min-w-0 flex-1 rounded-r-xl bg-transparent pr-4 text-sm text-[#3e1815] focus:outline-none"
+                      className="notranslate h-full min-w-0 flex-1 rounded-r-xl bg-transparent pr-4 text-sm text-pf-3e1815 focus:outline-none"
                       translate="no"
                     />
                   </span>
                   {fieldErrors.mobile && <span className="text-xs text-red-600">{fieldErrors.mobile}</span>}
                   {mobileChanged && (
                     <>
-                      <span className="text-[11px] text-[#8a6d3b]">{"A new number needs verifying with a code after you save."}</span>
+                      <span className="text-[11px] text-pf-8a6d3b">{"A new number needs verifying with a code after you save."}</span>
                       <input
                         type="password"
                         value={password}
@@ -300,7 +300,7 @@ export default function EditProfileDialog({
               </span>
               <span className="text-xs font-normal text-[#8c8c8c]">{bio.length}/300</span>
             </span>
-            <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 300))} rows={2} placeholder="For example: Bhajan singer from Jaipur. Seva is my prayer." className="w-full resize-none rounded-xl border border-[#e8ddd0] bg-white p-4 text-sm leading-relaxed text-[#3e1815] placeholder-[#a39a92] shadow-sm transition focus:border-[#e87722] focus:outline-none focus:ring-4 focus:ring-[#e87722]/15" />
+            <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 300))} rows={2} placeholder="For example: Bhajan singer from Jaipur. Seva is my prayer." className="w-full resize-none rounded-xl border border-[#e8ddd0] bg-white p-4 text-sm leading-relaxed text-pf-3e1815 placeholder-[#a39a92] shadow-sm transition focus:border-pf-e87722 focus:outline-none focus:ring-4 focus:ring-pf-e87722/15" />
           </label>
 
           {had && (
@@ -312,7 +312,7 @@ export default function EditProfileDialog({
                     {([["married", "Yes"], ["single", "No"]] as const).map(([key, text]) => {
                       const on = key === "married" ? married : marital === "single";
                       return (
-                        <button key={key} type="button" onClick={() => setMarital(on ? null : key)} aria-pressed={on} className={`flex-1 rounded-xl border text-sm font-semibold transition-colors ${on ? "border-[#e87722] bg-[#fff1e3] text-[#9a4b06]" : "border-[#e8ddd0] text-[#5b4a40] hover:bg-[#fffaf3]"}`}>
+                        <button key={key} type="button" onClick={() => setMarital(on ? null : key)} aria-pressed={on} className={`flex-1 rounded-xl border text-sm font-semibold transition-colors ${on ? "border-pf-e87722 bg-pf-fff1e3 text-pf-9a4b06" : "border-[#e8ddd0] text-pf-5b4a40 hover:bg-[#fffaf3]"}`}>
                           {text}
                         </button>
                       );
@@ -334,7 +334,7 @@ export default function EditProfileDialog({
                 )}
               </div>
 
-              <div className="mt-5 rounded-2xl border border-[#f0e3cc] bg-[#fffaf3] p-4">
+              <div className="mt-5 rounded-2xl border border-pf-f0e3cc bg-[#fffaf3] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <Tick
                     checked={hasKids}
@@ -347,7 +347,7 @@ export default function EditProfileDialog({
                   {hasKids && (
                     <label className="flex items-center gap-2 text-[13px] font-semibold text-[#444]">
                       {"How many?"}
-                      <select value={children.length} onChange={(e) => setKidCount(Number(e.target.value))} className="h-10 rounded-xl border border-[#e8ddd0] bg-white px-3 text-sm text-[#3e1815] focus:border-[#e87722] focus:outline-none">
+                      <select value={children.length} onChange={(e) => setKidCount(Number(e.target.value))} className="h-10 rounded-xl border border-[#e8ddd0] bg-white px-3 text-sm text-pf-3e1815 focus:border-pf-e87722 focus:outline-none">
                         {Array.from({ length: 12 }, (_, i) => (
                           <option key={i + 1} value={i + 1}>
                             {i + 1}
@@ -361,7 +361,7 @@ export default function EditProfileDialog({
                   <ul className="mt-4 flex flex-col gap-3">
                     {children.map((child, i) => (
                       <li key={i} className="grid gap-2 sm:grid-cols-[auto_1.4fr_1fr_1fr] sm:items-center">
-                        <span className="text-xs font-bold uppercase tracking-wide text-[#9a4b06]">{`Child ${i + 1}`}</span>
+                        <span className="text-xs font-bold uppercase tracking-wide text-pf-9a4b06">{`Child ${i + 1}`}</span>
                         <input value={child.name} onChange={(e) => setKid(i, { name: e.target.value })} maxLength={120} placeholder="Name" aria-label={`Child ${i + 1} name`} className={inputClass} />
                         <input type="date" onClick={openPicker} value={child.dateOfBirth ?? ""} max={today()} min="1900-01-01" onChange={(e) => setKid(i, { dateOfBirth: e.target.value })} aria-label={`Child ${i + 1} date of birth`} className={inputClass} />
                         <select value={child.gender ?? ""} onChange={(e) => setKid(i, { gender: (e.target.value || null) as FamilyPerson["gender"] })} aria-label={`Child ${i + 1}: son or daughter`} className={inputClass}>
@@ -379,7 +379,7 @@ export default function EditProfileDialog({
           )}
 
           <div className="mt-7">
-            <h3 className="font-serif text-lg font-bold text-[#6b1f1f]">{"Your links"}</h3>
+            <h3 className="font-serif text-lg font-bold text-pf-6b1f1f">{"Your links"}</h3>
             <p className="mb-3 text-sm text-[#6b6b6b]">{"Just write your username. Leave a box empty to skip it."}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {PLATFORMS.map((p) => (
@@ -388,11 +388,11 @@ export default function EditProfileDialog({
                     <p.icon size={18} color={p.colour} />
                     {p.label}
                   </span>
-                  <span className={`flex h-12 items-center overflow-hidden rounded-xl border bg-white shadow-sm transition focus-within:border-[#e87722] focus-within:ring-4 focus-within:ring-[#e87722]/15 ${fieldErrors[p.key] ? "border-red-400" : "border-[#e8ddd0]"}`}>
-                    <span className="notranslate shrink-0 border-r border-[#f0e6d9] bg-[#fdf8f1] px-3 py-3.5 text-[13px] text-[#8a7d72]" translate="no">
+                  <span className={`flex h-12 items-center overflow-hidden rounded-xl border bg-white shadow-sm transition focus-within:border-pf-e87722 focus-within:ring-4 focus-within:ring-pf-e87722/15 ${fieldErrors[p.key] ? "border-red-400" : "border-[#e8ddd0]"}`}>
+                    <span className="notranslate shrink-0 border-r border-[#f0e6d9] bg-[#fdf8f1] px-3 py-3.5 text-[13px] text-pf-8a7d72" translate="no">
                       {p.prefix ? p.prefix : "https://"}
                     </span>
-                    <input value={links[p.key]} onChange={(e) => setLinks((l) => ({ ...l, [p.key]: e.target.value.trim() }))} placeholder={p.placeholder} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-[#3e1815] placeholder-[#a39a92] focus:outline-none" />
+                    <input value={links[p.key]} onChange={(e) => setLinks((l) => ({ ...l, [p.key]: e.target.value.trim() }))} placeholder={p.placeholder} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-pf-3e1815 placeholder-[#a39a92] focus:outline-none" />
                   </span>
                   {fieldErrors[p.key] && <span className="text-xs text-red-600">{fieldErrors[p.key]}</span>}
                 </label>
@@ -404,10 +404,10 @@ export default function EditProfileDialog({
         </div>
 
         <footer className="flex shrink-0 items-center justify-end gap-3 border-t border-[#f0e6d9] px-6 py-4 sm:px-8">
-          <button type="button" onClick={onClose} disabled={saving} className="rounded-full px-5 py-3 text-sm font-semibold text-[#6b1f1f] transition-colors hover:bg-[#fdf6ec]">
+          <button type="button" onClick={onClose} disabled={saving} className="rounded-full px-5 py-3 text-sm font-semibold text-pf-6b1f1f transition-colors hover:bg-[#fdf6ec]">
             {"Cancel"}
           </button>
-          <button type="button" onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-full bg-[#e87722] px-8 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(232,119,34,0.35)] transition-transform hover:scale-[1.03] disabled:opacity-60">
+          <button type="button" onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-full bg-pf-e87722 px-8 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgb(var(--pf-e87722,232_119_34)/0.35)] transition-transform hover:scale-[1.03] disabled:opacity-60">
             {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             {saving ? "Saving…" : "Save changes"}
           </button>

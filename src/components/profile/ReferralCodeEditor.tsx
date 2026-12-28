@@ -115,24 +115,24 @@ export default function ReferralCodeEditor({
             setOpen(true);
             setMessage(null);
           }}
-          className="flex items-center gap-1.5 rounded-full border border-[#ffd66b]/60 px-3 py-1 text-xs font-bold text-[#ffe9b0] transition-colors hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full border border-pf-ffd66b/60 px-3 py-1 text-xs font-bold text-pf-ffe9b0 transition-colors hover:bg-white/10"
         >
           <Pencil className="h-3.5 w-3.5" aria-hidden />
           {slot === 2 ? (current ? t.changeSecond : t.addSecond) : t.change}
         </button>
-        {message && <p className={cn("text-center text-xs", message.ok ? "text-[#b8f5c8]" : "text-[#ffc4b8]")}>{message.text}</p>}
+        {message && <p className={cn("text-center text-xs", message.ok ? "text-pf-b8f5c8" : "text-[#ffc4b8]")}>{message.text}</p>}
       </div>
     );
   }
 
   const ready = check?.available && check.code === value && !checking;
   const light = tone === "light";
-  const muted = light ? "text-[#8a7d72]" : "text-white/70";
-  const good = light ? "text-green-700" : "text-[#b8f5c8]";
+  const muted = light ? "text-pf-8a7d72" : "text-white/70";
+  const good = light ? "text-green-700" : "text-pf-b8f5c8";
   const bad = light ? "text-red-600" : "text-[#ffc4b8]";
   return (
-    <div className={cn("mt-3 w-full rounded-2xl border p-3.5", light ? "border-[#eadfcd] bg-[#fffaf2]" : "border-[#ffd66b]/50 bg-white/10")}>
-      <label htmlFor={`new-referral-code-${slot}`} className={cn("text-xs font-bold", light ? "text-[#6b1f1f]" : "text-[#ffd66b]")}>
+    <div className={cn("mt-3 w-full rounded-2xl border p-3.5", light ? "border-pf-eadfcd bg-[#fffaf2]" : "border-pf-ffd66b/50 bg-white/10")}>
+      <label htmlFor={`new-referral-code-${slot}`} className={cn("text-xs font-bold", light ? "text-pf-6b1f1f" : "text-pf-ffd66b")}>
         {t.label}
       </label>
       <div className="mt-1.5 flex gap-2">
@@ -144,7 +144,7 @@ export default function ReferralCodeEditor({
           placeholder={current || "9876543210"}
           onChange={(e) => setValue(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
           onKeyDown={(e) => e.key === "Enter" && ready && save()}
-          className="notranslate min-w-0 flex-1 rounded-xl border-2 border-[#ffd66b] bg-white px-3 py-2 text-lg font-extrabold tracking-[0.18em] text-[#6b1f1f] placeholder:text-[#c9b48f] focus:outline-none"
+          className="notranslate min-w-0 flex-1 rounded-xl border-2 border-pf-ffd66b bg-white px-3 py-2 text-lg font-extrabold tracking-[0.18em] text-pf-6b1f1f placeholder:text-pf-c9b48f focus:outline-none"
           translate="no"
         />
         <button
@@ -152,7 +152,7 @@ export default function ReferralCodeEditor({
           onClick={save}
           disabled={!ready || saving}
           title={t.save}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-3 text-sm font-bold text-white disabled:opacity-50"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-3 text-sm font-bold text-white disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
           <span className="hidden sm:inline">{t.save}</span>
@@ -165,7 +165,7 @@ export default function ReferralCodeEditor({
           }}
           title={t.cancel}
           aria-label={t.cancel}
-          className={cn("flex shrink-0 items-center rounded-xl border px-2.5", light ? "border-[#e8ddd0] text-[#6b1f1f] hover:bg-[#fdf3e3]" : "border-white/40 text-white/80 hover:bg-white/10")}
+          className={cn("flex shrink-0 items-center rounded-xl border px-2.5", light ? "border-[#e8ddd0] text-pf-6b1f1f hover:bg-pf-fdf3e3" : "border-white/40 text-white/80 hover:bg-white/10")}
         >
           <X className="h-4 w-4" aria-hidden />
         </button>

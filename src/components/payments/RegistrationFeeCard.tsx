@@ -148,13 +148,13 @@ export default function RegistrationFeeCard({
   const free = fee.status === "free";
 
   const full = (
-    <section className={cn("rounded-2xl bg-white p-5", compact ? "pr-12 pt-6" : cn("border shadow-sm", free ? "border-[#d4af37]/40" : partial ? "border-amber-300" : "border-red-200"))}>
+    <section className={cn("rounded-2xl bg-white p-5", compact ? "pr-12 pt-6" : cn("border shadow-sm", free ? "border-pf-d4af37/40" : partial ? "border-amber-300" : "border-red-200"))}>
       <div className="flex items-start gap-3">
-        <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", free ? "bg-[#fff1d8] text-[#e47105]" : partial ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-600")}>
+        <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", free ? "bg-pf-fff1d8 text-pf-e47105" : partial ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-600")}>
           <CircleAlert className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-serif text-lg font-bold text-maroon">
+          <h2 className="font-serif text-lg font-bold text-pf-6b1f1f">
             {free ? "Pay the membership fee (optional)" : partial ? `Balance of ${rupees(fee.balance)} pending` : "Registration fee pending"}
           </h2>
           <p className="text-sm text-[#595656]">
@@ -170,8 +170,8 @@ export default function RegistrationFeeCard({
       {/* paid / pending bar (not for a volunteer: there is nothing pending) */}
       {!free && (
       <div className="mt-4">
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#f3e3c3]">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffb347] transition-all duration-700" style={{ width: `${Math.round((fee.paid / fee.total) * 100)}%` }} />
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-pf-f3e3c3">
+          <div className="h-full rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ffb347 transition-all duration-700" style={{ width: `${Math.round((fee.paid / fee.total) * 100)}%` }} />
         </div>
         <div className="mt-1.5 flex justify-between text-xs font-semibold">
           <span className="text-green-700">Paid {rupees(fee.paid)}</span>
@@ -186,7 +186,7 @@ export default function RegistrationFeeCard({
           <button
             type="button"
             onClick={() => choose(fee.nextMin)}
-            className={cn("rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors", value === fee.nextMin ? "border-primary bg-[#fff1d8] text-maroon" : "border-[#d4af37]/40 text-[#595656] hover:bg-[#fff8ec]")}
+            className={cn("rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors", value === fee.nextMin ? "border-pf-e87722 bg-pf-fff1d8 text-pf-6b1f1f" : "border-pf-d4af37/40 text-[#595656] hover:bg-[#fff8ec]")}
           >
             Pay minimum {rupees(fee.nextMin)}
           </button>
@@ -194,21 +194,21 @@ export default function RegistrationFeeCard({
         <button
           type="button"
           onClick={() => choose(fee.nextMax)}
-          className={cn("rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors", value === fee.nextMax ? "border-primary bg-[#fff1d8] text-maroon" : "border-[#d4af37]/40 text-[#595656] hover:bg-[#fff8ec]")}
+          className={cn("rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors", value === fee.nextMax ? "border-pf-e87722 bg-pf-fff1d8 text-pf-6b1f1f" : "border-pf-d4af37/40 text-[#595656] hover:bg-[#fff8ec]")}
         >
           {partial ? `Pay balance ${rupees(fee.nextMax)}` : `Pay in full ${rupees(fee.nextMax)}`}
         </button>
         {!mustPayAll && (
           <label className="flex items-center gap-1.5 text-sm text-[#595656]">
             or
-            <span className="flex items-center rounded-lg border border-[#d4af37]/40 bg-[#fffaf1] px-2">
+            <span className="flex items-center rounded-lg border border-pf-d4af37/40 bg-[#fffaf1] px-2">
               ₹
               <input
                 inputMode="numeric"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
                 aria-label="Amount to pay"
-                className="w-20 bg-transparent px-1 py-1.5 text-sm font-semibold text-[#3e1815] outline-none"
+                className="w-20 bg-transparent px-1 py-1.5 text-sm font-semibold text-pf-3e1815 outline-none"
               />
             </span>
           </label>
@@ -238,7 +238,7 @@ export default function RegistrationFeeCard({
           type="button"
           onClick={pay}
           disabled={busy || !valid}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-6 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           Pay {valid ? rupees(pointsChoice ? pointsChoice.payable : value) : ""}
@@ -260,7 +260,7 @@ export default function RegistrationFeeCard({
   const modal = open && (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
       <div role="dialog" aria-modal="true" aria-label="Registration fee" className="gs-rise relative max-h-[92dvh] w-full max-w-[520px] overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-        <button type="button" onClick={() => setOpen(false)} disabled={busy} aria-label="Close" className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#f6f1ea] text-[#6b1f1f] hover:bg-[#efe5d8] disabled:opacity-50">
+        <button type="button" onClick={() => setOpen(false)} disabled={busy} aria-label="Close" className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#f6f1ea] text-pf-6b1f1f hover:bg-[#efe5d8] disabled:opacity-50">
           <X className="h-4 w-4" aria-hidden />
         </button>
         {full}
@@ -273,11 +273,11 @@ export default function RegistrationFeeCard({
       <>
         <button type="button" onClick={() => setOpen(true)} className="group flex w-fit max-w-full items-center gap-2 rounded-full border border-[#f3c9bd]/80 bg-[#fff6f1]/90 py-1 pl-2.5 pr-1 text-[12px] text-[#8b3a1f] shadow-sm backdrop-blur transition-all hover:border-[#e8a48f] hover:bg-[#fff1ea]">
           <span className="relative flex h-2 w-2 shrink-0">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f47700]/50" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pf-f47700/50" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-[#e2571b]" />
           </span>
           <span className="truncate font-medium">{partial ? `${rupees(fee.balance)} fee balance pending` : "Registration fee pending"}</span>
-          <span className="shrink-0 rounded-full bg-gradient-to-r from-[#f47700] to-[#ff9417] px-2.5 py-0.5 text-[11px] font-bold text-white transition-transform group-hover:translate-x-0.5">{partial ? "Pay balance" : "Pay now"}</span>
+          <span className="shrink-0 rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-2.5 py-0.5 text-[11px] font-bold text-white transition-transform group-hover:translate-x-0.5">{partial ? "Pay balance" : "Pay now"}</span>
         </button>
         {modal}
       </>
@@ -289,20 +289,20 @@ export default function RegistrationFeeCard({
   const percent = free ? 0 : Math.round((fee.paid / fee.total) * 100);
   return (
     <>
-      <div className={cn("rounded-2xl border bg-white/85 p-4 shadow-[0_10px_26px_rgba(107,31,31,0.08)] backdrop-blur", free ? "border-[#e0b94f]/50" : partial ? "border-amber-200" : "border-[#f3c9bd]")}>
+      <div className={cn("rounded-2xl border bg-white/85 p-4 shadow-[0_10px_26px_rgb(var(--pf-6b1f1f,107_31_31)/0.08)] backdrop-blur", free ? "border-pf-e0b94f/50" : partial ? "border-amber-200" : "border-[#f3c9bd]")}>
         <div className="flex items-center gap-2.5">
-          <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", free ? "bg-[#fff1d8] text-[#e47105]" : partial ? "bg-amber-100 text-amber-700" : "bg-[#fde4dc] text-[#b4321f]")}>
+          <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", free ? "bg-pf-fff1d8 text-pf-e47105" : partial ? "bg-amber-100 text-amber-700" : "bg-[#fde4dc] text-[#b4321f]")}>
             <IndianRupee className="h-4 w-4" aria-hidden />
           </span>
           <span className="min-w-0">
-            <span className="block text-[13.5px] font-bold leading-tight text-maroon">{free ? "Membership fee (optional)" : partial ? "Fee balance pending" : "Registration fee pending"}</span>
+            <span className="block text-[13.5px] font-bold leading-tight text-pf-6b1f1f">{free ? "Membership fee (optional)" : partial ? "Fee balance pending" : "Registration fee pending"}</span>
             <span className="block text-[11.5px] text-[#8a8580]">{free ? `${rupees(fee.total)} for paid membership` : `${rupees(fee.balance)} of ${rupees(fee.total)} to pay`}</span>
           </span>
         </div>
         {!free && (
           <div className="mt-3">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f3e3c3]">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffb347] transition-all duration-700" style={{ width: `${percent}%` }} />
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-pf-f3e3c3">
+              <div className="h-full rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ffb347 transition-all duration-700" style={{ width: `${percent}%` }} />
             </div>
             <div className="mt-1 flex justify-between text-[11px] font-semibold">
               <span className="text-green-700">Paid {rupees(fee.paid)}</span>
@@ -310,7 +310,7 @@ export default function RegistrationFeeCard({
             </div>
           </div>
         )}
-        <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-4 py-2 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(244,119,0,0.3)] transition-all hover:-translate-y-0.5">
+        <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-4 py-2 text-[13px] font-bold text-white shadow-[0_8px_18px_rgb(var(--pf-f47700,244_119_0)/0.3)] transition-all hover:-translate-y-0.5">
           {free ? "Become a member" : partial ? "Pay the balance" : "Pay now"}
         </button>
         {fee.minimum < fee.total && !partial && <p className="mt-1.5 text-center text-[10.5px] text-[#8a8580]">{`Start with ${rupees(fee.minimum)} if you like`}</p>}

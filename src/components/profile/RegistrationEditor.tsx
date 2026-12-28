@@ -130,7 +130,7 @@ export default function RegistrationEditor({
       <div className="flex flex-col gap-8">
         {steps.map((step) => (
           <section key={step.title}>
-            <h4 className="mb-3 text-[13px] font-bold uppercase tracking-wide text-primary">{step.title}</h4>
+            <h4 className="mb-3 text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{step.title}</h4>
             <FieldGrid fields={step.fields} values={values} files={files} uploaded={uploaded} errors={errors} onChange={setField} onFiles={setFieldFiles} />
           </section>
         ))}
@@ -144,11 +144,11 @@ export default function RegistrationEditor({
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#d4af37]/25 pt-5">
-        <button type="button" onClick={onCancel} disabled={busy} className="rounded-full px-5 py-2.5 text-sm font-semibold text-maroon transition-colors hover:bg-[#fff1d8] disabled:opacity-50">
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-pf-d4af37/25 pt-5">
+        <button type="button" onClick={onCancel} disabled={busy} className="rounded-full px-5 py-2.5 text-sm font-semibold text-pf-6b1f1f transition-colors hover:bg-pf-fff1d8 disabled:opacity-50">
           {"Cancel"}
         </button>
-        <button type="button" onClick={save} disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f47700] to-[#ff9417] px-7 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(244,119,0,0.35)] transition-transform hover:-translate-y-0.5 disabled:opacity-60">
+        <button type="button" onClick={save} disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-7 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgb(var(--pf-f47700,244_119_0)/0.35)] transition-transform hover:-translate-y-0.5 disabled:opacity-60">
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           {pending ?? "Save details"}
         </button>

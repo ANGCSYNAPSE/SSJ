@@ -79,7 +79,7 @@ export default function ProfileHero({
   const toggle = onLayout && (
     <div role="radiogroup" aria-label="Photo side" className="hidden items-center rounded-full lg:flex border border-white/25 bg-black/25 p-1 text-[11px] font-bold backdrop-blur">
       {(["left", "right"] as const).map((side) => (
-        <button key={side} type="button" role="radio" aria-checked={layout === side} onClick={() => onLayout(side)} className={cn("flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors", layout === side ? "bg-[color:rgb(var(--acc))] text-[#4a1414] shadow" : "text-white/80 hover:text-white")}>
+        <button key={side} type="button" role="radio" aria-checked={layout === side} onClick={() => onLayout(side)} className={cn("flex items-center gap-1 rounded-full px-3 py-1.5 transition-colors", layout === side ? "bg-[color:rgb(var(--acc))] text-pf-4a1414 shadow" : "text-white/80 hover:text-white")}>
           {side === "left" ? <PanelLeft className="h-3.5 w-3.5" aria-hidden /> : <PanelRight className="h-3.5 w-3.5" aria-hidden />}
           {side === "left" ? "Photo left" : "Photo right"}
         </button>
@@ -88,13 +88,12 @@ export default function ProfileHero({
   );
 
   return (
-    <section style={theme} className="relative isolate overflow-hidden rounded-[28px] border border-[color:rgb(var(--acc)/0.4)] px-4 pb-5 pt-14 sm:pb-7 sm:pt-16 text-white shadow-[0_22px_54px_rgba(58,15,15,0.25)] sm:px-9 lg:py-9">
+    <section style={theme} className="relative isolate overflow-hidden rounded-[28px] border border-[color:rgb(var(--acc)/0.4)] px-4 pb-5 pt-14 sm:pb-7 sm:pt-16 text-white shadow-[0_22px_54px_rgb(var(--pf-3a0f0f,58_15_15)/0.25)] sm:px-9 lg:py-9">
       {/* the background: the temple at dusk, a warm wash, a mandala behind the photo, a fine gold pattern and a double gold frame */}
       <Image src={siteImage("/images/baba-shyam/abode/evening.png")} alt="" fill priority sizes="(min-width: 1024px) 860px, 100vw" className="-z-30 object-cover object-[50%_30%] opacity-45" />
       <div
         aria-hidden
-        className={cn("absolute inset-0 -z-20 transition-[background] duration-700", !metal && "bg-gradient-to-br from-[#2a0b0b]/95 via-[#5a1a14]/90 to-[#2a0b0b]/95")}
-        style={metal ? { backgroundImage: `var(--rk-banner, linear-gradient(135deg, ${metal.deep[0]}, ${metal.deep[1]} 50%, ${metal.deep[2]}))`, opacity: 0.93 } : undefined}
+        className="absolute inset-0 -z-20 bg-gradient-to-br from-pf-2a0b0b/95 via-pf-5a1a14/90 to-pf-2a0b0b/95"
       />
       <div aria-hidden className="absolute inset-0 -z-20 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,rgb(var(--acc))_1px,transparent_0)] [background-size:22px_22px]" />
       <Mandala className={cn("pointer-events-none absolute top-1/2 -z-10 hidden h-[420px] w-[420px] -translate-y-1/2 text-[color:rgb(var(--acc)/0.14)] lg:block", right ? "-left-28" : "-right-28")} />
@@ -126,12 +125,12 @@ export default function ProfileHero({
         {/* Photo right: the name and the links stay as they are, only the photo moves to the far right */}
         {/* the photo */}
         <div className={cn("relative h-28 w-28 shrink-0 sm:h-[180px] sm:w-[180px]", right && "lg:order-3")}>
-          <div className="h-full w-full rounded-full bg-gradient-to-br from-[#ffe08a] via-[#e0b94f] to-[#b8860b] p-[4px] shadow-[0_16px_36px_rgba(0,0,0,0.45)]" style={ring ? { background: ring, padding: 6 } : undefined}>
+          <div className="h-full w-full rounded-full bg-gradient-to-br from-pf-ffe08a via-pf-e0b94f to-pf-b8860b p-[4px] shadow-[0_16px_36px_rgba(0,0,0,0.45)]" style={ring ? { background: ring, padding: 6 } : undefined}>
             {account.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={account.avatarUrl} alt={account.fullName} className="h-full w-full rounded-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#fdf0d5] font-serif text-4xl font-bold text-[#7a1f1f] sm:text-5xl">{initialsOf(account.fullName)}</div>
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-pf-fdf0d5 font-serif text-4xl font-bold text-pf-7a1f1f sm:text-5xl">{initialsOf(account.fullName)}</div>
             )}
           </div>
           {uploading && (
@@ -139,7 +138,7 @@ export default function ProfileHero({
               <Loader2 className="h-8 w-8 animate-spin" aria-hidden />
             </div>
           )}
-          <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label="Change profile photo" title="Change photo" className={cn("absolute bottom-0 flex h-9 w-9 sm:bottom-1 sm:h-10 sm:w-10 items-center justify-center rounded-full border-[3px] border-[#3a0f0f] bg-[#f47700] text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-60", right ? "right-1 lg:left-1 lg:right-auto" : "right-1")}>
+          <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label="Change profile photo" title="Change photo" className={cn("absolute bottom-0 flex h-9 w-9 sm:bottom-1 sm:h-10 sm:w-10 items-center justify-center rounded-full border-[3px] border-pf-3a0f0f bg-pf-f47700 text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-60", right ? "right-1 lg:left-1 lg:right-auto" : "right-1")}>
             <Camera className="h-[18px] w-[18px]" aria-hidden />
           </button>
           <input
@@ -191,11 +190,11 @@ export default function ProfileHero({
               <span
                 key={`${p.designation}-${p.place}`}
                 title={`${p.designation}, ${p.place} (${p.placeType})`}
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ffd66b] to-[#f0a030] px-3.5 py-1.5 text-[13px] text-[#4a1414] shadow-[0_4px_12px_rgba(240,160,48,0.35)]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pf-ffd66b to-pf-f0a030 px-3.5 py-1.5 text-[13px] text-pf-4a1414 shadow-[0_4px_12px_rgb(var(--pf-f0a030,240_160_48)/0.35)]"
               >
                 <Crown className="h-4 w-4" aria-hidden />
                 {p.designation}
-                <span className="notranslate font-semibold text-[#6b2a12]" translate="no">{`· ${p.place}`}</span>
+                <span className="notranslate font-semibold text-pf-6b2a12" translate="no">{`· ${p.place}`}</span>
               </span>
             ))}
             {rank && <RankChip rank={rank} hindi={hindi} className="py-1 text-[13px]" />}

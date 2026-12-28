@@ -1,4 +1,16 @@
 import type { Config } from "tailwindcss";
+import profilePalette from "./src/lib/profile-palette.json";
+
+/**
+ * The profile's colours, one per colour it used to write out ("bg-pf-f47700" was "bg-[#f47700]"). Each reads a CSS variable
+ * that a rank sets on the profile (see rankLook in src/lib/ranks.ts); with no rank it is the very same colour as before.
+ */
+const pf = Object.fromEntries(
+  Object.keys(profilePalette).map((hex) => {
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return [hex, `rgb(var(--pf-${hex}, ${r} ${g} ${b}) / <alpha-value>)`];
+  }),
+);
 
 const config: Config = {
   darkMode: "class",
@@ -10,6 +22,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        pf,
         background: "var(--background)",
         foreground: "var(--foreground)",
         primary: {

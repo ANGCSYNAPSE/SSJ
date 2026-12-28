@@ -15,7 +15,7 @@ export const sevaKind = (slug: string) => SEVA_KINDS.find(([k]) => k === slug)?.
 
 const STATUS: Record<Seva["status"], { label: string; style: string }> = {
   joined: { label: "Joined", style: "bg-[#eef4ff] text-[#2f5bd3]" },
-  reported: { label: "Waiting for verification", style: "bg-[#fff6e0] text-[#8a5a00]" },
+  reported: { label: "Waiting for verification", style: "bg-pf-fff6e0 text-pf-8a5a00" },
   verified: { label: "Verified", style: "bg-[#eaf7ee] text-[#1e7b3a]" },
   not_verified: { label: "Not verified", style: "bg-[#fdf0ef] text-[#8b1d12]" },
   cancelled: { label: "Withdrawn", style: "bg-[#eef0f3] text-[#6b6b6b]" },
@@ -62,7 +62,7 @@ export default function MySeva() {
 
   if (failed)
     return (
-      <section className="rounded-2xl border border-[#d4af37]/30 bg-white p-6 text-sm text-[#8b1d12]">
+      <section className="rounded-2xl border border-pf-d4af37/30 bg-white p-6 text-sm text-[#8b1d12]">
         {"Your seva could not be loaded. "}
         <button type="button" onClick={load} className="font-bold underline">
           {"Try again"}
@@ -72,7 +72,7 @@ export default function MySeva() {
   if (!mine)
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" aria-label="Loading" />
+        <Loader2 className="h-6 w-6 animate-spin text-pf-e87722" aria-label="Loading" />
       </div>
     );
 
@@ -83,10 +83,10 @@ export default function MySeva() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl font-bold text-maroon">{"My seva activities"}</h2>
+          <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{"My seva activities"}</h2>
           <p className="mt-1 text-sm text-[#595656]">{"Verified seva earns points and a certificate."}</p>
         </div>
-        <button type="button" onClick={() => setReporting(true)} className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow">
+        <button type="button" onClick={() => setReporting(true)} className="flex items-center gap-2 rounded-xl bg-pf-e87722 px-4 py-2.5 text-sm font-bold text-white shadow">
           <Plus className="h-4 w-4" aria-hidden />
           {"Report seva I did"}
         </button>
@@ -100,12 +100,12 @@ export default function MySeva() {
           { label: "Hours given", value: Math.round(totals.hours * 10) / 10, icon: CalendarDays },
           { label: "Points from seva", value: totals.points, icon: Star },
         ].map((t) => (
-          <div key={t.label} className="flex min-w-0 items-center gap-2 rounded-2xl border border-[#d4af37]/30 bg-white p-2.5 shadow-sm sm:p-3 xl:gap-3 xl:p-4">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff1d8] text-primary xl:h-10 xl:w-10">
+          <div key={t.label} className="flex min-w-0 items-center gap-2 rounded-2xl border border-pf-d4af37/30 bg-white p-2.5 shadow-sm sm:p-3 xl:gap-3 xl:p-4">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pf-fff1d8 text-pf-e87722 xl:h-10 xl:w-10">
               <t.icon className="h-5 w-5" aria-hidden />
             </span>
             <span className="min-w-0 [overflow-wrap:anywhere]">
-              <span className="block text-lg font-extrabold text-[#3e1815] sm:text-xl">{t.value}</span>
+              <span className="block text-lg font-extrabold text-pf-3e1815 sm:text-xl">{t.value}</span>
               <span className="block text-[11px] font-semibold text-[#8a8580]">{t.label}</span>
             </span>
           </div>
@@ -113,25 +113,25 @@ export default function MySeva() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <h3 className="font-serif text-xl font-bold text-maroon">{"Seva you can join"}</h3>
+        <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">{"Seva you can join"}</h3>
         {open.length === 0 ? (
-          <p className="rounded-xl bg-[#fffbf3] px-4 py-5 text-center text-sm text-[#6b4f4f]">{"No seva activities are open right now. You will get a message when one opens."}</p>
+          <p className="rounded-xl bg-[#fffbf3] px-4 py-5 text-center text-sm text-pf-6b4f4f">{"No seva activities are open right now. You will get a message when one opens."}</p>
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
             {open.map((a) => {
               const joined = joinedIds.has(a.id);
               return (
-                <li key={a.id} className="flex flex-col overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-white shadow-sm">
+                <li key={a.id} className="flex flex-col overflow-hidden rounded-2xl border border-pf-d4af37/30 bg-white shadow-sm">
                   {a.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={mediaUrl(a.imageUrl)} alt="" className="h-36 w-full object-cover" />
                   )}
                   <div className="flex flex-1 flex-col gap-2 p-4">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-primary">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-pf-e87722">
                       {sevaKind(a.category)}
                       {a.phase === "live" ? " · on now" : ""}
                     </p>
-                    <p className="font-serif text-lg font-bold text-[#3e1815]">{a.title}</p>
+                    <p className="font-serif text-lg font-bold text-pf-3e1815">{a.title}</p>
                     <p className="flex items-center gap-1.5 text-xs text-[#595656]">
                       <CalendarDays className="h-3.5 w-3.5" aria-hidden />
                       {when(a.startsAt)}
@@ -144,7 +144,7 @@ export default function MySeva() {
                       </p>
                     )}
                     {a.description && <p className="line-clamp-3 text-sm text-[#595656]">{a.description}</p>}
-                    <p className="text-xs text-[#6b4f4f]">
+                    <p className="text-xs text-pf-6b4f4f">
                       {a.points ? `${a.points} points` : "No points"}
                       {a.givesCertificate ? " · certificate" : ""}
                       {a.capacity ? ` · ${Math.max(0, a.capacity - a.taken)} places left` : ""}
@@ -158,7 +158,7 @@ export default function MySeva() {
                           type="button"
                           disabled={busy !== null || a.full}
                           onClick={() => act(a.id, () => sevaActivitiesApi.join(a.id), "You have joined. Jai Shri Shyam!")}
-                          className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                          className="flex items-center gap-2 rounded-lg bg-pf-e87722 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
                         >
                           {busy === a.id && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                           {a.full ? "Full" : "Join this seva"}
@@ -174,18 +174,18 @@ export default function MySeva() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h3 className="font-serif text-xl font-bold text-maroon">{"My seva record"}</h3>
+        <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">{"My seva record"}</h3>
         {mine.items.length === 0 ? (
-          <p className="rounded-xl bg-[#fffbf3] px-4 py-5 text-center text-sm text-[#6b4f4f]">{"Nothing yet. Join a seva above, or report seva you have done."}</p>
+          <p className="rounded-xl bg-[#fffbf3] px-4 py-5 text-center text-sm text-pf-6b4f4f">{"Nothing yet. Join a seva above, or report seva you have done."}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {mine.items.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-start gap-3 rounded-2xl border border-[#d4af37]/30 bg-white p-4 shadow-sm">
-                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", s.status === "verified" ? "bg-[#eaf7ee] text-[#1e7b3a]" : "bg-[#fff1d8] text-primary")}>
+              <li key={s.id} className="flex flex-wrap items-start gap-3 rounded-2xl border border-pf-d4af37/30 bg-white p-4 shadow-sm">
+                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", s.status === "verified" ? "bg-[#eaf7ee] text-[#1e7b3a]" : "bg-pf-fff1d8 text-pf-e87722")}>
                   <HandHeart className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="font-bold text-[#3e1815]">{s.title}</p>
+                  <p className="font-bold text-pf-3e1815">{s.title}</p>
                   <p className="text-xs text-[#595656]">
                     {sevaKind(s.category)}
                     {" · "}
@@ -199,7 +199,7 @@ export default function MySeva() {
                     <span className={cn("rounded-md px-2 py-0.5 text-[11px] font-bold", STATUS[s.status].style)}>{STATUS[s.status].label}</span>
                     {s.status === "verified" && s.points > 0 && <span className="text-xs font-bold text-[#1e7b3a]">+{s.points} points</span>}
                     {s.certificateNumber && s.certificateStatus === "issued" && (
-                      <Link href={`/certificates/${s.certificateNumber}`} className="flex items-center gap-1 text-xs font-bold text-primary hover:underline">
+                      <Link href={`/certificates/${s.certificateNumber}`} className="flex items-center gap-1 text-xs font-bold text-pf-e87722 hover:underline">
                         <Award className="h-3.5 w-3.5" aria-hidden />
                         {"Certificate"}
                       </Link>
@@ -242,8 +242,8 @@ function ReportDialog({ onClose, onSent }: { onClose: () => void; onSent: () => 
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (patch: Partial<SevaReport>) => setForm((f) => ({ ...f, ...patch }));
-  const field = "w-full rounded-lg border border-[#e0b94f]/60 bg-white px-3 py-2 text-sm text-[#3e1815] focus:border-primary focus:outline-none";
-  const label = "flex flex-col gap-1 text-sm font-bold text-[#3e1815]";
+  const field = "w-full rounded-lg border border-pf-e0b94f/60 bg-white px-3 py-2 text-sm text-pf-3e1815 focus:border-pf-e87722 focus:outline-none";
+  const label = "flex flex-col gap-1 text-sm font-bold text-pf-3e1815";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -281,15 +281,15 @@ function ReportDialog({ onClose, onSent }: { onClose: () => void; onSent: () => 
   }
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-start justify-center overflow-y-auto bg-[#12060a]/70 p-3 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-[95] flex items-start justify-center overflow-y-auto bg-pf-12060a/70 p-3 sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label="Report seva" className="my-6 flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-[#fffaf1] p-5 shadow-2xl sm:p-6">
         <div className="flex items-center justify-between">
-          <h3 className="font-serif text-xl font-bold text-maroon">{"Report seva I did"}</h3>
+          <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">{"Report seva I did"}</h3>
           <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow">
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="text-xs text-[#6b4f4f]">{"Seva you did yourself. The team checks it."}</p>
+        <p className="text-xs text-pf-6b4f4f">{"Seva you did yourself. The team checks it."}</p>
         <label className={label}>
           {"What seva did you do?"}
           <input value={form.title} onChange={(e) => set({ title: e.target.value.slice(0, 200) })} className={field} />
@@ -333,7 +333,7 @@ function ReportDialog({ onClose, onSent }: { onClose: () => void; onSent: () => 
             </span>
           ))}
           {form.photos.length < 5 && (
-            <label className="flex h-14 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#e0b94f] px-3 text-xs font-bold text-primary">
+            <label className="flex h-14 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-pf-e0b94f px-3 text-xs font-bold text-pf-e87722">
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />}
               {"Add a photo"}
               <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(e) => void addPhoto(e.target.files?.[0])} />
@@ -346,14 +346,14 @@ function ReportDialog({ onClose, onSent }: { onClose: () => void; onSent: () => 
           </p>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-bold text-[#6b1f1f]">
+          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-bold text-pf-6b1f1f">
             {"Cancel"}
           </button>
           <button
             type="button"
             disabled={busy || uploading || form.title.trim().length < 3 || form.description.trim().length < 10 || !form.sevaDate}
             onClick={send}
-            className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-bold text-white disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-pf-e87722 px-5 py-2 text-sm font-bold text-white disabled:opacity-50"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             {"Send for verification"}

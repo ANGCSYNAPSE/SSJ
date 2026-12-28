@@ -55,7 +55,7 @@ function Value({ field, value }: { field: Field; value: unknown }) {
   if (isBlank(value)) return null;
   if (field.type === "file" && typeof value === "string") {
     return (
-      <a href={value} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
+      <a href={value} target="_blank" rel="noreferrer" className="font-semibold text-pf-e87722 hover:underline">
         View uploaded file
       </a>
     );
@@ -64,7 +64,7 @@ function Value({ field, value }: { field: Field; value: unknown }) {
     return (
       <span className="flex flex-wrap gap-2">
         {value.map((url, i) => (
-          <a key={String(url)} href={String(url)} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
+          <a key={String(url)} href={String(url)} target="_blank" rel="noreferrer" className="font-semibold text-pf-e87722 hover:underline">
             File {i + 1}
           </a>
         ))}
@@ -78,9 +78,9 @@ function Value({ field, value }: { field: Field; value: unknown }) {
 
 function Bar({ percent }: { percent: number }) {
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-[#f3e3c3]">
+    <div className="h-2 w-full overflow-hidden rounded-full bg-pf-f3e3c3">
       <div
-        className="h-full rounded-full bg-gradient-to-r from-[#f47700] to-[#ffb347] transition-all duration-700"
+        className="h-full rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ffb347 transition-all duration-700"
         style={{ width: `${percent}%` }}
       />
     </div>
@@ -96,13 +96,13 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
   const Icon = category.icon;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center gap-4 border-b border-[#d4af37]/20 bg-[#fff8ec] px-5 py-4">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white">
+    <section className="overflow-hidden rounded-2xl border border-pf-d4af37/30 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center gap-4 border-b border-pf-d4af37/20 bg-[#fff8ec] px-5 py-4">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pf-e87722 text-white">
           <Icon className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-serif text-lg font-bold text-maroon">{category.label}</h3>
+          <h3 className="font-serif text-lg font-bold text-pf-6b1f1f">{category.label}</h3>
           <div key={profile.completion} className="mt-1 flex items-center gap-3">
             <div className="w-40">
               <Bar percent={profile.completion} />
@@ -119,7 +119,7 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
             onClick={() => setEditing(true)}
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-all hover:-translate-y-0.5",
-              profile.isComplete ? "border border-[#e0b94f] text-maroon hover:bg-[#fff1d8]" : "bg-primary text-white hover:opacity-90",
+              profile.isComplete ? "border border-pf-e0b94f text-pf-6b1f1f hover:bg-pf-fff1d8" : "bg-pf-e87722 text-white hover:opacity-90",
             )}
           >
             {profile.isComplete ? (
@@ -163,7 +163,7 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
           if (fields.length === 0) return null;
           return (
             <div key={step.title}>
-              <h4 className="mb-3 text-[13px] font-bold uppercase tracking-wide text-primary">{step.title}</h4>
+              <h4 className="mb-3 text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{step.title}</h4>
               <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
                 {fields.map((field) => {
                   const value = data[field.key];
@@ -171,7 +171,7 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
                   return (
                     <div key={field.key} className="min-w-0">
                       <dt className="text-xs text-[#8a8580]">{field.label.replace(" (Optional)", "")}</dt>
-                      <dd className="mt-0.5 break-words text-sm font-medium text-[#3e1815]">
+                      <dd className="mt-0.5 break-words text-sm font-medium text-pf-3e1815">
                         {filled ? <Value field={field} value={value} /> : <span aria-label="Not filled" className="text-[#c9c0b6]">{"—"}</span>}
                       </dd>
                     </div>
@@ -244,16 +244,16 @@ function SectionTabs({ items, on, onChoose, label }: { items: SectionTab[]; on: 
   if (items.length < 2) return null;
   return (
     <div className="no-scrollbar -mx-1 overflow-x-auto px-1 pb-1">
-      <div role="tablist" aria-label={label} className="relative grid rounded-2xl border border-[#e0b94f]/50 bg-white/85 p-1.5 shadow-[0_10px_28px_rgba(107,31,31,0.08)] backdrop-blur" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, minWidth: `${items.length * 128}px` }}>
+      <div role="tablist" aria-label={label} className="relative grid rounded-2xl border border-pf-e0b94f/50 bg-white/85 p-1.5 shadow-[0_10px_28px_rgb(var(--pf-6b1f1f,107_31_31)/0.08)] backdrop-blur" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, minWidth: `${items.length * 128}px` }}>
         <span
           aria-hidden
-          className="absolute bottom-1.5 left-1.5 top-1.5 rounded-xl bg-gradient-to-r from-[#f47700] to-[#ff9d2e] shadow-[0_8px_18px_rgba(244,119,0,0.35)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.3,0.64,1)]"
+          className="absolute bottom-1.5 left-1.5 top-1.5 rounded-xl bg-gradient-to-r from-pf-f47700 to-pf-ff9d2e shadow-[0_8px_18px_rgb(var(--pf-f47700,244_119_0)/0.35)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.3,0.64,1)]"
           style={{ width: `calc((100% - 0.75rem) / ${items.length})`, transform: `translateX(${index * 100}%)` }}
         />
         {items.map((t) => {
           const active = t.key === on;
           return (
-            <button key={t.key} type="button" role="tab" aria-selected={active} onClick={() => !active && onChoose(t.key)} className={cn("relative z-10 flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors duration-300", active ? "text-white" : "text-[#6b1f1f] hover:bg-[#fff4e0]")}>
+            <button key={t.key} type="button" role="tab" aria-selected={active} onClick={() => !active && onChoose(t.key)} className={cn("relative z-10 flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors duration-300", active ? "text-white" : "text-pf-6b1f1f hover:bg-pf-fff4e0")}>
               <t.icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
               <span className="whitespace-nowrap">{t.label}</span>
               {t.dot && <span aria-label="Something is due" className={cn("h-2 w-2 shrink-0 rounded-full", active ? "bg-white" : "bg-red-500")} />}
@@ -530,17 +530,17 @@ function DashboardView() {
               else if (window.history.length > 1) window.history.back();
               else window.location.assign("/");
             }}
-            className="hidden shrink-0 items-center md:inline-flex gap-1.5 rounded-full border border-[#e0b94f]/70 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-maroon shadow-sm backdrop-blur transition-all hover:-translate-x-0.5 hover:bg-[#fff4d6]"
+            className="hidden shrink-0 items-center md:inline-flex gap-1.5 rounded-full border border-pf-e0b94f/70 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-pf-6b1f1f shadow-sm backdrop-blur transition-all hover:-translate-x-0.5 hover:bg-pf-fff4d6"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {"Back"}
           </button>
-          {pageTitle && <h2 className="font-serif text-2xl font-bold leading-tight text-maroon">{pageTitle}</h2>}
+          {pageTitle && <h2 className="font-serif text-2xl font-bold leading-tight text-pf-6b1f1f">{pageTitle}</h2>}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {(shownTab === "overview" || shownTab === "personal") && feeDue && <RegistrationFeeCard pill onPaid={() => void Promise.all([load(), refreshUser()])} />}
             {DETAIL_TABS.includes(shownTab) && (
-              <button type="button" onClick={() => setUpgradingProfile(true)} className="flex min-h-9 items-center gap-1.5 rounded-full border border-[#e0b94f]/70 bg-gradient-to-r from-[#fffaf0] to-[#fdf0d5] px-4 text-xs font-bold text-[#6b1f1f] shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:text-sm">
-                <Sparkles className="h-4 w-4 text-[#e47105]" aria-hidden />
+              <button type="button" onClick={() => setUpgradingProfile(true)} className="flex min-h-9 items-center gap-1.5 rounded-full border border-pf-e0b94f/70 bg-gradient-to-r from-[#fffaf0] to-pf-fdf0d5 px-4 text-xs font-bold text-pf-6b1f1f shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:text-sm">
+                <Sparkles className="h-4 w-4 text-pf-e47105" aria-hidden />
                 {"Upgrade profile"}
               </button>
             )}
@@ -556,15 +556,15 @@ function DashboardView() {
               </div>
               <div className="grid gap-6 sm:gap-8">
                 <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
-                  <button type="button" onClick={() => openPart("my-card")} className="group flex items-center gap-4 rounded-2xl border border-[#e0b94f]/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white">
+                  <button type="button" onClick={() => openPart("my-card")} className="group flex items-center gap-4 rounded-2xl border border-pf-e0b94f/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white">
                       <Award className="h-6 w-6" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-serif text-lg font-bold text-maroon">{"My volunteer card"}</span>
+                      <span className="block font-serif text-lg font-bold text-pf-6b1f1f">{"My volunteer card"}</span>
                       <span className="block text-xs text-[#6b6b6b]">{"See, print and share your identity card."}</span>
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-[#e47105] transition-transform group-hover:translate-x-1" aria-hidden />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-pf-e47105 transition-transform group-hover:translate-x-1" aria-hidden />
                   </button>
                 </div>
               </div>
@@ -606,15 +606,15 @@ function DashboardView() {
                   { hash: "my-card" as const, title: "My membership card", text: "See, print and share your identity card." },
                   { hash: "certificate" as const, title: "My certificate", text: "Download it to frame, or share it with others." },
                 ].map((item) => (
-                  <button key={item.hash} type="button" onClick={() => openPart(item.hash)} className="group flex items-center gap-4 rounded-2xl border border-[#e0b94f]/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white">
+                  <button key={item.hash} type="button" onClick={() => openPart(item.hash)} className="group flex items-center gap-4 rounded-2xl border border-pf-e0b94f/50 bg-white px-5 py-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white">
                       <Award className="h-6 w-6" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-serif text-lg font-bold text-maroon">{item.title}</span>
+                      <span className="block font-serif text-lg font-bold text-pf-6b1f1f">{item.title}</span>
                       <span className="block text-xs text-[#6b6b6b]">{item.text}</span>
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-[#e47105] transition-transform group-hover:translate-x-1" aria-hidden />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-pf-e47105 transition-transform group-hover:translate-x-1" aria-hidden />
                   </button>
                 ))}
               </div>
@@ -646,7 +646,7 @@ function DashboardView() {
               {profiles.length > 0 && (
                 <div id="my-registrations" className="flex scroll-mt-32 flex-col gap-4">
                   <div className="flex flex-wrap items-end justify-between gap-2">
-                    <h3 className="font-serif text-xl font-bold text-maroon">
+                    <h3 className="font-serif text-xl font-bold text-pf-6b1f1f">
                       {"My roles"}
                       {incomplete ? <span className="ml-2 rounded-full bg-[#fde4dc] px-2 py-0.5 align-middle text-[11px] font-bold text-[#8b1d12]">{`${incomplete} to finish`}</span> : null}
                     </h3>
@@ -662,7 +662,7 @@ function DashboardView() {
 
           {shownTab === "payments" && (
             <>
-              <Link href="/seva#give-seva" className="group flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#f47700] to-[#ff9417] px-5 py-4 text-white shadow-[0_12px_28px_rgba(244,119,0,0.3)] transition-transform hover:-translate-y-1">
+              <Link href="/seva#give-seva" className="group flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-5 py-4 text-white shadow-[0_12px_28px_rgb(var(--pf-f47700,244_119_0)/0.3)] transition-transform hover:-translate-y-1">
                 <span>
                   <span className="block font-serif text-xl font-bold">Give seva</span>
                   <span className="block text-xs text-white/90">Food, cows, children, water and more</span>
@@ -711,7 +711,7 @@ function DashboardView() {
       </div>
 
       {/* the round "give seva" button, on a phone (on a computer it is in the panel at the left) */}
-      <Link href="/seva#give-seva" aria-label="Give seva" title="Give seva" className="gs-glow fixed bottom-[calc(68px+env(safe-area-inset-bottom))] right-3 z-40 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#f47700] to-[#ff9417] text-white shadow-[0_14px_30px_rgba(244,119,0,0.5)] transition-transform active:scale-95 lg:hidden">
+      <Link href="/seva#give-seva" aria-label="Give seva" title="Give seva" className="gs-glow fixed bottom-[calc(68px+env(safe-area-inset-bottom))] right-3 z-40 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white shadow-[0_14px_30px_rgb(var(--pf-f47700,244_119_0)/0.5)] transition-transform active:scale-95 lg:hidden">
         <HandHeart className="h-6 w-6" aria-hidden />
       </Link>
 
