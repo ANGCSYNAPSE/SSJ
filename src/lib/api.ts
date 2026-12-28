@@ -61,7 +61,7 @@ export function forgetSession() {
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "PATCH" | "PUT";
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   /** A plain object is sent as JSON; a FormData body is sent as-is (file uploads). */
   body?: unknown;
   auth?: boolean;
