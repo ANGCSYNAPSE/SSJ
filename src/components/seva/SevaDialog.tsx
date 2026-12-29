@@ -281,7 +281,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
           </div>
         </aside>
 
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {done ? (
             <Thanks seva={seva} done={done} onClose={onClose} signedIn={!!user} />
           ) : (
@@ -309,9 +309,9 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                 })}
               </ol>
 
-              <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+              <div ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-6 py-6 sm:px-8">
                 {step === 0 && (
-                  <div key="sankalp" className="gs-slide flex flex-col gap-6">
+                  <div key="sankalp" className="gs-slide flex min-w-0 flex-col gap-6">
                     <header className="flex flex-col gap-1.5">
                       <h2 className="font-serif text-[28px] font-bold leading-tight text-[#6b1f1f]">{"Make your Sankalp"}</h2>
                       <p className="text-sm leading-relaxed text-[#6b6b6b]">{"Tell us a little about yourself and how you would like this seva to be done. Nothing is charged until the next step."}</p>

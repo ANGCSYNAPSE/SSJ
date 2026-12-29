@@ -13,8 +13,16 @@ interface BookedDay {
   times: Record<string, { confirmed: number; requested: number }>;
 }
 
-/** Used until the server says which ranges it offers. */
-const DEFAULT_SLOTS = ["06:00-09:00", "09:00-12:00", "12:00-15:00", "15:00-18:00", "18:00-21:00"];
+/** One of the team's time slots (made in admin): a range, an optional name, and how many it takes (0 = no limit). */
+interface Slot {
+  time: string;
+  label: string;
+  capacity: number;
+}
+/** Used until the server says which slots the team has made. */
+const DEFAULT_SLOTS: Slot[] = ["06:00-09:00", "09:00-12:00", "12:00-15:00", "15:00-18:00", "18:00-21:00"].map((time) => ({ time, label: "", capacity: 0 }));
+const toSlot = (v: unknown): Slot | null =>
+  typeof v === "string" ? { time: v, label: "", capacity: 0 } : v && typeof v === "object" && typeof (v as Slot).time === "string" ? { time: (v as Slot).time, label: String((v as Slot).label ?? ""), capacity: Number((v as Slot).capacity) || 0 } : null;
 const STRIP_DAYS = 14;
 
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -44,7 +52,7 @@ const busyWords = (confirmed: number, requested: number) =>
  * may ask for the same time, and the team sets the final day and time and tells them.
  */
 export default function SevaWhen({ seva, today, date, time, onDate, onTime }: { seva: string; today: string; date: string; time: string; onDate: (date: string) => void; onTime: (time: string) => void }) {
-  const [slots, setSlots] = useState<string[]>(DEFAULT_SLOTS);
+  const [slots, setSlots] = useState<Slot[]>(DEFAULT_SLOTS);
   const [days, setDays] = useState<Map<string, BookedDay>>(new Map());
   const [loaded, setLoaded] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
@@ -59,8 +67,9 @@ export default function SevaWhen({ seva, today, date, time, onDate, onTime }: { 
       .then((r) => (r.ok ? r.json() : null))
       .then((body) => {
         if (!live) return;
-        const data = body?.data as { slots?: string[]; days?: BookedDay[] } | undefined;
-        if (data?.slots?.length) setSlots(data.slots);
+        const data = body?.data as { slots?: unknown[]; days?: BookedDay[] } | undefined;
+        const made = (data?.slots ?? []).map(toSlot).filter((x): x is Slot => Boolean(x));
+        if (made.length) setSlots(made);
         setDays((prev) => {
           const next = new Map(prev);
           (data?.days ?? []).forEach((d) => next.set(d.date, d));
@@ -83,7 +92,7 @@ export default function SevaWhen({ seva, today, date, time, onDate, onTime }: { 
   const chosen = date ? days.get(date) : undefined;
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-[#e0b94f]/60 bg-gradient-to-br from-[#fffdf8] to-[#fdf3dc] p-4 sm:p-5">
+    <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#e0b94f]/60 bg-gradient-to-br from-[#fffdf8] to-[#fdf3dc] p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e87722] text-white">
           <CalendarDays className="h-5 w-5" aria-hidden />
@@ -95,7 +104,7 @@ export default function SevaWhen({ seva, today, date, time, onDate, onTime }: { 
       </div>
 
       {/* the next two weeks, with how many sevas each day has */}
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="listbox" aria-label="Choose a day">
+      <div className="-mx-1 flex min-w-0 snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1.5 [scrollbar-width:thin]" role="listbox" aria-label="Choose a day">
         {strip.map((d) => {
           const info = days.get(d);
           const count = (info?.confirmed ?? 0) + (info?.requested ?? 0);
@@ -140,10 +149,11 @@ export default function SevaWhen({ seva, today, date, time, onDate, onTime }: { 
             {chosen && <span className="rounded-full bg-[#fde9cf] px-2 py-0.5 text-[11px] font-bold text-[#a84908]">{`${busyWords(chosen.confirmed, chosen.requested)} on this day`}</span>}
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
-            {[...slots, "any"].map((s) => {
+            {[...slots, { time: "any", label: "", capacity: 0 }].map(({ time: s, label, capacity }) => {
               const b = chosen?.times[s];
               const on = s === time;
               const busy = (b?.confirmed ?? 0) + (b?.requested ?? 0);
+              const full = capacity > 0 && busy >= capacity;
               return (
                 <button
                   key={s}
@@ -154,18 +164,18 @@ export default function SevaWhen({ seva, today, date, time, onDate, onTime }: { 
                 >
                   <span className="min-w-0">
                     <span className="block text-[13.5px] font-bold">{rangeWords(s)}</span>
-                    <span className={`block text-[11px] ${on ? "text-white/85" : "text-[#8c7f72]"}`}>{s === "any" ? "Whenever suits the team" : partOfDay(s)}</span>
+                    <span className={`block text-[11px] ${on ? "text-white/85" : "text-[#8c7f72]"}`}>{s === "any" ? "Whenever suits the team" : label || partOfDay(s)}</span>
                   </span>
                   {s !== "any" && (
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${on ? "bg-white/25 text-white" : busy ? "bg-[#fde9cf] text-[#a84908]" : "bg-[#eaf7ee] text-[#1e7b3a]"}`}>
-                      {busyWords(b?.confirmed ?? 0, b?.requested ?? 0)}
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${on ? "bg-white/25 text-white" : full ? "bg-[#fde2e2] text-[#b42318]" : busy ? "bg-[#fde9cf] text-[#a84908]" : "bg-[#eaf7ee] text-[#1e7b3a]"}`}>
+                      {capacity > 0 ? (full ? `Full · ${busy}/${capacity}` : `${capacity - busy} of ${capacity} left`) : busyWords(b?.confirmed ?? 0, b?.requested ?? 0)}
                     </span>
                   )}
                 </button>
               );
             })}
           </div>
-          <p className="text-[11.5px] leading-relaxed text-[#8c7f72]">{"“Set” means the team has fixed a seva at that time; “asked” means devotees have asked for it. You can still choose a busy time."}</p>
+          <p className="text-[11.5px] leading-relaxed text-[#8c7f72]">{"“Set” means the team has fixed a seva at that time; “asked” means devotees have asked for it. You can still choose a busy or full time: the team will fit you in and tell you the final time."}</p>
         </div>
       )}
     </section>
