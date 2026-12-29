@@ -30,7 +30,7 @@ import Transactions from "@/components/payments/Transactions";
 import MyCertificates from "@/components/profile/MyCertificates";
 import MyEvents from "@/components/profile/MyEvents";
 import MySeva from "@/components/profile/MySeva";
-import { AccountSettings, MyReviews, OverviewFacts, PointsRewards } from "@/components/profile/ProfileSections";
+import { AccountSettings, MyReviews, OverviewFacts } from "@/components/profile/ProfileSections";
 import MyTeam from "@/components/profile/MyTeam";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { categoryByKey, type Field } from "@/components/auth/signup/categories";
@@ -201,21 +201,20 @@ type TabKey =
   | "upgrade"
   | "referrals"
   | "members"
-  | "points"
   | "rank"
   | "history"
   | "payments"
   | "notifications"
   | "reviews"
   | "settings";
-const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "points", "rank", "history", "payments", "notifications", "reviews", "settings"];
+const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "rank", "history", "payments", "notifications", "reviews", "settings"];
 
 /** What a volunteer-only account (free, nothing else done yet) sees. */
 const SHORT_TABS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
 
 /** The sections shown as tabs under "My details", and under "Rewards". */
 const DETAIL_TABS: TabKey[] = ["personal", "requests", "gallery", "certificates", "upgrade", "team"];
-const REWARD_TABS: TabKey[] = ["referrals", "rank", "history", "points"];
+const REWARD_TABS: TabKey[] = ["referrals", "rank", "history"];
 const ACTIVITY_TABS: TabKey[] = ["events", "seva", "reviews"];
 
 /**
@@ -228,6 +227,8 @@ const LEGACY: Record<string, { tab: TabKey; scroll?: string }> = {
   "my-card": { tab: "personal", scroll: "my-card" },
   registrations: { tab: "requests" },
   requests: { tab: "requests" },
+  // "Points & rewards" was folded into Points history; links in messages already sent still open it
+  points: { tab: "history" },
   messages: { tab: "notifications" },
   certificate: { tab: "certificates", scroll: "my-certificate" },
   "my-certificates": { tab: "certificates" },
@@ -466,7 +467,6 @@ function DashboardView() {
     // the main account gets everyone who joins, with or without a code: its referrals and its connections
     { key: "referrals", label: data.isMainAccount ? "My referrals & connections" : "My referrals", short: data.isMainAccount ? "Network" : "Refer", icon: Gift },
     { key: "members", label: "My devotees", short: "Devotees", icon: Users },
-    { key: "points", label: "Points & rewards", short: "Points", icon: Star },
     { key: "rank", label: "My rank", short: "Rank", icon: Trophy },
     { key: "history", label: "Points history", short: "History", icon: History },
     { key: "payments", label: "Payment history", short: "Payments", icon: Wallet },
@@ -506,7 +506,6 @@ function DashboardView() {
     { key: "referrals", label: data.isMainAccount ? "Referrals & connections" : "My referrals", icon: Gift },
     { key: "rank", label: "My rank", icon: Trophy },
     { key: "history", label: "Points history", icon: History },
-    { key: "points", label: "Points & rewards", icon: Star },
   ] as SectionTab[]).filter((t) => has(t.key));
   const activityTabs = ([
     { key: "events", label: "Events", icon: CalendarCheck },
@@ -770,7 +769,6 @@ function DashboardView() {
 
           {shownTab === "rank" && <MyRankTab />}
           {shownTab === "history" && <PointsHistoryTab />}
-          {shownTab === "points" && <PointsRewards onReferrals={() => choose("referrals")} onSeva={() => choose("seva")} />}
 
           {shownTab === "reviews" && <MyReviews onEvents={() => choose("events")} />}
 

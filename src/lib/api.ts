@@ -580,6 +580,8 @@ export const contactApi = {
 /** One payment of the signed-in person: a part of the registration fee, or a seva. */
 export interface Transaction {
   id: string;
+  /** A seva's day and time range ("12:00-15:00" or "any"): asked for, or set by the team (scheduled). */
+  sevaDay?: { date: string; time: string; scheduled: boolean; note: string | null } | null;
   /** fee: the registration fee; upgrade: a member upgrade's fee */
   type: "fee" | "seva" | "upgrade";
   title: string;

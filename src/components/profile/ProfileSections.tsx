@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import ChangePasswordDialog from "@/components/profile/ChangePasswordDialog";
 import { Award, BadgeCheck, CalendarCheck, CalendarDays, ChevronRight, CircleAlert, CreditCard, UsersRound, Gift, HandHeart, Hash, KeyRound, Loader2, Mail, MapPin, Network, Phone, ShieldCheck, Star, UserRound } from "lucide-react";
-import { overviewApi, walletApi, type MyReview, type ProfileOverview, type Wallet } from "@/lib/api";
+import { overviewApi, type MyReview, type ProfileOverview } from "@/lib/api";
 import { eventDate } from "@/lib/events";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +48,7 @@ export function OverviewFacts({
   showPoints?: boolean;
   /** When the level they upgraded to runs out (the dashboard's upgrade term): no "Join Team" until then. */
   upgradedUntil?: string | null;
-  onGo: (tab: "membership" | "upgrade" | "team" | "points" | "referrals" | "seva" | "events" | "certificates" | "settings" | "personal") => void;
+  onGo: (tab: "membership" | "upgrade" | "team" | "history" | "referrals" | "seva" | "events" | "certificates" | "settings" | "personal") => void;
   /** Where their WhatsApp is: on the mobile number (verified with it) or on another number. Left out by an older server. */
   whatsapp?: { same: boolean; number: string | null };
   /** Opens the code check for the mobile or WhatsApp number. */
@@ -67,7 +67,7 @@ export function OverviewFacts({
 
   const live = data.team.filter((t) => t.status === "approved");
   const tiles: { key: Parameters<typeof onGo>[0]; label: string; value: string | number; icon: typeof Star }[] = [
-    { key: "points", label: "Total points", value: data.points ?? "–", icon: Star },
+    { key: "history", label: "Total points", value: data.points ?? "–", icon: Star },
     { key: "referrals", label: "People I referred", value: data.referrals, icon: Gift },
     { key: "seva", label: "Seva verified", value: data.seva?.verified ?? 0, icon: HandHeart },
     { key: "events", label: "Events joined", value: data.events?.joined ?? 0, icon: CalendarCheck },
@@ -81,7 +81,7 @@ export function OverviewFacts({
   return (
     <section className="flex flex-col gap-4">
       <div className={cn("grid grid-cols-2 gap-2 sm:gap-3", showPoints ? "sm:grid-cols-3 xl:grid-cols-5" : "md:grid-cols-4")}>
-        {tiles.filter((tile) => showPoints || tile.key !== "points").map((t) => (
+        {tiles.filter((tile) => showPoints || tile.key !== "history").map((t) => (
           <button key={t.key} type="button" onClick={() => onGo(t.key)} className="flex flex-col items-start gap-1 rounded-2xl border border-pf-d4af37/30 bg-white p-3 text-left shadow-sm sm:p-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
             <t.icon className="h-5 w-5 text-pf-e87722" aria-hidden />
             <span className="text-2xl font-extrabold text-pf-3e1815">{t.value}</span>
@@ -225,72 +225,6 @@ function Fact({ icon: Icon, label, value, raw = false }: { icon: typeof Star; la
           {value}
         </span>
       </span>
-    </div>
-  );
-}
-
-/** "Points & rewards": the points wallet (free to spend, earned, used, held), and every point earned and spent. */
-export function PointsRewards({ onReferrals, onSeva }: { onReferrals: () => void; onSeva: () => void }) {
-  const { data } = useOverview();
-  const [wallet, setWallet] = useState<Wallet | null>(null);
-  useEffect(() => {
-    let live = true;
-    const load = () => walletApi.get().then((w) => live && setWallet(w)).catch(() => {});
-    void load();
-    window.addEventListener("focus", load);
-    return () => {
-      live = false;
-      window.removeEventListener("focus", load);
-    };
-  }, []);
-  const n = (v: number) => v.toLocaleString("en-IN");
-  const stats = wallet
-    ? [
-        { label: "Earned", value: n(wallet.earned), hint: "all points received" },
-        { label: "Used", value: n(wallet.redeemed), hint: "spent on discounts" },
-        { label: "Held", value: n(wallet.reserved), hint: "for a payment in progress" },
-        { label: "Saved", value: `₹${n(wallet.saved)}`, hint: "with your points" },
-      ]
-    : [];
-  return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="font-serif text-2xl font-bold text-pf-6b1f1f">{"Points & rewards"}</h2>
-        <p className="mt-1 text-sm text-[#595656]">
-          {wallet
-            ? `Use points on seva and fees: ${wallet.pointsPerRupee === 1 ? "1 point" : `${wallet.pointsPerRupee} points`} = ₹1.`
-            : "Earn points by inviting people and doing seva."}
-        </p>
-      </div>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-4 rounded-2xl bg-gradient-to-r from-pf-6b1f1f to-pf-3d0a0a p-4 text-white shadow sm:flex sm:flex-wrap sm:gap-4 sm:p-5">
-        <Star className="h-8 w-8 shrink-0 text-pf-ffd66b sm:h-10 sm:w-10" aria-hidden />
-        <div className="min-w-0 flex-1">
-          {/* made afresh when the number arrives: the page translation would otherwise keep showing the old text */}
-          <p key={String(wallet?.available ?? data?.points)} translate="no" className="notranslate text-3xl font-extrabold">
-            {wallet ? n(wallet.available) : (data?.points ?? "…")}
-          </p>
-          <p className="text-xs text-white/80">{wallet ? `Points to spend · worth ₹${n(wallet.availableValue)}` : "Total points"}</p>
-        </div>
-        <div className="col-span-2 flex flex-wrap gap-2">
-          <button type="button" onClick={onReferrals} className="min-h-10 flex-1 rounded-lg bg-white/15 px-3 py-2 text-xs font-bold hover:bg-white/25 sm:text-sm">
-            {"Earn by referring"}
-          </button>
-          <button type="button" onClick={onSeva} className="min-h-10 flex-1 rounded-lg bg-pf-ffd66b px-3 py-2 text-xs font-bold text-pf-3d0a0a sm:text-sm">
-            {"Earn by seva"}
-          </button>
-        </div>
-      </div>
-      {wallet && (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="rounded-2xl border border-pf-d4af37/30 bg-white p-4 shadow-sm">
-              <dt className="text-xs font-semibold text-[#8a8580]">{s.label}</dt>
-              <dd translate="no" className="notranslate mt-1 [overflow-wrap:anywhere] text-lg font-extrabold sm:text-2xl text-pf-3e1815">{s.value}</dd>
-              <p className="text-[11px] text-[#a39a92]">{s.hint}</p>
-            </div>
-          ))}
-        </dl>
-      )}
     </div>
   );
 }

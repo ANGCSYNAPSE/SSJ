@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { openPicker } from "@/lib/utils";
 import { ArrowLeft, ArrowRight, Building2, Check, CreditCard, Lock, Share2, Smartphone, Video, Wallet, X, Zap } from "lucide-react";
 import PolicyLink from "@/components/legal/PolicyDialog";
 import { useAuth } from "@/components/auth/AuthProvider";
 import OwnWishFeed from "@/components/seva/OwnWishFeed";
 import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
 import SevaArt from "@/components/seva/SevaArt";
+import SevaWhen, { rangeWords } from "@/components/seva/SevaWhen";
 import { API_URL, authHeader } from "@/lib/api";
 import { siteOrigin } from "@/lib/constants";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
@@ -96,6 +96,8 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
   const [step, setStep] = useState(0);
   const [details, setDetails] = useState<Details>(EMPTY);
   const [wish, setWish] = useState(initialWish ?? "");
+  // the time range asked for on the chosen day ("any" = whenever suits the team)
+  const [time, setTime] = useState("");
   const [attend, setAttend] = useState<"yes" | "maybe" | "no" | "">("");
   const [updates, setUpdates] = useState<"whatsapp" | "call" | "email" | "none" | "">("");
   const [witness, setWitness] = useState<"none" | "photos" | "video" | "live" | "">("");
@@ -109,7 +111,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
   const [pointsChoice, setPointsChoice] = useState<PointsChoice>(null);
-  const [done, setDone] = useState<{ amount: number; email: string; receipt: boolean; witness: string } | null>(null);
+  const [done, setDone] = useState<{ amount: number; email: string; receipt: boolean; witness: string; date: string; time: string } | null>(null);
   const firstField = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const payingRef = useRef(false);
@@ -159,9 +161,10 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
     if (details.name.trim().length < 2) return "Please write your name.";
     if (digits.length < 10 || digits.length > 13) return "Please write a phone number we can reach you on (10 digits).";
     if (!/^\S+@\S+\.\S+$/.test(details.email.trim())) return "Please write a valid email address, so we can send your receipt.";
-    if (details.date && details.date < todayISO()) return "The day you would like the seva done cannot be in the past.";
+    if (!details.date) return "Please choose the day you would like the seva done (at the top).";
+    if (details.date < todayISO()) return "The day you would like the seva done cannot be in the past.";
+    if (!time) return "Please choose a time for your seva, or “Any time” (at the top).";
     if (witness === "live") {
-      if (!details.date) return "For a live video call, please choose the day you would like the seva done.";
       if (!witnessTime) return "For a live video call, please choose a time of day that suits you.";
       if (videoNumber.trim() && !/^[+\d][\d\s-]{6,19}$/.test(videoNumber.trim())) return "Please write the WhatsApp number for the call, or leave it empty to use your phone number.";
     }
@@ -215,6 +218,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
           videoNumber: witness === "live" && videoNumber.trim() ? videoNumber.trim() : undefined,
           updates: updates || undefined,
           preferredDate: details.date || undefined,
+          preferredTime: details.date ? time || "any" : undefined,
           city: details.city.trim() || undefined,
           payMethod: method,
         }),
@@ -242,7 +246,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
       if (!verifyRes.ok || !verified?.data?.verified) {
         throw new Error("We could not confirm the offering just now. If money was taken from your account, please call us with your payment reference and we will trace it.");
       }
-      setDone({ amount: finalAmount, email: details.email.trim(), receipt: wantReceipt, witness: witness || "none" });
+      setDone({ amount: finalAmount, email: details.email.trim(), receipt: wantReceipt, witness: witness || "none", date: details.date, time: time || "any" });
     } catch (err) {
       if (err instanceof CheckoutDismissed) setError("The payment window was closed. Nothing was charged. Press the button when you are ready.");
       else setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -313,6 +317,9 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                       <p className="text-sm leading-relaxed text-[#6b6b6b]">{"Tell us a little about yourself and how you would like this seva to be done. Nothing is charged until the next step."}</p>
                     </header>
 
+                    {/* first: the day and the time, with how busy each is */}
+                    <SevaWhen seva={seva.slug} today={todayISO()} date={details.date} time={time} onDate={(date) => setDetails((d) => ({ ...d, date }))} onTime={setTime} />
+
                     {isChoice && (
                       <Field label="What would you like your seva to go towards?">
                         <textarea value={wish} onChange={(e) => setWish(e.target.value.slice(0, 300))} rows={3} placeholder="For example: blankets for people on the roadside this winter" className={areaClass} />
@@ -368,9 +375,6 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                       <Field label="How would you like this seva to be done?" hint="(optional)">
                         <textarea value={details.instructions} onChange={set("instructions")} maxLength={800} rows={3} placeholder="Any instructions for us: for example, serve the meal on Ekadashi, give it to the elders, use it at the temple near me." className={areaClass} />
                       </Field>
-                      <Field label="A day you would like it done" hint="(optional)">
-                        <input value={details.date} onChange={set("date")} type="date" onClick={openPicker} min={todayISO()} className={`${inputClass} sm:max-w-[260px]`} />
-                      </Field>
                       <div className="flex flex-col gap-2">
                         <p className="text-[13px] font-semibold text-[#444]">{"Would you like to be present, or take part?"}</p>
                         <Chips options={ATTEND_OPTIONS} value={attend} onChange={setAttend} />
@@ -391,7 +395,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                             <Field label="WhatsApp number for the call" hint="(leave empty to use your phone number)">
                               <input value={videoNumber} onChange={(e) => setVideoNumber(e.target.value)} inputMode="tel" placeholder="+91 00000 00000" className={inputClass} />
                             </Field>
-                            <p className="text-[12px] leading-relaxed text-[#7a5a3a]">{"Please also choose the day you would like it done, above. A live call depends on our volunteers at the place and on the network, so our team will call you to confirm the time. If it cannot be done on the day, we will send you a short video of your seva instead."}</p>
+                            <p className="text-[12px] leading-relaxed text-[#7a5a3a]">{"A live call depends on our volunteers at the place and on the network, so our team will call you to confirm the time. If it cannot be done on the day, we will send you a short video of your seva instead."}</p>
                           </div>
                         )}
                         {witness === "video" && <p className="gs-rise text-[12px] leading-relaxed text-[#7a5a3a]">{"A volunteer will record a short video of your seva being done, and we will send it to you the way you choose below."}</p>}
@@ -524,7 +528,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
 }
 
 /** After a successful Arpan: a quiet thank-you, with a way to share it. */
-function Thanks({ seva, done, onClose, signedIn }: { seva: SevaType; done: { amount: number; email: string; receipt: boolean; witness: string }; onClose: () => void; signedIn: boolean }) {
+function Thanks({ seva, done, onClose, signedIn }: { seva: SevaType; done: { amount: number; email: string; receipt: boolean; witness: string; date: string; time: string }; onClose: () => void; signedIn: boolean }) {
   const text = `I made an arpan for ${seva.title} through Shyam Jagat Foundation. Jai Shree Shyam! ${siteOrigin()}`;
   return (
     <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-8 py-10 text-center">
@@ -546,6 +550,12 @@ function Thanks({ seva, done, onClose, signedIn }: { seva: SevaType; done: { amo
       <p className="gs-rise relative max-w-[460px] text-base leading-relaxed text-[#444]" style={{ animationDelay: "0.1s" }}>
         {"Thank you. Your arpan of "}<strong>{inr(done.amount)}</strong>{" for "}<strong>{seva.title}</strong>{" has been received with gratitude."}
       </p>
+      {done.date && (
+        <p className="gs-rise relative flex max-w-[460px] flex-col gap-0.5 rounded-2xl border border-[#e0b94f]/60 bg-[#fffaf0] px-5 py-3 text-sm text-[#6b1f1f]" style={{ animationDelay: "0.15s" }}>
+          <span className="font-bold">{`You asked for ${new Date(`${done.date}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}, ${rangeWords(done.time).toLowerCase()}.`}</span>
+          <span className="text-[12.5px] text-[#7a5a3a]">{"Our team will set the final day and time and let you know."}</span>
+        </p>
+      )}
       <p className="gs-rise relative max-w-[460px] text-sm leading-relaxed text-[#6b6b6b]" style={{ animationDelay: "0.2s" }}>
         {done.receipt && done.email ? `Your receipt is on its way to ${done.email}. ` : ""}
         {done.witness === "live" ? "Our team will call you to fix the time of your live video call. " : done.witness === "video" ? "We will send you a short video of your seva. " : done.witness === "photos" ? "We will send you photographs of your seva. " : ""}
