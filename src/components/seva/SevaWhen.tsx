@@ -1,181 +1,295 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Clock, Loader2 } from "lucide-react";
-import { openPicker } from "@/lib/utils";
-import { API_URL } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { API_BASE } from "@/lib/api";
 
-/** What is booked on one day: sevas the team has set, and sevas asked for, in all and per time range. */
-interface BookedDay {
-  date: string;
-  confirmed: number;
-  requested: number;
-  times: Record<string, { confirmed: number; requested: number }>;
+const DAY_MS = 86400000;
+export const indiaToday = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+const addDays = (day: string, count: number) => new Date(Date.parse(day) + count * DAY_MS).toISOString().slice(0, 10);
+const dayCount = (start: string, end: string) => (Date.parse(end) - Date.parse(start)) / DAY_MS + 1;
+const civilDate = (day: string) => new Date(`${day}T00:00:00Z`);
+const monthStart = (day: string) => `${day.slice(0, 7)}-01`;
+const shiftMonth = (month: string, amount: number) => {
+  const date = civilDate(month);
+  date.setUTCMonth(date.getUTCMonth() + amount);
+  return date.toISOString().slice(0, 10);
+};
+
+export interface SevaDates {
+  start: string;
+  end: string;
+  repeat: boolean;
 }
 
-/** One of the team's time slots (made in admin): a range, an optional name, and how many it takes (0 = no limit). */
+export function selectedDates({ start, end, repeat }: SevaDates) {
+  if (!start) return [];
+  if (!repeat) return [start];
+  const count = dayCount(start, end);
+  return count >= 2 && count <= 366 ? Array.from({ length: count }, (_, index) => addDays(start, index)) : [];
+}
+
+const hour = (value: string) => {
+  const [h, m] = value.split(":").map(Number);
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+};
+export const rangeWords = (range: string) => range === "any" ? "Any time" : `${hour(range.slice(0, 5))} – ${hour(range.slice(6))}`;
+export const validTime = (value: string) => value === "any" || (/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(value) && value.slice(0, 5) < value.slice(6));
+const dayLabel = (day: string) => civilDate(day).toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
+export function datesLabel(dates: string[]) {
+  if (dates.length === 1) return dayLabel(dates[0]);
+  return `${dates.length} days · ${dayLabel(dates[0])} – ${dayLabel(dates[dates.length - 1])}`;
+}
+
+interface Counts {
+  confirmed: number;
+  requested: number;
+}
+
+interface BookedDay extends Counts {
+  date: string;
+  times: Record<string, Counts>;
+}
+
 interface Slot {
   time: string;
   label: string;
   capacity: number;
 }
-/** Used until the server says which slots the team has made. */
+
 const DEFAULT_SLOTS: Slot[] = ["06:00-09:00", "09:00-12:00", "12:00-15:00", "15:00-18:00", "18:00-21:00"].map((time) => ({ time, label: "", capacity: 0 }));
-const toSlot = (v: unknown): Slot | null =>
-  typeof v === "string" ? { time: v, label: "", capacity: 0 } : v && typeof v === "object" && typeof (v as Slot).time === "string" ? { time: (v as Slot).time, label: String((v as Slot).label ?? ""), capacity: Number((v as Slot).capacity) || 0 } : null;
-const STRIP_DAYS = 14;
 
-const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const addDays = (iso: string, n: number) => {
-  const d = new Date(`${iso}T12:00:00`);
-  d.setDate(d.getDate() + n);
-  return isoOf(d);
-};
-const hour = (hhmm: string) => {
-  const [h, m] = hhmm.split(":").map(Number);
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
-};
-/** "12:00-15:00" → "12 pm – 3 pm". */
-export const rangeWords = (range: string) => (range === "any" ? "Any time" : `${hour(range.slice(0, 5))} – ${hour(range.slice(6))}`);
-const partOfDay = (range: string) => {
-  const h = Number(range.slice(0, 2));
-  return h < 12 ? "Morning" : h < 16 ? "Afternoon" : "Evening";
-};
-const longDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+interface Schedule {
+  slots: Array<Slot | string>;
+  days: BookedDay[];
+}
 
-const busyWords = (confirmed: number, requested: number) =>
-  [confirmed && `${confirmed} set`, requested && `${requested} asked`].filter(Boolean).join(" · ") || "Free";
+const field = "h-10 w-full min-w-0 rounded-lg border border-[#e8ddd0] bg-white px-2 text-sm text-[#3e1815] focus:border-[#e87722] focus:outline-none focus:ring-2 focus:ring-[#e87722]/30";
+const nav = "grid size-10 place-items-center rounded-lg border border-[#eadfd2] text-[#6b1f1f] hover:bg-[#fff2de] disabled:opacity-35";
+const countLabel = ({ confirmed, requested }: Counts) =>
+  [confirmed ? `${confirmed} booked` : "", requested ? `${requested} requested` : ""].filter(Boolean).join(" · ") || "Free";
 
-/**
- * The first thing a seva asks: the day, then the time range. Under each day and range it shows how many sevas the team has
- * already set there and how many are asked for (never who), so a devotee can choose a quieter time. Nothing is refused: many
- * may ask for the same time, and the team sets the final day and time and tells them.
- */
-export default function SevaWhen({ seva, today, date, time, onDate, onTime }: { seva: string; today: string; date: string; time: string; onDate: (date: string) => void; onTime: (time: string) => void }) {
-  const [slots, setSlots] = useState<Slot[]>(DEFAULT_SLOTS);
-  const [days, setDays] = useState<Map<string, BookedDay>>(new Map());
-  const [loaded, setLoaded] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(false);
+function overlaps(a: string, b: string) {
+  return a !== "any" && b !== "any" && a.slice(0, 5) < b.slice(6) && b.slice(0, 5) < a.slice(6);
+}
 
-  // the next weeks at once, and later days as they are chosen
-  const want = date && date >= today && !loaded.has(date) ? date : !loaded.has(today) ? today : null;
+export default function SevaWhen({ seva, today, value, time, onDates, onTime }: {
+  seva: string;
+  today: string;
+  value: SevaDates;
+  time: string;
+  onDates: (dates: SevaDates) => void;
+  onTime: (time: string) => void;
+}) {
+  const [month, setMonth] = useState(monthStart(value.end || value.start || today));
+  const [viewDay, setViewDay] = useState(value.end || value.start || today);
+  const [result, setResult] = useState<{ key: string; data?: Schedule }>();
+  const [reload, setReload] = useState(0);
+  const [custom, setShowCustom] = useState<boolean | null>(null);
+  const [from, setFrom] = useState(time.includes("-") ? time.split("-")[0] : "");
+  const [to, setTo] = useState(time.includes("-") ? time.split("-")[1] : "");
+  const nextMonth = shiftMonth(month, 1);
+  const daysInMonth = dayCount(month, nextMonth) - 1;
+  const requestKey = `${seva}:${month}:${reload}`;
+  const current = result?.key === requestKey ? result : undefined;
+
   useEffect(() => {
-    if (!want) return;
-    let live = true;
-    setLoading(true);
-    fetch(`${API_URL}/api/v1/donations/schedule?seva=${encodeURIComponent(seva)}&from=${want}&days=31`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body) => {
-        if (!live) return;
-        const data = body?.data as { slots?: unknown[]; days?: BookedDay[] } | undefined;
-        const made = (data?.slots ?? []).map(toSlot).filter((x): x is Slot => Boolean(x));
-        if (made.length) setSlots(made);
-        setDays((prev) => {
-          const next = new Map(prev);
-          (data?.days ?? []).forEach((d) => next.set(d.date, d));
-          return next;
-        });
-        setLoaded((prev) => {
-          const next = new Set(prev);
-          for (let i = 0; i < 31; i += 1) next.add(addDays(want, i));
-          return next;
-        });
+    const controller = new AbortController();
+    fetch(`${API_BASE}/api/v1/donations/schedule?seva=${encodeURIComponent(seva)}&from=${month}&days=${daysInMonth}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Schedule unavailable");
+        const { data } = await response.json() as { data: Schedule };
+        if (!controller.signal.aborted) setResult({ key: requestKey, data });
       })
-      .catch(() => live && setLoaded((prev) => new Set(prev).add(want)))
-      .finally(() => live && setLoading(false));
-    return () => {
-      live = false;
-    };
-  }, [seva, want]);
+      .catch(() => {
+        if (!controller.signal.aborted) setResult({ key: requestKey });
+      });
+    return () => controller.abort();
+  }, [seva, month, daysInMonth, requestKey]);
 
-  const strip = useMemo(() => Array.from({ length: STRIP_DAYS }, (_, i) => addDays(today, i)), [today]);
-  const chosen = date ? days.get(date) : undefined;
+  const booked = new Map(current?.data?.days.map((day) => [day.date, day]));
+  const slots = current?.data?.slots.map((slot) => typeof slot === "string" ? { time: slot, label: "", capacity: 0 } : slot) ?? DEFAULT_SLOTS;
+  const showCustom = custom ?? (Boolean(time && time !== "any") && !slots.some((slot) => slot.time === time));
+  const agenda = Object.entries(booked.get(viewDay)?.times ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  const dates = selectedDates(value);
+  const selected = new Set(value.start ? [value.start, ...dates] : []);
+  const maxEnd = value.start ? addDays(value.start, 365) : undefined;
+
+  function navigate(day: string) {
+    if (!day) return;
+    setMonth(monthStart(day));
+    setViewDay(day);
+  }
+
+  function pickDay(day: string) {
+    setViewDay(day);
+    if (!value.repeat || !value.start) onDates({ ...value, start: day, end: "" });
+    else if (!value.end && day !== value.start) {
+      const [start, end] = [value.start, day].sort();
+      if (dayCount(start, end) <= 366) onDates({ repeat: true, start, end });
+    }
+  }
+
+  function changeCustom(start: string, end: string) {
+    setFrom(start);
+    setTo(end);
+    const range = `${start}-${end}`;
+    onTime(validTime(range) ? range : "");
+  }
 
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#e0b94f]/60 bg-gradient-to-br from-[#fffdf8] to-[#fdf3dc] p-4 sm:p-5">
+    <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#e0b94f]/60 bg-[#fffaf0] p-3 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e87722] text-white">
-          <CalendarDays className="h-5 w-5" aria-hidden />
-        </span>
+        <CalendarDays className="mt-0.5 size-5 shrink-0 text-[#b55313]" aria-hidden />
         <div>
-          <p className="text-[15px] font-bold text-[#6b1f1f]">{"When would you like this seva done?"}</p>
-          <p className="text-[12.5px] leading-relaxed text-[#7a5a3a]">{"Choose a day and a time. You can see how busy each day is. Many devotees may choose the same time: our team sets the final time and lets you know."}</p>
+          <h3 className="font-bold text-[#6b1f1f]">When would you like this seva done?</h3>
+          <p className="text-xs leading-relaxed text-[#7a5a3a]">Choose one day or request the same time every day in a date range. Our team confirms the schedule.</p>
         </div>
       </div>
 
-      {/* the next two weeks, with how many sevas each day has */}
-      <div className="-mx-1 flex min-w-0 snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1.5 [scrollbar-width:thin]" role="listbox" aria-label="Choose a day">
-        {strip.map((d) => {
-          const info = days.get(d);
-          const count = (info?.confirmed ?? 0) + (info?.requested ?? 0);
-          const on = d === date;
-          const dt = new Date(`${d}T12:00:00`);
-          return (
-            <button
-              key={d}
-              type="button"
-              role="option"
-              aria-selected={on}
-              onClick={() => onDate(d)}
-              className={`flex w-[68px] shrink-0 flex-col items-center gap-0.5 rounded-xl border px-1 py-2 text-center transition-all ${on ? "border-[#e87722] bg-[#e87722] text-white shadow-md" : "border-[#eadfd2] bg-white text-[#6b1f1f] hover:border-[#e87722]"}`}
-            >
-              <span className={`text-[10.5px] font-semibold uppercase ${on ? "text-white/85" : "text-[#9a7a52]"}`}>{d === today ? "Today" : dt.toLocaleDateString("en-IN", { weekday: "short" })}</span>
-              <span className="text-lg font-extrabold leading-none">{dt.getDate()}</span>
-              <span className={`text-[10.5px] ${on ? "text-white/85" : "text-[#9a7a52]"}`}>{dt.toLocaleDateString("en-IN", { month: "short" })}</span>
-              <span className={`mt-0.5 rounded-full px-1.5 text-[10px] font-bold ${on ? "bg-white/25" : count ? "bg-[#fde9cf] text-[#a84908]" : "bg-[#eaf7ee] text-[#1e7b3a]"}`}>{count ? `${count} seva${count > 1 ? "s" : ""}` : "Free"}</span>
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Request frequency">
+        {[false, true].map((repeat) => (
+          <button key={String(repeat)} type="button" aria-pressed={repeat === value.repeat}
+            onClick={() => {
+              if (value.repeat !== repeat) {
+                onDates({ repeat, start: value.start, end: "" });
+                navigate(value.start);
+              }
+            }}
+            className={`rounded-lg border px-3 py-2 text-xs font-semibold ${repeat === value.repeat ? "border-[#b55313] bg-[#ffebd7] text-[#6b1f1f]" : "border-[#eadfd2] bg-white text-[#6b1f1f]"}`}>
+            {repeat ? "Every day in a range" : "One day"}
+          </button>
+        ))}
       </div>
 
-      <label className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#444]">
-        {"Another day:"}
-        <input
-          type="date"
-          value={date}
-          min={today}
-          onClick={openPicker}
-          onChange={(e) => onDate(e.target.value)}
-          className="h-10 rounded-xl border border-[#e8ddd0] bg-white px-3 text-sm text-[#3e1815] shadow-sm focus:border-[#e87722] focus:outline-none focus:ring-4 focus:ring-[#e87722]/15"
-        />
-      </label>
-
-      {date && (
-        <div className="gs-rise flex flex-col gap-3 rounded-xl bg-white/85 p-3.5">
-          <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-bold text-[#6b1f1f]">
-            <Clock className="h-4 w-4 text-[#e87722]" aria-hidden />
-            {longDay(date)}
-            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#e87722]" aria-label="Loading" />}
-            {chosen && <span className="rounded-full bg-[#fde9cf] px-2 py-0.5 text-[11px] font-bold text-[#a84908]">{`${busyWords(chosen.confirmed, chosen.requested)} on this day`}</span>}
+      <div className={`grid gap-2 ${value.repeat ? "sm:grid-cols-2" : ""}`}>
+        <label className="flex min-w-0 flex-col gap-1 text-xs font-semibold text-[#6b1f1f]">
+          {value.repeat ? "First day" : "Requested day"}
+          <input type="date" min={today} value={value.start} className={field} onChange={(e) => {
+            const start = e.target.value;
+            const count = dayCount(start, value.end);
+            onDates({ ...value, start, end: count >= 2 && count <= 366 ? value.end : "" });
+            navigate(start);
+          }} />
+        </label>
+        {value.repeat && (
+          <label className="flex min-w-0 flex-col gap-1 text-xs font-semibold text-[#6b1f1f]">
+            Last day (inclusive)
+            <input type="date" min={value.start ? addDays(value.start, 1) : today} max={maxEnd} disabled={!value.start} value={value.end} className={field}
+              onChange={(e) => {
+                onDates({ ...value, end: e.target.value });
+                navigate(e.target.value);
+              }} />
+          </label>
+        )}
+      </div>
+      {value.repeat && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs font-semibold text-[#7a5a3a]">
+          <p aria-live="polite">
+            {dates.length ? `${dates.length} daily sessions selected. Tap a day to see its bookings.` :
+              value.end ? "Choose a range of 2 to 366 days." : value.start ? "Choose the last day to complete your range." : "Choose the first day of your range."}
           </p>
+          {value.start && (
+            <button type="button" className="text-[#933e0c] underline" onClick={() => onDates({ repeat: true, start: "", end: "" })}>
+              Clear dates
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className="rounded-xl border border-[#eadfd2] bg-white p-2 sm:p-3">
+        <div className="flex items-center justify-between gap-2 pb-2">
+          <button type="button" className={nav} aria-label="Previous month" disabled={month <= monthStart(today)}
+            onClick={() => { const previous = shiftMonth(month, -1); navigate(previous < today ? today : previous); }}>
+            <ChevronLeft className="size-5" aria-hidden />
+          </button>
+          <h4 className="text-sm font-bold text-[#6b1f1f]" aria-live="polite">{civilDate(month).toLocaleDateString("en-IN", { timeZone: "UTC", month: "long", year: "numeric" })}</h4>
+          <button type="button" className={nav} aria-label="Next month" onClick={() => navigate(nextMonth)}>
+            <ChevronRight className="size-5" aria-hidden />
+          </button>
+        </div>
+        <div className="grid grid-cols-7 gap-y-1 text-center">
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} className="pb-1 text-[11px] font-semibold text-[#7a5a3a]">{day}</span>)}
+          {Array.from({ length: (civilDate(month).getUTCDay() + 6) % 7 }, (_, index) => <span key={`blank-${index}`} />)}
+          {Array.from({ length: daysInMonth }, (_, index) => {
+            const day = addDays(month, index);
+            const info = booked.get(day);
+            const isSelected = selected.has(day);
+            const focused = day === viewDay;
+            const outOfRange = value.repeat && value.start && !value.end && Math.abs(dayCount(value.start, day) - 1) >= 366;
+            return (
+              <button type="button" key={day} disabled={day < today || Boolean(outOfRange)} aria-pressed={isSelected}
+                aria-current={day === today ? "date" : undefined}
+                aria-label={`${dayLabel(day)}${current?.data ? `, ${info ? countLabel(info) : "free"}` : ""}`}
+                onClick={() => pickDay(day)}
+                className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-[#6b1f1f] focus-visible:z-10 focus-visible:outline-[#b55313] disabled:opacity-35
+                  ${isSelected ? "bg-[#ffebd7]" : "hover:bg-[#fff6e8]"} ${focused ? "rounded-lg ring-1 ring-inset ring-[#b55313]" : ""}`}>
+                {index + 1}
+                <span className="flex h-1.5 gap-0.5" aria-hidden>
+                  {!!info?.confirmed && <span className="size-1.5 rounded-full bg-[#b42318]" />}
+                  {!!info?.requested && <span className="size-1.5 rounded-full bg-[#9a690f]" />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-[#eadfd2] pt-2 text-[11px] font-medium text-[#745231]">
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#b42318]" />Booked time</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#9a690f]" />Requested time</span>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-[#eadfd2] bg-white p-3">
+        <h4 className="flex items-center gap-2 text-sm font-bold text-[#6b1f1f]"><Clock className="size-4 text-[#b55313]" aria-hidden />{dayLabel(viewDay)} · IST</h4>
+        {!current ? <p className="mt-2 text-xs text-[#7a5a3a]" role="status">Loading bookings…</p> :
+          !current.data ? (
+            <p className="mt-2 text-xs text-[#7a5a3a]" role="status">
+              Bookings could not be loaded. <button type="button" className="font-semibold underline" onClick={() => setReload((n) => n + 1)}>Retry</button>
+            </p>
+          ) : agenda.length ? (
+            <ul className="mt-2 space-y-1 text-xs text-[#6b1f1f]">
+              {agenda.map(([range, counts]) => <li key={range} className="flex flex-wrap justify-between gap-x-2 rounded-md bg-[#fff6e8] px-2 py-1.5"><span>{rangeWords(range)}</span><span className="font-semibold">{countLabel(counts)}</span></li>)}
+            </ul>
+          ) : <p className="mt-2 text-xs text-[#7a5a3a]">No bookings or requests for this day.</p>}
+      </div>
+
+      {value.start && (
+        <div className="flex flex-col gap-2">
+          <h4 className="text-sm font-bold text-[#6b1f1f]">{value.repeat ? "Preferred daily time (IST)" : "Preferred time (IST)"}</h4>
           <div className="grid gap-2 sm:grid-cols-2">
-            {[...slots, { time: "any", label: "", capacity: 0 }].map(({ time: s, label, capacity }) => {
-              const b = chosen?.times[s];
-              const on = s === time;
-              const busy = (b?.confirmed ?? 0) + (b?.requested ?? 0);
-              const full = capacity > 0 && busy >= capacity;
+            {[...slots, { time: "any", label: "", capacity: 0 }].map((slot) => {
+              const active = !showCustom && time === slot.time;
+              const overlap = agenda.some(([range, counts]) => counts.confirmed > 0 && overlaps(range, slot.time));
+              const exact = booked.get(viewDay)?.times[slot.time];
+              const remaining = Math.max(0, slot.capacity - (exact?.confirmed ?? 0) - (exact?.requested ?? 0));
+              const capacityText = current?.data && slot.capacity > 0
+                ? remaining > 0 ? `${remaining}/${slot.capacity} left on viewed day` : "Full on viewed day"
+                : "";
+              const status = overlap ? "Booked on viewed day" : capacityText;
               return (
-                <button
-                  key={s}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => onTime(s)}
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all ${on ? "border-[#e87722] bg-[#e87722] text-white shadow-md" : "border-[#eadfd2] bg-white text-[#3e1815] hover:border-[#e87722]"}`}
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[13.5px] font-bold">{rangeWords(s)}</span>
-                    <span className={`block text-[11px] ${on ? "text-white/85" : "text-[#8c7f72]"}`}>{s === "any" ? "Whenever suits the team" : label || partOfDay(s)}</span>
-                  </span>
-                  {s !== "any" && (
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${on ? "bg-white/25 text-white" : full ? "bg-[#fde2e2] text-[#b42318]" : busy ? "bg-[#fde9cf] text-[#a84908]" : "bg-[#eaf7ee] text-[#1e7b3a]"}`}>
-                      {capacity > 0 ? (full ? `Full · ${busy}/${capacity}` : `${capacity - busy} of ${capacity} left`) : busyWords(b?.confirmed ?? 0, b?.requested ?? 0)}
-                    </span>
-                  )}
+                <button type="button" key={slot.time} aria-pressed={active} onClick={() => { setShowCustom(false); onTime(slot.time); }}
+                  className={`flex min-h-11 flex-wrap items-center justify-between gap-x-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold text-[#6b1f1f] ${active ? "border-[#b55313] bg-[#ffebd7]" : "border-[#eadfd2] bg-white hover:border-[#b55313]"}`}>
+                  <span>{rangeWords(slot.time)}{slot.label && <span className="block font-normal text-[#7a5a3a]">{slot.label}</span>}</span>
+                  {status && <span className={`text-[11px] ${overlap || remaining === 0 ? "text-[#9d2720]" : "text-[#326c44]"}`}>{status}</span>}
                 </button>
               );
             })}
           </div>
-          <p className="text-[11.5px] leading-relaxed text-[#8c7f72]">{"“Set” means the team has fixed a seva at that time; “asked” means devotees have asked for it. You can still choose a busy or full time: the team will fit you in and tell you the final time."}</p>
+          <button type="button" aria-expanded={showCustom} className="self-start py-1 text-xs font-semibold text-[#933e0c] underline"
+            onClick={() => {
+              if (!showCustom) changeCustom(from, to);
+              setShowCustom(!showCustom);
+              if (showCustom) onTime("");
+            }}>Choose a custom time</button>
+          {showCustom && (
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs font-semibold text-[#6b1f1f]">From<input type="time" value={from} onChange={(e) => changeCustom(e.target.value, to)} className={field} /></label>
+              <label className="text-xs font-semibold text-[#6b1f1f]">To<input type="time" value={to} onChange={(e) => changeCustom(from, e.target.value)} className={field} /></label>
+              {from && to && from >= to && <p className="col-span-full text-xs text-[#9d2720]">Choose an end time after the start time.</p>}
+            </div>
+          )}
         </div>
       )}
     </section>

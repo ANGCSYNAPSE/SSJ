@@ -8,9 +8,10 @@ import { INITIATIVES } from "@/lib/data/initiatives";
 import { eventDate, mediaUrl } from "@/lib/events";
 import { useToast } from "@/components/ui/Toast";
 import { cn, openPicker } from "@/lib/utils";
+import { rangeWords } from "@/components/seva/SevaWhen";
 
 /** The kinds of seva: the initiatives, seva at an event, and anything else. */
-export const SEVA_KINDS: [string, string][] = [...INITIATIVES.map((i) => [i.slug, i.title] as [string, string]), ["event-seva", "Seva at an event"], ["other", "Other seva"]];
+export const SEVA_KINDS: [string, string][] = [...INITIATIVES.map((i) => [i.slug, i.title] as [string, string]), ["event-seva", "Seva at an event"], ["your-choice", "Seva of Own Wish"], ["other", "Other seva"]];
 export const sevaKind = (slug: string) => SEVA_KINDS.find(([k]) => k === slug)?.[1] ?? slug;
 
 const STATUS: Record<Seva["status"], { label: string; style: string }> = {
@@ -22,6 +23,7 @@ const STATUS: Record<Seva["status"], { label: string; style: string }> = {
 };
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 const today = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
 
 /**
@@ -134,8 +136,9 @@ export default function MySeva() {
                     <p className="font-serif text-lg font-bold text-pf-3e1815">{a.title}</p>
                     <p className="flex items-center gap-1.5 text-xs text-[#595656]">
                       <CalendarDays className="h-3.5 w-3.5" aria-hidden />
-                      {when(a.startsAt)}
-                      {a.endsAt ? ` – ${when(a.endsAt)}` : ""}
+                      {a.recurrence && a.endsAt
+                        ? `${day(a.startsAt)} – ${day(a.endsAt)} · ${a.recurrence.occurrences} days · ${rangeWords(a.recurrence.time)} IST`
+                        : `${when(a.startsAt)}${a.endsAt ? ` – ${when(a.endsAt)}` : ""}`}
                     </p>
                     {(a.location || a.city) && (
                       <p className="flex items-center gap-1.5 text-xs text-[#595656]">

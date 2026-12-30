@@ -581,7 +581,7 @@ export const contactApi = {
 export interface Transaction {
   id: string;
   /** A seva's day and time range ("12:00-15:00" or "any"): asked for, or set by the team (scheduled). */
-  sevaDay?: { date: string; time: string; scheduled: boolean; note: string | null } | null;
+  sevaDay?: { date: string; dates?: string[]; time: string; scheduled: boolean; note: string | null } | null;
   /** fee: the registration fee; upgrade: a member upgrade's fee */
   type: "fee" | "seva" | "upgrade";
   title: string;
@@ -1455,6 +1455,7 @@ export interface SevaActivity {
   description: string | null;
   location: string | null;
   city: string | null;
+  recurrence?: { frequency: "daily"; occurrences: number; time: string } | null;
   startsAt: string;
   endsAt: string | null;
   capacity: number | null;

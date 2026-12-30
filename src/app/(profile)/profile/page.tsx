@@ -433,7 +433,8 @@ function DashboardView() {
   const waitingCount = requests.length + pendingCustom.length;
   // while one request waits for the team, "Upgrade profile" is not offered (one at a time)
   const waitingRequest = profiles.some((p) => p.status === "pending") || pendingCustom.length > 0;
-  const rolesCount = profiles.length + pendingCustom.length;
+  const approvedCustom = customRoles.filter(r => r.status === "approved");
+  const rolesCount = profiles.length + pendingCustom.length + approvedCustom.length;
   if (shownTab === "requests" && !rolesCount) shownTab = "personal";
   if (short && !SHORT_TABS.includes(shownTab)) shownTab = "overview";
   // the side panel marks the heading the section is under
@@ -714,6 +715,9 @@ function DashboardView() {
               </div>
               )}
               {requests.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+              {approvedCustom.map(r => (
+                <div key={r.id} className="rounded-2xl border border-green-200 bg-green-50 p-4 font-semibold text-green-900">{r.role} · Approved</div>
+              ))}
               {pendingCustom.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-start gap-3 rounded-2xl border border-pf-f0e3cc bg-white px-4 py-3.5 shadow-sm sm:px-5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white">

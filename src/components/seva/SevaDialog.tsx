@@ -8,7 +8,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import OwnWishFeed from "@/components/seva/OwnWishFeed";
 import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
 import SevaArt from "@/components/seva/SevaArt";
-import SevaWhen, { rangeWords } from "@/components/seva/SevaWhen";
+import SevaWhen, { datesLabel, indiaToday, rangeWords, selectedDates, validTime, type SevaDates } from "@/components/seva/SevaWhen";
 import { API_URL, authHeader } from "@/lib/api";
 import { siteOrigin } from "@/lib/constants";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
@@ -20,11 +20,6 @@ const MAX_AMOUNT = 1_000_000;
 const PAY_ICONS: Record<PayMethodKey, typeof Zap> = { any: Zap, upi: Smartphone, card: CreditCard, netbanking: Building2, wallet: Wallet };
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const todayISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
 interface Details {
   name: string;
   phone: string;
@@ -35,9 +30,8 @@ interface Details {
   dedicatedTo: string;
   gotra: string;
   instructions: string;
-  date: string;
 }
-const EMPTY: Details = { name: "", phone: "", email: "", city: "", occasion: OCCASIONS[0], message: "", dedicatedTo: "", gotra: "", instructions: "", date: "" };
+const EMPTY: Details = { name: "", phone: "", email: "", city: "", occasion: OCCASIONS[0], message: "", dedicatedTo: "", gotra: "", instructions: "" };
 
 const inputClass =
   "h-12 w-full rounded-xl border border-[#e8ddd0] bg-white px-4 text-sm text-[#3e1815] placeholder-[#a39a92] shadow-sm transition focus:border-[#e87722] focus:outline-none focus:ring-4 focus:ring-[#e87722]/15";
@@ -96,8 +90,9 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
   const [step, setStep] = useState(0);
   const [details, setDetails] = useState<Details>(EMPTY);
   const [wish, setWish] = useState(initialWish ?? "");
-  // the time range asked for on the chosen day ("any" = whenever suits the team)
+  const [schedule, setSchedule] = useState<SevaDates>({ start: "", end: "", repeat: false });
   const [time, setTime] = useState("");
+  const dates = selectedDates(schedule);
   const [attend, setAttend] = useState<"yes" | "maybe" | "no" | "">("");
   const [updates, setUpdates] = useState<"whatsapp" | "call" | "email" | "none" | "">("");
   const [witness, setWitness] = useState<"none" | "photos" | "video" | "live" | "">("");
@@ -111,7 +106,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
   const [pointsChoice, setPointsChoice] = useState<PointsChoice>(null);
-  const [done, setDone] = useState<{ amount: number; email: string; receipt: boolean; witness: string; date: string; time: string } | null>(null);
+  const [done, setDone] = useState<{ amount: number; email: string; receipt: boolean; witness: string; dates: string[]; time: string } | null>(null);
   const firstField = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const payingRef = useRef(false);
@@ -161,9 +156,9 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
     if (details.name.trim().length < 2) return "Please write your name.";
     if (digits.length < 10 || digits.length > 13) return "Please write a phone number we can reach you on (10 digits).";
     if (!/^\S+@\S+\.\S+$/.test(details.email.trim())) return "Please write a valid email address, so we can send your receipt.";
-    if (!details.date) return "Please choose the day you would like the seva done (at the top).";
-    if (details.date < todayISO()) return "The day you would like the seva done cannot be in the past.";
-    if (!time) return "Please choose a time for your seva, or “Any time” (at the top).";
+    if (!dates.length) return schedule.repeat ? "Choose a date range of 2 to 366 days for your seva." : "Choose a day for your seva.";
+    if (dates[0] < indiaToday()) return "The first day for your seva cannot be in the past.";
+    if (!validTime(time)) return "Choose a time window for your seva, or choose “Any time”.";
     if (witness === "live") {
       if (!witnessTime) return "For a live video call, please choose a time of day that suits you.";
       if (videoNumber.trim() && !/^[+\d][\d\s-]{6,19}$/.test(videoNumber.trim())) return "Please write the WhatsApp number for the call, or leave it empty to use your phone number.";
@@ -217,8 +212,9 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
           witnessTime: witness === "live" ? witnessTime || undefined : undefined,
           videoNumber: witness === "live" && videoNumber.trim() ? videoNumber.trim() : undefined,
           updates: updates || undefined,
-          preferredDate: details.date || undefined,
-          preferredTime: details.date ? time || "any" : undefined,
+          preferredDate: dates.length === 1 ? dates[0] : undefined,
+          preferredDates: dates.length > 1 ? dates : undefined,
+          preferredTime: time,
           city: details.city.trim() || undefined,
           payMethod: method,
         }),
@@ -246,7 +242,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
       if (!verifyRes.ok || !verified?.data?.verified) {
         throw new Error("We could not confirm the offering just now. If money was taken from your account, please call us with your payment reference and we will trace it.");
       }
-      setDone({ amount: finalAmount, email: details.email.trim(), receipt: wantReceipt, witness: witness || "none", date: details.date, time: time || "any" });
+      setDone({ amount: finalAmount, email: details.email.trim(), receipt: wantReceipt, witness: witness || "none", dates, time });
     } catch (err) {
       if (err instanceof CheckoutDismissed) setError("The payment window was closed. Nothing was charged. Press the button when you are ready.");
       else setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -317,8 +313,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                       <p className="text-sm leading-relaxed text-[#6b6b6b]">{"Tell us a little about yourself and how you would like this seva to be done. Nothing is charged until the next step."}</p>
                     </header>
 
-                    {/* first: the day and the time, with how busy each is */}
-                    <SevaWhen seva={seva.slug} today={todayISO()} date={details.date} time={time} onDate={(date) => setDetails((d) => ({ ...d, date }))} onTime={setTime} />
+                    <SevaWhen seva={seva.slug} today={indiaToday()} value={schedule} time={time} onDates={setSchedule} onTime={setTime} />
 
                     {isChoice && (
                       <Field label="What would you like your seva to go towards?">
@@ -468,6 +463,12 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                     <dl className="flex flex-col gap-2 rounded-2xl border border-[#f0e6d9] bg-[#fffaf3] p-4 text-sm">
                       <div className="flex justify-between gap-3"><dt className="text-[#8c8c8c]">{"Seva"}</dt><dd className="text-right font-medium text-[#3e1815]">{seva.title}</dd></div>
                       <div className="flex justify-between gap-3"><dt className="text-[#8c8c8c]">{"From"}</dt><dd className="text-right font-medium text-[#3e1815]">{anonymous ? `${details.name.trim()} (private)` : details.name.trim()}</dd></div>
+                      {dates.length > 0 && (
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-[#8c8c8c]">Requested schedule</dt>
+                          <dd className="text-right font-medium text-[#3e1815]">{datesLabel(dates)}<br />{rangeWords(time)}{time !== "any" && " IST"}</dd>
+                        </div>
+                      )}
                       {witness && witness !== "none" && (
                         <div className="flex justify-between gap-3"><dt className="text-[#8c8c8c]">{"See your seva"}</dt><dd className="text-right font-medium text-[#3e1815]">{witness === "live" ? `Live video call (${witnessTime || "time to be confirmed"})` : witness === "video" ? "A short video afterwards" : "Photos"}</dd></div>
                       )}
@@ -528,7 +529,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
 }
 
 /** After a successful Arpan: a quiet thank-you, with a way to share it. */
-function Thanks({ seva, done, onClose, signedIn }: { seva: SevaType; done: { amount: number; email: string; receipt: boolean; witness: string; date: string; time: string }; onClose: () => void; signedIn: boolean }) {
+function Thanks({ seva, done, onClose, signedIn }: { seva: SevaType; done: { amount: number; email: string; receipt: boolean; witness: string; dates: string[]; time: string }; onClose: () => void; signedIn: boolean }) {
   const text = `I made an arpan for ${seva.title} through Shyam Jagat Foundation. Jai Shree Shyam! ${siteOrigin()}`;
   return (
     <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-8 py-10 text-center">
@@ -550,10 +551,10 @@ function Thanks({ seva, done, onClose, signedIn }: { seva: SevaType; done: { amo
       <p className="gs-rise relative max-w-[460px] text-base leading-relaxed text-[#444]" style={{ animationDelay: "0.1s" }}>
         {"Thank you. Your arpan of "}<strong>{inr(done.amount)}</strong>{" for "}<strong>{seva.title}</strong>{" has been received with gratitude."}
       </p>
-      {done.date && (
+      {done.dates.length > 0 && (
         <p className="gs-rise relative flex max-w-[460px] flex-col gap-0.5 rounded-2xl border border-[#e0b94f]/60 bg-[#fffaf0] px-5 py-3 text-sm text-[#6b1f1f]" style={{ animationDelay: "0.15s" }}>
-          <span className="font-bold">{`You asked for ${new Date(`${done.date}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}, ${rangeWords(done.time).toLowerCase()}.`}</span>
-          <span className="text-[12.5px] text-[#7a5a3a]">{"Our team will set the final day and time and let you know."}</span>
+          <span className="font-bold">You asked for {datesLabel(done.dates)}, {rangeWords(done.time).toLowerCase()}{done.time !== "any" && " IST"}.</span>
+          <span className="text-[12.5px] text-[#7a5a3a]">{"Our team will confirm the schedule and let you know."}</span>
         </p>
       )}
       <p className="gs-rise relative max-w-[460px] text-sm leading-relaxed text-[#6b6b6b]" style={{ animationDelay: "0.2s" }}>

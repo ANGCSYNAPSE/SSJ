@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Loader2, PenLine, Sparkles, X } from "lucide-react";
 import { CATEGORIES } from "@/components/auth/signup/categories";
-import { ApiError, roleRequestsApi, type DashboardProfile } from "@/lib/api";
+import { ProfileApplication, type ProfileForm } from "./ProfileApplication";
+import { request, ApiError, roleRequestsApi, type DashboardProfile } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,6 +22,13 @@ export default function UpgradeProfileDialog({
   onClose: () => void;
   onSent?: () => void;
 }) {
+  const [forms, setForms] = useState<ProfileForm[]>();
+  const [selected, setSelected] = useState<ProfileForm>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    request<ProfileForm[]>("/me/role-requests/forms", { method: "GET", auth: true })
+      .then(setForms).catch(() => setFailed(true));
+  }, []);
   const [custom, setCustom] = useState(false);
   const [role, setRole] = useState("");
   const [about, setAbout] = useState("");
@@ -73,9 +81,14 @@ export default function UpgradeProfileDialog({
           </button>
         </header>
 
+        {selected ? <ProfileApplication form={selected} back={() => setSelected(undefined)} sent={onSent ?? onClose} /> : (
         <ul className="grid gap-2.5 overflow-y-auto p-4 sm:grid-cols-2 sm:p-5">
-          {CATEGORIES.map((c) => {
-            const have = mine.get(c.key);
+          {!forms && !failed && <li>Loading roles…</li>}
+          {failed && <li className="sm:col-span-2">Additional roles could not load. Reopen to retry.</li>}
+          {(failed ? CATEGORIES.map(c => ({ id: c.key, category: c.key, name: c.label, description: c.blurb, fields: [], revision: 0 } as ProfileForm)) : forms ?? []).map(f => {
+            const category = CATEGORIES.find(c => c.key === f.category);
+            const c = { key: f.id, label: f.name, blurb: f.description || category?.blurb, icon: category?.icon ?? Sparkles };
+            const have = f.status ? { status: f.status } : category && mine.get(category.key);
             const icon = (
               <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_6px_14px_rgb(var(--pf-f47700,244_119_0)/0.25)]", have ? "bg-gradient-to-br from-green-600 to-green-700" : "bg-gradient-to-br from-pf-f47700 to-pf-ff9417")}>
                 <c.icon className="h-5 w-5" aria-hidden />
@@ -99,19 +112,24 @@ export default function UpgradeProfileDialog({
                 </li>
               );
             }
+            const content = (
+              <>
+                {icon}
+                <span className="min-w-0 flex-1 break-words">
+                  <span className="block text-[15px] font-bold text-pf-3e1815">{c.label}</span>
+                  <span className="block text-xs leading-snug text-[#756d66]">{c.blurb}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-pf-e47105" aria-hidden />
+              </>
+            );
+            const card = "flex h-full w-full items-center gap-3 rounded-2xl border border-pf-f0e3cc bg-[#fffdf8] px-3.5 py-3 text-left hover:border-orange-400";
             return (
-              <li key={c.key}>
-                <Link
-                  href={`/add-role?category=${c.key}`}
-                  className="group flex h-full items-center gap-3 rounded-2xl border border-pf-f0e3cc bg-[#fffdf8] px-3.5 py-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-pf-e0b94f hover:shadow-[0_10px_24px_rgb(var(--pf-c2570c,194_87_12)/0.14)]"
-                >
-                  {icon}
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-bold text-pf-3e1815">{c.label}</span>
-                    <span className="block [overflow-wrap:anywhere] text-[11.5px] leading-snug text-[#8a8580]">{c.blurb}</span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-pf-e47105 transition-transform group-hover:translate-x-1" aria-hidden />
-                </Link>
+              <li key={f.id}>
+                {category && !f.fields.length ? (
+                  <Link href={`/add-role?category=${category.key}`} className={card}>{content}</Link>
+                ) : (
+                  <button type="button" className={card} onClick={() => setSelected(f)}>{content}</button>
+                )}
               </li>
             );
           })}
@@ -167,7 +185,7 @@ export default function UpgradeProfileDialog({
               </button>
             )}
           </li>
-        </ul>
+        </ul>)}
       </div>
     </div>
   );

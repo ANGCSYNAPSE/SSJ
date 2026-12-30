@@ -9,7 +9,7 @@ import { useSevas } from "@/components/seva/SevaCatalogue";
 import { findSeva as usualSeva } from "@/lib/data/seva";
 import { asWritten, shortDate, useCopy, useHindiWords } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
-import { rangeWords } from "@/components/seva/SevaWhen";
+import { datesLabel, rangeWords } from "@/components/seva/SevaWhen";
 
 /**
  * "My transactions": every payment the person has made, registration fee and seva alike, with what it was for, how it was
@@ -336,7 +336,7 @@ export default function Transactions({ recent, sevaTotal }: { recent: RecentSeva
                               </p>
                               {i.sevaDay && (
                                 <p className={cn("mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold", i.sevaDay.scheduled ? "bg-[#eaf7ee] text-[#1e7b3a]" : "bg-[#fff4dc] text-[#8a5a00]")}>
-                                  {`${i.sevaDay.scheduled ? "Scheduled" : "Asked for"}: ${new Date(`${i.sevaDay.date}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}, ${rangeWords(i.sevaDay.time).toLowerCase()}`}
+                                  {`${i.sevaDay.scheduled ? "Scheduled" : "Asked for"}: ${datesLabel(i.sevaDay.dates?.length ? i.sevaDay.dates : [i.sevaDay.date])}, ${rangeWords(i.sevaDay.time).toLowerCase()}${i.sevaDay.time !== "any" ? " IST" : ""}`}
                                   {!i.sevaDay.scheduled && <span className="font-normal">{"· the team will confirm"}</span>}
                                 </p>
                               )}
