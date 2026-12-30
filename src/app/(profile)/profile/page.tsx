@@ -347,6 +347,7 @@ function DashboardView() {
   // the QR button on the profile opens the code in the middle of the screen
   const [showQr, setShowQr] = useState(false);
   // "Upgrade profile": the list of roles to register in
+  const [assignedForm, setAssignedForm] = useState<string>();
   const [upgradingProfile, setUpgradingProfile] = useState(false);
   // roles not in the list that they asked for (an empty list from a server without them yet)
   const [customRoles, setCustomRoles] = useState<CustomRoleRequest[]>([]);
@@ -524,7 +525,7 @@ function DashboardView() {
   return (
     <div className="profile-glass pb-32 lg:pb-12 lg:pl-[calc(var(--side-w)+28px)]" style={{ "--side-w": `${sideWidth}px` } as CSSProperties}>
       {showQr && <MyQrDialog onClose={() => setShowQr(false)} />}
-      {upgradingProfile && <UpgradeProfileDialog profiles={profiles} onClose={() => setUpgradingProfile(false)} onSent={() => { setUpgradingProfile(false); void load(); choose("requests"); }} />}
+      {upgradingProfile && <UpgradeProfileDialog initialFormId={assignedForm} profiles={profiles} onClose={() => { setAssignedForm(undefined); setUpgradingProfile(false); }} onSent={() => { setAssignedForm(undefined); setUpgradingProfile(false); void load(); choose("requests"); }} />}
       {verifyingPhone && (
         <VerifyPhoneDialog
           channel={verifyingPhone}
@@ -716,7 +717,9 @@ function DashboardView() {
               )}
               {requests.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
               {approvedCustom.map(r => (
-                <div key={r.id} className="rounded-2xl border border-green-200 bg-green-50 p-4 font-semibold text-green-900">{r.role} · Approved</div>
+                <div key={r.id} className="rounded-2xl border border-green-200 bg-green-50 p-4 font-semibold text-green-900">{r.role} · Approved
+                    {r.bookings?.map((b,i) => <p key={i} className="mt-2 text-sm">Booked · {b.date} · {b.start} – {b.end} IST</p>)}
+                  </div>
               ))}
               {pendingCustom.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-start gap-3 rounded-2xl border border-pf-f0e3cc bg-white px-4 py-3.5 shadow-sm sm:px-5">
@@ -726,8 +729,9 @@ function DashboardView() {
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="font-serif text-lg font-bold text-pf-6b1f1f">{r.role}</span>
-                      <span className="rounded-full bg-pf-fff1d8 px-2 py-0.5 text-[11px] font-bold text-pf-c2570c">{"Waiting for the team"}</span>
+                      <span className="rounded-full bg-pf-fff1d8 px-2 py-0.5 text-[11px] font-bold text-pf-c2570c">{r.assignedFormId ? "Form ready" : "Waiting for the team"}</span>
                     </p>
+                    {r.assignedFormId && <button className="mt-2 rounded-full bg-orange-600 px-4 py-2 text-sm font-semibold text-white" onClick={() => { setAssignedForm(r.assignedFormId); setUpgradingProfile(true); }}>Complete your form →</button>}
                     {r.about && <p className="mt-0.5 whitespace-pre-line text-sm text-[#595656]">{r.about}</p>}
                   </div>
                   <button

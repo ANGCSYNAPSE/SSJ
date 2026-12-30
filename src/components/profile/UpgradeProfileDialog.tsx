@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Loader2, PenLine, Sparkles, X } from "lucide-react";
 import { CATEGORIES } from "@/components/auth/signup/categories";
@@ -14,10 +14,12 @@ import { cn } from "@/lib/utils";
  * for in the last box: they name it, say what they do, and the team decides.
  */
 export default function UpgradeProfileDialog({
+  initialFormId,
   profiles,
   onClose,
   onSent,
 }: {
+  initialFormId?: string;
   profiles: Pick<DashboardProfile, "category" | "missing" | "status">[];
   onClose: () => void;
   onSent?: () => void;
@@ -27,8 +29,15 @@ export default function UpgradeProfileDialog({
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     request<ProfileForm[]>("/me/role-requests/forms", { method: "GET", auth: true })
-      .then(setForms).catch(() => setFailed(true));
-  }, []);
+      .then(rows => {
+        setForms(rows);
+        if (initialFormId) {
+          const assigned = rows.find(row => row.id === initialFormId);
+          if (assigned) setSelected(assigned);
+          else setProblem("Your assigned form is currently unavailable. Please contact the team.");
+        }
+      }).catch(() => setFailed(true));
+  }, [initialFormId]);
   const [custom, setCustom] = useState(false);
   const [role, setRole] = useState("");
   const [about, setAbout] = useState("");
@@ -83,9 +92,12 @@ export default function UpgradeProfileDialog({
 
         {selected ? <ProfileApplication form={selected} back={() => setSelected(undefined)} sent={onSent ?? onClose} /> : (
         <ul className="grid gap-2.5 overflow-y-auto p-4 sm:grid-cols-2 sm:p-5">
+          {initialFormId && problem && <li className="sm:col-span-2 text-red-700">{problem}</li>}
           {!forms && !failed && <li>Loading roles…</li>}
           {failed && <li className="sm:col-span-2">Additional roles could not load. Reopen to retry.</li>}
-          {(failed ? CATEGORIES.map(c => ({ id: c.key, category: c.key, name: c.label, description: c.blurb, fields: [], revision: 0 } as ProfileForm)) : forms ?? []).map(f => {
+          {(failed ? CATEGORIES.map(c => ({ id: c.key, category: c.key, name: c.label, description: c.blurb, fields: [], revision: 0 } as ProfileForm)) : [...(forms ?? [])].sort((a,b) => Number(b.artist_group) - Number(a.artist_group))).map((f,index,list) => {
+            const group = forms && (!index || f.artist_group !== list[index-1].artist_group) ?
+              <li className="sm:col-span-2 font-serif text-lg font-bold text-pf-6b1f1f">{f.artist_group ? "Artists and event services" : "Other profiles"}</li> : null;
             const category = CATEGORIES.find(c => c.key === f.category);
             const c = { key: f.id, label: f.name, blurb: f.description || category?.blurb, icon: category?.icon ?? Sparkles };
             const have = f.status ? { status: f.status } : category && mine.get(category.key);
@@ -98,7 +110,7 @@ export default function UpgradeProfileDialog({
             if (have) {
               const waiting = have.status !== "approved";
               return (
-                <li key={c.key}>
+                <Fragment key={c.key}>{group}<li>
                   <div aria-disabled className="flex h-full cursor-default items-center gap-3 rounded-2xl border border-green-200 bg-green-50/60 px-3.5 py-3">
                     {icon}
                     <span className="min-w-0 flex-1">
@@ -109,7 +121,7 @@ export default function UpgradeProfileDialog({
                       </span>
                     </span>
                   </div>
-                </li>
+                </li></Fragment>
               );
             }
             const content = (
@@ -124,13 +136,13 @@ export default function UpgradeProfileDialog({
             );
             const card = "flex h-full w-full items-center gap-3 rounded-2xl border border-pf-f0e3cc bg-[#fffdf8] px-3.5 py-3 text-left hover:border-orange-400";
             return (
-              <li key={f.id}>
-                {category && !f.fields.length ? (
+              <Fragment key={f.id}>{group}<li>
+                {category && (f.revision === 1 || !f.fields.length) ? (
                   <Link href={`/add-role?category=${category.key}`} className={card}>{content}</Link>
                 ) : (
                   <button type="button" className={card} onClick={() => setSelected(f)}>{content}</button>
                 )}
-              </li>
+              </li></Fragment>
             );
           })}
           {/* a role not in the list */}
@@ -140,6 +152,7 @@ export default function UpgradeProfileDialog({
                 <p className="flex items-center gap-2 text-[15px] font-bold text-pf-3e1815">
                   <PenLine className="h-4 w-4 text-pf-e47105" aria-hidden /> {"Custom role"}
                 </p>
+                <p className="text-xs text-stone-600">Your account name and contact details go to the team. When your form is ready, open Profile → Requests to complete it.</p>
                 <input
                   value={role}
                   onChange={(e) => setRole(e.target.value)}

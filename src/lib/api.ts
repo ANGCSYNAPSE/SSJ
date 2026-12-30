@@ -1100,6 +1100,8 @@ export interface DesignationSeat {
 
 /** A role that is not in the list, asked for from "Upgrade profile" and decided by the team. */
 export interface CustomRoleRequest {
+  assignedFormId?: string;
+  bookings?: { date: string; start: string; end: string }[];
   id: string;
   role: string;
   about: string;

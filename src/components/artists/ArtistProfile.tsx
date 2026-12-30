@@ -168,6 +168,19 @@ function Profile({ item, others }: { item: Listing; others: Listing[] }) {
 
       <div className="mx-auto grid max-w-[1200px] gap-6 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-6">
+          {!!item.bookings?.length && (
+            <section className="rounded-2xl border border-orange-200 bg-white p-5">
+              <h2 className="font-serif text-xl font-bold text-[#701e1b]">Booked dates · IST</h2>
+              <ul className="mt-3 max-h-64 divide-y divide-orange-100 overflow-auto">
+                {item.bookings.map((slot,i) => (
+                  <li key={i} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                    <strong>{new Date(slot.date + "T12:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</strong>
+                    <span className="rounded-full bg-red-50 px-3 text-red-800">Booked · {slot.start} – {slot.end}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {item.facts.length > 0 && (
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {item.facts.map((f) => (

@@ -13,6 +13,7 @@ export interface Fact {
 }
 
 export interface Listing {
+  bookings?: { date: string; start: string; end: string }[];
   id: string;
   kind: ListingKind;
   name: string;
@@ -185,6 +186,7 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
   const experience = text(raw.experience);
   return {
     ...base,
+    bookings: Array.isArray(raw.bookings) ? raw.bookings : [],
     name: text(raw.ownerName) ?? KIND_LABEL[kind],
     tag: text(raw.primarySpecialty) ?? KIND_LABEL[kind],
     badge: experience,
