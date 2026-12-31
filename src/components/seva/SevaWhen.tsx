@@ -34,7 +34,6 @@ const hour = (value: string) => {
   return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
 };
 export const rangeWords = (range: string) => range === "any" ? "Any time" : `${hour(range.slice(0, 5))} – ${hour(range.slice(6))}`;
-export const AFTERNOON = "12:00-15:00";
 const dayLabel = (day: string) => civilDate(day).toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
 export function datesLabel(dates: string[]) {
@@ -150,24 +149,25 @@ export default function SevaWhen({ today, value, onDates }: {
           {Array.from({ length: daysInMonth }, (_, index) => {
             const day = addDays(month, index);
             const info = entriesFor(day);
-            const names = info.map((entry) => entry.title).join(", ");
+            const hasBooking = info.some((entry) => entry.confirmed);
             const isSelected = selected.has(day);
             const focused = day === viewDay;
             const outOfRange = value.repeat && value.start && (editing === "end" || (!value.end && editing !== "start")) && (day <= value.start || dayCount(value.start, day) > 366);
             return (
               <button type="button" key={day} disabled={day < today || Boolean(outOfRange)} aria-pressed={isSelected}
                 aria-current={day === today ? "date" : undefined}
-                title={names || undefined} aria-label={dayLabel(day) + " " + names}
+                aria-label={dayLabel(day) + (hasBooking ? ", has booked times" : "")}
                 onClick={() => pickDay(day)}
                 className={`relative flex min-w-0 min-h-12 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-[#6b1f1f] focus-visible:z-10 focus-visible:outline-[#b55313] disabled:opacity-35
                   ${isSelected ? "bg-[#ffebd7]" : "hover:bg-[#fff6e8]"} ${focused ? "rounded-lg ring-1 ring-inset ring-[#b55313]" : ""}`}>
                 {index + 1}
-                <span className="w-full truncate text-[10px] leading-4 text-[#99430d]">{info.length > 1 ? info.length + " sevas" : names}</span>
+                <span aria-hidden className={`size-1.5 rounded-full ${hasBooking ? "bg-[#b55313]" : "bg-transparent"}`} />
               </button>
             );
           })}
         </div>
 
+        <p className="mt-2 text-xs text-[#745231]">● Has booked times. Select a day to see its schedule.</p>
         <div className="mt-2 border-t border-[#eadfd2] pt-2">
         <h4 className="flex items-center gap-2 text-sm font-bold text-[#6b1f1f]"><Clock className="size-4 text-[#b55313]" aria-hidden />{dayLabel(viewDay)} · IST</h4>
         {!current ? <p className="mt-2 text-xs text-[#7a5a3a]" role="status">Loading bookings…</p> :
@@ -180,7 +180,6 @@ export default function SevaWhen({ today, value, onDates }: {
           ) : <p className="mt-2 text-xs">No sevas on this day.</p>}
         </div>
       </div>
-      <p className="rounded-lg bg-[#fff2de] p-4 text-sm font-semibold">Afternoon · {rangeWords(AFTERNOON)} IST</p>
     </section>
   );
 }
@@ -244,5 +243,58 @@ export function PublicSevas() {
   const { current, retry } = useCalendar(indiaToday());
   if (!current) return <p role="status">Loading sevas…</p>;
   if (!current.data) return <button type="button" onClick={retry}>Schedule unavailable. Retry</button>;
-  return current.data.length ? <Entries items={current.data} showDates /> : <p>No sevas scheduled yet.</p>;
+  return current.data.length ? <SevaCarousel items={current.data} /> : <p>No sevas scheduled yet.</p>;
+}
+
+
+function SevaCarousel({ items }: { items: Entry[] }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const count = items.length;
+  const active = index % count;
+  const entry = items[active];
+
+  useEffect(() => {
+    if (count < 2 || paused || hovering || focused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setIndex(i => (i + 1) % count), 5500);
+    return () => window.clearInterval(timer);
+  }, [count, paused, hovering, focused]);
+
+  return (
+    <section aria-label="Upcoming sevas" aria-roledescription="carousel"
+      onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}
+      onFocus={() => setFocused(true)} onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+      className="overflow-hidden rounded-2xl border border-[#ecd7bb] bg-gradient-to-br from-[#fff9ee] to-white p-4">
+      <div key={active} className="seva-slide min-h-36 space-y-2">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="break-words font-serif text-xl font-bold">{entry.title}</h3>
+          <span className="shrink-0 rounded-full bg-[#ffebcf] px-2.5 py-1 text-xs font-semibold">{entry.confirmed ? "Confirmed" : "Requested"}</span>
+        </div>
+        {entry.by && <p className="break-words text-sm">Seva by <strong>{entry.by}</strong></p>}
+        <p className="text-sm text-[#745231]">
+          {entry.dates?.length ? datesLabel(entry.dates) : entry.first === entry.last ? dayLabel(entry.first) : `${dayLabel(entry.first)} – ${dayLabel(entry.last)}`}
+        </p>
+        <p className="flex items-center gap-2 text-sm font-semibold"><Clock className="size-4" aria-hidden />{entryTime(entry)} IST</p>
+      </div>
+      {count > 1 && <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#ecd7bb] pt-2 text-sm">
+        <button type="button" className={nav} aria-label="Previous seva" onClick={() => setIndex((active + count - 1) % count)}><ChevronLeft className="size-4" /></button>
+        <span>{active + 1} / {count}</span>
+        <button type="button" className="underline" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
+        <button type="button" className={nav} aria-label="Next seva" onClick={() => setIndex((active + 1) % count)}><ChevronRight className="size-4" /></button>
+      </div>}
+      <style jsx>{`
+        @media (prefers-reduced-motion: no-preference) {
+          .seva-slide { animation: seva-enter 320ms ease-out; }
+          @keyframes seva-enter {
+            from { opacity: 0; transform: translateX(-1.5rem); }
+            to { opacity: 1; transform: translateX(0); }
+          }
+        }
+      `}</style>
+    </section>
+  );
 }

@@ -7,7 +7,8 @@ import PolicyLink from "@/components/legal/PolicyDialog";
 import { useAuth } from "@/components/auth/AuthProvider";
 import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
 import SevaArt from "@/components/seva/SevaArt";
-import SevaWhen, { datesLabel, indiaToday, rangeWords, selectedDates, AFTERNOON, type SevaDates } from "@/components/seva/SevaWhen";
+import { useToast } from "@/components/ui/Toast";
+import SevaWhen, { datesLabel, indiaToday, rangeWords, selectedDates, type SevaDates } from "@/components/seva/SevaWhen";
 import { API_URL, authHeader } from "@/lib/api";
 import { siteOrigin } from "@/lib/constants";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
@@ -90,7 +91,11 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
   const [details, setDetails] = useState<Details>(EMPTY);
   const [wish, setWish] = useState(initialWish ?? "");
   const [schedule, setSchedule] = useState<SevaDates>({ start: "", end: "", repeat: false });
-  const time = AFTERNOON;
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const time = startTime && endTime ? `${startTime}-${endTime}` : "";
+  const [checkingTime, setCheckingTime] = useState(false);
+  const toast = useToast();
   const dates = selectedDates(schedule);
   const [attend, setAttend] = useState<"yes" | "maybe" | "no" | "">("");
   const [updates, setUpdates] = useState<"whatsapp" | "call" | "email" | "none" | "">("");
@@ -157,6 +162,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
     if (!/^\S+@\S+\.\S+$/.test(details.email.trim())) return "Please write a valid email address, so we can send your receipt.";
     if (!dates.length) return schedule.repeat ? "Choose a date range of 2 to 366 days for your seva." : "Choose a day for your seva.";
     if (dates[0] < indiaToday()) return "The first day for your seva cannot be in the past.";
+    if (!time || startTime >= endTime) return "Choose a start time and a later end time for your seva.";
     if (witness === "live") {
       if (!witnessTime) return "For a live video call, please choose a time of day that suits you.";
       if (videoNumber.trim() && !/^[+\d][\d\s-]{6,19}$/.test(videoNumber.trim())) return "Please write the WhatsApp number for the call, or leave it empty to use your phone number.";
@@ -169,10 +175,33 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
     return "";
   }
 
-  const toArpan = () => {
+  function reportSlotError(message: string) {
+    setError(message);
+    toast.show({ tone: "error", title: "Seva scheduling", message });
+  }
+
+  const toArpan = async () => {
     const problem = checkSankalp();
     setError(problem);
-    if (!problem) setStep(1);
+    if (problem || checkingTime) return;
+    setCheckingTime(true);
+    try {
+      const response = await fetch(`${API_URL}/api/v1/donations/availability`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dates, time }),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        reportSlotError(payload?.message ?? "Availability could not be checked. Please try again.");
+        return;
+      }
+      setStep(1);
+    } catch {
+      reportSlotError("Availability could not be checked. Please try again.");
+    } finally {
+      setCheckingTime(false);
+    }
   };
 
   async function offer() {
@@ -218,6 +247,12 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
         }),
       });
       const orderPayload = await orderRes.json().catch(() => null);
+      if (orderRes.status === 409) {
+        setStep(0);
+        reportSlotError(orderPayload?.message ?? "That time is booked. Please choose another time or date.");
+        window.dispatchEvent(new Event("seva-booked"));
+        return;
+      }
       if (!orderRes.ok) throw new Error(orderPayload?.message ?? "We could not start the offering. Please try again.");
       const order = orderPayload.data as { orderId: string; amount: number; currency: string; keyId: string };
 
@@ -306,7 +341,20 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
               <div ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-6 py-6 sm:px-8">
                 {step === 0 && (
                   <div key="sankalp" className="gs-slide flex min-w-0 flex-col gap-6">
-                    <SevaWhen today={indiaToday()} value={schedule} onDates={setSchedule} />
+                    <fieldset disabled={checkingTime} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-3 text-sm text-[#6b1f1f]">
+                        <label className="min-w-0 font-semibold">Start time (IST)
+                          <input type="time" required value={startTime} onChange={e => setStartTime(e.target.value)}
+                            className="mt-1 block w-full min-w-0 rounded-lg border border-[#eadfd2] bg-white p-2" />
+                        </label>
+                        <label className="min-w-0 font-semibold">End time (IST)
+                          <input type="time" required value={endTime} onChange={e => setEndTime(e.target.value)}
+                            className="mt-1 block w-full min-w-0 rounded-lg border border-[#eadfd2] bg-white p-2" />
+                        </label>
+                      </div>
+                      {schedule.repeat && <p className="text-xs text-[#745231]">This time applies to every selected day.</p>}
+                      <SevaWhen today={indiaToday()} value={schedule} onDates={setSchedule} />
+                    </fieldset>
 
                     {isChoice && (
                       <Field label="What would you like your seva to go towards?">
@@ -471,8 +519,8 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
               <div className="shrink-0 border-t border-[#f0e6d9] bg-white px-6 py-4 sm:px-8">
                 {step === 0 ? (
                   <div className="flex items-center justify-end">
-                    <button type="button" onClick={toArpan} className="inline-flex items-center gap-2 rounded-full bg-[#e87722] px-8 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(232,119,34,0.35)] transition-transform hover:scale-[1.03]">
-                      {"Continue to Arpan"}
+                    <button type="button" onClick={toArpan} disabled={checkingTime} className="inline-flex items-center gap-2 rounded-full bg-[#e87722] px-8 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(232,119,34,0.35)] transition-transform hover:scale-[1.03]">
+                      {checkingTime ? "Checking availability…" : "Continue to Arpan"}
                       <ArrowRight className="h-4 w-4" aria-hidden />
                     </button>
                   </div>
