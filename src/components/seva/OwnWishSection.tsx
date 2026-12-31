@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Flower2, Heart, Images, ScrollText, UserRound } from "lucide-react";
 import GalleryDialog from "@/components/gallery/GalleryDialog";
-import OwnWishFeed from "@/components/seva/OwnWishFeed";
+import { PublicSevas } from "@/components/seva/SevaWhen";
 import SevaArt from "@/components/seva/SevaArt";
 import SevaDialog from "@/components/seva/SevaDialog";
 import { useSevas } from "@/components/seva/SevaCatalogue";
@@ -82,12 +82,12 @@ export default function OwnWishSection({ showMore = true }: { showMore?: boolean
             <SevaArt seva={OWN} className="absolute inset-0" />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#f1d58c] via-[#f1d58ccc] to-transparent" style={{ background: "linear-gradient(to top, #f1d58c 8%, #f1d58ccc 30%, transparent 62%)" }} />
             <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 text-[#4a2a05] sm:p-6">
-              <p className="font-serif text-xl font-bold sm:text-2xl">{"What others have wished"}</p>
-              <p className="text-sm text-[#6b4a14]">{"In their own words, as offerings come in."}</p>
+              <p className="font-serif text-xl font-bold sm:text-2xl">{"Seva schedule"}</p>
+              <p className="text-sm text-[#6b4a14]">{"Today and upcoming · India time"}</p>
             </div>
           </div>
-          <div className="rounded-[22px] bg-white/95 p-4 shadow-xl sm:rounded-[28px] sm:p-5">
-            <OwnWishFeed compact limit={2} />
+          <div className="rounded-[22px] bg-white/95 text-[#6b1f1f] p-4 shadow-xl sm:rounded-[28px] sm:p-5">
+            <PublicSevas />
           </div>
           {showMore && (
             <Link href="/seva" className="group inline-flex items-center justify-center gap-2 self-start rounded-full border border-[#f6dc8c]/60 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white hover:text-[#7a2312]">

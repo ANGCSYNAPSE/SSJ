@@ -5,10 +5,9 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Building2, Check, CreditCard, Lock, Share2, Smartphone, Video, Wallet, X, Zap } from "lucide-react";
 import PolicyLink from "@/components/legal/PolicyDialog";
 import { useAuth } from "@/components/auth/AuthProvider";
-import OwnWishFeed from "@/components/seva/OwnWishFeed";
 import PointsRedeemer, { type PointsChoice } from "@/components/payments/PointsRedeemer";
 import SevaArt from "@/components/seva/SevaArt";
-import SevaWhen, { datesLabel, indiaToday, rangeWords, selectedDates, validTime, type SevaDates } from "@/components/seva/SevaWhen";
+import SevaWhen, { datesLabel, indiaToday, rangeWords, selectedDates, AFTERNOON, type SevaDates } from "@/components/seva/SevaWhen";
 import { API_URL, authHeader } from "@/lib/api";
 import { siteOrigin } from "@/lib/constants";
 import { CheckoutDismissed, openRazorpayCheckout } from "@/lib/razorpay";
@@ -91,7 +90,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
   const [details, setDetails] = useState<Details>(EMPTY);
   const [wish, setWish] = useState(initialWish ?? "");
   const [schedule, setSchedule] = useState<SevaDates>({ start: "", end: "", repeat: false });
-  const [time, setTime] = useState("");
+  const time = AFTERNOON;
   const dates = selectedDates(schedule);
   const [attend, setAttend] = useState<"yes" | "maybe" | "no" | "">("");
   const [updates, setUpdates] = useState<"whatsapp" | "call" | "email" | "none" | "">("");
@@ -158,7 +157,6 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
     if (!/^\S+@\S+\.\S+$/.test(details.email.trim())) return "Please write a valid email address, so we can send your receipt.";
     if (!dates.length) return schedule.repeat ? "Choose a date range of 2 to 366 days for your seva." : "Choose a day for your seva.";
     if (dates[0] < indiaToday()) return "The first day for your seva cannot be in the past.";
-    if (!validTime(time)) return "Choose a time window for your seva, or choose “Any time”.";
     if (witness === "live") {
       if (!witnessTime) return "For a live video call, please choose a time of day that suits you.";
       if (videoNumber.trim() && !/^[+\d][\d\s-]{6,19}$/.test(videoNumber.trim())) return "Please write the WhatsApp number for the call, or leave it empty to use your phone number.";
@@ -242,6 +240,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
       if (!verifyRes.ok || !verified?.data?.verified) {
         throw new Error("We could not confirm the offering just now. If money was taken from your account, please call us with your payment reference and we will trace it.");
       }
+      window.dispatchEvent(new Event("seva-booked"));
       setDone({ amount: finalAmount, email: details.email.trim(), receipt: wantReceipt, witness: witness || "none", dates, time });
     } catch (err) {
       if (err instanceof CheckoutDismissed) setError("The payment window was closed. Nothing was charged. Press the button when you are ready.");
@@ -262,12 +261,11 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
         </button>
 
         {/* The seva: its art, its name, what the offering goes towards, and the offering so far */}
-        <aside className="relative h-[150px] shrink-0 overflow-hidden md:h-auto md:w-[330px]">
+        <aside className="relative h-24 shrink-0 overflow-hidden md:h-auto md:w-[330px]">
           <SevaArt seva={seva} className="absolute inset-0" />
-          <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 md:p-6 ${ink}`} style={{ background: isChoice ? "linear-gradient(to top, #f1d58c 55%, transparent)" : `linear-gradient(to top, ${seva.tone[1]} 55%, transparent)` }}>
+          <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 md:p-6 ${ink}`} style={{ background: isChoice ? "linear-gradient(to top, #f1d58c 55%, transparent)" : `linear-gradient(to top, ${seva.tone[1]} 55%, transparent)` }}>
             <p className="font-serif text-[26px] font-bold leading-tight">{seva.title}</p>
             <p className={`notranslate hindi-sub text-sm font-medium ${inkSoft}`} translate="no">{seva.hindi}</p>
-            <p className={`hidden text-[13px] leading-relaxed md:block ${inkSoft}`}>{seva.about}</p>
             {!done && finalAmount !== null && finalAmount > 0 && step === 1 && (
               <p className={`mt-1 hidden items-baseline justify-between rounded-xl px-4 py-3 md:flex ${isChoice ? "bg-white/70" : "bg-white/15"}`}>
                 <span className={`text-xs ${inkSoft}`}>{"Your arpan"}</span>
@@ -308,12 +306,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
               <div ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-6 py-6 sm:px-8">
                 {step === 0 && (
                   <div key="sankalp" className="gs-slide flex min-w-0 flex-col gap-6">
-                    <header className="flex flex-col gap-1.5">
-                      <h2 className="font-serif text-[28px] font-bold leading-tight text-[#6b1f1f]">{"Make your Sankalp"}</h2>
-                      <p className="text-sm leading-relaxed text-[#6b6b6b]">{"Tell us a little about yourself and how you would like this seva to be done. Nothing is charged until the next step."}</p>
-                    </header>
-
-                    <SevaWhen seva={seva.slug} today={indiaToday()} value={schedule} time={time} onDates={setSchedule} onTime={setTime} />
+                    <SevaWhen today={indiaToday()} value={schedule} onDates={setSchedule} />
 
                     {isChoice && (
                       <Field label="What would you like your seva to go towards?">
@@ -321,13 +314,6 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                         <span className="text-xs leading-snug text-[#8c8c8c]">{"Your wish, the amount and your name may be shown on our Seva page for others to see, unless you choose to keep your offering private below."}</span>
                       </Field>
                     )}
-                    {isChoice && (
-                      <div className="flex flex-col gap-2.5">
-                        <p className="text-[13px] font-semibold text-[#444]">{"What others have given, in their own wish"}</p>
-                        <OwnWishFeed compact limit={3} />
-                      </div>
-                    )}
-
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field label="Your full name">
                         <input ref={firstField} value={details.name} onChange={set("name")} placeholder="e.g. Rahul Sharma" autoComplete="name" className={inputClass} />
@@ -466,7 +452,7 @@ function DialogBody({ seva, onClose, initialWish }: { seva: SevaType; onClose: (
                       {dates.length > 0 && (
                         <div className="flex justify-between gap-3">
                           <dt className="text-[#8c8c8c]">Requested schedule</dt>
-                          <dd className="text-right font-medium text-[#3e1815]">{datesLabel(dates)}<br />{rangeWords(time)}{time !== "any" && " IST"}</dd>
+                          <dd className="text-right font-medium text-[#3e1815]">{datesLabel(dates)}<br />{rangeWords(time)} IST</dd>
                         </div>
                       )}
                       {witness && witness !== "none" && (

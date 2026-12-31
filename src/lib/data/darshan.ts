@@ -41,3 +41,13 @@ export const AARTI_TIMES: readonly AartiTime[] = [
   { key: "sandhya", name: "Sandhya Aarti", hindi: "संध्या आरती", winter: "06:30 PM", summer: "07:30 PM" },
   { key: "shayan", name: "Shayan Aarti", hindi: "शयन आरती", winter: "09:00 PM", summer: "10:00 PM" },
 ];
+
+/** Accept channel handles and IDs, never an arbitrary host or a single watch URL. */
+export function darshanChannel(settings?: { liveUrl?: string; channelUrl?: string }) {
+  const choices = [settings?.liveUrl, settings?.channelUrl].filter((url) => url && url !== LIVE_DARSHAN_URL && url !== DARSHAN_CHANNEL_URL);
+  for (const url of [...choices, LIVE_DARSHAN_URL]) {
+    const path = url?.match(/^https:\/\/(?:(?:www|m)\.)?youtube\.com\/(channel\/UC[\w-]{22}|@[\w.-]{3,30})(?:\/(?:live|streams))?\/?(?:[?#].*)?$/i)?.[1];
+    if (path) return path;
+  }
+  throw new Error("Invalid default Darshan channel");
+}

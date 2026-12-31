@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
-import { LIVE_DARSHAN_URL } from "@/lib/data/darshan";
+import { darshanChannel } from "@/lib/data/darshan";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 
 interface Darshan {
@@ -12,43 +12,54 @@ interface Darshan {
   embeddable: boolean;
 }
 
-/** Shown straight away, until the temple's channel has been asked: the latest aarti we know of. */
-const FIRST: Darshan = { live: false, videoId: "6n5ag4iptcY", title: "Live प्रातः शृंगार आरती - श्री श्याम दर्शन", embeddable: true };
-
-/**
- * The darshan player. While the temple is streaming an aarti live on its YouTube channel, that live stream is shown (with a
- * red LIVE NOW mark); at any other time the latest aarti from the channel is shown instead. The page asks every minute, so
- * the live stream appears by itself when an aarti starts. The video loads only when the visitor presses play.
- */
 export default function LiveDarshanCard({ className = "" }: { className?: string }) {
-  const [darshan, setDarshan] = useState<Darshan>(FIRST);
-  const [playing, setPlaying] = useState(false);
   const settings = useSiteSettings();
+  const channel = darshanChannel(settings?.darshan);
+  const [result, setResult] = useState<{ channel: string; video: Darshan | null }>();
+  const [playingId, setPlayingId] = useState("");
+  const darshan = result?.channel === channel ? result.video : undefined;
+  const liveUrl = `https://www.youtube.com/${channel}/live`;
 
   useEffect(() => {
-    let cancelled = false;
-    const ask = () =>
-      fetch("/api/darshan")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: Darshan | null) => {
-          if (cancelled || !data?.videoId) return;
-          // A video that is already playing is not swapped from under the visitor.
-          setDarshan((current) => (playing && current.videoId !== data.videoId ? current : data));
-        })
-        .catch(() => undefined);
+    const controller = new AbortController();
+    let busy = false;
+    async function ask() {
+      if (document.hidden || busy) return;
+      busy = true;
+      let video: Darshan | null = null;
+      try {
+        const response = await fetch("/api/darshan?channel=" + encodeURIComponent(channel), {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        });
+        if (response.ok) video = await response.json();
+      } catch {
+        // Keep the channel link available until the next poll.
+      } finally {
+        busy = false;
+        if (!controller.signal.aborted) setResult({ channel, video });
+      }
+    }
     void ask();
-    const timer = window.setInterval(() => {
-      if (!document.hidden) void ask();
-    }, 60_000);
+    const timer = window.setInterval(ask, 60_000);
+    document.addEventListener("visibilitychange", ask);
     return () => {
-      cancelled = true;
+      controller.abort();
+      document.removeEventListener("visibilitychange", ask);
       window.clearInterval(timer);
     };
-  }, [playing]);
+  }, [channel]);
 
-  // the live address can be changed in the admin's Settings → Live darshan
-  const liveUrl = settings?.darshan.liveUrl || LIVE_DARSHAN_URL;
-  const watchUrl = darshan.live ? liveUrl : `https://www.youtube.com/watch?v=${darshan.videoId}`;
+  if (!darshan) return (
+    <div className={`flex flex-col items-center justify-center gap-4 rounded-2xl bg-white p-8 text-center text-[#3e1815] ${className}`}>
+      <p role="status">{darshan === undefined ? "Checking for live Aarti…" : "Watch Aarti on the temple’s YouTube channel."}</p>
+      <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#e47105] px-6 py-3 font-bold text-white">Open live Aarti on YouTube</a>
+      <a href={liveUrl.replace(/live$/, "streams")} target="_blank" rel="noopener noreferrer" className="underline">Recent Aartis</a>
+    </div>
+  );
+
+  const watchUrl = `https://www.youtube.com/watch?v=${darshan.videoId}`;
+  const playing = playingId === darshan.videoId;
+  const play = () => setPlayingId(darshan.videoId);
 
   return (
     <div className={`flex w-full flex-col overflow-hidden rounded-2xl bg-white text-[#3e1815] ${className}`}>
@@ -67,7 +78,8 @@ export default function LiveDarshanCard({ className = "" }: { className?: string
             href={darshan.embeddable ? undefined : watchUrl}
             target={darshan.embeddable ? undefined : "_blank"}
             rel="noopener noreferrer"
-            onClick={darshan.embeddable ? () => setPlaying(true) : undefined}
+            onClick={darshan.embeddable ? play : undefined}
+            onKeyDown={(e) => { if (darshan.embeddable && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); play(); } }}
             role={darshan.embeddable ? "button" : undefined}
             tabIndex={0}
             aria-label="Play the aarti darshan"
@@ -92,7 +104,7 @@ export default function LiveDarshanCard({ className = "" }: { className?: string
               <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
             </span>
           )}
-          {darshan.live ? "Aarti now" : "Latest aarti"}
+          {darshan.live ? "Aarti now" : "Latest Aarti · Replay"}
         </span>
       </div>
 
@@ -110,8 +122,9 @@ export default function LiveDarshanCard({ className = "" }: { className?: string
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-lg bg-[#e47105] px-6 py-3 text-sm font-bold uppercase tracking-wide text-white shadow-lg transition-opacity hover:opacity-90"
           >
-            {"Watch on YouTube"}
+            {darshan.live ? "Watch live on YouTube" : "Watch replay on YouTube"}
           </a>
+          {!darshan.live && <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline">Open live channel</a>}
         </div>
       </div>
     </div>
