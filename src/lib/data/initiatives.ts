@@ -22,6 +22,10 @@ export interface Initiative {
   images: string[];
   /** Where the card crops a square picture (CSS object-position). The default is the centre. */
   focus?: string;
+  /** The window's opening line: wide screens, and the shorter one for phones. The card's line is used when missing. */
+  lead?: [string, string];
+  /** "How we serve": short points, wide screens and phones. The aims are used when missing. */
+  serve?: [string, string][];
 }
 
 /** The seva being run or started now, row by row, as the home and initiatives pages show them: three, then two, then one. */
@@ -51,6 +55,12 @@ export const INITIATIVES: Initiative[] = [
       "Work with volunteers, donors and local kitchens, and start with what we can serve well.",
     ],
     images: img("annadan"),
+    lead: ["Help us serve fresh, nourishing meals to people who might otherwise go hungry.", "Help us share fresh, nourishing meals with people in need."],
+    serve: [
+      ["Prepare fresh meals in local kitchens", "Cook fresh meals"],
+      ["Serve food at community gatherings", "Serve local communities"],
+      ["Work with local volunteers and donors", "Partner with volunteers"],
+    ],
   },
   {
     slug: "rain-basera",

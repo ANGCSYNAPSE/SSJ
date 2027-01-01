@@ -11,6 +11,8 @@ import { telHref } from "@/lib/constants";
 import { KIND_LABEL, KIND_PATH, useListings, type Listing, type ListingKind } from "@/lib/listings";
 import { seedOf, themeFor, type ListingTheme } from "@/lib/listingThemes";
 import AdSlot from "@/components/ui/AdSlot";
+import { useRoles } from "@/lib/artistLook";
+import { roleIcon } from "@/lib/roleLook";
 
 function Section({ title, theme, children }: { title: string; theme: ListingTheme; children: React.ReactNode }) {
   return (
@@ -77,6 +79,9 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
 
 /** The top of the page: the profile's own artwork (over its photograph, for a place), the picture in an arch, and the name. */
 function Hero({ item, theme }: { item: Listing; theme: ListingTheme }) {
+  // the role of this kind in the Role Manager: its icon and Hindi name
+  const role = useRoles().find((r) => r.category === item.kind);
+  const RoleIcon = role ? roleIcon(role.icon) : null;
   const place = item.kind === "temple" || item.kind === "dharamshala";
   const seed = seedOf(item.id);
   return (
@@ -115,8 +120,9 @@ function Hero({ item, theme }: { item: Listing; theme: ListingTheme }) {
                 {item.tag}
               </span>
               <span className="flex items-center gap-1.5 rounded-full border border-white/40 bg-black/20 px-3.5 py-1.5 text-xs font-semibold backdrop-blur">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                {"Verified "}{KIND_LABEL[item.kind]}
+                {RoleIcon ? <RoleIcon className="h-3.5 w-3.5" aria-hidden /> : <ShieldCheck className="h-3.5 w-3.5" aria-hidden />}
+                {"Verified "}{role?.name ?? KIND_LABEL[item.kind]}
+                {role?.nameHi && <span className="notranslate opacity-75" translate="no">{` · ${role.nameHi}`}</span>}
               </span>
             </div>
             <h1 className="notranslate mt-4 break-words font-serif text-4xl font-bold leading-[1.2] [text-shadow:0_4px_18px_rgba(0,0,0,0.45)] lg:text-6xl" translate="no">{item.name}</h1>

@@ -5,11 +5,27 @@ function initialData(html: string, variable: string) {
   const marker = "var " + variable + " = ";
   const start = html.indexOf(marker);
   if (start === -1) return null;
-  try {
-    return JSON.parse(html.slice(start + marker.length, html.indexOf(";</script>", start)));
-  } catch {
-    return null;
+  // Read exactly one JSON object: YouTube may put more script after it before the closing tag.
+  const from = start + marker.length;
+  if (html[from] !== "{") return null;
+  let depth = 0;
+  let inString = false;
+  for (let i = from; i < html.length; i++) {
+    const c = html[i];
+    if (inString) {
+      if (c === "\\") i++;
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) {
+      try {
+        return JSON.parse(html.slice(from, i + 1));
+      } catch {
+        return null;
+      }
+    }
   }
+  return null;
 }
 
 export function broadcast(html: string, channelId?: string) {

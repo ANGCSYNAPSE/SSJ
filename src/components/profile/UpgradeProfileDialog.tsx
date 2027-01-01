@@ -2,11 +2,16 @@
 
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Loader2, PenLine, Sparkles, X } from "lucide-react";
 import { CATEGORIES } from "@/components/auth/signup/categories";
-import { ProfileApplication, type ProfileForm } from "./ProfileApplication";
 import { request, ApiError, roleRequestsApi, type DashboardProfile } from "@/lib/api";
+import { ROLE_GROUPS, roleIcon, roleTheme, type RoleForm, type RoleGroup } from "@/lib/roleLook";
 import { cn } from "@/lib/utils";
+
+type ProfileForm = RoleForm;
+const groupOf = (f: ProfileForm): RoleGroup => f.role_group ?? (f.artist_group === false ? "places" : "artists");
+const GROUP_TITLES: Record<RoleGroup, string> = { artists: "Artists", services: "Event services", places: "Places", organisations: "Organisations" };
 
 /**
  * "Upgrade profile": every role a person can register in (artist, musician, dancer, temple, dharamshala, mandal). A new
@@ -24,20 +29,22 @@ export default function UpgradeProfileDialog({
   onClose: () => void;
   onSent?: () => void;
 }) {
+  const router = useRouter();
   const [forms, setForms] = useState<ProfileForm[]>();
-  const [selected, setSelected] = useState<ProfileForm>();
   const [failed, setFailed] = useState(false);
+  // each role's form opens on a page of its own, in the role's colours; Back there returns to the profile
+  const pageOf = (f: ProfileForm) => `/upgrade/${f.id}?from=${encodeURIComponent("/profile")}`;
   useEffect(() => {
     request<ProfileForm[]>("/me/role-requests/forms", { method: "GET", auth: true })
       .then(rows => {
         setForms(rows);
         if (initialFormId) {
           const assigned = rows.find(row => row.id === initialFormId);
-          if (assigned) setSelected(assigned);
+          if (assigned) router.push(pageOf(assigned));
           else setProblem("Your assigned form is currently unavailable. Please contact the team.");
         }
       }).catch(() => setFailed(true));
-  }, [initialFormId]);
+  }, [initialFormId, router]);
   const [custom, setCustom] = useState(false);
   const [role, setRole] = useState("");
   const [about, setAbout] = useState("");
@@ -90,19 +97,24 @@ export default function UpgradeProfileDialog({
           </button>
         </header>
 
-        {selected ? <ProfileApplication form={selected} back={() => setSelected(undefined)} sent={onSent ?? onClose} /> : (
+        {(
         <ul className="grid gap-2.5 overflow-y-auto p-4 sm:grid-cols-2 sm:p-5">
           {initialFormId && problem && <li className="sm:col-span-2 text-red-700">{problem}</li>}
           {!forms && !failed && <li>Loading roles…</li>}
           {failed && <li className="sm:col-span-2">Additional roles could not load. Reopen to retry.</li>}
-          {(failed ? CATEGORIES.map(c => ({ id: c.key, category: c.key, name: c.label, description: c.blurb, fields: [], revision: 0 } as ProfileForm)) : [...(forms ?? [])].sort((a,b) => Number(b.artist_group) - Number(a.artist_group))).map((f,index,list) => {
-            const group = forms && (!index || f.artist_group !== list[index-1].artist_group) ?
-              <li className="sm:col-span-2 font-serif text-lg font-bold text-pf-6b1f1f">{f.artist_group ? "Artists and event services" : "Other profiles"}</li> : null;
+          {(failed ? CATEGORIES.map(c => ({ id: c.key, category: c.key, name: c.label, description: c.blurb, fields: [], revision: 0 } as ProfileForm)) : [...(forms ?? [])].sort((a,b) => ROLE_GROUPS.findIndex(g => g.key === groupOf(a)) - ROLE_GROUPS.findIndex(g => g.key === groupOf(b)))).map((f,index,list) => {
+            const group = forms && (!index || groupOf(f) !== groupOf(list[index-1])) ?
+              <li className="sm:col-span-2 mt-1 font-serif text-lg font-bold text-pf-6b1f1f">{GROUP_TITLES[groupOf(f)]}</li> : null;
             const category = CATEGORIES.find(c => c.key === f.category);
-            const c = { key: f.id, label: f.name, blurb: f.description || category?.blurb, icon: category?.icon ?? Sparkles };
+            const theme = roleTheme(f.theme);
+            const RoleIcon = f.icon ? roleIcon(f.icon) : (category?.icon ?? Sparkles);
+            const c = { key: f.id, label: f.name, blurb: f.description || category?.blurb, icon: RoleIcon };
             const have = f.status ? { status: f.status } : category && mine.get(category.key);
             const icon = (
-              <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_6px_14px_rgb(var(--pf-f47700,244_119_0)/0.25)]", have ? "bg-gradient-to-br from-green-600 to-green-700" : "bg-gradient-to-br from-pf-f47700 to-pf-ff9417")}>
+              <span
+                className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-md", have && "bg-gradient-to-br from-green-600 to-green-700 text-white")}
+                style={have ? undefined : { background: `linear-gradient(135deg, ${theme.from}, ${theme.to})`, color: theme.accent }}
+              >
                 <c.icon className="h-5 w-5" aria-hidden />
               </span>
             );
@@ -130,6 +142,7 @@ export default function UpgradeProfileDialog({
                 <span className="min-w-0 flex-1 break-words">
                   <span className="block text-[15px] font-bold text-pf-3e1815">{c.label}</span>
                   <span className="block text-xs leading-snug text-[#756d66]">{c.blurb}</span>
+                  {f.subtypes && f.subtypes.length > 0 && <span className="mt-1 block truncate text-[11px] font-semibold" style={{ color: theme.deep }}>{f.subtypes.slice(0, 3).join(" · ")}{f.subtypes.length > 3 ? " …" : ""}</span>}
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-pf-e47105" aria-hidden />
               </>
@@ -137,11 +150,11 @@ export default function UpgradeProfileDialog({
             const card = "flex h-full w-full items-center gap-3 rounded-2xl border border-pf-f0e3cc bg-[#fffdf8] px-3.5 py-3 text-left hover:border-orange-400";
             return (
               <Fragment key={f.id}>{group}<li>
-                {category && (f.revision === 1 || !f.fields.length) ? (
+                {f.fields.length ? (
+                  <Link href={pageOf(f)} className={card}>{content}</Link>
+                ) : category ? (
                   <Link href={`/add-role?category=${category.key}`} className={card}>{content}</Link>
-                ) : (
-                  <button type="button" className={card} onClick={() => setSelected(f)}>{content}</button>
-                )}
+                ) : null}
               </li></Fragment>
             );
           })}

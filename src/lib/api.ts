@@ -1099,7 +1099,41 @@ export interface DesignationSeat {
 }
 
 /** A role that is not in the list, asked for from "Upgrade profile" and decided by the team. */
+/** What an approved person's page shows, as saved (the team may have hidden single items). */
+export interface SavedShowcase {
+  cover?: string;
+  /** their photo on the page, instead of the registration photo */
+  photo?: string;
+  tagline?: string;
+  kinds: string[];
+  events: { id: string; when: "past" | "upcoming"; name: string; date: string; place: string; poster?: string; note?: string; hidden?: boolean }[];
+  photos: { id: string; url: string; caption?: string; hidden?: boolean }[];
+  videos: { id: string; url: string; title?: string; hidden?: boolean }[];
+  socials: Partial<Record<"youtube" | "instagram" | "facebook" | "spotify" | "website", string>>;
+  hiddenSocials?: string[];
+  playlist: { id: string; title: string; url: string; hidden?: boolean }[];
+  achievements: { id: string; title: string; year?: string; hidden?: boolean }[];
+}
+
 export interface CustomRoleRequest {
+  /** the role's look and what its page shows (from a server with the Role Manager) */
+  look?: {
+    icon: string;
+    theme: string;
+    nameHi: string | null;
+    group: "artists" | "services" | "places" | "organisations" | null;
+    subtypes: string[];
+    parts: { listed: boolean; gallery: boolean; videos: boolean; events: boolean; socials: boolean; playlist: boolean; achievements: boolean; photos: number; clips: number };
+    formActive: boolean;
+  };
+  submission?: {
+    shareMedia: boolean;
+    showcase?: SavedShowcase;
+    /** changes sent, waiting for the team */
+    showcaseDraft?: SavedShowcase & { sentAt: string };
+    /** the team's last answer to changes */
+    showcaseReview?: { status: "approved" | "declined"; note: string | null; at: string };
+  } | null;
   assignedFormId?: string;
   bookings?: { date: string; start: string; end: string }[];
   id: string;
@@ -1116,6 +1150,10 @@ export const roleRequestsApi = {
   mine: () => request<CustomRoleRequest[]>("/me/role-requests", { method: "GET", auth: true }),
   send: (body: { role: string; about?: string }) => request<CustomRoleRequest>("/me/role-requests", { body, auth: true }),
   takeBack: (id: string) => request<CustomRoleRequest>(`/me/role-requests/${id}`, { method: "DELETE", auth: true }),
+  /** Send changes to an approved role's page; they go live once the team approves them. */
+  changePage: (id: string, showcase: unknown) => request<CustomRoleRequest>(`/me/role-requests/${id}/showcase`, { method: "PUT", body: showcase, auth: true }),
+  /** Take back changes still waiting for the team. */
+  takeBackChanges: (id: string) => request<CustomRoleRequest>(`/me/role-requests/${id}/showcase`, { method: "DELETE", auth: true }),
 };
 
 export const upgradesApi = {

@@ -84,6 +84,46 @@ html[lang="hi"] .hindi-sub {
   0%, 100% { box-shadow: 0 0 0 0 rgba(232, 119, 34, 0.45); }
   50% { box-shadow: 0 0 0 14px rgba(232, 119, 34, 0); }
 }
+/* ---- Role themes (Upgrade profile and the profiles it makes): slow glowing light drifting behind glass. ---- */
+@keyframes ru-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(6%, -8%, 0) scale(1.12); }
+  66% { transform: translate3d(-7%, 5%, 0) scale(0.92); }
+}
+@keyframes ru-sheen {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(220%) skewX(-18deg); }
+}
+.ru-drift { animation: ru-drift 18s ease-in-out infinite; }
+.ru-drift-slow { animation: ru-drift 26s ease-in-out infinite reverse; }
+.ru-sheen { animation: ru-sheen 3.6s ease-in-out infinite; }
+/* DM Sans, the artist page's own type (from the design's files). */
+@font-face { font-family: "DM Sans"; src: url("/fonts/dm-sans.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+.font-dm { font-family: "DM Sans", Arial, sans-serif; }
+/* Frosted glass, light: white you can see through, a bright top edge and a soft shadow. */
+.ru-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42));
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 40px -22px rgba(40, 52, 90, 0.35);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+}
+/* A mirror's shine: a band of light that sweeps across the glass on hover. */
+.ru-mirror { position: relative; overflow: hidden; isolation: isolate; }
+.ru-mirror::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 45%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.75) 50%, transparent 100%);
+  transform: translateX(0) skewX(-18deg);
+  opacity: 0;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+}
+.ru-mirror:hover::after, .ru-mirror:focus-visible::after { transform: translateX(420%) skewX(-18deg); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ru-mirror::after { display: none; } }
 .gs-rise { animation: gs-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .gs-slide { animation: gs-slide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 /* A side ad card: its second line of words shows only where the card has the height for it. */
@@ -111,7 +151,7 @@ html[lang="hi"] .hindi-sub {
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
-  .gs-rise, .gs-slide, .gs-ad-in, .gs-pop, .gs-float, .gs-flame, .gs-glow, .gs-shimmer, .gs-petal { animation: none !important; }
+  .gs-rise, .gs-slide, .gs-ad-in, .gs-pop, .gs-float, .gs-flame, .gs-glow, .gs-shimmer, .gs-petal, .ru-drift, .ru-drift-slow, .ru-sheen { animation: none !important; }
   .gs-petal { display: none; }
   .gs-draw { animation: none !important; stroke-dashoffset: 0; }
 }

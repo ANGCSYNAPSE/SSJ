@@ -2,7 +2,10 @@
 
 import { notificationsApi } from "@/lib/api";
 import NotificationInbox from "@/components/notifications/NotificationInbox";
-import { useProfileHeaderAvatar } from "@/components/profile/ProfileShell";
+import { useProfileHeaderAvatar, useProfileRoleTheme } from "@/components/profile/ProfileShell";
+import MyArtistPage from "@/components/profile/MyArtistPage";
+import { useRoles } from "@/lib/artistLook";
+import { roleIcon, roleTheme as themeOf } from "@/lib/roleLook";
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeft, History, Trophy, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, Sparkles, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
@@ -192,6 +195,7 @@ type TabKey =
   | "overview"
   | "personal"
   | "requests"
+  | "artist"
   | "gallery"
   | "events"
   | "seva"
@@ -207,13 +211,13 @@ type TabKey =
   | "notifications"
   | "reviews"
   | "settings";
-const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "rank", "history", "payments", "notifications", "reviews", "settings"];
+const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "artist", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "rank", "history", "payments", "notifications", "reviews", "settings"];
 
 /** What a volunteer-only account (free, nothing else done yet) sees. */
-const SHORT_TABS: TabKey[] = ["overview", "personal", "requests", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
+const SHORT_TABS: TabKey[] = ["overview", "personal", "requests", "artist", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
 
 /** The sections shown as tabs under "My details", and under "Rewards". */
-const DETAIL_TABS: TabKey[] = ["personal", "requests", "gallery", "certificates", "upgrade", "team"];
+const DETAIL_TABS: TabKey[] = ["personal", "requests", "artist", "gallery", "certificates", "upgrade", "team"];
 const REWARD_TABS: TabKey[] = ["referrals", "rank", "history"];
 const ACTIVITY_TABS: TabKey[] = ["events", "seva", "reviews"];
 
@@ -227,6 +231,7 @@ const LEGACY: Record<string, { tab: TabKey; scroll?: string }> = {
   "my-card": { tab: "personal", scroll: "my-card" },
   registrations: { tab: "requests" },
   requests: { tab: "requests" },
+  "artist-page": { tab: "artist" },
   // "Points & rewards" was folded into Points history; links in messages already sent still open it
   points: { tab: "history" },
   messages: { tab: "notifications" },
@@ -415,6 +420,12 @@ function DashboardView() {
     }
   };
 
+  // their approved role from the Role Manager (the newest), or the role of an approved older registration: the profile wears its colours
+  const roles = useRoles();
+  const myRole = customRoles.find((r) => r.status === "approved" && r.look) ?? null;
+  const olderRole = data?.profiles.filter((p) => p.status === "approved").map((p) => roles.find((r) => r.category === p.category)).find(Boolean) ?? null;
+  useProfileRoleTheme(myRole?.look?.theme ?? olderRole?.theme ?? null);
+
   if (error) return <p className="py-20 text-center text-sm text-red-600">{error}</p>;
   if (!data) return <p className="py-20 text-center text-sm text-[#595656]">Loading your dashboard…</p>;
 
@@ -437,6 +448,9 @@ function DashboardView() {
   const approvedCustom = customRoles.filter(r => r.status === "approved");
   const rolesCount = profiles.length + pendingCustom.length + approvedCustom.length;
   if (shownTab === "requests" && !rolesCount) shownTab = "personal";
+  // "My artist page": for an approved role with a page (from the Role Manager)
+  const pageRole = myRole?.look?.formActive && myRole.submission ? myRole : null;
+  if (shownTab === "artist" && !pageRole) shownTab = rolesCount ? "requests" : "personal";
   if (short && !SHORT_TABS.includes(shownTab)) shownTab = "overview";
   // the side panel marks the heading the section is under
   const navTab: TabKey = DETAIL_TABS.includes(shownTab) ? "personal" : REWARD_TABS.includes(shownTab) ? "referrals" : ACTIVITY_TABS.includes(shownTab) ? "events" : shownTab;
@@ -460,6 +474,7 @@ function DashboardView() {
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
     { key: "personal", label: "My details", short: "Details", icon: UserRound, badge: incomplete || undefined },
     { key: "requests", label: "My roles", short: "Roles", icon: ClipboardList, badge: waitingCount || undefined },
+    { key: "artist", label: "My artist page", short: "My page", icon: pageRole ? roleIcon(pageRole.look?.icon) : Sparkles, dot: Boolean(pageRole?.submission?.showcaseDraft) },
     { key: "events", label: "My events", short: "Events", icon: CalendarCheck },
     { key: "seva", label: "My seva activities", short: "Seva", icon: HandHeart },
     { key: "certificates", label: "My certificates", short: "Certificates", icon: Award },
@@ -477,7 +492,7 @@ function DashboardView() {
     { key: "settings", label: "Settings", short: "Settings", icon: Settings },
   ];
   // while a post from an upgrade runs (a year), there is no upgrading: the section is not shown
-  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm) && !(t.key === "requests" && !rolesCount));
+  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm) && !(t.key === "requests" && !rolesCount) && !(t.key === "artist" && !pageRole));
   // the sections under a few headings, so the list stays short; a heading left with nothing in it is not shown
   const of = (...keys: TabKey[]) => keys.map((k) => tabs.find((t) => t.key === k)).filter((t): t is NavTab<TabKey> => Boolean(t));
   const groups: NavGroup<TabKey>[] = [
@@ -500,6 +515,7 @@ function DashboardView() {
   const detailTabs = ([
     { key: "personal", label: "My details", icon: UserRound, dot: feeDue },
     { key: "requests", label: waitingCount ? `My roles · ${waitingCount} pending` : "My roles", icon: ClipboardList, dot: profiles.some((p) => !p.isComplete) },
+    { key: "artist", label: pageRole?.submission?.showcaseDraft ? "My page · waiting" : "My page", icon: pageRole ? roleIcon(pageRole.look?.icon) : Sparkles },
     { key: "gallery", label: "My gallery", icon: Images },
     { key: "certificates", label: "My certificates", icon: Award },
     ...(inTeam ? [{ key: "team", label: "My team", icon: Network }] : has("upgrade") ? [{ key: "upgrade", label: "Join Team", icon: UsersRound }] : []),
@@ -517,9 +533,14 @@ function DashboardView() {
   // the foundation's own account shows no label under its name
   // Everyone starts as a User; an approved role (Artist, Temple ...) becomes the label, else Volunteer or a paid Devotee.
   const roleLabels = approvedRoles.map((p) => categoryByKey(p.category)?.label).filter((k): k is string => Boolean(k));
+  if (myRole && !roleLabels.includes(myRole.role)) roleLabels.unshift(myRole.role);
   const tag = data.isMainAccount ? "" : roleLabels.length ? roleLabels.join(" · ") : data.volunteer ? "Volunteer" : data.isDevotee ? "Devotee" : "User";
   // The page translation keeps showing the old words of a text that changes. A part that shows account data is therefore
   // made afresh whenever that data changes, so a saved detail appears at once.
+  const heroTheme = myRole?.look ? themeOf(myRole.look.theme) : null;
+  const heroRole = myRole?.look && heroTheme
+    ? { name: myRole.role, nameHi: myRole.look.nameHi, Icon: roleIcon(myRole.look.icon), accent: heroTheme.accent, on: heroTheme.on, kinds: myRole.submission?.showcase?.kinds ?? [] }
+    : null;
   const stamp = JSON.stringify([account, data.completion, profiles.map((p) => [p.category, p.status, p.completion, p.missing.length]), data.volunteer, donations, notifications.unread]);
 
   return (
@@ -593,7 +614,7 @@ function DashboardView() {
         <div key={shownTab} role="tabpanel" className="gs-slide flex min-w-0 flex-col gap-4 sm:gap-8">
           {shownTab === "overview" && short && (
             <>
-              <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} layout={account.personal?.cardLayout ?? localLayout ?? "left"} onLayout={setLayout} />
+              <ProfileHero key={`hero-${stamp}`} data={data} kinds={kinds} role={heroRole} onEdit={() => setEditing(true)} onCard={openCard} onPhoto={changePhoto} uploading={uploading} photoError={photoError} layout={account.personal?.cardLayout ?? localLayout ?? "left"} onLayout={setLayout} />
               {data.volunteer && <VolunteerCard key={`volunteer-${stamp}`} volunteer={data.volunteer} />}
               <div className="hidden md:block">
                 <DetailsCard key={`details-${stamp}`} account={account} onEdit={() => setEditing(true)} onVerifyPhone={canVerify ? () => setVerifyingPhone("mobile") : undefined} />
@@ -623,6 +644,7 @@ function DashboardView() {
                 key={`hero-${stamp}`}
                 data={data}
                 kinds={kinds}
+                role={heroRole}
                 onEdit={() => setEditing(true)}
                 onCard={openCard}
                 onPhoto={changePhoto}
@@ -716,11 +738,31 @@ function DashboardView() {
               </div>
               )}
               {requests.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
-              {approvedCustom.map(r => (
-                <div key={r.id} className="rounded-2xl border border-green-200 bg-green-50 p-4 font-semibold text-green-900">{r.role} · Approved
-                    {r.bookings?.map((b,i) => <p key={i} className="mt-2 text-sm">Booked · {b.date} · {b.start} – {b.end} IST</p>)}
+              {approvedCustom.map((r) => {
+                const t = r.look ? themeOf(r.look.theme) : null;
+                const RIcon = roleIcon(r.look?.icon);
+                return (
+                  <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-green-200 bg-white px-4 py-3.5 shadow-sm sm:px-5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={t ? { background: `linear-gradient(135deg, ${t.from}, ${t.to})`, color: t.accent } : { background: "#16a34a", color: "#fff" }}>
+                      <RIcon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-2">
+                        <span className="font-serif text-lg font-bold text-pf-6b1f1f">{r.role}</span>
+                        <span className="rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-800">{"Approved"}</span>
+                        {r.submission?.showcaseDraft && <span className="rounded-full bg-pf-fff1d8 px-2 py-0.5 text-[11px] font-bold text-pf-c2570c">{"Page changes waiting"}</span>}
+                      </p>
+                      {(r.submission?.showcase?.kinds.length ?? 0) > 0 && <p className="text-[12.5px] text-[#6b5b4d]">{r.submission!.showcase!.kinds.join(" · ")}</p>}
+                      {r.bookings?.map((b, i) => <p key={i} className="mt-1 text-sm text-[#595656]">{`Booked · ${b.date} · ${b.start} – ${b.end} IST`}</p>)}
+                    </div>
+                    {r.id === pageRole?.id && (
+                      <button type="button" onClick={() => choose("artist")} className="flex min-h-9 items-center gap-1.5 rounded-full px-4 text-xs font-bold shadow-sm transition hover:-translate-y-0.5" style={t ? { background: t.accent, color: t.on } : undefined}>
+                        {"Edit my page"} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    )}
                   </div>
-              ))}
+                );
+              })}
               {pendingCustom.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-start gap-3 rounded-2xl border border-pf-f0e3cc bg-white px-4 py-3.5 shadow-sm sm:px-5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white">
@@ -746,6 +788,8 @@ function DashboardView() {
               ))}
             </div>
           )}
+
+          {shownTab === "artist" && pageRole && user && <MyArtistPage key={pageRole.id} request={pageRole} userId={user.id} onChanged={load} />}
 
           {shownTab === "gallery" && <ProfileGallery />}
 

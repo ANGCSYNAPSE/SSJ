@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import ReferralField from "@/components/referral/ReferralField";
 import { referralStore } from "@/lib/referral";
 import PolicyLink from "@/components/legal/PolicyDialog";
 import Link from "next/link";
 import { ArrowLeft, Check, CheckCircle2, Info, Lock, Mail, Phone, TriangleAlert, User } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { AuthField } from "@/components/auth/AuthShell";
+import { AuthField, useShellBack } from "@/components/auth/AuthShell";
 import { PasswordField, TextField } from "@/components/auth/TextField";
 import { useToast } from "@/components/ui/Toast";
 import VerifyAndPay from "./VerifyAndPay";
@@ -108,6 +108,10 @@ export default function CategoryWizard({
   adding?: boolean;
 }) {
   const { adopt, refreshUser } = useAuth();
+  // the Back button at the top of the page returns to where they chose this role, not to the home page
+  const backTo = useRef(onBack);
+  backTo.current = onBack;
+  useShellBack(useCallback(() => backTo.current(), []));
   const toast = useToast();
   const complete = Boolean(existing);
   // Registering: the photo is asked once, for the account, and not again in the role's own form.

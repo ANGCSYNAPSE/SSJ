@@ -10,8 +10,20 @@ import RegistrationGate from "@/components/payments/RegistrationGate";
 import TopBar from "@/components/layout/TopBar";
 import { SITE } from "@/lib/constants";
 import { metalOf, rankLook, useMyRank } from "@/lib/ranks";
+import { roleProfileLook } from "@/lib/roleLook";
+import { useColourChoice } from "@/lib/profileColours";
 
 const ProfileAvatarContext = createContext<(url: string | null) => void>(() => {});
+const ProfileRoleThemeContext = createContext<(theme: string | null) => void>(() => {});
+
+/** The profile page says which role theme the person has (their approved role's), so the whole profile takes its colours. */
+export function useProfileRoleTheme(theme: string | null) {
+  const set = useContext(ProfileRoleThemeContext);
+  useEffect(() => {
+    set(theme);
+    return () => set(null);
+  }, [theme, set]);
+}
 
 export function useProfileHeaderAvatar(url: string | null) {
   const setAvatar = useContext(ProfileAvatarContext);
@@ -29,7 +41,10 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
   const accountButton = useRef<HTMLButtonElement>(null);
   // the rank's colours for the whole profile (every pf-… colour below it); none for a volunteer or no rank: the saffron look
   const rank = useMyRank(!!user && user.access !== "volunteer")?.rank;
-  const look = rankLook(metalOf(rank?.tier), rank?.tier);
+  // an approved role's colours come first, unless the person chose their rank's
+  const [roleTheme, setRoleTheme] = useState<string | null>(null);
+  const choice = useColourChoice(user?.id);
+  const look = (choice === "role" ? roleProfileLook(roleTheme) : undefined) ?? rankLook(metalOf(rank?.tier), rank?.tier);
   // set on the page itself, so the dialogs (drawn outside this frame) take the colours too; taken off when leaving the profile
   useEffect(() => {
     if (!look) return;
@@ -119,7 +134,9 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
 
       <main className="relative flex-1 pt-[112px]">
         <ProfileAvatarContext.Provider value={setAvatar}>
-          <RegistrationGate>{children}</RegistrationGate>
+          <ProfileRoleThemeContext.Provider value={setRoleTheme}>
+            <RegistrationGate>{children}</RegistrationGate>
+          </ProfileRoleThemeContext.Provider>
         </ProfileAvatarContext.Provider>
       </main>
 

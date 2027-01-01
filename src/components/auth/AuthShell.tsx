@@ -1,11 +1,28 @@
 "use client";
 
+import { createContext, useContext, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck } from "lucide-react";
 import { SITE } from "@/lib/constants";
 import { TypographyVortexCanvas } from "@/shaders/typography-vortex/TypographyVortexCanvas";
 import "@/shaders/threeui.css";
+
+/**
+ * The Back button at the top: by default it goes to the home page, but a step inside the shell (a role's registration
+ * steps) can say where it should go instead, e.g. back to the role picker the person came from.
+ */
+const BackContext = createContext<((go: (() => void) | null) => void) | null>(null);
+
+/** Makes the shell's top Back button run `go` while this component is shown. */
+export function useShellBack(go: (() => void) | null) {
+  const set = useContext(BackContext);
+  useEffect(() => {
+    if (!set) return;
+    set(() => go);
+    return () => set(null);
+  }, [set, go]);
+}
 
 /**
  * Two-panel auth layout from the Figma auth screens: an image panel with the
@@ -21,15 +38,23 @@ export default function AuthShell({
   quoteSub: string;
   children: React.ReactNode;
 }) {
+  const [back, setBack] = useState<(() => void) | null>(null);
+  const backCls =
+    "absolute left-4 top-4 z-20 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-maroon shadow-sm backdrop-blur-sm transition-colors hover:bg-white lg:left-6 lg:top-6";
   return (
+    <BackContext.Provider value={setBack}>
     <div className="relative flex min-h-screen items-stretch overflow-hidden bg-cream">
-      <Link
-        href="/"
-        className="absolute left-4 top-4 z-20 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-maroon shadow-sm backdrop-blur-sm transition-colors hover:bg-white lg:left-6 lg:top-6"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        {"Back"}
-      </Link>
+      {back ? (
+        <button type="button" onClick={back} className={backCls}>
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          {"Back"}
+        </button>
+      ) : (
+        <Link href="/" className={backCls}>
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          {"Back"}
+        </Link>
+      )}
 
       {/* Left panel — hidden on small screens where the form takes over */}
       <div className="relative hidden w-1/2 shrink-0 overflow-hidden lg:block">
@@ -115,6 +140,7 @@ export default function AuthShell({
         </div>
       </div>
     </div>
+    </BackContext.Provider>
   );
 }
 

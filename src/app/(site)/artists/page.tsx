@@ -1,5 +1,3 @@
-import { siteImage } from "@/lib/siteImage";
-import Image from "next/image";
 import Link from "next/link";
 import AdSlot from "@/components/ui/AdSlot";
 import ArtistDirectory from "@/components/artists/ArtistDirectory";
@@ -8,34 +6,7 @@ import LatestPosts from "@/components/blog/LatestPosts";
 export default function ArtistsPage() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden px-6 pb-24 pt-16 lg:px-20">
-        <div aria-hidden className="absolute inset-0">
-          <Image
-            src={siteImage("/images/artists/hero.png")}
-            alt=""
-            fill
-            className="object-cover"
-            sizes="100vw"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[rgba(107,31,31,0.8)] via-[rgba(107,31,31,0.25)] via-[55%] to-[rgba(107,31,31,0.85)]" />
-        </div>
-
-        <div className="relative mx-auto flex max-w-[1280px] flex-col items-center gap-4 text-center">
-          <p className="text-sm font-semibold uppercase text-[#d4af37]">
-            || जय श्री श्याम ||
-          </p>
-          <h1 className="font-serif text-4xl font-bold text-white sm:text-5xl lg:text-[56px]">
-            Our Artists Directory
-          </h1>
-          <p className="max-w-[800px] text-base leading-relaxed text-cream-light sm:text-lg">
-            Discover talented devotional artists, musicians and dancers who bring the
-            spirit of Baba Shyam to life through their art.
-          </p>
-        </div>
-      </section>
-
+      {/* the stage, the roles, coming events, the artists and their videos */}
       <ArtistDirectory />
 
       <AdSlot size="leaderboard" />

@@ -12,8 +12,35 @@ export interface Fact {
   value: string;
 }
 
+/** What an approved artist shows on their page (the team can have hidden single items already). */
+export interface PublicShowcase {
+  cover?: string;
+  photo?: string;
+  tagline?: string;
+  kinds: string[];
+  events: { id: string; when: "past" | "upcoming"; name: string; date: string; place: string; poster?: string; note?: string }[];
+  photos: { id: string; url: string; caption?: string }[];
+  videos: { id: string; url: string; title?: string }[];
+  socials: Partial<Record<"youtube" | "instagram" | "facebook" | "spotify" | "website", string>>;
+  playlist: { id: string; title: string; url: string }[];
+  achievements: { id: string; title: string; year?: string }[];
+}
+
+/** The role an artist registered in (from the Role Manager): its id, group, icon and colours. */
+export interface ListingRole {
+  id: string | null;
+  group: "artists" | "services" | "places" | "organisations";
+  icon: string | null;
+  theme: string | null;
+  nameHi: string | null;
+}
+
 export interface Listing {
   bookings?: { date: string; start: string; end: string }[];
+  /** Kinds chosen under their role (Bhajan singer, Kirtan singer …). */
+  kinds: string[];
+  role: ListingRole | null;
+  show: PublicShowcase | null;
   id: string;
   kind: ListingKind;
   name: string;
@@ -112,6 +139,9 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
     portfolioUrl: null,
     links: {} as SocialLinks,
     createdAt: text(raw.createdAt) ?? "",
+    kinds: [] as string[],
+    role: null,
+    show: null,
   };
 
   if (kind === "temple") {
@@ -181,18 +211,25 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
   }
 
   // artists, dancers and musicians
+  const show = showcaseOf(raw.showcase);
   const work = webList(raw.workFiles);
-  const photo = web(raw.profilePhoto) ?? web(raw.ownerPhoto);
+  const photo = show?.photo ?? web(raw.profilePhoto) ?? web(raw.ownerPhoto);
   const experience = text(raw.experience);
+  const socials = show?.socials ?? {};
   return {
     ...base,
+    kinds: list(raw.kinds).length ? list(raw.kinds) : (show?.kinds ?? []),
+    show,
+    role: raw.icon || raw.roleId
+      ? { id: text(raw.roleId), group: (text(raw.roleGroup) as ListingRole["group"]) ?? "artists", icon: text(raw.icon), theme: text(raw.theme), nameHi: text(raw.roleNameHi) }
+      : null,
     bookings: Array.isArray(raw.bookings) ? raw.bookings : [],
     name: text(raw.ownerName) ?? KIND_LABEL[kind],
     tag: text(raw.primarySpecialty) ?? KIND_LABEL[kind],
     badge: experience,
     about: text(raw.bio),
     image: photo,
-    gallery: work.filter(isPicture),
+    gallery: [...work.filter(isPicture), ...(show?.photos.map((p) => p.url) ?? [])],
     videos: work.filter(isVideo),
     audios: work.filter(isAudio),
     facts: facts(
@@ -205,8 +242,44 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
     ),
     chips: chips(["Available for", raw.availableEvents], ["Performs in", raw.regions]),
     portfolioUrl: web(raw.portfolioLink),
-    links: (raw.ownerLinks as SocialLinks | undefined) ?? {},
+    links: { ...((raw.ownerLinks as SocialLinks | undefined) ?? {}), ...pick(socials, ["youtube", "instagram", "facebook", "website"]) },
   };
+}
+
+const pick = <T extends Record<string, string | undefined>>(o: T, keys: string[]) =>
+  Object.fromEntries(Object.entries(o).filter(([k, v]) => keys.includes(k) && v && web(v))) as SocialLinks;
+
+/** The showcase as sent by the server, with every link and picture checked (uploads made absolute). */
+function showcaseOf(value: unknown): PublicShowcase | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const rows = (key: string) => (Array.isArray(v[key]) ? (v[key] as Raw[]) : []);
+  const id = (r: Raw, i: number) => text(r.id) ?? String(i);
+  return {
+    cover: web(v.cover) ?? undefined,
+    photo: web(v.photo) ?? undefined,
+    tagline: text(v.tagline) ?? undefined,
+    kinds: list(v.kinds),
+    events: rows("events")
+      .map((r, i) => ({ id: id(r, i), when: r.when === "upcoming" ? ("upcoming" as const) : ("past" as const), name: text(r.name) ?? "", date: text(r.date) ?? "", place: text(r.place) ?? "", poster: web(r.poster) ?? undefined, note: text(r.note) ?? undefined }))
+      .filter((e) => e.name && /^\d{4}-\d{2}-\d{2}$/.test(e.date)),
+    photos: rows("photos").map((r, i) => ({ id: id(r, i), url: web(r.url) ?? "", caption: text(r.caption) ?? undefined })).filter((p) => p.url),
+    videos: rows("videos").map((r, i) => ({ id: id(r, i), url: web(r.url) ?? "", title: text(r.title) ?? undefined })).filter((p) => p.url),
+    socials: Object.fromEntries(Object.entries((v.socials as Record<string, unknown>) ?? {}).map(([k, u]) => [k, web(u)]).filter(([, u]) => u)),
+    playlist: rows("playlist").map((r, i) => ({ id: id(r, i), title: text(r.title) ?? "", url: web(r.url) ?? "" })).filter((p) => p.title && p.url),
+    achievements: rows("achievements").map((r, i) => ({ id: id(r, i), title: text(r.title) ?? "", year: text(r.year) ?? undefined })).filter((a) => a.title),
+  };
+}
+
+/** Whether an event is still to come (today counts), by its date in India. */
+export const isUpcoming = (date: string) => date >= new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+
+/** A video link as something that can play on the page: a YouTube id, an uploaded file, or only a link to open. */
+export function videoOf(url: string): { kind: "youtube"; id: string; thumb: string } | { kind: "file" } | { kind: "link" } {
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+  if (yt) return { kind: "youtube", id: yt[1], thumb: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` };
+  if (isVideo(url) || url.includes("/uploads/")) return { kind: "file" };
+  return { kind: "link" };
 }
 
 /** Each kind's list, kept for a minute: coming Back from a profile shows the list at once, where the visitor left it. */

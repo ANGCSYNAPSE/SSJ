@@ -1,302 +1,531 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Loader2, MapPin, Quote, Share2, ShieldCheck, Sparkles } from "lucide-react";
-import ListingArt, { MotifIcon } from "@/components/directory/ListingArt";
+import {
+  ArrowLeft, ArrowUpRight, BadgeCheck, Bookmark, CalendarDays, ChevronRight, ExternalLink, Facebook, Globe, Linkedin, Loader2, MapPin, Music2, Share2, Twitter, X,
+} from "lucide-react";
 import { initialsOf } from "@/components/directory/ListingCard";
-import { Gallery } from "@/components/directory/ListingProfile";
+import { Countdown, VideoTile } from "@/components/artists/ArtistMedia";
+import { BrandMark } from "@/components/artists/BrandMark";
 import BackButton from "@/components/ui/BackButton";
 import AdSlot from "@/components/ui/AdSlot";
-import { SocialIcons } from "@/components/profile/socialLinks";
-import { listingHref, useListings, type Listing } from "@/lib/listings";
-import { seedOf, themeFor, type ListingTheme } from "@/lib/listingThemes";
-import { FAMILIES, familyOf, type ArtFamily } from "@/lib/artForms";
+import { filledLinks } from "@/components/profile/socialLinks";
+import { contactApi } from "@/lib/api";
+import { dayLabel, kindsOf, lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
+import { isUpcoming, listingHref, useListings, videoOf, type Listing, type PublicShowcase } from "@/lib/listings";
+import { cn } from "@/lib/utils";
 
 const KINDS = ["artist", "dancer", "musician"] as const;
 
-/** A few words over each art's page. */
-const STAGE_LINE: Record<ArtFamily, string> = {
-  singers: "A voice in Baba Shyam's darbar",
-  musicians: "Melody offered at Baba's feet",
-  rhythm: "The heartbeat of every jagran",
-  dancers: "Devotion in every step",
-  speakers: "Stories that light the way",
-  visual: "Colours offered to Baba",
-  other: "Art offered to Baba Shyam",
-};
+type ShowEvent = PublicShowcase["events"][number];
 
-/**
- * The artwork that tells the art at a glance, drawn over the page's top: sound waves and notes for a singer, strings for a
- * musician, beating rings for rhythm, swirls of a skirt for a dancer, a diya's rays for a speaker, brush strokes for a painter.
- */
-function Stage({ family, theme }: { family: ArtFamily; theme: ListingTheme }) {
-  const c = theme.gold;
+/** The name to call someone by: their first name after any title (Dr., Shri, Pt. …). */
+const firstName = (name: string) => name.split(/\s+/).find((w) => !/^(dr|shri|sri|smt|mr|mrs|ms|pt|pandit|prof|sant|acharya|kumari|km)\.?$/i.test(w)) ?? name;
+
+/* The design's pieces, as its stylesheet has them. */
+const card = "rounded-[26px] bg-white px-[30px] py-[26px] shadow-[0_3px_12px_#20203308] max-[680px]:p-[18px]";
+const heading = "text-[24px] font-bold tracking-[-0.9px] max-[680px]:text-[21px]";
+const head = "mb-3 flex h-10 items-center justify-between gap-2.5";
+const item = "flex w-full items-center justify-start gap-4 py-4 text-left text-[17px] transition-opacity duration-[180ms] hover:opacity-[0.68] [&+&]:border-t [&+&]:border-[#eee] last:pb-[3px] max-[680px]:gap-2.5 max-[680px]:text-[15px]";
+const small = "mt-[3px] block text-[14px] font-normal text-[#73747d] max-[680px]:text-[12px]";
+const circle = "flex h-[42px] w-[42px] items-center justify-center rounded-full bg-white transition-opacity duration-[180ms] hover:opacity-[0.68]";
+const dark = "flex items-center justify-center gap-2.5 rounded-[40px] bg-[#19191b] px-8 py-4 text-[16px] font-semibold text-white transition-opacity duration-[180ms] hover:opacity-[0.68]";
+const field = "mt-1 block w-full rounded-[10px] border border-[#ccc] p-[11px] font-[inherit] text-[15px] focus:border-[#19191b] focus:outline-none";
+
+/** A window over the page, like the design's dialogs: white, rounded, with a round close button. */
+function Dialog({ open, onClose, wide, children }: { open: boolean; onClose: () => void; wide?: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
   return (
-    <svg aria-hidden viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.35]">
-      {family === "singers" &&
-        Array.from({ length: 48 }, (_, i) => {
-          const h = 30 + Math.abs(Math.sin(i * 0.55)) * 160 + (i % 5) * 8;
-          return <rect key={i} x={620 + i * 12} y={400 - h} width="5" height={h} rx="2.5" fill={c} opacity={0.35 + (i % 4) * 0.12} />;
-        })}
-      {family === "singers" &&
-        [[700, 120], [860, 70], [1020, 140], [1120, 60]].map(([x, y], i) => (
-          <text key={i} x={x} y={y} fill={c} fontSize={40 + i * 6} opacity="0.7">
-            {i % 2 ? "♫" : "♪"}
-          </text>
-        ))}
-      {family === "musicians" &&
-        Array.from({ length: 7 }, (_, i) => (
-          <path key={i} d={`M560 ${120 + i * 40} C 760 ${60 + i * 40}, 960 ${200 + i * 40}, 1200 ${110 + i * 40}`} stroke={c} strokeWidth={1.2 + (i % 3) * 0.6} fill="none" opacity={0.4 + (i % 3) * 0.15} />
-        ))}
-      {family === "rhythm" &&
-        [60, 110, 160, 210, 260].map((r, i) => <circle key={r} cx="930" cy="260" r={r} stroke={c} strokeWidth={2 - i * 0.25} fill="none" strokeDasharray={i % 2 ? "6 8" : undefined} opacity={0.75 - i * 0.12} />)}
-      {family === "dancers" &&
-        Array.from({ length: 9 }, (_, i) => (
-          <path key={i} d={`M930 260 m -${40 + i * 26} 0 a ${40 + i * 26} ${18 + i * 12} ${i * 18} 1 0 ${80 + i * 52} 0`} stroke={c} strokeWidth="1.4" fill="none" opacity={0.7 - i * 0.06} />
-        ))}
-      {family === "speakers" &&
-        Array.from({ length: 24 }, (_, i) => {
-          const a = (i / 24) * Math.PI * 2;
-          return <line key={i} x1={930 + Math.cos(a) * 70} y1={260 + Math.sin(a) * 70} x2={930 + Math.cos(a) * (180 + (i % 3) * 40)} y2={260 + Math.sin(a) * (180 + (i % 3) * 40)} stroke={c} strokeWidth="1.5" opacity="0.55" />;
-        })}
-      {family === "visual" &&
-        [0, 1, 2, 3].map((i) => <path key={i} d={`M${600 + i * 60} ${420 - i * 30} C ${760 + i * 40} ${300 - i * 50}, ${900 + i * 30} ${380 - i * 40}, ${1180} ${180 - i * 30}`} stroke={i % 2 ? theme.glow : c} strokeWidth={14 - i * 2} strokeLinecap="round" fill="none" opacity="0.45" />)}
-    </svg>
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className={cn("font-dm rounded-[26px] border-0 bg-white text-[#19191b] backdrop:bg-[#111111]/60", wide ? "w-[min(800px,95%)] p-1.5" : "w-[min(430px,94%)] px-[30px] py-[26px]")}
+    >
+      {open && children}
+      <button type="button" onClick={onClose} title="Close" aria-label="Close" className={cn(circle, "absolute right-2.5 top-2.5")}>
+        <X className="h-[18px] w-[18px]" strokeWidth={1.8} />
+      </button>
+    </dialog>
   );
 }
 
-function Panel({ title, theme, children }: { title: string; theme: ListingTheme; children: React.ReactNode }) {
-  return (
-    <section className="relative overflow-hidden rounded-[26px] bg-white p-6 shadow-[0_14px_34px_rgba(40,20,10,0.07)] ring-1 ring-black/5 sm:p-8">
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: `linear-gradient(180deg, ${theme.main}, ${theme.glow})` }} />
-      <h2 className="flex items-center gap-3 font-serif text-2xl font-bold" style={{ color: theme.ink }}>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: theme.soft }}>
-          <MotifIcon motif={theme.motif} className="h-5 w-5" />
-        </span>
-        {title}
-      </h2>
-      <div className="mt-5">{children}</div>
-    </section>
-  );
-}
+function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLook; others: { item: Listing; look: ArtistLook }[] }) {
+  const { theme } = look;
+  const [c1, c2, c3] = theme.wash;
+  const kinds = kindsOf(artist);
+  const show = artist.show;
+  const first = firstName(artist.name);
 
-function Profile({ item, others }: { item: Listing; others: Listing[] }) {
-  const theme = themeFor(item);
-  const family = familyOf(item);
-  const [copied, setCopied] = useState(false);
-  const button = "flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold transition-transform hover:-translate-y-0.5";
+  const events = show?.events ?? [];
+  const upcoming = events.filter((e) => e.when === "upcoming" && isUpcoming(e.date)).sort((a, b) => a.date.localeCompare(b.date));
+  const past = events.filter((e) => !(e.when === "upcoming" && isUpcoming(e.date))).sort((a, b) => b.date.localeCompare(a.date));
+  const [tab, setTab] = useState(0);
+  const shows = tab === 0 ? upcoming : past;
+  const videos = [...(show?.videos ?? []).map((v) => ({ url: v.url, title: v.title })), ...artist.videos.map((url) => ({ url, title: undefined as string | undefined }))];
+  const songs = show?.playlist ?? [];
+  const awards = show?.achievements ?? [];
+  const spotify = show?.socials.spotify;
+  const links = filledLinks(artist.links);
+  const allSongs = spotify ?? links.find((l) => l.key === "youtube")?.href ?? null;
+  // a photo of them on stage for the cover, when they have one that is not their portrait
+  const cover = show?.cover ?? artist.gallery.find((p) => p !== artist.image) ?? null;
+  const cities = new Set(events.map((e) => e.place.split(",").pop()!.trim().toLowerCase()).filter(Boolean)).size;
+
+  const [detail, setDetail] = useState<ShowEvent | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [booking, setBooking] = useState(false);
+  const [received, setReceived] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [toast, setToast] = useState("");
+  const timer = useRef<number>();
+  const saveKey = `sj-saved-artist:${artist.id}`;
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setSaved(localStorage.getItem(saveKey) === "yes"), [saveKey]);
 
   useEffect(() => {
     const before = document.title;
-    document.title = `${item.name} | Shyam Jagat Foundation`;
+    document.title = `${artist.name} • ${kinds[0] ?? look.name} | Shyam Jagat Foundation`;
     return () => {
       document.title = before;
     };
-  }, [item.name]);
+  }, [artist.name, kinds, look.name]);
+
+  function notice(message: string) {
+    setToast(message);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setToast(""), 3000);
+  }
+
+  function toggleSave() {
+    const on = !saved;
+    localStorage.setItem(saveKey, on ? "yes" : "no");
+    setSaved(on);
+    notice(on ? "Saved on this device" : "Removed from saved");
+  }
 
   async function share() {
-    const url = window.location.href;
     try {
-      if (navigator.share) return await navigator.share({ title: item.name, url });
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* the share sheet was closed */
+      if (navigator.share) await navigator.share({ url: location.href, title: document.title });
+      else {
+        await navigator.clipboard.writeText(location.href);
+        notice("Profile link copied");
+      }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") window.prompt("Copy profile link", location.href);
     }
   }
 
+  // A booking request goes to the foundation's team (as a contact message), who connect the host with the artist.
+  async function book(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    const get = (k: string) => String(f.get(k) ?? "").trim();
+    setSending(true);
+    try {
+      await contactApi.send({
+        name: get("name"),
+        email: get("email"),
+        subject: `Booking request: ${artist.name}`.slice(0, 200),
+        message: [`Artist: ${artist.name} (${location.origin}${listingHref(artist)})`, `Event date: ${get("date")}`, `City: ${get("city")}`, "", get("event")].join("\n").slice(0, 2000),
+      });
+      form.reset();
+      setBooking(false);
+      setReceived(true);
+    } catch (error) {
+      window.alert((error as Error).message || "Could not send. Check your details and try again.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const stats = [
+    [events.length, "Live shows"],
+    [cities, "Cities"],
+    [upcoming.length, "Upcoming"],
+    [artist.gallery.length, "Photos"],
+    [videos.length, "Videos"],
+  ].filter(([n]) => (n as number) > 0).slice(0, 3) as [number, string][];
+
+  const today = new Date().toLocaleDateString("sv-SE");
+
   return (
-    <div style={{ background: theme.soft }}>
-      <header className="relative isolate overflow-hidden text-white" style={{ background: theme.deep }}>
-        <ListingArt theme={theme} seed={seedOf(item.id)} className="absolute inset-0 -z-20 h-full w-full" />
-        <span aria-hidden className="absolute inset-0 -z-10" style={{ background: `radial-gradient(circle at 75% 45%, ${theme.glow}55, transparent 55%), linear-gradient(100deg, ${theme.deep}f0 0%, ${theme.deep}b3 50%, transparent 100%)` }} />
-        <Stage family={family} theme={theme} />
-        <div className="mx-auto max-w-[1200px] px-5 pb-24 pt-5 sm:px-8">
-          <BackButton href="/artists" label="All artists" />
-          <div className="mt-8 flex flex-col items-center gap-8 text-center md:flex-row md:items-center md:text-left lg:gap-14">
-            <div className="relative shrink-0">
-              <span aria-hidden className="absolute -inset-4 animate-[spin_40s_linear_infinite] rounded-full border border-dashed opacity-50" style={{ borderColor: theme.gold }} />
-              <div className="relative h-[300px] w-[240px] rounded-b-[30px] rounded-t-full p-[5px] shadow-[0_30px_70px_rgba(0,0,0,0.55)] lg:h-[350px] lg:w-[280px]" style={{ background: `linear-gradient(160deg, ${theme.gold}, ${theme.glow} 55%, ${theme.gold})` }}>
-                {item.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.image} alt={item.name} className="h-full w-full rounded-b-[26px] rounded-t-full object-cover" />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-4 rounded-b-[26px] rounded-t-full" style={{ background: `linear-gradient(170deg, ${theme.main}, ${theme.deep})`, color: theme.gold }}>
-                    <MotifIcon motif={theme.motif} className="h-20 w-20" />
-                    <span className="notranslate font-serif text-4xl font-bold" translate="no">
-                      {initialsOf(item.name)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="min-w-0">
-              <p className="flex items-center justify-center gap-2 text-sm font-semibold md:justify-start" style={{ color: theme.gold }}>
-                <Sparkles className="h-4 w-4" aria-hidden />
-                {STAGE_LINE[family]}
-              </p>
-              <h1 className="notranslate mt-3 break-words font-serif text-4xl font-bold leading-[1.15] [text-shadow:0_4px_18px_rgba(0,0,0,0.45)] lg:text-6xl" translate="no">
-                {item.name}
-              </h1>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 md:justify-start">
-                <span className="flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider" style={{ background: theme.gold, color: theme.deep }}>
-                  <MotifIcon motif={theme.motif} className="h-3.5 w-3.5" />
-                  {item.tag}
-                </span>
-                {item.badge && <span className="rounded-full border border-white/40 bg-black/20 px-3.5 py-1.5 text-xs font-semibold backdrop-blur">{item.badge}</span>}
-                <span className="flex items-center gap-1.5 rounded-full border border-white/40 bg-black/20 px-3.5 py-1.5 text-xs font-semibold backdrop-blur">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                  {"Listed by Shyam Jagat"}
-                </span>
-              </div>
-              {item.location && (
-                <p className="mt-4 flex items-center justify-center gap-2 text-base text-white/90 md:justify-start">
-                  <MapPin className="h-4 w-4 shrink-0" style={{ color: theme.gold }} aria-hidden />
-                  {item.location}
-                </p>
-              )}
-              <SocialIcons links={item.links} size={40} className="mt-5 justify-center md:justify-start" />
-            </div>
-          </div>
-        </div>
-        <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-8 w-full" aria-hidden>
-          <path d="M0 40 V30 C 200 30 460 30 540 18 C 575 12 590 6 600 0 C 610 6 625 12 660 18 C 740 30 1000 30 1200 30 V40 Z" fill={theme.soft} />
-        </svg>
-      </header>
-
-      <div className="mx-auto grid max-w-[1200px] gap-6 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-6">
-          {!!item.bookings?.length && (
-            <section className="rounded-2xl border border-orange-200 bg-white p-5">
-              <h2 className="font-serif text-xl font-bold text-[#701e1b]">Booked dates · IST</h2>
-              <ul className="mt-3 max-h-64 divide-y divide-orange-100 overflow-auto">
-                {item.bookings.map((slot,i) => (
-                  <li key={i} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                    <strong>{new Date(slot.date + "T12:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</strong>
-                    <span className="rounded-full bg-red-50 px-3 text-red-800">Booked · {slot.start} – {slot.end}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {item.facts.length > 0 && (
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {item.facts.map((f) => (
-                <div key={f.label} className="min-w-0 rounded-2xl bg-white px-4 py-3.5 shadow-sm ring-1 ring-black/5">
-                  <dt className="text-[11px] font-bold uppercase tracking-wider text-[#8c7f72]">{f.label}</dt>
-                  <dd className="mt-1 break-words text-[15px] font-bold" style={{ color: theme.ink }}>
-                    {f.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {item.about && (
-            <Panel title="Their journey" theme={theme}>
-              <div className="relative">
-                <Quote className="absolute -left-1 -top-1 h-8 w-8 opacity-15" style={{ color: theme.main }} aria-hidden />
-                <p className="whitespace-pre-line break-words pl-8 font-serif text-[17px] leading-[1.85] text-[#3f2f2a]">{item.about}</p>
-              </div>
-            </Panel>
-          )}
-
-          {item.gallery.length > 0 && (
-            <Panel title="Gallery" theme={theme}>
-              <Gallery photos={item.gallery} name={item.name} />
-            </Panel>
-          )}
-
-          {(item.videos.length > 0 || item.audios.length > 0) && (
-            <Panel title={family === "dancers" ? "Watch them perform" : "Listen and watch"} theme={theme}>
-              <div className="flex flex-col gap-4">
-                {item.videos.map((url) => (
-                  <video key={url} src={url} controls preload="metadata" playsInline className="w-full rounded-2xl bg-black" />
-                ))}
-                {item.audios.map((url) => (
-                  <audio key={url} src={url} controls preload="none" className="w-full" />
-                ))}
-              </div>
-            </Panel>
-          )}
-
-          {item.chips.map((group) => (
-            <Panel key={group.title} title={group.title} theme={theme}>
-              <ul className="flex flex-wrap gap-2.5">
-                {group.items.map((chip) => (
-                  <li key={chip} className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold" style={{ background: theme.soft, color: theme.ink }}>
-                    <span aria-hidden className="h-1.5 w-1.5 rotate-45" style={{ background: theme.main }} />
-                    {chip}
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          ))}
-        </div>
-
-        {/* no phone, email or address here: the team connects every enquiry */}
-        <aside className="flex flex-col gap-4 rounded-[26px] p-6 text-white shadow-[0_20px_44px_rgba(40,20,10,0.22)] lg:sticky lg:top-32" style={{ background: `linear-gradient(160deg, ${theme.main}, ${theme.deep})` }}>
-          <h2 className="font-serif text-2xl font-bold" style={{ color: theme.gold }}>
-            {"Invite to your event"}
-          </h2>
-          <p className="text-sm leading-relaxed text-white/85">{"Send us a message and the Shyam Jagat Foundation team will connect you."}</p>
-          <div className="mt-1 flex flex-col gap-3">
-            <Link href="/contact" className={button} style={{ background: theme.gold, color: theme.deep }}>
-              {"Send an enquiry"}
-            </Link>
-            {item.portfolioUrl && (
-              <a href={item.portfolioUrl} target="_blank" rel="noopener noreferrer nofollow" className={`${button} border border-white/50`}>
-                <ExternalLink className="h-4 w-4" aria-hidden />
-                {"See their work"}
-              </a>
-            )}
-            <button type="button" onClick={share} className={`${button} border border-white/50`}>
-              <Share2 className="h-4 w-4" aria-hidden />
-              <span key={String(copied)}>{copied ? "Link copied" : "Share this page"}</span>
+    <div className="font-dm bg-[#efeff2] text-[15px] text-[#19191b]">
+      <main className="mx-auto mb-16 mt-[30px] w-[min(1040px,94%)] max-[680px]:mt-3">
+        {/* their card: the cover, their photo, name and links, the numbers, and Book */}
+        <section className="relative overflow-hidden rounded-[30px] bg-white p-1 shadow-[0_3px_12px_#20203308]">
+          <div
+            className="h-[clamp(265px,32vw,355px)] rounded-[26px] bg-cover bg-top max-[680px]:h-[230px] max-[680px]:bg-[64%_top]"
+            style={{
+              backgroundImage: cover
+                ? `linear-gradient(transparent 34%, #ffffff50 58%, white 99%), url("${cover}")`
+                : `linear-gradient(transparent 34%, #ffffff50 58%, white 99%), radial-gradient(ellipse at 30% 62%, ${tint(c3, 235)} 0 9%, transparent 26%), linear-gradient(180deg, ${c2} 0%, ${c1} 48%, ${c3} 72%, ${tint(c2, 150)} 100%)`,
+            }}
+          />
+          <Link href="/artists" title="All artists" aria-label="All artists" className={cn(circle, "absolute left-[26px] top-[25px] max-[680px]:left-[15px] max-[680px]:top-4 max-[680px]:h-[34px] max-[680px]:w-[34px]")}>
+            <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </Link>
+          <div className="absolute right-[26px] top-[25px] flex items-center gap-2.5 max-[680px]:right-[15px] max-[680px]:top-4">
+            <button type="button" title="Save profile" aria-pressed={saved} onClick={toggleSave} className={cn(circle, "max-[680px]:h-[34px] max-[680px]:w-[34px]")}>
+              <Bookmark className="h-[18px] w-[18px]" strokeWidth={1.8} fill={saved ? "black" : "none"} />
+            </button>
+            <button type="button" title="Share profile" onClick={share} className={cn(circle, "max-[680px]:h-[34px] max-[680px]:w-[34px]")}>
+              <Share2 className="h-[18px] w-[18px]" strokeWidth={1.8} />
             </button>
           </div>
-        </aside>
-      </div>
 
-      {others.length > 0 && (
-        <section className="bg-white px-5 py-14 sm:px-8">
-          <div className="mx-auto max-w-[1200px]">
-            <h2 className="mb-8 text-center font-serif text-3xl font-bold" style={{ color: theme.ink }}>
-              {`More ${FAMILIES[family].title.toLowerCase()}`}
-            </h2>
-            <div className="grid gap-5 sm:grid-cols-3">
-              {others.map((o) => {
-                const t = themeFor(o);
-                return (
-                  <Link key={o.id} href={listingHref(o)} className="group flex items-center gap-4 rounded-2xl p-4 ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg" style={{ background: t.soft }}>
-                    <span className="h-16 w-16 shrink-0 overflow-hidden rounded-full p-[3px]" style={{ background: `linear-gradient(160deg, ${t.gold}, ${t.main})` }}>
-                      {o.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={o.image} alt="" className="h-full w-full rounded-full object-cover" />
+          <div className="relative mx-[34px] -mt-[125px] max-[680px]:mx-4 max-[680px]:-mt-[103px]">
+            {artist.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={artist.image} alt={artist.name} className="block h-[124px] w-[124px] rounded-full border-[5px] border-white object-cover max-[680px]:h-[94px] max-[680px]:w-[94px]" />
+            ) : (
+              <span className="flex h-[124px] w-[124px] items-center justify-center rounded-full border-[5px] border-white text-[36px] font-bold max-[680px]:h-[94px] max-[680px]:w-[94px]" style={{ background: tint(c1, 90), color: theme.deep }}>
+                <span className="notranslate" translate="no">
+                  {initialsOf(artist.name)}
+                </span>
+              </span>
+            )}
+
+            <div className="flex items-end justify-between gap-2.5 max-[680px]:flex-col max-[680px]:items-start max-[680px]:gap-4">
+              <div className="min-w-0">
+                <h1 className="notranslate mb-px mt-2.5 flex items-center gap-2.5 text-[36px] font-bold leading-tight tracking-[-1.6px] max-[680px]:text-[29px]" translate="no">
+                  {artist.name}
+                  <BadgeCheck className="h-[26px] w-[26px] shrink-0" fill="#3487fa" color="white" strokeWidth={1.8} aria-label="Verified by Shyam Jagat" />
+                </h1>
+                <p className="text-[17px]">{show?.tagline ?? (kinds.length ? kinds.join(", ") : look.name)}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[14px] text-[#73747d] max-[680px]:text-[12px]">
+                  {artist.location && (
+                    <>
+                      <MapPin className="h-4 w-4" strokeWidth={1.8} aria-hidden /> {artist.location}
+                      <b className="mx-[5px]">{"·"}</b>
+                    </>
+                  )}
+                  <Music2 className="h-4 w-4" strokeWidth={1.8} aria-hidden /> {look.nameHi ? `${look.name} · ${look.nameHi}` : look.name}
+                </div>
+              </div>
+
+              {(links.length > 0 || spotify) && (
+                <nav aria-label="Their links" className="flex items-center gap-2.5 max-[680px]:absolute max-[680px]:right-0 max-[680px]:top-[58px] max-[680px]:gap-[5px]">
+                  {links.map((l) => (
+                    <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer nofollow" aria-label={l.label} title={l.label} className={cn(circle, "border border-[#e6e6ea] max-[680px]:h-[34px] max-[680px]:w-[34px]")} style={{ color: l.key === "youtube" ? "#ff0000" : "#19191b" }}>
+                      {l.key === "youtube" || l.key === "instagram" ? (
+                        <BrandMark name={l.key} className="h-[21px] w-[21px] max-[680px]:h-[17px] max-[680px]:w-[17px]" />
                       ) : (
-                        <span className="flex h-full w-full items-center justify-center rounded-full font-serif font-bold text-white" style={{ background: t.deep }}>
-                          {initialsOf(o.name)}
-                        </span>
+                        (() => {
+                          const Mark = l.key === "facebook" ? Facebook : l.key === "x" ? Twitter : l.key === "linkedin" ? Linkedin : Globe;
+                          return <Mark className="h-[21px] w-[21px] max-[680px]:h-[17px] max-[680px]:w-[17px]" strokeWidth={1.8} />;
+                        })()
                       )}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="notranslate block truncate font-serif text-lg font-bold text-[#3e1815]" translate="no">
-                        {o.name}
-                      </span>
-                      <span className="block truncate text-xs font-semibold" style={{ color: t.ink }}>
-                        {o.tag}
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })}
+                    </a>
+                  ))}
+                  {spotify && (
+                    <a href={spotify} target="_blank" rel="noopener noreferrer nofollow" aria-label="Spotify" title="Spotify" className={cn(circle, "border border-[#e6e6ea] text-[#1db954] max-[680px]:h-[34px] max-[680px]:w-[34px]")}>
+                      <BrandMark name="spotify" className="h-[21px] w-[21px] max-[680px]:h-[17px] max-[680px]:w-[17px]" />
+                    </a>
+                  )}
+                </nav>
+              )}
+            </div>
+
+            <div className="mt-6 flex items-center justify-between gap-2.5 border-t border-[#eee] pb-[23px] pt-[21px] max-[680px]:mt-4 max-[680px]:flex-col max-[680px]:items-start max-[680px]:gap-4 max-[680px]:py-4">
+              <div className="flex items-center text-[21px] font-bold max-[680px]:w-full max-[680px]:justify-between max-[680px]:text-[18px]">
+                {stats.map(([n, label], i) => (
+                  <div key={label} className={cn("px-8 max-[880px]:px-4 max-[680px]:px-2.5", i === 0 ? "pl-0 max-[880px]:pl-0 max-[680px]:pl-0" : "border-l border-[#ddd]")}>
+                    {n}
+                    <small className={small}>{label}</small>
+                  </div>
+                ))}
+              </div>
+              <button type="button" onClick={() => setBooking(true)} className={cn(dark, "max-[680px]:w-full")}>
+                <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {`Book ${first}`}
+              </button>
             </div>
           </div>
         </section>
-      )}
+
+        {(artist.about || artist.facts.length > 0) && (
+          <section className={cn(card, "mt-5")}>
+            <header className={head}>
+              <h2 className={heading}>{"About"}</h2>
+            </header>
+            {artist.about && <p className="whitespace-pre-line break-words text-[16px] leading-[1.75] text-[#3b3c44]">{artist.about}</p>}
+            {artist.facts.length > 0 && (
+              <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3", artist.about && "mt-4")}>
+                {artist.facts.map((f) => (
+                  <div key={f.label} className="rounded-xl bg-[#f5f5f7] px-4 py-3">
+                    <small className="block text-[13px] text-[#73747d]">{f.label}</small>
+                    <span className="mt-0.5 block font-semibold">{f.value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        <div className="my-5 grid grid-cols-[1.12fr_1fr] gap-5 max-[880px]:grid-cols-1">
+          <section className={card}>
+            <header className={head}>
+              <h2 className={heading}>{"Events"}</h2>
+              <div className="flex items-center rounded-[30px] bg-[#f4f4f6] p-1">
+                {["Upcoming", "Past"].map((t, i) => (
+                  <button key={t} type="button" onClick={() => setTab(i)} className={cn("rounded-[30px] px-4 py-[7px] text-[13px] font-semibold max-[680px]:px-[11px]", tab === i && "bg-[#19191b] text-white")}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </header>
+            <div id="events">
+              {shows.map((e) => (
+                <button key={e.id} type="button" onClick={() => setDetail(e)} className={item}>
+                  <span className="h-14 w-14 shrink-0 rounded-xl bg-[#f5f5f7] p-[7px] text-center text-[21px] leading-[1.12]">
+                    <strong className="mb-[3px] block text-[12px] tracking-[1px] text-[#df543b]">{dayLabel(e.date, { month: "short" }).toUpperCase()}</strong>
+                    {dayLabel(e.date, { day: "2-digit" })}
+                  </span>
+                  <span className="min-w-0">
+                    {e.place}
+                    <small className={small}>{e.name}</small>
+                  </span>
+                  <ChevronRight className="ml-auto h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
+                </button>
+              ))}
+              {!shows.length && <p className="text-[15px]">{"No shows listed yet."}</p>}
+            </div>
+          </section>
+
+          <section className={card}>
+            <header className={head}>
+              <h2 className={heading}>{"Latest songs"}</h2>
+              {allSongs && (
+                <a href={allSongs} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-2.5 text-[14px] font-semibold transition-opacity duration-[180ms] hover:opacity-[0.68]">
+                  {"View all"} <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} aria-hidden />
+                </a>
+              )}
+            </header>
+            <div>
+              {songs.map((s, i) => {
+                const v = videoOf(s.url);
+                return (
+                  <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer nofollow" className={item}>
+                    {v.kind === "youtube" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={v.thumb} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                    ) : (
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-white" style={{ background: `linear-gradient(135deg, ${[c1, c2, c3][i % 3]}, ${[c2, c3, c1][i % 3]})` }}>
+                        <Music2 className="h-5 w-5" strokeWidth={1.8} aria-hidden />
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate">{s.title}</span>
+                      <small className={small}>{v.kind === "youtube" ? "Song · YouTube" : "Song"}</small>
+                    </span>
+                    <span className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#e6e6ea] bg-white">
+                      <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
+                    </span>
+                  </a>
+                );
+              })}
+              {!songs.length && <p className="text-[15px]">{"No songs listed yet."}</p>}
+            </div>
+          </section>
+        </div>
+
+        {videos.length + artist.audios.length > 0 && (
+          <section className={cn(card, "mb-5")}>
+            <header className={head}>
+              <h2 className={heading}>{"Videos"}</h2>
+            </header>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {videos.map((v, i) => (
+                <VideoTile key={`${v.url}${i}`} url={v.url} title={v.title} accent={theme.accent} className={videos.length === 1 ? "sm:col-span-2" : ""} />
+              ))}
+            </div>
+            {artist.audios.map((url) => (
+              <audio key={url} src={url} controls preload="none" className="mt-3 w-full" />
+            ))}
+          </section>
+        )}
+
+        <section className={card}>
+          <header className={head}>
+            <h2 className={heading}>{"Live gallery"}</h2>
+          </header>
+          {artist.gallery.length ? (
+            <div className="grid grid-cols-4 gap-3 max-[680px]:grid-cols-2">
+              {artist.gallery.map((src, i) => (
+                <button key={src} type="button" onClick={() => setPhoto(src)} className="transition-opacity duration-[180ms] hover:opacity-[0.68]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={`Open concert photo ${i + 1}`} loading="lazy" className="aspect-square w-full rounded-[15px] object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[15px]">{"No photos yet."}</p>
+          )}
+        </section>
+
+        {awards.length > 0 && (
+          <section className={cn(card, "mt-5")}>
+            <header className={head}>
+              <h2 className={heading}>{"Achievements"}</h2>
+            </header>
+            <div>
+              {[...awards].sort((a, b) => (b.year ?? "").localeCompare(a.year ?? "")).map((a) => (
+                <div key={a.id} className={cn(item, "hover:opacity-100")}>
+                  <span className="h-14 w-14 shrink-0 rounded-xl bg-[#f5f5f7] p-[7px] text-center text-[17px] font-semibold leading-[42px]">{a.year ?? "★"}</span>
+                  <span className="min-w-0">{a.title}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {(artist.chips.length > 0 || !!artist.bookings?.length) && (
+          <section className={cn(card, "mt-5 flex flex-col gap-5")}>
+            {artist.chips.map((group) => (
+              <div key={group.title}>
+                <h2 className={cn(heading, "mb-3")}>{group.title}</h2>
+                <div className="flex flex-wrap gap-2">
+                  {group.items.map((chip) => (
+                    <span key={chip} className="rounded-[30px] bg-[#f4f4f6] px-4 py-[7px] text-[13px] font-semibold">
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {!!artist.bookings?.length && (
+              <div>
+                <h2 className={cn(heading, "mb-1")}>{"Booked dates · IST"}</h2>
+                {artist.bookings.map((slot, i) => (
+                  <div key={i} className={cn(item, "hover:opacity-100")}>
+                    <span className="min-w-0">
+                      {dayLabel(slot.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+                      <small className={small}>{`Booked · ${slot.start} – ${slot.end}`}</small>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {artist.portfolioUrl && (
+          <a href={artist.portfolioUrl} target="_blank" rel="noopener noreferrer nofollow" className={cn(dark, "mx-auto mt-5 w-fit")}>
+            <ExternalLink className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {"See their work"}
+          </a>
+        )}
+
+        {others.length > 0 && (
+          <section className={cn(card, "mt-5")}>
+            <header className={head}>
+              <h2 className={heading}>{"More artists"}</h2>
+              <Link href="/artists" className="flex items-center gap-2.5 text-[14px] font-semibold transition-opacity duration-[180ms] hover:opacity-[0.68]">
+                {"View all"} <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} aria-hidden />
+              </Link>
+            </header>
+            <div>
+              {others.map(({ item: o, look: l }) => (
+                <Link key={o.id} href={listingHref(o)} className={item}>
+                  {o.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={o.image} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7]" style={{ color: l.theme.deep }}>
+                      <l.Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="notranslate block truncate" translate="no">
+                      {o.name}
+                    </span>
+                    <small className={small}>{kindsOf(o)[0] ?? l.name}</small>
+                  </span>
+                  <ChevronRight className="ml-auto h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
       <AdSlot />
+
+      <Dialog open={booking} onClose={() => setBooking(false)}>
+        <h2 className={heading}>{`Book ${first}`}</h2>
+        <form onSubmit={book} className="mt-5 grid gap-3.5">
+          <label className="font-semibold">
+            {"Your name"}
+            <input name="name" required minLength={2} maxLength={100} className={field} />
+          </label>
+          <label className="font-semibold">
+            {"Email"}
+            <input type="email" name="email" required maxLength={200} className={field} />
+          </label>
+          <label className="font-semibold">
+            {"Event date"}
+            <input type="date" name="date" required min={today} className={field} />
+          </label>
+          <label className="font-semibold">
+            {"City"}
+            <input name="city" required maxLength={80} className={field} />
+          </label>
+          <label className="font-semibold">
+            {"Event details"}
+            <textarea name="event" required minLength={5} maxLength={1500} placeholder="Occasion, venue, audience size…" className={cn(field, "min-h-[90px]")} />
+          </label>
+          <button type="submit" disabled={sending} className={cn(dark, "disabled:opacity-60")}>
+            {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} {"Send booking request"}
+          </button>
+        </form>
+      </Dialog>
+
+      <Dialog open={received} onClose={() => setReceived(false)}>
+        <h2 className={heading}>{"Request received"}</h2>
+        <p className="mt-[15px] text-[17px]">{"Your booking request has been sent to the Shyam Jagat Foundation team. The date is pending confirmation; they will write to you."}</p>
+      </Dialog>
+
+      <Dialog open={!!detail} onClose={() => setDetail(null)}>
+        {detail && (
+          <>
+            {detail.poster && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={detail.poster} alt={`Poster of ${detail.name}`} className="mb-4 max-h-64 w-full rounded-[14px] object-cover" />
+            )}
+            <h2 className={cn(heading, "pr-10")}>{detail.name}</h2>
+            <p className="mt-[15px] text-[17px]">{`${dayLabel(detail.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${tab === 0 ? "Upcoming show" : "Past show"}`}</p>
+            <p className="mt-[15px] text-[17px]">{detail.place}</p>
+            {detail.note && <p className="mt-[15px] text-[15px] text-[#4b4c55]">{detail.note}</p>}
+            {tab === 0 && (
+              <div className="mt-[15px]">
+                <Countdown date={detail.date} accent="#df543b" ink="#19191b" light />
+              </div>
+            )}
+            <a href={`https://maps.google.com/?q=${encodeURIComponent(detail.place)}`} target="_blank" rel="noopener noreferrer" className={cn(dark, "mt-[15px]")}>
+              {"View venue"} <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
+            </a>
+          </>
+        )}
+      </Dialog>
+
+      <Dialog open={!!photo} onClose={() => setPhoto(null)} wide>
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt={artist.name} className="max-h-[76vh] w-full rounded-[14px] object-contain" />
+        )}
+      </Dialog>
+
+      {toast && (
+        <div role="status" className="font-dm fixed bottom-[22px] left-1/2 z-[95] -translate-x-1/2 rounded-[30px] bg-[#222] px-6 py-3 text-white">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
@@ -304,14 +533,17 @@ function Profile({ item, others }: { item: Listing; others: Listing[] }) {
 /** One artist's page, found by id among the approved artists, dancers and musicians. */
 export default function ArtistProfile({ id }: { id: string }) {
   const { items, state, retry } = useListings(KINDS);
+  const roles = useRoles();
   const item = items.find((i) => i.id === id);
+  const found = useMemo(() => {
+    if (!item) return null;
+    const look = lookOf(item, roles);
+    const rest = items.filter((i) => i.id !== item.id).map((i) => ({ item: i, look: lookOf(i, roles) }));
+    const others = [...rest.filter((r) => r.look.key === look.key), ...rest.filter((r) => r.look.key !== look.key)].slice(0, 3);
+    return { look, others };
+  }, [item, items, roles]);
 
-  if (item) {
-    const family = familyOf(item);
-    const rest = items.filter((i) => i.id !== item.id);
-    const others = [...rest.filter((i) => familyOf(i) === family), ...rest.filter((i) => familyOf(i) !== family)].slice(0, 3);
-    return <Profile key={item.id} item={item} others={others} />;
-  }
+  if (item && found) return <Profile key={item.id} item={item} look={found.look} others={found.others} />;
 
   return (
     <section className="flex min-h-[420px] flex-col items-center justify-center gap-4 bg-cream-light px-6 py-16 text-center">

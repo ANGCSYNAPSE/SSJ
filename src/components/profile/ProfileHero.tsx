@@ -39,6 +39,7 @@ function FitName({ text, hindi, align = "left" }: { text: string; hindi: boolean
 export default function ProfileHero({
   data,
   kinds,
+  role,
   onEdit,
   onCard,
   onPhoto,
@@ -49,6 +50,8 @@ export default function ProfileHero({
 }: {
   data: Dashboard;
   kinds: string[];
+  /** their approved role from the Role Manager: its icon, colours and the kinds they chose */
+  role?: { name: string; nameHi: string | null; Icon: React.ComponentType<{ className?: string }>; accent: string; on: string; kinds: string[] } | null;
   onEdit: () => void;
   onCard: () => void;
   onPhoto: (file: File) => void;
@@ -209,7 +212,21 @@ export default function ProfileHero({
                 <HandHeart className="h-4 w-4" aria-hidden /> Volunteer
               </span>
             )}
-            {kinds.map((k) => (
+            {role && (
+              <span className="gs-pop inline-flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3.5 font-bold shadow-lg" style={{ background: role.accent, color: role.on }}>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/15">
+                  <role.Icon className="h-4 w-4" />
+                </span>
+                {role.name}
+                {role.nameHi && <span className="notranslate font-semibold opacity-75" translate="no">{`· ${role.nameHi}`}</span>}
+              </span>
+            )}
+            {role?.kinds.map((k) => (
+              <span key={`kind-${k}`} className="rounded-full border px-3 py-1.5 text-white backdrop-blur" style={{ borderColor: `${role.accent}99`, background: `${role.accent}26` }}>
+                {k}
+              </span>
+            ))}
+            {kinds.filter((k) => k !== role?.name).map((k) => (
               <span key={k} className="rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-white">
                 {k}
               </span>

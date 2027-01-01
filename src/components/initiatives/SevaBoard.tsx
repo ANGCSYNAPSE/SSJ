@@ -74,6 +74,18 @@ function Picture({ item, className, sizes, off = false }: { item: Initiative; cl
         style={item.focus ? { objectPosition: item.focus } : undefined}
         className={cn("object-cover", !off && "transition-transform duration-500 group-hover:scale-105")}
       />
+      {/* the seva running now: a green ribbon across the corner, with a light that pulses */}
+      {!off && (
+        <span className="pointer-events-none absolute right-0 top-0 h-[96px] w-[96px] overflow-hidden sm:h-[120px] sm:w-[120px]">
+          <span className="absolute right-[-38px] top-[18px] flex w-[150px] rotate-45 items-center justify-center gap-1.5 bg-gradient-to-r from-[#15803d] to-[#22a152] py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_3px_8px_rgba(10,60,30,0.35)] sm:right-[-34px] sm:top-[24px] sm:text-[10.5px]">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+            </span>
+            {"Active now"}
+          </span>
+        </span>
+      )}
       {/* a seva not started yet keeps its picture in full colour, with a small ribbon across the corner */}
       {off && (
         <span className="pointer-events-none absolute right-0 top-0 h-[96px] w-[96px] overflow-hidden sm:h-[120px] sm:w-[120px]">

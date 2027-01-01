@@ -181,7 +181,7 @@ export const metalOf = (tier: string | null | undefined): Metal | null => (tier 
  * `pl` darkens the saffron family's buttons and links, so cool colours stay rich and white words on them stay clear.
  */
 type Family = "p" | "d" | "g" | "t";
-type Grade = Record<Family, [hue: number, strength: number]> & { lift: number; pl: number };
+export type Grade = Record<Family, [hue: number, strength: number]> & { lift: number; pl: number };
 
 export const RANK_GRADES: Partial<Record<RankTier, Grade>> = {
   // indigo night with starlight gold
@@ -269,7 +269,12 @@ const looks = new Map<string, Record<string, string>>();
 export function rankLook(metal: Metal | null, tier?: string | null): Record<string, string> | undefined {
   const grade = (tier && RANK_GRADES[tier as RankTier]) || null;
   if (!metal || !grade) return undefined;
-  const cached = looks.get(tier!);
+  return paletteLook(tier!, grade);
+}
+
+/** The profile's colours turned to one grade (a rank's, or a role's: see roleProfileLook), kept once made. */
+export function paletteLook(key: string, grade: Grade): Record<string, string> {
+  const cached = looks.get(key);
   if (cached) return cached;
   const vars: Record<string, string> = {};
   for (const [hex, colour] of Object.entries(PROFILE_PALETTE)) {
@@ -283,7 +288,7 @@ export function rankLook(metal: Metal | null, tier?: string | null): Record<stri
           : colour.l;
     vars[`--pf-${hex}`] = toRgb(l, colour.c * strength, hue);
   }
-  looks.set(tier!, vars);
+  looks.set(key, vars);
   return vars;
 }
 
