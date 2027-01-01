@@ -51,6 +51,8 @@ export interface Field {
   maxFiles?: number;
   /** Checked on the form but never sent (declarations, terms). */
   local?: boolean;
+  /** For "multi": a dropdown with checkboxes, or "Pan India" plus places they type. Chips when not set. */
+  display?: "dropdown" | "places";
 }
 
 export interface Step {
@@ -77,6 +79,28 @@ export interface Category {
   /** Profile keys filled from the account step instead of asked again. */
   fromAccount: Record<string, "fullName" | "mobile" | "email">;
   steps: Step[];
+  /**
+   * The same details grouped the way the person's public page shows them (photo and place at the top, Available for beside
+   * Book, About, videos and photos, then what only the team sees). The profile's own form and summary use these; sign-up
+   * keeps its steps. Fields only asked here (Travels, Honorarium) are added to them.
+   */
+  pageSections?: Step[];
+}
+
+/**
+ * Takes the fields out of the steps into the page's sections: a key takes that field (changed by `change`, if given), a whole
+ * field is a new one asked only here.
+ */
+function regroup(steps: Step[], sections: { title: string; blurb: string; fields: (string | Field)[]; change?: Record<string, Partial<Field>> }[]): Step[] {
+  const byKey = new Map(steps.flatMap((s) => s.fields).map((f) => [f.key, f]));
+  return sections.map(({ title, blurb, fields, change = {} }) => ({
+    title,
+    blurb,
+    fields: fields
+      .map((f) => (typeof f === "string" ? byKey.get(f) : f))
+      .filter((f): f is Field => Boolean(f))
+      .map((f) => (change[f.key] ? { ...f, ...change[f.key] } : f)),
+  }));
 }
 
 export const MAX_FILE_MB = 4;
@@ -116,7 +140,8 @@ function performer(o: {
   bioLabel: string;
   bioPlaceholder: string;
   craftTitle: string;
-}): Pick<Category, "steps" | "accountLabels" | "fromAccount"> {
+}): Pick<Category, "steps" | "accountLabels" | "fromAccount" | "pageSections"> {
+  const steps = performerSteps(o);
   return {
     accountLabels: {
       name: "Full Name",
@@ -125,69 +150,106 @@ function performer(o: {
       email: "Email Address",
     },
     fromAccount: {},
-    steps: [
+    steps,
+    pageSections: regroup(steps, [
       {
-        title: "Personal Information",
+        title: "Top of your page",
+        blurb: "The cover across the top, your photo, and the place shown under your name.",
         fields: [
-          { key: "dateOfBirth", label: "Date of Birth", type: "date", required: true, half: true },
-          {
-            key: "gender", label: "Gender", type: "select", required: true, half: true,
-            options: ["Male", "Female", "Other", "Prefer Not to Say"],
-          },
-          { key: "city", label: "City", type: "text", required: true, placeholder: "Your city of residence", half: true },
-          state(),
-          {
-            key: "profilePhoto", label: "Profile Photo", type: "file", required: true,
-            accept: IMAGES, hint: "JPG or PNG",
-            requiredMessage: "Please add a profile photo.",
-          },
+          { key: "coverPhoto", label: "Cover Image (Optional)", type: "file", accept: IMAGES, hint: "A wide photo for the top of your page, e.g. you on stage" },
+          "profilePhoto",
+          "city",
+          "state",
         ],
       },
       {
-        title: o.craftTitle,
-        fields: [
-          { key: "primarySpecialty", label: o.specialtyLabel, type: "select", required: true, options: o.specialties },
-          { key: "secondarySpecialty", label: o.secondaryLabel, type: "select", options: o.specialties },
-          {
-            key: "experience", label: "Years of Experience", type: "select", required: true,
-            options: ["0-1 Years", "1-3 Years", "3-5 Years", "5-10 Years", "10+ Years"],
-          },
-          { key: "guruName", label: o.guruLabel, type: "text", placeholder: "Name of your Guru or Academy" },
-          {
-            key: "bio", label: o.bioLabel, type: "textarea", required: true, minLength: 20,
-            placeholder: o.bioPlaceholder,
-          },
-          { key: "portfolioLink", label: "Portfolio Link (YouTube, Instagram or Website)", type: "url", placeholder: "https://youtube.com/yourchannel" },
-          {
-            key: "workFiles", label: "Upload Your Work", type: "files", accept: WORK_MEDIA, maxFiles: 5,
-            hint: "JPG, PNG, MP4 or MP3 · up to 5 files",
-          },
-        ],
+        title: "Beside the Book button",
+        blurb: "What you perform at, and where.",
+        fields: ["availableEvents", "regions"],
+        change: { availableEvents: { display: "dropdown" }, regions: { display: "places", label: "Performs in" } },
       },
       {
-        title: "Availability & Preferences",
+        title: "About",
+        blurb: "Your story, and the facts shown under it.",
         fields: [
-          {
-            key: "availableEvents", label: "Available for Events", type: "multi",
-            options: ["Bhajan Sandhya", "Temple Festivals", "Cultural Programs", "Private Events", "Weddings & Celebrations", "Online Events"],
-          },
-          {
-            key: "regions", label: "Preferred Performance Regions", type: "multi",
-            options: ["Rajasthan", "Delhi NCR", "Uttar Pradesh", "Madhya Pradesh", "Gujarat", "Maharashtra", "Pan India"],
-          },
+          "bio",
+          "primarySpecialty",
+          "experience",
+          "guruName",
+          { key: "travelWillingness", label: "Willing to Travel (Optional)", type: "select", options: ["Within City", "Within State", "Across India"], half: true },
+          { key: "honorarium", label: "Honorarium (Optional)", type: "text", placeholder: "e.g. On request, or ₹5,000 per event", half: true },
         ],
+        change: { primarySpecialty: { half: true }, experience: { half: true }, guruName: { half: true } },
       },
-      {
-        title: "Submission & Agreement",
-        fields: [
-          {
-            key: "consentContact", type: "checkbox",
-            label: "I consent to being contacted for event opportunities via email and phone.",
-          },
-        ],
-      },
-    ],
+      { title: "Videos & photos", blurb: "Shown in Videos and Live gallery on your page.", fields: ["workFiles"] },
+      { title: "Private", blurb: "Only our team sees these. They are never shown on your page.", fields: ["dateOfBirth", "gender", "consentContact"] },
+    ]),
   };
+}
+
+/** The sign-up steps of the performer form. */
+function performerSteps(o: Parameters<typeof performer>[0]): Step[] {
+  return [
+    {
+      title: "Personal Information",
+      fields: [
+        { key: "dateOfBirth", label: "Date of Birth", type: "date", required: true, half: true },
+        {
+          key: "gender", label: "Gender", type: "select", required: true, half: true,
+          options: ["Male", "Female", "Other", "Prefer Not to Say"],
+        },
+        { key: "city", label: "City", type: "text", required: true, placeholder: "Your city of residence", half: true },
+        state(),
+        {
+          key: "profilePhoto", label: "Profile Photo", type: "file", required: true,
+          accept: IMAGES, hint: "JPG or PNG",
+          requiredMessage: "Please add a profile photo.",
+        },
+      ],
+    },
+    {
+      title: o.craftTitle,
+      fields: [
+        { key: "primarySpecialty", label: o.specialtyLabel, type: "select", required: true, options: o.specialties },
+        {
+          key: "experience", label: "Years of Experience", type: "select", required: true,
+          options: ["0-1 Years", "1-3 Years", "3-5 Years", "5-10 Years", "10+ Years"],
+        },
+        { key: "guruName", label: o.guruLabel, type: "text", placeholder: "Name of your Guru or Academy" },
+        {
+          key: "bio", label: o.bioLabel, type: "textarea", required: true, minLength: 20,
+          placeholder: o.bioPlaceholder,
+        },
+        { key: "portfolioLink", label: "Portfolio Link (YouTube, Instagram or Website)", type: "url", placeholder: "https://youtube.com/yourchannel" },
+        {
+          key: "workFiles", label: "Upload Your Work", type: "files", accept: WORK_MEDIA, maxFiles: 5,
+          hint: "JPG, PNG, MP4 or MP3 · up to 5 files",
+        },
+      ],
+    },
+    {
+      title: "Availability & Preferences",
+      fields: [
+        {
+          key: "availableEvents", label: "Available for Events", type: "multi",
+          options: ["Bhajan Sandhya", "Temple Festivals", "Cultural Programs", "Private Events", "Weddings & Celebrations", "Online Events"],
+        },
+        {
+          key: "regions", label: "Preferred Performance Regions", type: "multi",
+          options: ["Rajasthan", "Delhi NCR", "Uttar Pradesh", "Madhya Pradesh", "Gujarat", "Maharashtra", "Pan India"],
+        },
+      ],
+    },
+    {
+      title: "Submission & Agreement",
+      fields: [
+        {
+          key: "consentContact", type: "checkbox",
+          label: "I consent to being contacted for event opportunities via email and phone.",
+        },
+      ],
+    },
+  ];
 }
 
 /**

@@ -10,7 +10,21 @@ type Directory = ReturnType<typeof useTeamDirectory>;
 const PAGE = 60;
 
 /** The people appointed to this body itself (not the bodies under it): search, and open a profile. */
-export default function TeamMembers({ dir, body, onOpenMember }: { dir: Directory; body: TeamBody; onOpenMember: (m: TeamMemberCard) => void }) {
+export default function TeamMembers({
+  dir,
+  body,
+  onOpenMember,
+  title = "Team members",
+  searchable = true,
+}: {
+  dir: Directory;
+  body: TeamBody;
+  onOpenMember: (m: TeamMemberCard) => void;
+  /** the heading over the list */
+  title?: string;
+  /** a short list (a patrons section) needs no search box */
+  searchable?: boolean;
+}) {
   const scope = "direct";
   const [query, setQuery] = useState("");
   const [members, setMembers] = useState<TeamMemberCard[] | null>(null);
@@ -44,7 +58,8 @@ export default function TeamMembers({ dir, body, onOpenMember }: { dir: Director
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="font-serif text-2xl font-bold text-[#3e1815]">{"Team members"}</h2>
+      <h2 className="font-serif text-2xl font-bold text-[#3e1815]">{title}</h2>
+      {searchable && (
       <label className="flex items-center gap-2 rounded-xl border border-[#e8d7bf] bg-white px-4 py-2.5">
         <Search className="h-4 w-4 text-[#9a7a52]" aria-hidden />
         <input
@@ -54,6 +69,7 @@ export default function TeamMembers({ dir, body, onOpenMember }: { dir: Director
           className="w-full bg-transparent text-sm focus:outline-none"
         />
       </label>
+      )}
       {!members ? (
         <p className="flex items-center gap-2 text-sm text-[#8c8c8c]">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {"Loading…"}

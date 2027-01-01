@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { API_BASE, authHeader } from "@/lib/api";
 
-export type TeamKey = "management" | "national" | "international";
+export type TeamKey = "management" | "national" | "international" | "patrons";
 
 export interface TeamBody {
   id: string;
@@ -143,7 +143,8 @@ export interface FeeQuote {
  * (and the same list in the backend's upgrades.service.js). */
 export const COMING_SOON: readonly string[] = ["management", "international"];
 
-export const TEAM_INTRO: Record<TeamKey, { title: string; text: string; icon: string }> = {
+export const TEAM_INTRO: Record<TeamKey, { title: string; short?: string; text: string; icon: string }> = {
+  patrons: { title: "Patrons & Advisory Board", short: "Patrons", text: "Our Chief Patron, Patrons and Advisory Board, who guide and support the Foundation.", icon: "👑" },
   management: { title: "Management Team", text: "Central leadership and the departments that run Shyam Jagat Foundation's spiritual, social and administrative work.", icon: "🪷" },
   national: { title: "National Team – India", text: "States, districts, cities and local bodies across India.", icon: "🇮🇳" },
   international: { title: "International Team", text: "Countries and their local bodies, wherever Baba's devotees are.", icon: "🌐" },

@@ -13,7 +13,7 @@ import AdSlot from "@/components/ui/AdSlot";
 import { filledLinks } from "@/components/profile/socialLinks";
 import { contactApi } from "@/lib/api";
 import { dayLabel, kindsOf, lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
-import { isUpcoming, listingHref, useListings, videoOf, type Listing, type PublicShowcase } from "@/lib/listings";
+import { isUpcoming, listingHref, useListings, videoOf, worksOf, type Listing, type PublicShowcase } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
 const KINDS = ["artist", "dancer", "musician"] as const;
@@ -24,13 +24,13 @@ type ShowEvent = PublicShowcase["events"][number];
 const firstName = (name: string) => name.split(/\s+/).find((w) => !/^(dr|shri|sri|smt|mr|mrs|ms|pt|pandit|prof|sant|acharya|kumari|km)\.?$/i.test(w)) ?? name;
 
 /* The design's pieces, as its stylesheet has them. */
-const card = "rounded-[26px] bg-white px-[30px] py-[26px] shadow-[0_3px_12px_#20203308] max-[680px]:p-[18px]";
+const card = "rounded-3xl bg-white px-8 py-6 shadow-[0_3px_12px_#20203308] max-[680px]:p-4";
 const heading = "text-[24px] font-bold tracking-[-0.9px] max-[680px]:text-[21px]";
-const head = "mb-3 flex h-10 items-center justify-between gap-2.5";
-const item = "flex w-full items-center justify-start gap-4 py-4 text-left text-[17px] transition-opacity duration-[180ms] hover:opacity-[0.68] [&+&]:border-t [&+&]:border-[#eee] last:pb-[3px] max-[680px]:gap-2.5 max-[680px]:text-[15px]";
+const head = "mb-4 flex h-10 items-center justify-between gap-2";
+const item = "flex w-full items-center justify-start gap-4 py-4 text-left text-[17px] transition-opacity duration-[180ms] hover:opacity-[0.68] [&+&]:border-t [&+&]:border-[#eee] last:pb-[3px] max-[680px]:gap-2 max-[680px]:text-[15px]";
 const small = "mt-[3px] block text-[14px] font-normal text-[#73747d] max-[680px]:text-[12px]";
-const circle = "flex h-[42px] w-[42px] items-center justify-center rounded-full bg-white transition-opacity duration-[180ms] hover:opacity-[0.68]";
-const dark = "flex items-center justify-center gap-2.5 rounded-[40px] bg-[#19191b] px-8 py-4 text-[16px] font-semibold text-white transition-opacity duration-[180ms] hover:opacity-[0.68]";
+const circle = "flex h-10 w-10 items-center justify-center rounded-full bg-white transition-opacity duration-[180ms] hover:opacity-[0.68]";
+const dark = "flex items-center justify-center gap-2 rounded-full bg-[#19191b] px-8 py-4 text-[16px] font-semibold text-white transition-opacity duration-[180ms] hover:opacity-[0.68]";
 const field = "mt-1 block w-full rounded-[10px] border border-[#ccc] p-[11px] font-[inherit] text-[15px] focus:border-[#19191b] focus:outline-none";
 
 /** A window over the page, like the design's dialogs: white, rounded, with a round close button. */
@@ -71,12 +71,14 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
   const shows = tab === 0 ? upcoming : past;
   const videos = [...(show?.videos ?? []).map((v) => ({ url: v.url, title: v.title })), ...artist.videos.map((url) => ({ url, title: undefined as string | undefined }))];
   const songs = show?.playlist ?? [];
+  // songs for a musician or singer, performances for a dancer, their work for others
+  const works = worksOf(artist.kind, [artist.tag, ...kinds]);
   const awards = show?.achievements ?? [];
   const spotify = show?.socials.spotify;
   const links = filledLinks(artist.links);
   const allSongs = spotify ?? links.find((l) => l.key === "youtube")?.href ?? null;
   // a photo of them on stage for the cover, when they have one that is not their portrait
-  const cover = show?.cover ?? artist.gallery.find((p) => p !== artist.image) ?? null;
+  const cover = show?.cover ?? artist.cover ?? artist.gallery.find((p) => p !== artist.image) ?? null;
   const cities = new Set(events.map((e) => e.place.split(",").pop()!.trim().toLowerCase()).filter(Boolean)).size;
 
   const [detail, setDetail] = useState<ShowEvent | null>(null);
@@ -158,50 +160,50 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
   const today = new Date().toLocaleDateString("sv-SE");
 
   return (
-    <div className="font-dm bg-[#efeff2] text-[15px] text-[#19191b]">
-      <main className="mx-auto mb-16 mt-[30px] w-[min(1040px,94%)] max-[680px]:mt-3">
+    <div className="font-dm flow-root bg-[#efeff2] py-8 text-[15px] text-[#19191b] max-[680px]:py-4">
+      <main className="mx-auto mb-8 w-[min(1040px,94%)]">
         {/* their card: the cover, their photo, name and links, the numbers, and Book */}
-        <section className="relative overflow-hidden rounded-[30px] bg-white p-1 shadow-[0_3px_12px_#20203308]">
+        <section className="relative overflow-hidden rounded-[28px] bg-white p-1 shadow-[0_3px_12px_#20203308]">
           <div
-            className="h-[clamp(265px,32vw,355px)] rounded-[26px] bg-cover bg-top max-[680px]:h-[230px] max-[680px]:bg-[64%_top]"
+            className="h-[clamp(200px,22vw,240px)] rounded-3xl bg-cover bg-top max-[680px]:h-44 max-[680px]:bg-[64%_top]"
             style={{
               backgroundImage: cover
                 ? `linear-gradient(transparent 34%, #ffffff50 58%, white 99%), url("${cover}")`
                 : `linear-gradient(transparent 34%, #ffffff50 58%, white 99%), radial-gradient(ellipse at 30% 62%, ${tint(c3, 235)} 0 9%, transparent 26%), linear-gradient(180deg, ${c2} 0%, ${c1} 48%, ${c3} 72%, ${tint(c2, 150)} 100%)`,
             }}
           />
-          <Link href="/artists" title="All artists" aria-label="All artists" className={cn(circle, "absolute left-[26px] top-[25px] max-[680px]:left-[15px] max-[680px]:top-4 max-[680px]:h-[34px] max-[680px]:w-[34px]")}>
+          <Link href="/artists" title="All artists" aria-label="All artists" className={cn(circle, "absolute left-6 top-6 max-[680px]:left-4 max-[680px]:top-4 max-[680px]:h-8 max-[680px]:w-8")}>
             <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </Link>
-          <div className="absolute right-[26px] top-[25px] flex items-center gap-2.5 max-[680px]:right-[15px] max-[680px]:top-4">
-            <button type="button" title="Save profile" aria-pressed={saved} onClick={toggleSave} className={cn(circle, "max-[680px]:h-[34px] max-[680px]:w-[34px]")}>
+          <div className="absolute right-6 top-6 flex items-center gap-2 max-[680px]:right-4 max-[680px]:top-4">
+            <button type="button" title="Save profile" aria-pressed={saved} onClick={toggleSave} className={cn(circle, "max-[680px]:h-8 max-[680px]:w-8")}>
               <Bookmark className="h-[18px] w-[18px]" strokeWidth={1.8} fill={saved ? "black" : "none"} />
             </button>
-            <button type="button" title="Share profile" onClick={share} className={cn(circle, "max-[680px]:h-[34px] max-[680px]:w-[34px]")}>
+            <button type="button" title="Share profile" onClick={share} className={cn(circle, "max-[680px]:h-8 max-[680px]:w-8")}>
               <Share2 className="h-[18px] w-[18px]" strokeWidth={1.8} />
             </button>
           </div>
 
-          <div className="relative mx-[34px] -mt-[125px] max-[680px]:mx-4 max-[680px]:-mt-[103px]">
+          <div className="relative mx-8 -mt-24 max-[680px]:mx-4 max-[680px]:-mt-[72px]">
             {artist.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={artist.image} alt={artist.name} className="block h-[124px] w-[124px] rounded-full border-[5px] border-white object-cover max-[680px]:h-[94px] max-[680px]:w-[94px]" />
+              <img src={artist.image} alt={artist.name} className="block h-[120px] w-[120px] rounded-full border-4 border-white object-cover max-[680px]:h-[88px] max-[680px]:w-[88px]" />
             ) : (
-              <span className="flex h-[124px] w-[124px] items-center justify-center rounded-full border-[5px] border-white text-[36px] font-bold max-[680px]:h-[94px] max-[680px]:w-[94px]" style={{ background: tint(c1, 90), color: theme.deep }}>
+              <span className="flex h-[124px] w-[124px] items-center justify-center rounded-full border-[5px] border-white text-[36px] font-bold max-[680px]:h-[88px] max-[680px]:w-[88px]" style={{ background: tint(c1, 90), color: theme.deep }}>
                 <span className="notranslate" translate="no">
                   {initialsOf(artist.name)}
                 </span>
               </span>
             )}
 
-            <div className="flex items-end justify-between gap-2.5 max-[680px]:flex-col max-[680px]:items-start max-[680px]:gap-4">
+            <div className="flex items-end justify-between gap-2 max-[680px]:flex-col max-[680px]:items-start max-[680px]:gap-4">
               <div className="min-w-0">
-                <h1 className="notranslate mb-px mt-2.5 flex items-center gap-2.5 text-[36px] font-bold leading-tight tracking-[-1.6px] max-[680px]:text-[29px]" translate="no">
+                <h1 className="notranslate mt-2 flex items-center gap-2 text-[36px] font-bold leading-tight tracking-[-1.6px] max-[680px]:text-[29px]" translate="no">
                   {artist.name}
                   <BadgeCheck className="h-[26px] w-[26px] shrink-0" fill="#3487fa" color="white" strokeWidth={1.8} aria-label="Verified by Shyam Jagat" />
                 </h1>
                 <p className="text-[17px]">{show?.tagline ?? (kinds.length ? kinds.join(", ") : look.name)}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[14px] text-[#73747d] max-[680px]:text-[12px]">
+                <div className="mt-2 flex flex-wrap items-center gap-1 text-[14px] text-[#73747d] max-[680px]:text-[12px]">
                   {artist.location && (
                     <>
                       <MapPin className="h-4 w-4" strokeWidth={1.8} aria-hidden /> {artist.location}
@@ -213,9 +215,9 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
               </div>
 
               {(links.length > 0 || spotify) && (
-                <nav aria-label="Their links" className="flex items-center gap-2.5 max-[680px]:absolute max-[680px]:right-0 max-[680px]:top-[58px] max-[680px]:gap-[5px]">
+                <nav aria-label="Their links" className="flex items-center gap-2 max-[680px]:absolute max-[680px]:right-0 max-[680px]:top-14 max-[680px]:gap-1">
                   {links.map((l) => (
-                    <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer nofollow" aria-label={l.label} title={l.label} className={cn(circle, "border border-[#e6e6ea] max-[680px]:h-[34px] max-[680px]:w-[34px]")} style={{ color: l.key === "youtube" ? "#ff0000" : "#19191b" }}>
+                    <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer nofollow" aria-label={l.label} title={l.label} className={cn(circle, "border border-[#e6e6ea] max-[680px]:h-8 max-[680px]:w-8")} style={{ color: l.key === "youtube" ? "#ff0000" : "#19191b" }}>
                       {l.key === "youtube" || l.key === "instagram" ? (
                         <BrandMark name={l.key} className="h-[21px] w-[21px] max-[680px]:h-[17px] max-[680px]:w-[17px]" />
                       ) : (
@@ -227,7 +229,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
                     </a>
                   ))}
                   {spotify && (
-                    <a href={spotify} target="_blank" rel="noopener noreferrer nofollow" aria-label="Spotify" title="Spotify" className={cn(circle, "border border-[#e6e6ea] text-[#1db954] max-[680px]:h-[34px] max-[680px]:w-[34px]")}>
+                    <a href={spotify} target="_blank" rel="noopener noreferrer nofollow" aria-label="Spotify" title="Spotify" className={cn(circle, "border border-[#e6e6ea] text-[#1db954] max-[680px]:h-8 max-[680px]:w-8")}>
                       <BrandMark name="spotify" className="h-[21px] w-[21px] max-[680px]:h-[17px] max-[680px]:w-[17px]" />
                     </a>
                   )}
@@ -235,16 +237,33 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
               )}
             </div>
 
-            <div className="mt-6 flex items-center justify-between gap-2.5 border-t border-[#eee] pb-[23px] pt-[21px] max-[680px]:mt-4 max-[680px]:flex-col max-[680px]:items-start max-[680px]:gap-4 max-[680px]:py-4">
-              <div className="flex items-center text-[21px] font-bold max-[680px]:w-full max-[680px]:justify-between max-[680px]:text-[18px]">
-                {stats.map(([n, label], i) => (
-                  <div key={label} className={cn("px-8 max-[880px]:px-4 max-[680px]:px-2.5", i === 0 ? "pl-0 max-[880px]:pl-0 max-[680px]:pl-0" : "border-l border-[#ddd]")}>
-                    {n}
-                    <small className={small}>{label}</small>
+            <div className="mt-6 flex items-center justify-between gap-6 border-t border-[#eee] py-6 max-[680px]:mt-4 max-[680px]:flex-col max-[680px]:items-stretch max-[680px]:gap-4 max-[680px]:py-4">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-4">
+                {stats.length > 0 && (
+                  <div className="flex items-center text-[21px] font-bold max-[680px]:w-full max-[680px]:justify-between max-[680px]:text-[18px]">
+                    {stats.map(([n, label], i) => (
+                      <div key={label} className={cn("px-8 max-[880px]:px-4 max-[680px]:px-2", i === 0 ? "pl-0 max-[880px]:pl-0 max-[680px]:pl-0" : "border-l border-[#ddd]")}>
+                        {n}
+                        <small className={small}>{label}</small>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {/* Available for, Performs in */}
+                {artist.chips.map((group) => (
+                  <div key={group.title} className="min-w-0">
+                    <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#73747d]">{group.title}</h2>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {group.items.map((chip) => (
+                        <span key={chip} className="inline-flex h-8 items-center rounded-full bg-[#f4f4f6] px-4 text-[13px] font-semibold">
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
-              <button type="button" onClick={() => setBooking(true)} className={cn(dark, "max-[680px]:w-full")}>
+              <button type="button" onClick={() => setBooking(true)} className={cn(dark, "shrink-0 max-[680px]:w-full")}>
                 <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {`Book ${first}`}
               </button>
             </div>
@@ -252,15 +271,15 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
         </section>
 
         {(artist.about || artist.facts.length > 0) && (
-          <section className={cn(card, "mt-5")}>
+          <section className={cn(card, "mt-6")}>
             <header className={head}>
               <h2 className={heading}>{"About"}</h2>
             </header>
             {artist.about && <p className="whitespace-pre-line break-words text-[16px] leading-[1.75] text-[#3b3c44]">{artist.about}</p>}
             {artist.facts.length > 0 && (
-              <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3", artist.about && "mt-4")}>
+              <div className={cn("grid grid-cols-2 gap-4 sm:grid-cols-3", artist.about && "mt-4")}>
                 {artist.facts.map((f) => (
-                  <div key={f.label} className="rounded-xl bg-[#f5f5f7] px-4 py-3">
+                  <div key={f.label} className="rounded-2xl bg-[#f5f5f7] p-4">
                     <small className="block text-[13px] text-[#73747d]">{f.label}</small>
                     <span className="mt-0.5 block font-semibold">{f.value}</span>
                   </div>
@@ -270,7 +289,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
           </section>
         )}
 
-        <div className="my-5 grid grid-cols-[1.12fr_1fr] gap-5 max-[880px]:grid-cols-1">
+        <div className="my-6 grid grid-cols-[1.12fr_1fr] gap-6 max-[880px]:grid-cols-1">
           <section className={card}>
             <header className={head}>
               <h2 className={heading}>{"Events"}</h2>
@@ -302,7 +321,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
 
           <section className={card}>
             <header className={head}>
-              <h2 className={heading}>{"Latest songs"}</h2>
+              <h2 className={heading}>{works.title}</h2>
               {allSongs && (
                 <a href={allSongs} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-2.5 text-[14px] font-semibold transition-opacity duration-[180ms] hover:opacity-[0.68]">
                   {"View all"} <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} aria-hidden />
@@ -324,7 +343,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
                     )}
                     <span className="min-w-0">
                       <span className="block truncate">{s.title}</span>
-                      <small className={small}>{v.kind === "youtube" ? "Song · YouTube" : "Song"}</small>
+                      <small className={small}>{v.kind === "youtube" ? `${works.item} · YouTube` : works.item}</small>
                     </span>
                     <span className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#e6e6ea] bg-white">
                       <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
@@ -332,17 +351,17 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
                   </a>
                 );
               })}
-              {!songs.length && <p className="text-[15px]">{"No songs listed yet."}</p>}
+              {!songs.length && <p className="text-[15px]">{works.empty}</p>}
             </div>
           </section>
         </div>
 
         {videos.length + artist.audios.length > 0 && (
-          <section className={cn(card, "mb-5")}>
+          <section className={cn(card, "mb-6")}>
             <header className={head}>
               <h2 className={heading}>{"Videos"}</h2>
             </header>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               {videos.map((v, i) => (
                 <VideoTile key={`${v.url}${i}`} url={v.url} title={v.title} accent={theme.accent} className={videos.length === 1 ? "sm:col-span-2" : ""} />
               ))}
@@ -358,7 +377,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
             <h2 className={heading}>{"Live gallery"}</h2>
           </header>
           {artist.gallery.length ? (
-            <div className="grid grid-cols-4 gap-3 max-[680px]:grid-cols-2">
+            <div className="grid grid-cols-4 gap-4 max-[680px]:grid-cols-2">
               {artist.gallery.map((src, i) => (
                 <button key={src} type="button" onClick={() => setPhoto(src)} className="transition-opacity duration-[180ms] hover:opacity-[0.68]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -372,7 +391,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
         </section>
 
         {awards.length > 0 && (
-          <section className={cn(card, "mt-5")}>
+          <section className={cn(card, "mt-6")}>
             <header className={head}>
               <h2 className={heading}>{"Achievements"}</h2>
             </header>
@@ -387,44 +406,30 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
           </section>
         )}
 
-        {(artist.chips.length > 0 || !!artist.bookings?.length) && (
-          <section className={cn(card, "mt-5 flex flex-col gap-5")}>
-            {artist.chips.map((group) => (
-              <div key={group.title}>
-                <h2 className={cn(heading, "mb-3")}>{group.title}</h2>
-                <div className="flex flex-wrap gap-2">
-                  {group.items.map((chip) => (
-                    <span key={chip} className="rounded-[30px] bg-[#f4f4f6] px-4 py-[7px] text-[13px] font-semibold">
-                      {chip}
-                    </span>
-                  ))}
+        {!!artist.bookings?.length && (
+          <section className={cn(card, "mt-6")}>
+            <div>
+              <h2 className={cn(heading, "mb-1")}>{"Booked dates · IST"}</h2>
+              {artist.bookings.map((slot, i) => (
+                <div key={i} className={cn(item, "hover:opacity-100")}>
+                  <span className="min-w-0">
+                    {dayLabel(slot.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+                    <small className={small}>{`Booked · ${slot.start} – ${slot.end}`}</small>
+                  </span>
                 </div>
-              </div>
-            ))}
-            {!!artist.bookings?.length && (
-              <div>
-                <h2 className={cn(heading, "mb-1")}>{"Booked dates · IST"}</h2>
-                {artist.bookings.map((slot, i) => (
-                  <div key={i} className={cn(item, "hover:opacity-100")}>
-                    <span className="min-w-0">
-                      {dayLabel(slot.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
-                      <small className={small}>{`Booked · ${slot.start} – ${slot.end}`}</small>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+              ))}
+            </div>
           </section>
         )}
 
         {artist.portfolioUrl && (
-          <a href={artist.portfolioUrl} target="_blank" rel="noopener noreferrer nofollow" className={cn(dark, "mx-auto mt-5 w-fit")}>
+          <a href={artist.portfolioUrl} target="_blank" rel="noopener noreferrer nofollow" className={cn(dark, "mx-auto mt-6 w-fit")}>
             <ExternalLink className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {"See their work"}
           </a>
         )}
 
         {others.length > 0 && (
-          <section className={cn(card, "mt-5")}>
+          <section className={cn(card, "mt-6")}>
             <header className={head}>
               <h2 className={heading}>{"More artists"}</h2>
               <Link href="/artists" className="flex items-center gap-2.5 text-[14px] font-semibold transition-opacity duration-[180ms] hover:opacity-[0.68]">
@@ -459,7 +464,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
 
       <Dialog open={booking} onClose={() => setBooking(false)}>
         <h2 className={heading}>{`Book ${first}`}</h2>
-        <form onSubmit={book} className="mt-5 grid gap-3.5">
+        <form onSubmit={book} className="mt-6 grid gap-3.5">
           <label className="font-semibold">
             {"Your name"}
             <input name="name" required minLength={2} maxLength={100} className={field} />

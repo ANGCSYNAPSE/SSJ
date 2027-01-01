@@ -26,7 +26,8 @@ const CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
-  "connect-src 'self' https:",
+  // while developing, the site may also call a backend running on this computer
+  `connect-src 'self' https:${DEV ? " http://localhost:* http://127.0.0.1:*" : ""}`,
   "frame-src 'self' blob: https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://translate.google.com https://vercel.live",
   "worker-src 'self' blob:",
   "object-src 'none'",

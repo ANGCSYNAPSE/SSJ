@@ -37,7 +37,7 @@ import { AccountSettings, MyReviews, OverviewFacts } from "@/components/profile/
 import MyTeam from "@/components/profile/MyTeam";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { categoryByKey, type Field } from "@/components/auth/signup/categories";
-import { ApiError, meApi, roleRequestsApi, uploadsApi, type CustomRoleRequest, type Dashboard, type DashboardProfile } from "@/lib/api";
+import { ApiError, meApi, roleRequestsApi, uploadsApi, type CustomRoleRequest, type Dashboard, type DashboardProfile, type SocialLinks } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import AdSlot from "@/components/ui/AdSlot";
 import PhotoCropDialog from "@/components/ui/PhotoCropDialog";
@@ -90,7 +90,7 @@ function Bar({ percent }: { percent: number }) {
   );
 }
 
-function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved: () => void | Promise<void> }) {
+function ProfileCard({ profile, links, onSaved }: { profile: DashboardProfile; links?: SocialLinks | null; onSaved: () => void | Promise<void> }) {
   // While something required is still missing, the blank fields are open for filling at once; a complete profile shows its details to read.
   const [editing, setEditing] = useState(!profile.isComplete);
   const category = categoryByKey(profile.category);
@@ -153,6 +153,7 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
         <RegistrationEditor
           category={category}
           data={data}
+          links={category.pageSections ? (links ?? null) : undefined}
           onCancel={() => setEditing(false)}
           onSaved={async () => {
             await onSaved();
@@ -161,12 +162,14 @@ function ProfileCard({ profile, onSaved }: { profile: DashboardProfile; onSaved:
         />
       ) : (
       <div key={JSON.stringify(data)} className="flex flex-col gap-6 px-5 py-5">
-        {category.steps.map((step) => {
+        {(category.pageSections ?? category.steps).map((step) => {
           const fields = step.fields.filter((f) => !f.local && f.type !== "checkbox");
           if (fields.length === 0) return null;
           return (
             <div key={step.title}>
-              <h4 className="mb-3 text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{step.title}</h4>
+              <h4 className="text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{step.title}</h4>
+              {step.blurb && <p className="mt-1 text-xs text-[#8a8580]">{step.blurb}</p>}
+              <div className="mb-3" />
               <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
                 {fields.map((field) => {
                   const value = data[field.key];
@@ -724,7 +727,7 @@ function DashboardView() {
                     </h3>
                     <p className="text-xs text-[#595656]">{"Fill in the details right here, and save as you go."}</p>
                   </div>
-                  {approvedRoles.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+                  {approvedRoles.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
                 </div>
               )}
               {waitingCount > 0 && approvedRoles.length > 0 && <h3 className="mt-2 font-serif text-xl font-bold text-pf-6b1f1f">{"Pending approval"}</h3>}
@@ -737,7 +740,7 @@ function DashboardView() {
                 </p>
               </div>
               )}
-              {requests.map((p) => <ProfileCard key={p.category} profile={p} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+              {requests.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
               {approvedCustom.map((r) => {
                 const t = r.look ? themeOf(r.look.theme) : null;
                 const RIcon = roleIcon(r.look?.icon);

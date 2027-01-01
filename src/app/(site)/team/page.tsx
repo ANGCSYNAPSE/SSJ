@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
-import { COMING_SOON, TEAM_INTRO, useTeamDirectory, type TeamKey, type TeamMemberCard } from "@/lib/teams";
+import { COMING_SOON, TEAM_INTRO, useTeamDirectory, type TeamBody, type TeamKey, type TeamMemberCard } from "@/lib/teams";
 import OrgChart, { membersLabel, useMemberCount, useMyPlace } from "@/components/team/OrgChart";
 import MemberProfile from "@/components/team/MemberProfile";
 import PlacePeople from "@/components/team/PlacePeople";
@@ -12,14 +12,28 @@ import TeamMembers from "@/components/team/TeamMembers";
 import TeamVolunteers from "@/components/team/TeamVolunteers";
 import { cn } from "@/lib/utils";
 
-/** The order of the steps: the Management Team, then the National Team (open when the page loads), then International. A team
- * that is coming soon has its step, but it cannot be opened. */
-const STEPS: TeamKey[] = ["management", "national", "international"];
+/** The order of the teams. A team that is coming soon has its step, but it cannot be opened. A team the server does not have yet
+ * is left out. Patrons & Advisory Board is not one step: each of its posts (Chief Patron, Patron, Advisory Board) is a step of its own. */
+const TEAMS: TeamKey[] = ["patrons", "management", "national", "international"];
+const POST_ICON: Record<string, string> = { "Chief Patron": "👑", Patron: "🏵️", "Advisory Board": "📜" };
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** One card in the row of steps: a team, or one post of Patrons & Advisory Board. */
+interface Step {
+  key: string;
+  title: string;
+  short: string;
+  icon: string;
+  body: TeamBody | undefined;
+  soon: boolean;
+  /** a post of Patrons & Advisory Board: its people only, no tree */
+  post: boolean;
+}
 
 /**
- * Our Team: one team at a time, as steps (Management, National, International). The National Team is open when the page loads,
- * with its tree right here; a step at the top moves to the Management or International Team once they are open. The step is kept in the address
- * (#management), so a link or the back button opens the same one.
+ * Our Team: one step at a time, six cards in two rows of three: Chief Patron, Patron and Advisory Board, then the Management,
+ * National and International Teams. The National Team is open when the page loads, with its tree right here. The step is kept in the address
+ * (#chief-patron, #management), so a link or the back button opens the same one.
  */
 export default function TeamHome() {
   const dir = useTeamDirectory();
@@ -29,34 +43,44 @@ export default function TeamHome() {
   const myPlace = myPlaceIds.map((id) => dir.get(id)!).filter(Boolean);
   const mine = myPlace[myPlace.length - 1];
   const count = useMemberCount(dir);
-  const [step, setStep] = useState<TeamKey>("national");
+  const [step, setStep] = useState<string>("national");
   const [profile, setProfile] = useState<TeamMemberCard | null>(null);
+
+  const steps: Step[] = !data?.ready
+    ? []
+    : TEAMS.flatMap((key): Step[] => {
+        const t = data.teams.find((x) => x.key === key);
+        if (!t) return [];
+        const root = t.rootId ? dir.get(t.rootId) : undefined;
+        if (key === "patrons")
+          return root
+            ? dir.children(root.id).map((b) => ({ key: slug(b.name), title: b.name, short: b.name, icon: POST_ICON[b.name] ?? "🪔", body: b, soon: false, post: true }))
+            : [];
+        const intro = TEAM_INTRO[key];
+        return [{ key, title: intro.title, short: intro.short ?? intro.title.replace(/ Team.*$/, ""), icon: intro.icon, body: root, soon: COMING_SOON.includes(key), post: false }];
+      });
+  const stepKeys = steps.filter((x) => !x.soon).map((x) => x.key).join(",");
 
   // the step from the address (#management), and back to it when the visitor goes back
   useEffect(() => {
     const read = () => {
-      const key = window.location.hash.slice(1) as TeamKey;
-      setStep(STEPS.includes(key) && !COMING_SOON.includes(key) ? key : "national");
+      const key = window.location.hash.slice(1);
+      setStep(key && stepKeys.split(",").includes(key) ? key : "national");
     };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, []);
+  }, [stepKeys]);
 
-  const go = (key: TeamKey) => {
+  const go = (key: string) => {
     setStep(key);
     window.history.replaceState(null, "", key === "national" ? window.location.pathname : `#${key}`);
     document.getElementById("team-steps")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const teams = data?.ready ? STEPS.map((key) => data.teams.find((t) => t.key === key)).filter((t): t is NonNullable<typeof t> => Boolean(t)) : [];
-  const at = Math.max(0, teams.findIndex((t) => t.key === step));
-  const team = teams[at];
-  const root = team?.rootId ? dir.get(team.rootId) : undefined;
-  const membersOf = (rootId: string | null) => {
-    const body = rootId ? dir.get(rootId) : undefined;
-    return body ? count(body) : 0;
-  };
+  const at = Math.max(0, steps.findIndex((x) => x.key === step));
+  const current = steps[at];
+  const root = current?.body;
   const place = (m: TeamMemberCard) => dir.path(m.bodyId).slice(1).map((b) => b.name).join(" / ") || m.bodyName;
 
   return (
@@ -93,44 +117,41 @@ export default function TeamHome() {
             </div>
           )}
 
-          {data?.ready && team && (
+          {data?.ready && current && (
             <>
-              {/* the steps: one per team, the open one highlighted, the ones before it ticked off as the path so far */}
+              {/* the steps: one card per team or post, the open one highlighted, the ones before it ticked off as the path so far */}
               <nav id="team-steps" aria-label="Teams" className="scroll-mt-24">
                 <ol className="relative grid grid-cols-3 gap-2 rounded-3xl border border-[rgba(212,175,55,0.35)] bg-white p-2 shadow-[0_12px_28px_rgba(139,0,0,0.06)]">
-                  {teams.map((t, i) => {
-                    const intro = TEAM_INTRO[t.key];
+                  {steps.map((t, i) => {
                     const open = i === at;
-                    const soon = COMING_SOON.includes(t.key);
                     return (
                       <li key={t.key} className="min-w-0">
                         <button
                           type="button"
                           onClick={() => go(t.key)}
-                          disabled={soon}
+                          disabled={t.soon}
                           aria-current={open ? "step" : undefined}
                           className={cn(
-                            "group flex w-full flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-center transition sm:flex-row sm:gap-3 sm:px-4 sm:text-left",
-                            open ? "bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] text-white shadow-[0_10px_24px_rgba(107,31,31,0.25)]" : soon ? "cursor-not-allowed" : "hover:bg-[#fff6e8]",
+                            "group flex h-full w-full flex-col items-center gap-2 rounded-2xl px-2 py-4 text-center transition sm:flex-row sm:gap-4 sm:px-4 sm:py-3 sm:text-left",
+                            open ? "bg-gradient-to-br from-[#6b1f1f] to-[#a8410d] text-white shadow-[0_10px_24px_rgba(107,31,31,0.25)]" : t.soon ? "cursor-not-allowed" : "hover:bg-[#fff6e8]",
                           )}
                         >
                           <span
                             className={cn(
-                              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg sm:h-10 sm:w-10 sm:text-xl",
-                              soon && "opacity-60",
-                              open ? "bg-white/15" : i < at && !soon ? "bg-[#e7f5ec]" : "bg-[#fff1dc]",
+                              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl",
+                              t.soon && "opacity-60",
+                              open ? "bg-white/15" : i < at && !t.soon ? "bg-[#e7f5ec]" : "bg-[#fff1dc]",
                             )}
                             aria-hidden
                           >
-                            {intro.icon}
+                            {t.icon}
                           </span>
-                          <span className="hidden min-w-0 sm:block">
-                            <span className={cn("block truncate font-serif text-[15px] font-bold leading-tight", open ? "text-white" : soon ? "text-[#8a7d72]" : "text-[#3e1815]")}>{intro.title}</span>
-                            {soon ? <SoonTag /> : <span className={cn("block text-xs", open ? "text-white/75" : "text-[#8a7d72]")}>{membersLabel(membersOf(t.rootId))}</span>}
-                          </span>
-                          <span className={cn("min-w-0 max-w-full sm:hidden", open ? "text-white" : soon ? "text-[#8a7d72]" : "text-[#3e1815]")}>
-                            <span className="block truncate text-[11px] font-bold leading-tight">{intro.title.replace(/ Team.*$/, "")}</span>
-                            {soon && <SoonTag />}
+                          <span className="min-w-0 max-w-full">
+                            <span className={cn("line-clamp-2 block font-serif text-[12px] font-bold leading-4 sm:text-[15px] sm:leading-5", open ? "text-white" : t.soon ? "text-[#8a7d72]" : "text-[#3e1815]")}>
+                              <span className="sm:hidden">{t.short}</span>
+                              <span className="hidden sm:inline">{t.title}</span>
+                            </span>
+                            {t.soon ? <SoonTag /> : <span className={cn("mt-1 hidden text-xs sm:block", open ? "text-white/75" : "text-[#8a7d72]")}>{membersLabel(t.body ? count(t.body) : 0)}</span>}
                           </span>
                         </button>
                       </li>
@@ -139,13 +160,13 @@ export default function TeamHome() {
                 </ol>
                 {/* how far along the steps the visitor is */}
                 <div className="mx-4 mt-3 h-1 overflow-hidden rounded-full bg-[#f1e4cf]" aria-hidden>
-                  <div className="h-full rounded-full bg-gradient-to-r from-[#e47105] to-[#ffd04f] transition-all duration-500" style={{ width: `${((at + 1) / teams.length) * 100}%` }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-[#e47105] to-[#ffd04f] transition-all duration-500" style={{ width: `${((at + 1) / steps.length) * 100}%` }} />
                 </div>
               </nav>
 
               {/* the open team */}
-              <article key={team.key} className="mt-8 flex flex-col gap-8">
-                {team.key === "national" && mine && (
+              <article key={current.key} className="mt-8 flex flex-col gap-8">
+                {current.key === "national" && mine && (
                   <Link href={`/team/b/${mine.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1e7b3a]/30 bg-[#f1faf3] px-5 py-4 transition hover:border-[#1e7b3a]">
                     <span className="min-w-0">
                       <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#1e7b3a]">{"Your place"}</span>
@@ -158,7 +179,10 @@ export default function TeamHome() {
                   </Link>
                 )}
 
-                {root ? (
+                {root && current.post ? (
+                  // a post of Patrons & Advisory Board: the people who hold it
+                  <TeamMembers dir={dir} body={root} onOpenMember={setProfile} title={root.name} searchable={false} />
+                ) : root ? (
                   <>
                     {/* the people appointed to this team, then its tree, then everyone who lives here (from their profiles) */}
                     <TeamMembers dir={dir} body={root} onOpenMember={setProfile} />

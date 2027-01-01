@@ -55,6 +55,8 @@ export interface Listing {
   about: string | null;
   /** The main picture. */
   image: string | null;
+  /** An artist's own cover picture, for the top of their page. */
+  cover?: string | null;
   gallery: string[];
   videos: string[];
   audios: string[];
@@ -69,6 +71,23 @@ export interface Listing {
   portfolioUrl: string | null;
   links: SocialLinks;
   createdAt: string;
+}
+
+/**
+ * What an artist's "Latest …" card holds, by what they do: songs for musicians and singers, performances for dancers, talks for
+ * speakers, and their work for everyone else.
+ */
+export function worksOf(kind: ListingKind | string, what: (string | null | undefined)[] = []) {
+  const words = what.filter(Boolean).join(" ").toLowerCase();
+  const songs = { title: "Latest songs", item: "Song", empty: "No songs listed yet.", add: "Add a song", placeholder: "Song name" };
+  const dances = { title: "Latest performances", item: "Performance", empty: "No performances listed yet.", add: "Add a performance", placeholder: "Performance name" };
+  // their role decides first; an artist's own words after that
+  if (kind === "dancer") return dances;
+  if (kind === "musician") return songs;
+  if (/danc/.test(words)) return dances;
+  if (/sing|music|bhajan|kirtan|composer|vocal|instrument/.test(words)) return songs;
+  if (/speak|katha|pravachan/.test(words)) return { title: "Latest talks", item: "Talk", empty: "No talks listed yet.", add: "Add a talk", placeholder: "Talk title" };
+  return { title: "Latest work", item: "Work", empty: "No work listed yet.", add: "Add your work", placeholder: "Title" };
 }
 
 export const KIND_LABEL: Record<ListingKind, string> = {
@@ -210,8 +229,17 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
     };
   }
 
-  // artists, dancers and musicians
-  const show = showcaseOf(raw.showcase);
+  // artists, dancers and musicians: their events and songs come from their page (the showcase) and from their own registration
+  const own = { events: Array.isArray(raw.shows) ? (raw.shows as Raw[]).map((e) => ({ ...e, when: isUpcoming(String(e.date ?? "")) ? "upcoming" : "past" })) : [], playlist: Array.isArray(raw.playlist) ? raw.playlist : [] };
+  const pageShow = raw.showcase && typeof raw.showcase === "object" ? (raw.showcase as Raw) : null;
+  const show =
+    pageShow || own.events.length || own.playlist.length
+      ? showcaseOf({
+          ...(pageShow ?? {}),
+          events: [...(Array.isArray(pageShow?.events) ? (pageShow!.events as Raw[]) : []), ...own.events],
+          playlist: [...(Array.isArray(pageShow?.playlist) ? (pageShow!.playlist as Raw[]) : []), ...own.playlist],
+        })
+      : null;
   const work = webList(raw.workFiles);
   const photo = show?.photo ?? web(raw.profilePhoto) ?? web(raw.ownerPhoto);
   const experience = text(raw.experience);
@@ -229,12 +257,12 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
     badge: experience,
     about: text(raw.bio),
     image: photo,
+    cover: web(raw.coverPhoto),
     gallery: [...work.filter(isPicture), ...(show?.photos.map((p) => p.url) ?? [])],
     videos: work.filter(isVideo),
     audios: work.filter(isAudio),
     facts: facts(
       fact("Speciality", raw.primarySpecialty),
-      fact("Also performs", raw.secondarySpecialty),
       fact("Experience", experience),
       fact("Guru / Academy", raw.guruName),
       fact("Travels", raw.travelWillingness),

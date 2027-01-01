@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import CityField from "./CityField";
+import { DropdownMulti, PlacesInput } from "./MultiInputs";
 import { Camera, Check, ChevronDown, FileText, Paperclip, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AuthField } from "@/components/auth/AuthShell";
@@ -189,6 +190,8 @@ function Control({
 
   if (field.type === "multi") {
     const selected = value as string[];
+    if (field.display === "dropdown") return <DropdownMulti id={id} options={field.options ?? []} value={selected} onChange={onChange} />;
+    if (field.display === "places") return <PlacesInput id={id} value={selected} onChange={onChange} />;
     return (
       <div className="flex flex-wrap gap-1.5">
         {field.options?.map((option) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import FieldGrid, {
   buildPayload,
@@ -15,7 +15,10 @@ import FieldGrid, {
   type FormValues,
 } from "@/components/auth/signup/FieldInputs";
 import type { Category, Field } from "@/components/auth/signup/categories";
-import { ApiError, registrationsApi, uploadsApi } from "@/lib/api";
+import { ApiError, meApi, registrationsApi, uploadsApi, type LinkKey, type SocialLinks } from "@/lib/api";
+import { ShowsEditor, WorksEditor, cleanShows, cleanWorks, showsFrom, showsProblem, worksFrom, worksProblem, type ShowRow, type WorkRow } from "@/components/profile/PerformerExtras";
+import { worksOf } from "@/lib/listings";
+import SocialLinksEditor, { linksFrom, rowsFrom, type LinkRows } from "@/components/profile/SocialLinksEditor";
 
 /**
  * Fills in (or changes) a registration right on the profile page, with the same fields the registration form uses, so the person
@@ -23,22 +26,35 @@ import { ApiError, registrationsApi, uploadsApi } from "@/lib/api";
  * uploaded first. Nothing is lost if they cancel.
  */
 export default function RegistrationEditor({
-  category,
+  category: given,
   data,
+  links,
   onCancel,
   onSaved,
 }: {
   category: Category;
   data: Record<string, unknown>;
+  /** the account's links; given, the form has a "Your links" section (saved on the account: the buttons on their page) */
+  links?: SocialLinks | null;
   onCancel: () => void;
   onSaved: () => void | Promise<void>;
 }) {
+  // grouped the way their public page shows the details, where the category has that (artists, musicians, dancers)
+  const category = useMemo(() => (given.pageSections ? { ...given, steps: given.pageSections } : given), [given]);
   const [values, setValues] = useState<FormValues>(() => valuesFromProfile(category, data));
   const [files, setFiles] = useState<FileValues>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string[]>([]);
   const [pending, setPending] = useState<string | null>(null);
   const top = useRef<HTMLDivElement>(null);
+  const [linkRows, setLinkRows] = useState<LinkRows>(() => rowsFrom(links));
+  const [linkErrors, setLinkErrors] = useState<Partial<Record<LinkKey, string>>>({});
+  const showLinks = links !== undefined;
+  // an artist's, dancer's or musician's own events and songs (or performances, work) for their page
+  const pageExtras = Boolean(given.pageSections);
+  const [showRows, setShowRows] = useState<ShowRow[]>(() => showsFrom(data.shows));
+  const [workRows, setWorkRows] = useState<WorkRow[]>(() => worksFrom(data.playlist));
+  const works = worksOf(category.key, [typeof values.primarySpecialty === "string" ? values.primarySpecialty : ""]);
 
   const uploaded = useMemo(() => uploadedFromProfile(category, data), [category, data]);
   // A declaration ("I confirm all this is true") belongs to the first registration, not to a later edit.
@@ -66,6 +82,11 @@ export default function RegistrationEditor({
 
   async function save() {
     setFormError([]);
+    const extrasWrong = pageExtras ? (showsProblem(showRows) ?? worksProblem(workRows, works.item)) : null;
+    if (extrasWrong) {
+      setFormError([extrasWrong]);
+      return;
+    }
     const wrong = formatErrors(fields, values);
     if (Object.keys(wrong).length > 0) {
       setErrors(wrong);
@@ -100,7 +121,27 @@ export default function RegistrationEditor({
       }
 
       setPending("Saving…");
-      await registrationsApi.updateMine(category.key, { ...buildPayload({ ...category, steps } as Category, values), ...filePatch });
+      // their links are on the account: saved first, only when changed
+      if (showLinks && JSON.stringify(linksFrom(linkRows)) !== JSON.stringify(linksFrom(rowsFrom(links)))) {
+        try {
+          await meApi.update({ socialLinks: linksFrom(linkRows) });
+        } catch (err) {
+          if (err instanceof ApiError && err.errors?.length) {
+            const mapped: Partial<Record<LinkKey, string>> = {};
+            for (const e of err.errors) mapped[e.field.replace(/^socialLinks\./, "") as LinkKey] = e.message;
+            setLinkErrors(mapped);
+          }
+          throw err;
+        }
+        setLinkErrors({});
+      }
+      // events and songs go only when changed, so a save that does not touch them works the same as before
+      const extras: Record<string, unknown> = {};
+      if (pageExtras) {
+        if (JSON.stringify(cleanShows(showRows)) !== JSON.stringify(cleanShows(showsFrom(data.shows)))) extras.shows = cleanShows(showRows);
+        if (JSON.stringify(cleanWorks(workRows)) !== JSON.stringify(cleanWorks(worksFrom(data.playlist)))) extras.playlist = cleanWorks(workRows);
+      }
+      await registrationsApi.updateMine(category.key, { ...buildPayload({ ...category, steps } as Category, values), ...filePatch, ...extras });
       await onSaved();
     } catch (err) {
       if (err instanceof ApiError && err.errors?.length) {
@@ -128,9 +169,46 @@ export default function RegistrationEditor({
       </p>
 
       <div className="flex flex-col gap-8">
-        {steps.map((step) => (
+        {steps.filter((step) => step.title !== "Private").map((step) => (
+          <Fragment key={step.title}>
+            <section>
+              <h4 className="text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{step.title}</h4>
+              {step.blurb && <p className="mt-1 text-xs text-[#8a8580]">{step.blurb}</p>}
+              <div className="mt-3" />
+              <FieldGrid fields={step.fields} values={values} files={files} uploaded={uploaded} errors={errors} onChange={setField} onFiles={setFieldFiles} />
+            </section>
+            {/* after About, as on their page: Events, then Latest songs (or performances, work) */}
+            {pageExtras && step.title === "About" && (
+              <>
+                <section>
+                  <h4 className="text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{"Events"}</h4>
+                  <p className="mt-1 text-xs text-[#8a8580]">{"Your shows. Each is listed under Upcoming or Past on your page, by its date."}</p>
+                  <div className="mt-3" />
+                  <ShowsEditor rows={showRows} onChange={(r) => { setShowRows(r); setFormError([]); }} />
+                </section>
+                <section>
+                  <h4 className="text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{works.title}</h4>
+                  <p className="mt-1 text-xs text-[#8a8580]">{"A title and a link for each, e.g. on YouTube."}</p>
+                  <div className="mt-3" />
+                  <WorksEditor rows={workRows} onChange={(r) => { setWorkRows(r); setFormError([]); }} add={works.add} placeholder={works.placeholder} />
+                </section>
+              </>
+            )}
+          </Fragment>
+        ))}
+        {showLinks && (
+          <section>
+            <h4 className="text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{"Your links"}</h4>
+            <p className="mt-1 text-xs text-[#8a8580]">{"The round buttons beside your name. Type only your name on each; the rest of the address is filled in."}</p>
+            <div className="mt-3" />
+            <SocialLinksEditor rows={linkRows} onChange={(r) => { setLinkRows(r); setFormError([]); }} errors={linkErrors} />
+          </section>
+        )}
+        {steps.filter((step) => step.title === "Private").map((step) => (
           <section key={step.title}>
-            <h4 className="mb-3 text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{step.title}</h4>
+            <h4 className="text-[13px] font-bold uppercase tracking-wide text-pf-e87722">{step.title}</h4>
+            {step.blurb && <p className="mt-1 text-xs text-[#8a8580]">{step.blurb}</p>}
+            <div className="mt-3" />
             <FieldGrid fields={step.fields} values={values} files={files} uploaded={uploaded} errors={errors} onChange={setField} onFiles={setFieldFiles} />
           </section>
         ))}
