@@ -19,6 +19,7 @@ import { ApiError, meApi, registrationsApi, uploadsApi, type LinkKey, type Socia
 import { ShowsEditor, WorksEditor, cleanShows, cleanWorks, showsFrom, showsProblem, worksFrom, worksProblem, type ShowRow, type WorkRow } from "@/components/profile/PerformerExtras";
 import { worksOf } from "@/lib/listings";
 import SocialLinksEditor, { linksFrom, rowsFrom, type LinkRows } from "@/components/profile/SocialLinksEditor";
+import ArtistPageEditor, { absolute, type PageOwner } from "@/components/profile/ArtistPageEditor";
 
 /**
  * Fills in (or changes) a registration right on the profile page, with the same fields the registration form uses, so the person
@@ -29,6 +30,7 @@ export default function RegistrationEditor({
   category: given,
   data,
   links,
+  owner,
   onCancel,
   onSaved,
 }: {
@@ -36,6 +38,8 @@ export default function RegistrationEditor({
   data: Record<string, unknown>;
   /** the account's links; given, the form has a "Your links" section (saved on the account: the buttons on their page) */
   links?: SocialLinks | null;
+  /** their account's name and photo: an artist's form is laid out like their page, which shows them */
+  owner?: PageOwner;
   onCancel: () => void;
   onSaved: () => void | Promise<void>;
 }) {
@@ -57,10 +61,19 @@ export default function RegistrationEditor({
   const works = worksOf(category.key, [typeof values.primarySpecialty === "string" ? values.primarySpecialty : ""]);
 
   const uploaded = useMemo(() => uploadedFromProfile(category, data), [category, data]);
+  // on an artist's page: the saved photos and videos they keep, and whether their account photo is the photo of the page
+  const savedWork = useMemo(() => (Array.isArray(uploaded.workFiles) ? uploaded.workFiles : []), [uploaded]);
+  const [keptWork, setKeptWork] = useState<string[]>(savedWork);
+  const [accountPhoto, setAccountPhoto] = useState(false);
+  const pagePhoto = accountPhoto && !uploaded.profilePhoto ? absolute(owner?.photo) : null;
+  const uploadedNow = useMemo(
+    () => (pageExtras ? { ...uploaded, workFiles: keptWork, ...(pagePhoto ? { profilePhoto: pagePhoto } : {}) } : uploaded),
+    [pageExtras, uploaded, keptWork, pagePhoto],
+  );
   // A declaration ("I confirm all this is true") belongs to the first registration, not to a later edit.
   const steps = useMemo(() => category.steps.map((s) => ({ ...s, fields: s.fields.filter((f) => !f.local) })).filter((s) => s.fields.length > 0), [category]);
   const fields = useMemo(() => steps.flatMap((s) => s.fields), [steps]);
-  const missing = missingRequired(fields, values, files, uploaded);
+  const missing = missingRequired(fields, values, files, uploadedNow);
 
   function setField(key: string, value: FieldValue) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -112,8 +125,12 @@ export default function RegistrationEditor({
           }
           done += 1;
         }
-        if (urls.length > 0) filePatch[field.key] = field.type === "files" ? urls : urls[0];
+        if (pageExtras && field.type === "files") {
+          // the saved ones they kept, then the new ones
+          if (urls.length > 0 || JSON.stringify(keptWork) !== JSON.stringify(savedWork)) filePatch[field.key] = [...keptWork, ...urls];
+        } else if (urls.length > 0) filePatch[field.key] = field.type === "files" ? urls : urls[0];
       }
+      if (pagePhoto && !filePatch.profilePhoto) filePatch.profilePhoto = pagePhoto;
       if (failed > 0) {
         setFormError([`${failed} file${failed === 1 ? "" : "s"} could not be uploaded. Please try again.`]);
         setPending(null);
@@ -159,6 +176,42 @@ export default function RegistrationEditor({
   }
 
   const busy = Boolean(pending);
+
+  if (pageExtras && owner) {
+    return (
+      <div ref={top} className="scroll-mt-32">
+        <ArtistPageEditor
+          kind={category.key}
+          data={data}
+          sections={steps}
+          values={values}
+          files={files}
+          uploaded={uploadedNow}
+          errors={errors}
+          missing={missing}
+          onChange={setField}
+          onFiles={setFieldFiles}
+          owner={owner}
+          accountPhoto={accountPhoto}
+          onAccountPhoto={setAccountPhoto}
+          keptWork={keptWork}
+          onKeptWork={setKeptWork}
+          linkRows={linkRows}
+          onLinkRows={(r) => { setLinkRows(r); setFormError([]); }}
+          linkErrors={linkErrors}
+          showRows={showRows}
+          onShowRows={(r) => { setShowRows(r); setFormError([]); }}
+          workRows={workRows}
+          onWorkRows={(r) => { setWorkRows(r); setFormError([]); }}
+          works={works}
+          formError={formError}
+          pending={pending}
+          onSave={save}
+          onCancel={onCancel}
+        />
+      </div>
+    );
+  }
 
   return (
     <div ref={top} className="scroll-mt-32 px-5 py-6 sm:px-6">

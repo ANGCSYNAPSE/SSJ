@@ -4,11 +4,11 @@ import { notificationsApi } from "@/lib/api";
 import NotificationInbox from "@/components/notifications/NotificationInbox";
 import { useProfileHeaderAvatar, useProfileRoleTheme } from "@/components/profile/ProfileShell";
 import MyArtistPage from "@/components/profile/MyArtistPage";
-import { useRoles } from "@/lib/artistLook";
+import { lookOf, useRoles } from "@/lib/artistLook";
 import { roleIcon, roleTheme as themeOf } from "@/lib/roleLook";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowLeft, History, Trophy, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, Sparkles, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
+import { ArrowLeft, History, Trophy, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, SquareUser, CircleArrowUp, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, useSideWidth, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import UpgradeProfileDialog from "@/components/profile/UpgradeProfileDialog";
 import RequireAuth from "@/components/auth/RequireAuth";
@@ -17,6 +17,7 @@ import EditProfileDialog from "@/components/profile/EditProfileDialog";
 import ProfileHero from "@/components/profile/ProfileHero";
 import { ActivityList, SevaChart } from "@/components/profile/ProfileOverview";
 import RegistrationEditor from "@/components/profile/RegistrationEditor";
+import { SavedPagePreview, pageListing, type PageOwner } from "@/components/profile/ArtistPageEditor";
 import { DetailsCard } from "@/components/profile/ProfileDetails";
 import ProfileGallery from "@/components/profile/ProfileGallery";
 import VerifyPhoneDialog from "@/components/profile/VerifyPhoneDialog";
@@ -90,13 +91,17 @@ function Bar({ percent }: { percent: number }) {
   );
 }
 
-function ProfileCard({ profile, links, onSaved }: { profile: DashboardProfile; links?: SocialLinks | null; onSaved: () => void | Promise<void> }) {
+function ProfileCard({ profile, links, owner, onSaved }: { profile: DashboardProfile; links?: SocialLinks | null; owner?: PageOwner; onSaved: () => void | Promise<void> }) {
   // While something required is still missing, the blank fields are open for filling at once; a complete profile shows its details to read.
   const [editing, setEditing] = useState(!profile.isComplete);
   const category = categoryByKey(profile.category);
+  const data = useMemo(() => profile.data ?? {}, [profile.data]);
+  // an artist, dancer or musician: their page, and their role's own icon and name (a Bhajan Singer is a Singer)
+  const page = Boolean(category?.pageSections && owner);
+  const roles = useRoles();
+  const look = useMemo(() => (page && category && owner ? lookOf(pageListing(category.key, data, owner, links), roles) : null), [page, category, owner, data, links, roles]);
   if (!category) return null;
-  const data = profile.data ?? {};
-  const Icon = category.icon;
+  const Icon = look?.Icon ?? category.icon;
 
   return (
     <section className="overflow-hidden rounded-2xl border border-pf-d4af37/30 bg-white shadow-sm">
@@ -105,7 +110,10 @@ function ProfileCard({ profile, links, onSaved }: { profile: DashboardProfile; l
           <Icon className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-serif text-lg font-bold text-pf-6b1f1f">{category.label}</h3>
+          <h3 className="font-serif text-lg font-bold text-pf-6b1f1f">
+            {category.label}
+            {look && look.name !== category.label && <span className="ml-2 text-sm font-semibold text-pf-c2570c">{`· ${look.name}`}</span>}
+          </h3>
           <div key={profile.completion} className="mt-1 flex items-center gap-3">
             <div className="w-40">
               <Bar percent={profile.completion} />
@@ -127,7 +135,7 @@ function ProfileCard({ profile, links, onSaved }: { profile: DashboardProfile; l
           >
             {profile.isComplete ? (
               <>
-                <Pencil className="h-3.5 w-3.5" aria-hidden /> Edit details
+                <Pencil className="h-3.5 w-3.5" aria-hidden /> {page ? "Edit my page" : "Edit details"}
               </>
             ) : (
               <>
@@ -154,12 +162,17 @@ function ProfileCard({ profile, links, onSaved }: { profile: DashboardProfile; l
           category={category}
           data={data}
           links={category.pageSections ? (links ?? null) : undefined}
+          owner={owner}
           onCancel={() => setEditing(false)}
           onSaved={async () => {
             await onSaved();
             setEditing(false);
           }}
         />
+      ) : page && owner ? (
+        <div className="p-3 sm:p-5">
+          <SavedPagePreview kind={category.key} data={data} owner={owner} links={links} />
+        </div>
       ) : (
       <div key={JSON.stringify(data)} className="flex flex-col gap-6 px-5 py-5">
         {(category.pageSections ?? category.steps).map((step) => {
@@ -477,7 +490,7 @@ function DashboardView() {
     { key: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
     { key: "personal", label: "My details", short: "Details", icon: UserRound, badge: incomplete || undefined },
     { key: "requests", label: "My roles", short: "Roles", icon: ClipboardList, badge: waitingCount || undefined },
-    { key: "artist", label: "My artist page", short: "My page", icon: pageRole ? roleIcon(pageRole.look?.icon) : Sparkles, dot: Boolean(pageRole?.submission?.showcaseDraft) },
+    { key: "artist", label: "My artist page", short: "My page", icon: pageRole ? roleIcon(pageRole.look?.icon, pageRole.role) : SquareUser, dot: Boolean(pageRole?.submission?.showcaseDraft) },
     { key: "events", label: "My events", short: "Events", icon: CalendarCheck },
     { key: "seva", label: "My seva activities", short: "Seva", icon: HandHeart },
     { key: "certificates", label: "My certificates", short: "Certificates", icon: Award },
@@ -518,7 +531,7 @@ function DashboardView() {
   const detailTabs = ([
     { key: "personal", label: "My details", icon: UserRound, dot: feeDue },
     { key: "requests", label: waitingCount ? `My roles · ${waitingCount} pending` : "My roles", icon: ClipboardList, dot: profiles.some((p) => !p.isComplete) },
-    { key: "artist", label: pageRole?.submission?.showcaseDraft ? "My page · waiting" : "My page", icon: pageRole ? roleIcon(pageRole.look?.icon) : Sparkles },
+    { key: "artist", label: pageRole?.submission?.showcaseDraft ? "My page · waiting" : "My page", icon: pageRole ? roleIcon(pageRole.look?.icon, pageRole.role) : SquareUser },
     { key: "gallery", label: "My gallery", icon: Images },
     { key: "certificates", label: "My certificates", icon: Award },
     ...(inTeam ? [{ key: "team", label: "My team", icon: Network }] : has("upgrade") ? [{ key: "upgrade", label: "Join Team", icon: UsersRound }] : []),
@@ -542,7 +555,7 @@ function DashboardView() {
   // made afresh whenever that data changes, so a saved detail appears at once.
   const heroTheme = myRole?.look ? themeOf(myRole.look.theme) : null;
   const heroRole = myRole?.look && heroTheme
-    ? { name: myRole.role, nameHi: myRole.look.nameHi, Icon: roleIcon(myRole.look.icon), accent: heroTheme.accent, on: heroTheme.on, kinds: myRole.submission?.showcase?.kinds ?? [] }
+    ? { name: myRole.role, nameHi: myRole.look.nameHi, Icon: roleIcon(myRole.look.icon, myRole.role), accent: heroTheme.accent, on: heroTheme.on, kinds: myRole.submission?.showcase?.kinds ?? [] }
     : null;
   const stamp = JSON.stringify([account, data.completion, profiles.map((p) => [p.category, p.status, p.completion, p.missing.length]), data.volunteer, donations, notifications.unread]);
 
@@ -608,7 +621,7 @@ function DashboardView() {
             {(shownTab === "overview" || shownTab === "personal") && feeDue && <RegistrationFeeCard pill onPaid={() => void Promise.all([load(), refreshUser()])} />}
             {DETAIL_TABS.includes(shownTab) && !waitingRequest && (
               <button type="button" onClick={() => setUpgradingProfile(true)} className="flex min-h-9 items-center gap-1.5 rounded-full border border-pf-e0b94f/70 bg-gradient-to-r from-[#fffaf0] to-pf-fdf0d5 px-4 text-xs font-bold text-pf-6b1f1f shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:text-sm">
-                <Sparkles className="h-4 w-4 text-pf-e47105" aria-hidden />
+                <CircleArrowUp className="h-4 w-4 text-pf-e47105" aria-hidden />
                 {"Upgrade profile"}
               </button>
             )}
@@ -727,7 +740,7 @@ function DashboardView() {
                     </h3>
                     <p className="text-xs text-[#595656]">{"Fill in the details right here, and save as you go."}</p>
                   </div>
-                  {approvedRoles.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+                  {approvedRoles.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} owner={{ name: account.fullName, photo: account.avatarUrl }} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
                 </div>
               )}
               {waitingCount > 0 && approvedRoles.length > 0 && <h3 className="mt-2 font-serif text-xl font-bold text-pf-6b1f1f">{"Pending approval"}</h3>}
@@ -740,10 +753,10 @@ function DashboardView() {
                 </p>
               </div>
               )}
-              {requests.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+              {requests.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} owner={{ name: account.fullName, photo: account.avatarUrl }} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
               {approvedCustom.map((r) => {
                 const t = r.look ? themeOf(r.look.theme) : null;
-                const RIcon = roleIcon(r.look?.icon);
+                const RIcon = roleIcon(r.look?.icon, r.role);
                 return (
                   <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-green-200 bg-white px-4 py-3.5 shadow-sm sm:px-5">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={t ? { background: `linear-gradient(135deg, ${t.from}, ${t.to})`, color: t.accent } : { background: "#16a34a", color: "#fff" }}>
@@ -769,7 +782,10 @@ function DashboardView() {
               {pendingCustom.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-start gap-3 rounded-2xl border border-pf-f0e3cc bg-white px-4 py-3.5 shadow-sm sm:px-5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pf-f47700 to-pf-ff9417 text-white">
-                    <Sparkles className="h-4 w-4" aria-hidden />
+                    {(() => {
+                      const PIcon = roleIcon(r.look?.icon, r.role);
+                      return <PIcon className="h-4 w-4" aria-hidden />;
+                    })()}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2">

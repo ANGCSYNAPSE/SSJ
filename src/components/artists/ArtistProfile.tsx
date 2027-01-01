@@ -57,7 +57,11 @@ function Dialog({ open, onClose, wide, children }: { open: boolean; onClose: () 
   );
 }
 
-function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLook; others: { item: Listing; look: ArtistLook }[] }) {
+/**
+ * One artist's page. With `preview` (their own editor shows it as they change their details) nothing leaves the page: the
+ * buttons only say what visitors can do, and the tab keeps its title.
+ */
+export function Profile({ item: artist, look, others, preview = false }: { item: Listing; look: ArtistLook; others: { item: Listing; look: ArtistLook }[]; preview?: boolean }) {
   const { theme } = look;
   const [c1, c2, c3] = theme.wash;
   const kinds = kindsOf(artist);
@@ -93,12 +97,13 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
   useEffect(() => setSaved(localStorage.getItem(saveKey) === "yes"), [saveKey]);
 
   useEffect(() => {
+    if (preview) return;
     const before = document.title;
     document.title = `${artist.name} • ${kinds[0] ?? look.name} | Shyam Jagat Foundation`;
     return () => {
       document.title = before;
     };
-  }, [artist.name, kinds, look.name]);
+  }, [artist.name, kinds, look.name, preview]);
 
   function notice(message: string) {
     setToast(message);
@@ -107,6 +112,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
   }
 
   function toggleSave() {
+    if (preview) return notice("Visitors use this to save your page");
     const on = !saved;
     localStorage.setItem(saveKey, on ? "yes" : "no");
     setSaved(on);
@@ -114,6 +120,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
   }
 
   async function share() {
+    if (preview) return notice("Visitors use this to share your page");
     try {
       if (navigator.share) await navigator.share({ url: location.href, title: document.title });
       else {
@@ -172,9 +179,15 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
                 : `linear-gradient(transparent 34%, #ffffff50 58%, white 99%), radial-gradient(ellipse at 30% 62%, ${tint(c3, 235)} 0 9%, transparent 26%), linear-gradient(180deg, ${c2} 0%, ${c1} 48%, ${c3} 72%, ${tint(c2, 150)} 100%)`,
             }}
           />
-          <Link href="/artists" title="All artists" aria-label="All artists" className={cn(circle, "absolute left-6 top-6 max-[680px]:left-4 max-[680px]:top-4 max-[680px]:h-8 max-[680px]:w-8")}>
-            <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          </Link>
+          {preview ? (
+            <span aria-hidden className={cn(circle, "absolute left-6 top-6 max-[680px]:left-4 max-[680px]:top-4 max-[680px]:h-8 max-[680px]:w-8")}>
+              <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            </span>
+          ) : (
+            <Link href="/artists" title="All artists" aria-label="All artists" className={cn(circle, "absolute left-6 top-6 max-[680px]:left-4 max-[680px]:top-4 max-[680px]:h-8 max-[680px]:w-8")}>
+              <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            </Link>
+          )}
           <div className="absolute right-6 top-6 flex items-center gap-2 max-[680px]:right-4 max-[680px]:top-4">
             <button type="button" title="Save profile" aria-pressed={saved} onClick={toggleSave} className={cn(circle, "max-[680px]:h-8 max-[680px]:w-8")}>
               <Bookmark className="h-[18px] w-[18px]" strokeWidth={1.8} fill={saved ? "black" : "none"} />
@@ -210,7 +223,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
                       <b className="mx-[5px]">{"·"}</b>
                     </>
                   )}
-                  <Music2 className="h-4 w-4" strokeWidth={1.8} aria-hidden /> {look.nameHi ? `${look.name} · ${look.nameHi}` : look.name}
+                  <look.Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden /> {look.nameHi ? `${look.name} · ${look.nameHi}` : look.name}
                 </div>
               </div>
 
@@ -263,7 +276,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
                   </div>
                 ))}
               </div>
-              <button type="button" onClick={() => setBooking(true)} className={cn(dark, "shrink-0 max-[680px]:w-full")}>
+              <button type="button" onClick={() => (preview ? notice("Visitors press this to send you a booking request") : setBooking(true))} className={cn(dark, "shrink-0 max-[680px]:w-full")}>
                 <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {`Book ${first}`}
               </button>
             </div>
@@ -460,7 +473,7 @@ function Profile({ item: artist, look, others }: { item: Listing; look: ArtistLo
           </section>
         )}
       </main>
-      <AdSlot />
+      {!preview && <AdSlot />}
 
       <Dialog open={booking} onClose={() => setBooking(false)}>
         <h2 className={heading}>{`Book ${first}`}</h2>

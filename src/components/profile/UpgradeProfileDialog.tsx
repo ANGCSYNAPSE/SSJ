@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Award, CheckCircle2, Crown, Loader2, PenLine, Sparkles, Users, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, Crown, Loader2, PenLine, CircleArrowUp, Users, X, type LucideIcon } from "lucide-react";
 import { CATEGORIES } from "@/components/auth/signup/categories";
 import { request, ApiError, roleRequestsApi, type DashboardProfile } from "@/lib/api";
 import { roleIcon, roleTheme, type RoleForm, type RoleGroup } from "@/lib/roleLook";
@@ -109,7 +109,7 @@ export default function UpgradeProfileDialog({
   function formCard(f: ProfileForm) {
     const category = CATEGORIES.find((c) => c.key === f.category);
     const theme = roleTheme(f.theme);
-    const RoleIcon = f.icon ? roleIcon(f.icon) : (category?.icon ?? Sparkles);
+    const RoleIcon = f.icon ? roleIcon(f.icon, f.name) : (category?.icon ?? roleIcon(null, f.name));
     const blurb = f.description || category?.blurb;
     const have = f.status ? { status: f.status } : category && mine.get(category.key);
     const icon = (
@@ -165,7 +165,7 @@ export default function UpgradeProfileDialog({
         <header className="relative flex shrink-0 items-center justify-between gap-4 overflow-hidden bg-gradient-to-br from-pf-4d1313 via-pf-3a0f0f to-pf-240707 px-6 py-4 text-white">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-pf-ffd66b">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden /> {"Upgrade profile"}
+              <CircleArrowUp className="h-3.5 w-3.5" aria-hidden /> {"Upgrade profile"}
             </p>
             <h2 id="upgrade-profile-title" className="font-serif text-2xl font-bold leading-8">
               {"Add a role"}

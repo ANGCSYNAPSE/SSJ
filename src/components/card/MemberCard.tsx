@@ -120,6 +120,7 @@ const WORDS = {
     contact: "Contact",
     found: "If found, please return to",
     verified: "Verified",
+    tagline: "Sahyog, Seva and Samarpan",
   },
   hi: {
     title: "भक्त पहचान पत्र",
@@ -141,6 +142,7 @@ const WORDS = {
     contact: "संपर्क",
     found: "मिलने पर कृपया यहाँ लौटाएँ",
     verified: "सत्यापित",
+    tagline: "सहयोग, सेवा और समर्पण",
   },
 };
 
@@ -302,8 +304,10 @@ export function CardFront({ card }: { card: MemberCardData; qr?: string | null; 
     [words.mobile, card.contact?.phone ? `+91 ${card.contact.phone}` : null],
     [listing ? kindName(listing.label, hindi) : "", specialty && say(specialty)],
   ];
-  // the paid year or the term of their post, whichever runs longer
-  const until = [card.membership?.validUntil, card.postUntil].filter((d): d is string => Boolean(d)).sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
+  // the paid year or the term of their post, whichever runs longer; with neither on record, a devotee's year from the day they
+  // joined (a volunteer-only account, free and without a referral code, has no year to show)
+  const joinedYear = card.referralCode && card.devoteeSince ? new Date(new Date(card.devoteeSince).setFullYear(new Date(card.devoteeSince).getFullYear() + 1)).toISOString() : null;
+  const until = [card.membership?.validUntil, card.postUntil].filter((d): d is string => Boolean(d)).sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] ?? joinedYear ?? undefined;
   const ended = Boolean(until && new Date(until).getTime() < Date.now());
   // An identity card is printed and shown as it is, so it is kept out of the automatic translation. It is made afresh when
   // its words change, so an older word never stays on it.
@@ -365,14 +369,9 @@ export function CardFront({ card }: { card: MemberCardData; qr?: string | null; 
       </div>
 
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 34, display: "flex", alignItems: "center", justifyContent: until ? "space-between" : "center", gap: 8, padding: "0 24px", boxSizing: "border-box", background: ended ? "#b91c1c" : MAROON, borderTop: `2.5px solid ${GOLD}`, color: "#fff" }}>
-        {until ? (
-          <>
-            <span style={{ fontSize: 12.5, fontWeight: 800, color: "#ffe9b0", ...oneLine }}>{ended ? words.ended : `★ ${card.membership ? words.paid : words.active}`}</span>
-            <span style={{ fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap" }}>{`${words.validUpto}: ${shortDate(until, hindi)}`}</span>
-          </>
-        ) : (
-          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.5 }}>{CONTACT.website}</span>
-        )}
+        {/* how long the card is good for, bottom left; the foundation's tagline in the card's language (the website is on the back) */}
+        {until && <span style={{ fontSize: 12.5, fontWeight: 800, whiteSpace: "nowrap", color: ended ? "#fff" : "#ffe9b0" }}>{ended ? `${words.ended}: ${shortDate(until, hindi)}` : `${words.validUpto}: ${shortDate(until, hindi)}`}</span>}
+        <span style={{ fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 14 : 13, fontWeight: 700, letterSpacing: hindi ? 0 : 0.6, ...oneLine }}>{words.tagline}</span>
       </div>
     </div>
   );
@@ -405,7 +404,7 @@ export function CardBack({ card, qr, locked = false }: { card: MemberCardData; u
   return (
     <div key={`${hindi}-${address}-${org}-${office}-${phone}`} style={{ ...frame, background: "linear-gradient(180deg,#a82a0c,#ee7a14 75%,#ffb43c)" }} className="notranslate" translate="no">
       <svg width={CARD_W} height={CARD_H} viewBox={`0 0 ${CARD_W} ${CARD_H}`} style={{ position: "absolute", left: 0, top: 0 }} aria-hidden>
-        <Skyline y={CARD_H} spires={BACK_SPIRES} />
+        <Skyline y={CARD_H - 28} spires={BACK_SPIRES} />
       </svg>
 
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 216, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", color: "#fff", paddingBottom: 58, boxSizing: "border-box" }}>
@@ -413,12 +412,16 @@ export function CardBack({ card, qr, locked = false }: { card: MemberCardData; u
         <p style={{ margin: "-10px 0 0", fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 29 : 25, fontWeight: 800, lineHeight: hindi ? "40px" : "30px", whiteSpace: "nowrap", textShadow: "0 2px 4px rgba(0,0,0,.3)" }}>{words.org[0]}</p>
         <p style={{ margin: 0, fontFamily: hindi ? SERIF : undefined, fontSize: hindi ? 17 : 13, fontWeight: 700, lineHeight: "22px", letterSpacing: hindi ? 0 : 4, whiteSpace: "nowrap", color: CREAM }}>{words.org[1]}</p>
         <p style={{ margin: "7px 0 0", fontSize: 14.5, fontWeight: 700, lineHeight: "22px", color: CREAM }}>|| जय श्री श्याम ||</p>
-        <p style={{ margin: 0, fontSize: 11.5, fontWeight: 600, lineHeight: "18px", letterSpacing: 0.8 }}>{CONTACT.website}</p>
       </div>
 
-      <div style={{ position: "absolute", left: 216, right: 14, top: 14, bottom: 14, background: IVORY, borderRadius: 18, padding: "12px 14px", boxSizing: "border-box", boxShadow: "0 6px 18px rgba(40,5,5,.28)", display: "flex", flexDirection: "column", gap: 9 }}>
+      {/* the website along the foot, as the front has its own foot */}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 30, display: "flex", alignItems: "center", justifyContent: "center", background: MAROON, borderTop: `2.5px solid ${GOLD}`, color: "#fff", fontSize: 13, fontWeight: 700, letterSpacing: 1.5, boxSizing: "border-box" }}>
+        {CONTACT.website}
+      </div>
+
+      <div style={{ position: "absolute", left: 216, right: 14, top: 12, bottom: 40, background: IVORY, borderRadius: 18, padding: "12px 14px", boxSizing: "border-box", boxShadow: "0 6px 18px rgba(40,5,5,.28)", display: "flex", flexDirection: "column", gap: 6 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <QrBox qr={qr} size={112} words={words} name={displayPersonName(card.name, hindi)} locked={locked} />
+          <QrBox qr={qr} size={100} words={words} name={displayPersonName(card.name, hindi)} locked={locked} />
           <div style={{ minWidth: 0, flex: 1 }}>
             <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, lineHeight: "18px", color: MAROON }}>{words.verify}</p>
             {card.referralCode && (

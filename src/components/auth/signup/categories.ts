@@ -5,7 +5,7 @@ import {
   Music,
   Palette,
   Users,
-  WandSparkles,
+  Footprints,
   type LucideIcon,
 } from "lucide-react";
 import type { CategoryKey } from "@/lib/api";
@@ -546,7 +546,7 @@ export const CATEGORIES: Category[] = [
     key: "dancer",
     label: "Dancer",
     blurb: "Share classical and devotional dance at festivals.",
-    icon: WandSparkles,
+    icon: Footprints,
     ...performer({
       specialtyLabel: "Primary Dance Style",
       specialties: [

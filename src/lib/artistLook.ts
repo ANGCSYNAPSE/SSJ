@@ -52,7 +52,7 @@ const BY_FAMILY: Record<ArtFamily, { icon: string; theme: string; name: string }
   dancers: { icon: "footprints", theme: "rose", name: "Dancer" },
   speakers: { icon: "book", theme: "saffron", name: "Artist" },
   visual: { icon: "palette", theme: "lotus", name: "Artist" },
-  other: { icon: "sparkles", theme: "lotus", name: "Artist" },
+  other: { icon: "palette", theme: "lotus", name: "Artist" },
 };
 
 export interface ArtistLook {
@@ -67,13 +67,16 @@ export interface ArtistLook {
 /** The role look of one artist. */
 export function lookOf(item: Listing, roles: PublicRole[]): ArtistLook {
   const byId = item.role?.id ? roles.find((r) => r.id === item.role!.id) : undefined;
-  // registered before the Role Manager: the role made for their kind
+  // registered before the Role Manager: first the role of their art (a "Bhajan Singer" is a Singer: one of its kinds), then
+  // the role made for their kind (artist, musician, dancer)
+  const tag = item.tag.trim().toLowerCase();
+  const byArt = !item.role && tag ? roles.find((r) => r.subtypes.some((k) => k.toLowerCase() === tag)) : undefined;
   const byKind = !item.role ? roles.find((r) => r.category === item.kind) : undefined;
-  const role = byId ?? byKind;
-  if (role) return { key: role.id, name: role.name, nameHi: role.nameHi, Icon: roleIcon(role.icon), theme: roleTheme(role.theme) };
-  if (item.role) return { key: item.role.id ?? item.tag, name: item.tag, nameHi: item.role.nameHi, Icon: roleIcon(item.role.icon), theme: roleTheme(item.role.theme) };
+  const role = byId ?? byArt ?? byKind;
+  if (role) return { key: role.id, name: role.name, nameHi: role.nameHi, Icon: roleIcon(role.icon, role.name), theme: roleTheme(role.theme) };
+  if (item.role) return { key: item.role.id ?? item.tag, name: item.tag, nameHi: item.role.nameHi, Icon: roleIcon(item.role.icon, item.tag), theme: roleTheme(item.role.theme) };
   const f = BY_FAMILY[familyOf(item)];
-  return { key: `family:${familyOf(item)}`, name: f.name, nameHi: null, Icon: roleIcon(f.icon), theme: roleTheme(f.theme) };
+  return { key: `family:${familyOf(item)}`, name: f.name, nameHi: null, Icon: roleIcon(f.icon, item.tag), theme: roleTheme(f.theme) };
 }
 
 /** Their kinds, or for older profiles the speciality they wrote. */

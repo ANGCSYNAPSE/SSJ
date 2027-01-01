@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Sparkles, X } from "lucide-react";
+import { ArrowRight, PartyPopper, X } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ACCOUNT_CHANGED } from "@/components/notifications/NotificationBell";
 import RankMedal from "@/components/ranks/RankMedal";
@@ -114,7 +114,7 @@ export function RankDialog({ my, hindi, onClose: close }: { my: MyRank; hindi: b
 
         <div className="flex flex-col items-center gap-2 px-6 pb-6 pt-5">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em]" style={{ color: metal.lo }}>
-            <Sparkles className="h-4 w-4" aria-hidden />
+            <PartyPopper className="h-4 w-4" aria-hidden />
             {hindi ? "बधाई हो!" : "Congratulations!"}
           </p>
           <h2 className="font-serif text-[26px] font-bold leading-tight text-[#3e1815]">

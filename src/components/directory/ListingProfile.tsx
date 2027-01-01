@@ -81,7 +81,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
 function Hero({ item, theme }: { item: Listing; theme: ListingTheme }) {
   // the role of this kind in the Role Manager: its icon and Hindi name
   const role = useRoles().find((r) => r.category === item.kind);
-  const RoleIcon = role ? roleIcon(role.icon) : null;
+  const RoleIcon = role ? roleIcon(role.icon, role.name) : null;
   const place = item.kind === "temple" || item.kind === "dharamshala";
   const seed = seedOf(item.id);
   return (

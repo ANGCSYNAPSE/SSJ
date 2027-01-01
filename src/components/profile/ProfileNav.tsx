@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { BadgeCheck, ChevronDown, HandHeart, Sparkles, UsersRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, ChevronDown, HandHeart, CircleArrowUp, UsersRound, type LucideIcon } from "lucide-react";
 import { Mandala } from "@/components/seva/DharmaIcons";
 import { displayPersonName, useHindi } from "@/lib/hindi";
 import { cn } from "@/lib/utils";
@@ -212,7 +212,7 @@ export function ProfileSidebar<K extends string>({
         {onUpgradeProfile && (
           <FootTile
             onClick={onUpgradeProfile}
-            icon={Sparkles}
+            icon={CircleArrowUp}
             label={word("Upgrade profile")}
             fill="border-white/70 bg-gradient-to-r from-pf-fdf0d5 to-pf-f3d9a4 text-pf-6b1f1f shadow-[0_8px_20px_rgb(var(--pf-f3d9a4,243_217_164)/0.3)]"
             dot="bg-white/70 text-pf-e47105"

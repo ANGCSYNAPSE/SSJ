@@ -1,4 +1,4 @@
-import { CalendarHeart, Clock, ExternalLink, Landmark, MapPin, Navigation, Sparkles, Train } from "lucide-react";
+import { CalendarHeart, Clock, ExternalLink, Landmark, MapPin, Navigation, ScrollText, Train } from "lucide-react";
 import Image from "next/image";
 import JsonLd from "@/components/seo/JsonLd";
 import { PUBLIC_URL, absoluteMedia, breadcrumbSchema } from "@/lib/seo";
@@ -64,7 +64,7 @@ export default function MandirDetail({ mandir: m }: { mandir: Mandir }) {
                 {m.deity}
               </p>
             </Section>
-            <Section icon={Sparkles} title="History and legend">
+            <Section icon={ScrollText} title="History and legend">
               <Points items={m.history} />
             </Section>
             <Section icon={MapPin} title="What to see">

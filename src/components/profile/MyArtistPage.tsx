@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Camera, CalendarDays, CheckCircle2, ImagePlus, PanelTop, Clock3, ExternalLink, EyeOff, Images, Link2, Loader2, Palette, Send, Sparkles, Trophy, Undo2, XCircle } from "lucide-react";
+import { Camera, CalendarDays, CheckCircle2, ImagePlus, PanelTop, Clock3, ExternalLink, EyeOff, Images, Link2, Loader2, Palette, Send, Tags, Trophy, Undo2, XCircle } from "lucide-react";
 import { ApiError, roleRequestsApi, uploadsApi, type CustomRoleRequest, type SavedShowcase } from "@/lib/api";
 import { roleIcon, roleTheme } from "@/lib/roleLook";
 import { setColourChoice, useColourChoice } from "@/lib/profileColours";
@@ -38,7 +38,7 @@ const hiddenCount = (s?: SavedShowcase | null) =>
 export default function MyArtistPage({ request, userId, onChanged }: { request: CustomRoleRequest; userId: string; onChanged: () => Promise<void> | void }) {
   const look = request.look!;
   const theme = roleTheme(look.theme);
-  const Icon = roleIcon(look.icon);
+  const Icon = roleIcon(look.icon, request.role);
   const parts = look.parts;
   const live = request.submission?.showcase ?? null;
   const draft = request.submission?.showcaseDraft ?? null;
@@ -286,7 +286,7 @@ export default function MyArtistPage({ request, userId, onChanged }: { request: 
 
       {look.subtypes.length > 0 && (
         <section className={panel}>
-          {heading(Sparkles, "My kinds")}
+          {heading(Tags, "My kinds")}
           <KindsStep kinds={look.subtypes} chosen={show.kinds} onChange={(kinds) => setShow((s) => ({ ...s, kinds }))} Icon={Icon} role={request.role} />
         </section>
       )}

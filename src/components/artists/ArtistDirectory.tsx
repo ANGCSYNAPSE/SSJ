@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Loader2, MapPin, Search, Sparkles, Video, X } from "lucide-react";
+import { ArrowRight, CalendarDays, LayoutGrid, Loader2, MapPin, Search, Video, X } from "lucide-react";
 import { initialsOf } from "@/components/directory/ListingCard";
 import { Countdown, VideoTile } from "@/components/artists/ArtistMedia";
 import { dayLabel, kindsOf, lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
@@ -162,7 +162,7 @@ export default function ArtistDirectory() {
         <div className="ru-glass mx-auto flex max-w-[1240px] flex-col gap-2 rounded-[24px] p-2 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
             <button type="button" onClick={() => pick(null)} aria-pressed={!roleKey} className={cn("flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-bold transition", !roleKey ? "bg-[#1f2433] text-white shadow" : "text-[#3b3f55] hover:bg-white/70")}>
-              <Sparkles className="h-3.5 w-3.5" aria-hidden /> {"All"}
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden /> {"All"}
               <span className={cn("rounded-full px-1.5 text-[10.5px]", !roleKey ? "bg-white/20" : "bg-black/5")}>{rows.length}</span>
             </button>
             {chips.map(({ key, look, count }) => {

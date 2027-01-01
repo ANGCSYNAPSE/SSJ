@@ -2,7 +2,7 @@
 
 import { useHorizontalTreePan } from "@/components/ui/useHorizontalTreePan";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Award, ChevronRight, Loader2, MapPin, Network, Sparkles, UserPlus, Users } from "lucide-react";
+import { Award, ChevronRight, Loader2, MapPin, Medal, Network, Trophy, UserPlus, Users } from "lucide-react";
 import AvatarStack from "@/components/ui/AvatarStack";
 import { referralApi, type NetworkPerson, type PointsEntry, type ReferralMilestone, type ReferralSummary } from "@/lib/api";
 import { METALS, RANK_TIERS, metalOf, rankName, rankTagline, useMyRank, type Rank, type RankTier } from "@/lib/ranks";
@@ -288,7 +288,7 @@ function TopCard({ name, photoUrl, label, location, direct, network, rank, onBac
           )}
           {label && (
             <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-pf-fff3cf backdrop-blur-sm">
-              <Sparkles className="h-3 w-3 text-pf-ffd66b" aria-hidden />
+              <Medal className="h-3 w-3 text-pf-ffd66b" aria-hidden />
               {label}
             </span>
           )}
@@ -609,7 +609,7 @@ function PlainMilestones({ data, list, title }: { data: ReferralSummary; list: R
             )}
           >
             <div className="flex items-center gap-2">
-              {m.achievedAt ? <Sparkles className="h-4 w-4 text-pf-b8860b" aria-hidden /> : <Award className="h-4 w-4 text-pf-c9b48f" aria-hidden />}
+              {m.achievedAt ? <Trophy className="h-4 w-4 text-pf-b8860b" aria-hidden /> : <Award className="h-4 w-4 text-pf-c9b48f" aria-hidden />}
               <span className="font-bold text-pf-4a0e0e">{milestoneName(m.name, hindi)}</span>
               <span className="ml-auto text-xs font-semibold text-pf-9a7a52">{`${m.target} ${t.people}`}</span>
             </div>

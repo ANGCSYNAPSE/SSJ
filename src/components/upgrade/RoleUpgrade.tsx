@@ -87,7 +87,7 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
   }, [role, parts]);
 
   const theme = roleTheme(role?.theme);
-  const Icon = roleIcon(role?.icon);
+  const Icon = roleIcon(role?.icon, role?.name);
   const vars = {
     "--ra": theme.accent,
     "--ras": `${theme.accent}22`,

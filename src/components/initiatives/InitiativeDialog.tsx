@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Bath, BedDouble, CookingPot, Droplets, Footprints, HandHeart, Handshake, HeartPulse, Home, MessageCircleMore, School, Sparkles, Soup, Users, X, type LucideIcon,
+  Bath, BedDouble, CookingPot, Droplets, Footprints, HandHeart, Handshake, HeartPulse, Home, MessageCircleMore, School, Recycle, Soup, Users, X, type LucideIcon,
 } from "lucide-react";
 import SevaDialog from "@/components/seva/SevaDialog";
 import { useSevas } from "@/components/seva/SevaCatalogue";
@@ -15,7 +15,7 @@ import { sevaForInitiative, type SevaType } from "@/lib/data/seva";
 /** The mark beside each seva's label. */
 const MARKS: Record<string, LucideIcon> = {
   annadan: Soup, "pani-ki-pyau": Droplets, shauchalay: Bath, "juta-seva": Footprints, dharamshala: BedDouble, "rain-basera": Home,
-  health: HeartPulse, education: School, "swachh-vahini": Sparkles,
+  health: HeartPulse, education: School, "swachh-vahini": Recycle,
 };
 /** The marks of "How we serve", in order (phones show the second set). */
 const WIDE_POINTS = [CookingPot, Soup, Users];
