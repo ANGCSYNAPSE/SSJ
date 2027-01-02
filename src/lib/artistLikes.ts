@@ -1,16 +1,16 @@
 "use client";
 
 /**
- * Likes on the Artists page: how many each artist has, and which the signed-in person liked. One store for the whole tab,
+ * Likes on the Artists page: how many each artist has (and how often their page was shared), and which this person liked. One store for the whole tab,
  * kept live by the server's stream, so every card and artist page shows the same number the moment anyone likes.
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { API_URL, request } from "@/lib/api";
 
-type State = { counts: Record<string, number>; mine: Set<string>; ready: boolean };
+type State = { counts: Record<string, number>; shares: Record<string, number>; mine: Set<string>; ready: boolean };
 
-let state: State = { counts: {}, mine: new Set(), ready: false };
+let state: State = { counts: {}, shares: {}, mine: new Set(), ready: false };
 const subscribers = new Set<() => void>();
 let stream: EventSource | null = null;
 let users = 0;
@@ -39,8 +39,8 @@ async function load(userId: string | null) {
   loadedFor = userId;
   try {
     const me = visitor();
-    const { data } = await request<{ data: { counts: Record<string, number>; mine: string[] } }>(`/artist-likes${me ? `?visitor=${encodeURIComponent(me)}` : ""}`, { method: "GET", auth: Boolean(userId) });
-    set({ counts: data.counts, mine: new Set(data.mine), ready: true });
+    const { data } = await request<{ data: { counts: Record<string, number>; shares?: Record<string, number>; mine: string[] } }>(`/artist-likes${me ? `?visitor=${encodeURIComponent(me)}` : ""}`, { method: "GET", auth: Boolean(userId) });
+    set({ counts: data.counts, shares: data.shares ?? {}, mine: new Set(data.mine), ready: true });
   } catch {
     set({ ready: true });
   }
@@ -109,5 +109,16 @@ export function useArtistLikes() {
     }
   }
 
-  return { counts: current.counts, mine: current.mine, ready: current.ready, toggle };
+  /** Counts a share of their page (the share button): "app" through the phone's share sheet, "link" when copied. */
+  async function shared(id: string, how: "app" | "link") {
+    try {
+      const me = visitor();
+      const { data } = await request<{ data: { id: string; shares: number } }>(`/artist-likes/${id}/share`, { method: "POST", body: { how, ...(me ? { visitor: me } : {}) }, auth: Boolean(user) });
+      set({ shares: { ...state.shares, [id]: data.shares } });
+    } catch {
+      // a share that was not counted changes nothing for the visitor
+    }
+  }
+
+  return { counts: current.counts, shares: current.shares, mine: current.mine, ready: current.ready, toggle, shared };
 }

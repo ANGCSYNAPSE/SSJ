@@ -6,16 +6,16 @@ import {
 } from "lucide-react";
 import FieldGrid, { type FieldErrors, type FieldValue, type FileValues, type FormValues, type UploadedFiles } from "@/components/auth/signup/FieldInputs";
 import { MAX_FILE_MB, type Field, type Step } from "@/components/auth/signup/categories";
-import { Profile } from "@/components/artists/ArtistProfile";
+import { BookingForm, Dialog, Profile, bookLabelOf, firstName } from "@/components/artists/ArtistProfile";
 import { BrandMark } from "@/components/artists/BrandMark";
 import { initialsOf } from "@/components/directory/ListingCard";
-import BookingFormEditor from "@/components/profile/BookingFormEditor";
+import BookingFormEditor, { BOOKING_LABEL_MAX } from "@/components/profile/BookingFormEditor";
 import PhotoCropDialog from "@/components/ui/PhotoCropDialog";
 import { ShowsEditor, WorksEditor, cleanShows, cleanWorks, type ShowRow, type WorkRow } from "@/components/profile/PerformerExtras";
 import SocialLinksEditor, { linksFrom, type LinkRows } from "@/components/profile/SocialLinksEditor";
 import { filledLinks } from "@/components/profile/socialLinks";
 import { API_URL, type CategoryKey, type LinkKey, type SocialLinks } from "@/lib/api";
-import { lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
+import { kindsOf, lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
 import { toListing, type BookingQuestion, type Listing, type ListingKind } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
@@ -136,6 +136,11 @@ export interface ArtistPageEditorProps {
   /** their own questions on their Book form */
   bookingForm: BookingQuestion[];
   onBookingForm: (q: BookingQuestion[]) => void;
+  /** the words on their Book button; empty means "Book <first name>" */
+  bookingLabel: string;
+  onBookingLabel: (label: string) => void;
+  /** something was changed and is not saved yet: the Save button turns green */
+  dirty: boolean;
   works: { title: string; add: string; placeholder: string };
   formError: string[];
   pending: string | null;
@@ -194,6 +199,7 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
       workFiles: keptWork,
       cardPhotos: keptCard,
       bookingForm: p.bookingForm,
+      bookingLabel: p.bookingLabel,
       shows: cleanShows(p.showRows),
       playlist: cleanWorks(p.workRows),
     });
@@ -208,13 +214,14 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
       videos: [...listing.videos, ...videos],
       cardPhotos: [...(listing.cardPhotos ?? []), ...newCard],
     };
-  }, [p.kind, p.data, owner, p.linkRows, values, uploaded, p.accountPhoto, keptWork, keptCard, p.showRows, p.workRows, p.bookingForm, newWork, newWorkFiles, newPhoto, newCover, newCard]);
+  }, [p.kind, p.data, owner, p.linkRows, values, uploaded, p.accountPhoto, keptWork, keptCard, p.showRows, p.workRows, p.bookingForm, p.bookingLabel, newWork, newWorkFiles, newPhoto, newCover, newCard]);
   const look = useMemo(() => lookOf(item, roles), [item, roles]);
   const { theme } = look;
   const [c1, c2, c3] = theme.wash;
   const cover = item.cover ?? item.gallery.find((g) => g !== item.image) ?? null;
   const links = filledLinks(item.links);
-  const first = owner.name.split(/\s+/).find((w) => !/^(dr|shri|sri|smt|mr|mrs|ms|pt|pandit|prof)\.?$/i.test(w)) ?? owner.name;
+  const first = firstName(owner.name);
+  const bookLabel = bookLabelOf(item);
   const tagline = (typeof values.primarySpecialty === "string" && values.primarySpecialty) || look.name;
 
   // which card holds each field still needed, to take them there
@@ -252,9 +259,25 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
         <button type="button" onClick={p.onCancel} disabled={busy} className="rounded-full px-4 py-2 text-[14px] font-semibold text-[#4b4c55] hover:bg-[#f4f4f6] disabled:opacity-50">
           {"Cancel"}
         </button>
-        <button type="button" onClick={p.onSave} disabled={busy} className="flex items-center gap-2 rounded-full bg-[#19191b] px-6 py-2.5 text-[14px] font-semibold text-white transition-opacity hover:opacity-80 disabled:opacity-60">
+        {p.dirty && !busy && (
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[#15803d] max-[520px]:hidden">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#16a34a]" aria-hidden /> {"Unsaved changes"}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={p.onSave}
+          disabled={busy || !p.dirty}
+          title={p.dirty ? "Save your changes" : "Nothing changed yet"}
+          className={cn(
+            "flex items-center gap-2 rounded-full px-6 py-2.5 text-[14px] font-semibold transition-all disabled:cursor-not-allowed",
+            p.dirty || busy
+              ? "bg-[#16a34a] text-white shadow-[0_6px_18px_#16a34a55] ring-4 ring-[#16a34a]/20 hover:bg-[#15803d] disabled:opacity-80"
+              : "bg-[#e6e6ea] text-[#8a8b94]",
+          )}
+        >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
-          {p.pending ?? "Save my page"}
+          {p.pending ?? (p.dirty ? "Save changes" : "Saved")}
         </button>
       </div>
 
@@ -401,23 +424,17 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
                     <FieldGrid fields={besideFields} values={values} files={files} uploaded={uploaded} errors={errors} onChange={onChange} onFiles={onFiles} />
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5 max-[680px]:items-stretch">
-                    <button type="button" onClick={() => setBookOpen((o) => !o)} aria-expanded={bookOpen} className="flex items-center justify-center gap-2 rounded-full bg-[#19191b] px-8 py-4 text-[16px] font-semibold text-white transition-opacity hover:opacity-85">
-                      <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {`Book ${first}`}
+                    <button type="button" onClick={() => setBookOpen(true)} aria-haspopup="dialog" title="Set up your Book button and form" className="flex items-center justify-center gap-2 rounded-full bg-[#19191b] px-8 py-4 text-[16px] font-semibold text-white transition-opacity hover:opacity-85">
+                      <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {bookLabel}
+                      <PenLine className="h-4 w-4 opacity-70" aria-hidden />
                     </button>
-                    <button type="button" onClick={() => setBookOpen((o) => !o)} className="flex items-center justify-center gap-1 text-[13px] font-semibold text-[#4b4c55] hover:text-[#19191b]">
-                      {bookOpen ? <X className="h-3.5 w-3.5" aria-hidden /> : <PenLine className="h-3.5 w-3.5" aria-hidden />}
-                      {bookOpen ? "Close" : p.bookingForm.length ? `Your Book form · ${p.bookingForm.length} question${p.bookingForm.length === 1 ? "" : "s"}` : "Set up your Book form"}
+                    <button type="button" onClick={() => setBookOpen(true)} className="flex items-center justify-center gap-1 text-[13px] font-semibold text-[#4b4c55] hover:text-[#19191b]">
+                      <PenLine className="h-3.5 w-3.5" aria-hidden />
+                      {p.bookingForm.length ? `Edit your Book form · ${p.bookingForm.length} question${p.bookingForm.length === 1 ? "" : "s"} of your own` : "Set up your Book form"}
                     </button>
                   </div>
                 </div>
 
-                {bookOpen && (
-                  <div id="page-book" className="mb-6 scroll-mt-40 rounded-2xl bg-[#f7f7f9] p-4 sm:p-5">
-                    <h3 className="text-[17px] font-bold">{"Your Book form"}</h3>
-                    <p className="mb-4 mt-1 text-[13px] text-[#73747d]">{"What visitors fill in when they press Book. Their request comes to your profile, with a notification, and the team sees it too. Check it in Preview."}</p>
-                    <BookingFormEditor questions={p.bookingForm} onChange={p.onBookingForm} />
-                  </div>
-                )}
               </div>
             </section>
 
@@ -499,6 +516,46 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
           </>
         )}
       </div>
+
+      <Dialog open={bookOpen} onClose={() => setBookOpen(false)} wide="xl">
+        <div className="max-h-[88vh] overflow-y-auto px-6 pb-6 pt-7 max-[680px]:px-3">
+          <h2 className={heading}>{"Your Book button and form"}</h2>
+          <p className="mt-1 text-[14px] text-[#73747d]">{"What visitors see when they press Book. Their request comes to your profile under Bookings, with a notification, and the team sees it too."}</p>
+          <div className="mt-5 grid grid-cols-[1.05fr_1fr] gap-6 max-[820px]:grid-cols-1">
+            <div className="flex flex-col gap-5">
+              <label className="block">
+                <span className="text-[13px] font-semibold text-[#73747d]">{"Words on your button"}</span>
+                <input
+                  value={p.bookingLabel}
+                  onChange={(e) => p.onBookingLabel(e.target.value.slice(0, BOOKING_LABEL_MAX))}
+                  maxLength={BOOKING_LABEL_MAX}
+                  placeholder={bookLabelOf({ name: owner.name, bookingLabel: "" })}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#e3e3e8] bg-white px-3.5 text-[14px] outline-none focus:border-[#19191b]"
+                />
+                <span className="mt-1 block text-[12px] text-[#8a8b94]">{`Left empty, it says “${bookLabelOf({ name: owner.name, bookingLabel: "" })}”. ${p.bookingLabel.length}/${BOOKING_LABEL_MAX}`}</span>
+              </label>
+              <BookingFormEditor questions={p.bookingForm} onChange={p.onBookingForm} role={look.name} category={p.kind} kinds={kindsOf(item)} events={Array.isArray(values.availableEvents) ? values.availableEvents : []} />
+            </div>
+            <div className="rounded-[22px] bg-[#efeff2] p-4">
+              <p className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold text-[#73747d]">
+                <Eye className="h-4 w-4" aria-hidden /> {"What visitors see"}
+              </p>
+              <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#19191b] px-6 py-3 text-[15px] font-semibold text-white">
+                <CalendarDays className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden /> {bookLabel}
+              </span>
+              <div className="pointer-events-none select-none rounded-[20px] bg-white px-5 py-5 text-[15px]" aria-hidden>
+                <BookingForm title={bookLabel} first={first} questions={p.bookingForm} />
+              </div>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#eee] pt-4">
+            <p className="mr-auto text-[13px] text-[#73747d]">{"Changes here are kept with your page: press Save changes at the top to put them live."}</p>
+            <button type="button" onClick={() => setBookOpen(false)} className="flex items-center gap-2 rounded-full bg-[#19191b] px-6 py-2.5 text-[14px] font-semibold text-white hover:opacity-85">
+              <Check className="h-4 w-4" aria-hidden /> {"Done"}
+            </button>
+          </div>
+        </div>
+      </Dialog>
 
       {framing && (
         <PhotoCropDialog

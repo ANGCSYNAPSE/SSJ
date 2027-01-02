@@ -2,6 +2,7 @@
 
 import { Fragment, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import FieldGrid, {
   buildPayload,
   fileProblem,
@@ -63,6 +64,10 @@ export default function RegistrationEditor({
   const [showRows, setShowRows] = useState<ShowRow[]>(() => showsFrom(data.shows));
   const [workRows, setWorkRows] = useState<WorkRow[]>(() => worksFrom(data.playlist));
   const [bookingForm, setBookingForm] = useState<BookingQuestion[]>(() => bookingQuestions(data.bookingForm));
+  const savedLabel = typeof data.bookingLabel === "string" ? data.bookingLabel.trim() : "";
+  const [bookingLabel, setBookingLabel] = useState(savedLabel);
+  // what was there when they opened it, to tell whether anything changed
+  const [startValues] = useState<FormValues>(() => valuesFromProfile(category, data));
   const works = worksOf(category.key, [typeof values.primarySpecialty === "string" ? values.primarySpecialty : ""]);
 
   const uploaded = useMemo(() => uploadedFromProfile(category, data), [category, data]);
@@ -82,6 +87,20 @@ export default function RegistrationEditor({
   const steps = useMemo(() => category.steps.map((s) => ({ ...s, fields: s.fields.filter((f) => !f.local) })).filter((s) => s.fields.length > 0), [category]);
   const fields = useMemo(() => steps.flatMap((s) => s.fields), [steps]);
   const missing = missingRequired(fields, values, files, uploadedNow);
+
+  // anything changed and not saved yet: the Save button turns green
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const dirty =
+    !same(values, startValues) ||
+    Object.values(files).some((f) => (f?.length ?? 0) > 0) ||
+    (pageExtras &&
+      (accountPhoto ||
+        Object.keys(savedLists).some((k) => !same(kept[k] ?? [], savedLists[k])) ||
+        !same(cleanShows(showRows), cleanShows(showsFrom(data.shows))) ||
+        !same(cleanWorks(workRows), cleanWorks(worksFrom(data.playlist))) ||
+        !same(cleanQuestions(bookingForm), bookingQuestions(data.bookingForm)) ||
+        bookingLabel.trim() !== savedLabel)) ||
+    (showLinks && !same(linksFrom(linkRows), linksFrom(rowsFrom(links))));
 
   function setField(key: string, value: FieldValue) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -168,6 +187,7 @@ export default function RegistrationEditor({
         if (JSON.stringify(cleanWorks(workRows)) !== JSON.stringify(cleanWorks(worksFrom(data.playlist)))) extras.playlist = cleanWorks(workRows);
         const questions = cleanQuestions(bookingForm);
         if (JSON.stringify(questions) !== JSON.stringify(bookingQuestions(data.bookingForm))) extras.bookingForm = questions;
+        if (bookingLabel.trim() !== savedLabel) extras.bookingLabel = bookingLabel.trim();
       }
       await registrationsApi.updateMine(category.key, { ...buildPayload({ ...category, steps } as Category, values), ...filePatch, ...extras });
       await onSaved();
@@ -216,6 +236,9 @@ export default function RegistrationEditor({
           onWorkRows={(r) => { setWorkRows(r); setFormError([]); }}
           bookingForm={bookingForm}
           onBookingForm={(q) => { setBookingForm(q); setFormError([]); }}
+          bookingLabel={bookingLabel}
+          onBookingLabel={(l) => { setBookingLabel(l); setFormError([]); }}
+          dirty={dirty}
           works={works}
           formError={formError}
           pending={pending}
@@ -292,9 +315,19 @@ export default function RegistrationEditor({
         <button type="button" onClick={onCancel} disabled={busy} className="rounded-full px-5 py-2.5 text-sm font-semibold text-pf-6b1f1f transition-colors hover:bg-pf-fff1d8 disabled:opacity-50">
           {"Cancel"}
         </button>
-        <button type="button" onClick={save} disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pf-f47700 to-pf-ff9417 px-7 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgb(var(--pf-f47700,244_119_0)/0.35)] transition-transform hover:-translate-y-0.5 disabled:opacity-60">
+        {dirty && !busy && <span className="mr-auto text-xs font-semibold text-[#15803d]">{"You have unsaved changes"}</span>}
+        <button
+          type="button"
+          onClick={save}
+          disabled={busy || !dirty}
+          title={dirty ? "Save your changes" : "Nothing changed yet"}
+          className={cn(
+            "inline-flex items-center gap-2 rounded-full px-7 py-2.5 text-sm font-bold transition-all disabled:cursor-not-allowed",
+            dirty || busy ? "bg-[#16a34a] text-white shadow-[0_8px_20px_#16a34a55] ring-4 ring-[#16a34a]/20 hover:-translate-y-0.5 hover:bg-[#15803d]" : "bg-[#ece8e2] text-[#9a948c]",
+          )}
+        >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          {pending ?? "Save details"}
+          {pending ?? (dirty ? "Save changes" : "Saved")}
         </button>
       </div>
     </div>

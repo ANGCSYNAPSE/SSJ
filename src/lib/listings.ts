@@ -36,8 +36,13 @@ export interface ListingRole {
 }
 
 
+/** What an artist's question on their Book form can be: a short or long answer, a number, a date, yes or no, one choice, or tick boxes. */
+export const BOOKING_KINDS = ["text", "long", "number", "date", "yesno", "choice", "multi"] as const;
+export const BOOKING_MAX_QUESTIONS = 8;
+export const BOOKING_MAX_OPTIONS = 12;
+
 /** A question an artist adds to their Book form. */
-export type BookingQuestion = { label: string; type: "text" | "long" | "number" | "choice"; options?: string[]; required: boolean };
+export type BookingQuestion = { label: string; type: (typeof BOOKING_KINDS)[number]; hint?: string; options?: string[]; required: boolean };
 
 export function bookingQuestions(raw: unknown): BookingQuestion[] {
   if (!Array.isArray(raw)) return [];
@@ -45,11 +50,12 @@ export function bookingQuestions(raw: unknown): BookingQuestion[] {
     .filter((q): q is Record<string, unknown> => Boolean(q) && typeof q === "object" && typeof (q as { label?: unknown }).label === "string")
     .map((q) => ({
       label: String(q.label),
-      type: (["text", "long", "number", "choice"].includes(String(q.type)) ? q.type : "text") as BookingQuestion["type"],
+      type: ((BOOKING_KINDS as readonly string[]).includes(String(q.type)) ? q.type : "text") as BookingQuestion["type"],
+      ...(typeof q.hint === "string" && q.hint.trim() ? { hint: q.hint } : {}),
       options: Array.isArray(q.options) ? q.options.map(String).filter(Boolean) : undefined,
       required: q.required === true,
     }))
-    .slice(0, 4);
+    .slice(0, BOOKING_MAX_QUESTIONS);
 }
 
 export interface Listing {
@@ -78,6 +84,8 @@ export interface Listing {
   cardPhotos?: string[];
   /** The questions an artist added to their Book form (after name, phone, date and place). */
   bookingForm?: BookingQuestion[];
+  /** the words on their Book button; empty means "Book <first name>" */
+  bookingLabel?: string;
   gallery: string[];
   videos: string[];
   audios: string[];
@@ -281,6 +289,7 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
     cover: web(raw.coverPhoto),
     cardPhotos: webList(raw.cardPhotos).filter(isPicture),
     bookingForm: bookingQuestions(raw.bookingForm),
+    bookingLabel: typeof raw.bookingLabel === "string" ? raw.bookingLabel.trim().slice(0, 40) : "",
     gallery: [...work.filter(isPicture), ...(show?.photos.map((p) => p.url) ?? [])],
     videos: work.filter(isVideo),
     audios: work.filter(isAudio),

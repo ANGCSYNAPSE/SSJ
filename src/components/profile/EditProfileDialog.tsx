@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { openPicker } from "@/lib/utils";
+import { cn, openPicker } from "@/lib/utils";
 import { Camera, Check, Loader2, X } from "lucide-react";
 import { PLATFORMS, handleOf, linkFrom } from "@/components/profile/socialLinks";
 import { ApiError, meApi, type Dashboard, type FamilyPerson, type LinkKey, type PersonalDetails } from "@/lib/api";
@@ -105,6 +105,10 @@ export default function EditProfileDialog({
   const setKidCount = (n: number) => setChildren((c) => (n <= c.length ? c.slice(0, n) : [...c, ...Array.from({ length: n - c.length }, () => ({ name: "", dateOfBirth: "", gender: null }))]));
   const setKid = (i: number, patch: Partial<FamilyPerson>) => setChildren((c) => c.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const [saving, setSaving] = useState(false);
+  // anything changed and not saved yet: the Save button turns green
+  const now = JSON.stringify({ name, mobile, password, city, region, address, bio, links, dob, gender, occupation, marital, anniversary, spouse, children, hasKids, waSame, whatsapp });
+  const start = useRef(now);
+  const dirty = now !== start.current;
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const first = useRef<HTMLInputElement>(null);
@@ -410,9 +414,18 @@ export default function EditProfileDialog({
           <button type="button" onClick={onClose} disabled={saving} className="rounded-full px-5 py-3 text-sm font-semibold text-pf-6b1f1f transition-colors hover:bg-[#fdf6ec]">
             {"Cancel"}
           </button>
-          <button type="button" onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-full bg-pf-e87722 px-8 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgb(var(--pf-e87722,232_119_34)/0.35)] transition-transform hover:scale-[1.03] disabled:opacity-60">
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving || !dirty}
+            title={dirty ? "Save your changes" : "Nothing changed yet"}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-bold transition-all disabled:cursor-not-allowed",
+              dirty || saving ? "bg-[#16a34a] text-white shadow-[0_10px_24px_#16a34a55] ring-4 ring-[#16a34a]/20 hover:scale-[1.03] hover:bg-[#15803d]" : "bg-[#ece8e2] text-[#9a948c]",
+            )}
+          >
             {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? "Saving…" : dirty ? "Save changes" : "No changes yet"}
           </button>
         </footer>
       </div>

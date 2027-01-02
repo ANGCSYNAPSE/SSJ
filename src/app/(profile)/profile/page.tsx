@@ -5,9 +5,10 @@ import NotificationInbox from "@/components/notifications/NotificationInbox";
 import { useProfileHeaderAvatar, useProfileRoleTheme } from "@/components/profile/ProfileShell";
 import MyArtistPage from "@/components/profile/MyArtistPage";
 import ArtistEnquiries, { useNewEnquiries } from "@/components/profile/ArtistEnquiries";
+import ArtistStatsCard, { type ArtistPageSummary } from "@/components/profile/ArtistStatsCard";
 import { lookOf, useRoles } from "@/lib/artistLook";
 import { roleIcon, roleTheme as themeOf } from "@/lib/roleLook";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeft, History, Trophy, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Inbox, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, SquareUser, CircleArrowUp, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, useSideWidth, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
@@ -95,6 +96,14 @@ function Bar({ percent }: { percent: number }) {
 function ProfileCard({ profile, links, owner, onSaved }: { profile: DashboardProfile; links?: SocialLinks | null; owner?: PageOwner; onSaved: () => void | Promise<void> }) {
   // While something required is still missing, the blank fields are open for filling at once; a complete profile shows its details to read.
   const [editing, setEditing] = useState(!profile.isComplete);
+  // just saved: they stay on this card, brought back into view, with a word that it is saved
+  const [saved, setSaved] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!saved) return;
+    const t = window.setTimeout(() => setSaved(false), 5000);
+    return () => window.clearTimeout(t);
+  }, [saved]);
   const category = categoryByKey(profile.category);
   const data = useMemo(() => profile.data ?? {}, [profile.data]);
   // an artist, dancer or musician: their page, and their role's own icon and name (a Bhajan Singer is a Singer)
@@ -105,7 +114,7 @@ function ProfileCard({ profile, links, owner, onSaved }: { profile: DashboardPro
   const Icon = look?.Icon ?? category.icon;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-pf-d4af37/30 bg-white shadow-sm">
+    <section ref={box} className="scroll-mt-28 rounded-2xl border border-pf-d4af37/30 bg-white shadow-sm [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl">
       <div className="flex flex-wrap items-center gap-4 border-b border-pf-d4af37/20 bg-[#fff8ec] px-5 py-4">
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pf-e87722 text-white">
           <Icon className="h-5 w-5" aria-hidden />
@@ -147,6 +156,11 @@ function ProfileCard({ profile, links, owner, onSaved }: { profile: DashboardPro
         )}
       </div>
 
+      {saved && (
+        <p role="status" className="flex items-center gap-2 bg-[#16a34a] px-5 py-2.5 text-sm font-bold text-white">
+          <CheckCircle2 className="h-4 w-4" aria-hidden /> {page ? "Your page is saved. Visitors see the changes now." : "Your details are saved."}
+        </p>
+      )}
       {profile.isComplete ? (
         <p className="flex items-center gap-2 bg-green-50 px-5 py-2.5 text-xs font-semibold text-green-800">
           <CheckCircle2 className="h-4 w-4" aria-hidden /> Everything required is filled in.
@@ -168,6 +182,8 @@ function ProfileCard({ profile, links, owner, onSaved }: { profile: DashboardPro
           onSaved={async () => {
             await onSaved();
             setEditing(false);
+            setSaved(true);
+            window.setTimeout(() => box.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
           }}
         />
       ) : page && owner ? (
@@ -329,6 +345,14 @@ function DashboardView() {
         .catch(() => {}),
     ]).then(() => undefined);
 
+  /** After a role's details are saved: everything reloads, and they stay on the section they were in. */
+  const keepTab = async () => {
+    const here = tab;
+    await Promise.all([load(), refreshUser()]);
+    setTab(here);
+    window.history.replaceState(null, "", `#${here}`);
+  };
+
   /** They take back a custom role still waiting for the team. */
   async function takeBack(id: string) {
     setTakingBack(id);
@@ -478,6 +502,19 @@ function DashboardView() {
   // the side panel marks the heading the section is under
   const navTab: TabKey = DETAIL_TABS.includes(shownTab) ? "personal" : REWARD_TABS.includes(shownTab) ? "referrals" : ACTIVITY_TABS.includes(shownTab) ? "events" : shownTab;
   const kinds = profiles.map((p) => categoryByKey(p.category)?.label).filter((k): k is string => Boolean(k));
+  // their artist pages (an approved artist, dancer or musician registration, or an artist role with a page), for the Overview
+  const artistPages: ArtistPageSummary[] = [
+    ...approvedRoles
+      .filter((p) => ["artist", "dancer", "musician"].includes(p.category) && typeof p.data?.id === "string")
+      .map((p) => {
+        const item = pageListing(p.category, p.data ?? {}, { name: account.fullName, photo: account.avatarUrl }, account.socialLinks);
+        const look = lookOf(item, roles);
+        return { id: item.id, name: item.name, role: look.name, line: item.tag !== look.name ? item.tag : undefined, place: item.location, photo: item.image, cover: item.cover, theme: look.theme, Icon: look.Icon, onEdit: () => choose("requests") };
+      }),
+    ...(pageRole?.look
+      ? [{ id: pageRole.id, name: account.fullName, role: pageRole.role, line: pageRole.submission?.showcase?.kinds.join(" · "), place: account.location ?? undefined, photo: account.avatarUrl, cover: null, theme: themeOf(pageRole.look.theme), Icon: roleIcon(pageRole.look.icon, pageRole.role), onEdit: () => choose("artist") }]
+      : []),
+  ];
   // phone numbers can be verified once texting codes is set up on the server
   const canVerify = data.phoneVerification !== false;
   const feeDue = user?.registrationFee === "pending" || user?.registrationFee === "partial";
@@ -679,6 +716,8 @@ function DashboardView() {
                 onLayout={setLayout}
               />
 
+              <ArtistStatsCard key={`artist-${stamp}`} pages={artistPages} onBookings={() => choose("enquiries")} />
+
               <ReferralStrip onOpen={() => choose("referrals")} />
 
               <OverviewFacts showPoints={false} key={`facts-${stamp}`} syncKey={stamp} onGo={(t) => choose(t)} upgradedUntil={data.upgradeTerm?.until} whatsapp={account.personal ? { same: account.personal.whatsappSame, number: account.personal.whatsapp } : undefined} onVerify={canVerify ? setVerifyingPhone : undefined} noPhoneCheck={!canVerify} />
@@ -749,7 +788,7 @@ function DashboardView() {
                     </h3>
                     <p className="text-xs text-[#595656]">{"Fill in the details right here, and save as you go."}</p>
                   </div>
-                  {approvedRoles.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} owner={{ name: account.fullName, photo: account.avatarUrl }} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+                  {approvedRoles.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} owner={{ name: account.fullName, photo: account.avatarUrl }} onSaved={keepTab} />)}
                 </div>
               )}
               {waitingCount > 0 && approvedRoles.length > 0 && <h3 className="mt-2 font-serif text-xl font-bold text-pf-6b1f1f">{"Pending approval"}</h3>}
@@ -762,7 +801,7 @@ function DashboardView() {
                 </p>
               </div>
               )}
-              {requests.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} owner={{ name: account.fullName, photo: account.avatarUrl }} onSaved={async () => { await Promise.all([load(), refreshUser()]); }} />)}
+              {requests.map((p) => <ProfileCard key={p.category} profile={p} links={account.socialLinks} owner={{ name: account.fullName, photo: account.avatarUrl }} onSaved={keepTab} />)}
               {approvedCustom.map((r) => {
                 const t = r.look ? themeOf(r.look.theme) : null;
                 const RIcon = roleIcon(r.look?.icon, r.role);

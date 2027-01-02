@@ -14,7 +14,7 @@ import { filledLinks } from "@/components/profile/socialLinks";
 import { request } from "@/lib/api";
 import { useArtistLikes } from "@/lib/artistLikes";
 import { dayLabel, kindsOf, lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
-import { isUpcoming, listingHref, useListings, videoOf, worksOf, type Listing, type PublicShowcase } from "@/lib/listings";
+import { isUpcoming, listingHref, useListings, videoOf, worksOf, type BookingQuestion, type Listing, type PublicShowcase } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
 const KINDS = ["artist", "dancer", "musician"] as const;
@@ -22,7 +22,7 @@ const KINDS = ["artist", "dancer", "musician"] as const;
 type ShowEvent = PublicShowcase["events"][number];
 
 /** The name to call someone by: their first name after any title (Dr., Shri, Pt. …). */
-const firstName = (name: string) => name.split(/\s+/).find((w) => !/^(dr|shri|sri|smt|mr|mrs|ms|pt|pandit|prof|sant|acharya|kumari|km)\.?$/i.test(w)) ?? name;
+export const firstName = (name: string) => name.split(/\s+/).find((w) => !/^(dr|shri|sri|smt|mr|mrs|ms|pt|pandit|prof|sant|acharya|kumari|km)\.?$/i.test(w)) ?? name;
 
 /* The design's pieces, as its stylesheet has them. */
 const card = "rounded-3xl bg-white px-8 py-6 shadow-[0_3px_12px_#20203308] max-[680px]:p-4";
@@ -35,7 +35,7 @@ const dark = "flex items-center justify-center gap-2 rounded-full bg-[#19191b] p
 const field = "mt-1 block w-full rounded-[10px] border border-[#ccc] p-[11px] font-[inherit] text-[15px] focus:border-[#19191b] focus:outline-none";
 
 /** A window over the page, like the design's dialogs: white, rounded, with a round close button. */
-function Dialog({ open, onClose, wide, children }: { open: boolean; onClose: () => void; wide?: boolean; children: React.ReactNode }) {
+export function Dialog({ open, onClose, wide, children }: { open: boolean; onClose: () => void; wide?: boolean | "xl"; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -48,13 +48,110 @@ function Dialog({ open, onClose, wide, children }: { open: boolean; onClose: () 
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className={cn("font-dm rounded-[26px] border-0 bg-white text-[#19191b] backdrop:bg-[#111111]/60", wide ? "w-[min(800px,95%)] p-1.5" : "w-[min(430px,94%)] px-[30px] py-[26px]")}
+      className={cn("font-dm rounded-[26px] border-0 bg-white text-[#19191b] backdrop:bg-[#111111]/60", wide === "xl" ? "w-[min(1060px,96%)] p-1.5" : wide ? "w-[min(800px,95%)] p-1.5" : "w-[min(430px,94%)] px-[30px] py-[26px]")}
     >
       {open && children}
       <button type="button" onClick={onClose} title="Close" aria-label="Close" className={cn(circle, "absolute right-2.5 top-2.5")}>
         <X className="h-[18px] w-[18px]" strokeWidth={1.8} />
       </button>
     </dialog>
+  );
+}
+
+/** What their Book button says: their own words, else "Book <first name>". */
+export const bookLabelOf = (item: Pick<Listing, "name" | "bookingLabel">) => item.bookingLabel?.trim() || `Book ${firstName(item.name)}`;
+
+/**
+ * The Book form visitors fill in: name, phone, email, the event's date and place, then the artist's own questions. On the
+ * page it sends; in the artist's editor (`onSubmit` left out) it only shows what visitors will see.
+ */
+export function BookingForm({ title, first, questions, onSubmit, sending = false }: { title: string; first: string; questions: BookingQuestion[]; onSubmit?: (e: React.FormEvent<HTMLFormElement>) => void; sending?: boolean }) {
+  const today = new Date().toLocaleDateString("sv-SE");
+  return (
+    <>
+      <h2 className={heading}>{title}</h2>
+      <p className="mt-1.5 text-[14px] text-[#73747d]">{`Your request goes to ${first}. They will call or write to you.`}</p>
+      <form onSubmit={onSubmit ?? ((e) => e.preventDefault())} className={cn("mt-5 grid gap-3.5 pr-1", onSubmit && "max-h-[62vh] overflow-y-auto")}>
+        <label className="font-semibold">
+          {"Your name"}
+          <input name="name" required minLength={2} maxLength={100} autoComplete="name" className={field} />
+        </label>
+        <div className="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+          <label className="font-semibold">
+            {"Phone number"}
+            <input type="tel" name="phone" required pattern="[+0-9][0-9 \-]{6,18}" maxLength={20} autoComplete="tel" className={field} />
+          </label>
+          <label className="font-semibold">
+            {"Email "}
+            <span className="text-[13px] font-normal text-[#8a8b94]">{"(optional)"}</span>
+            <input type="email" name="email" maxLength={200} autoComplete="email" className={field} />
+          </label>
+        </div>
+        <div className="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+          <label className="font-semibold">
+            {"Event date"}
+            <input type="date" name="date" required min={today} className={field} />
+          </label>
+          <label className="font-semibold">
+            {"City or venue"}
+            <input name="place" required minLength={2} maxLength={200} className={field} />
+          </label>
+        </div>
+        {questions.map((q, i) => {
+          const title = (
+            <>
+              {q.label || "Your question"}
+              {!q.required && <span className="ml-1 text-[13px] font-normal text-[#8a8b94]">{"(optional)"}</span>}
+              {q.hint && <span className="mt-0.5 block text-[13px] font-normal text-[#73747d]">{q.hint}</span>}
+            </>
+          );
+          const options = (q.options ?? []).filter((o) => o.trim());
+          // tick boxes, or yes or no: a set of boxes to tick, each its own line
+          if (q.type === "multi" || q.type === "yesno" || (q.type === "choice" && options.length <= 8)) {
+            const multi = q.type === "multi";
+            return (
+              <fieldset key={`${q.label}${i}`} className="min-w-0">
+                <legend className="font-semibold">{title}</legend>
+                <div className={cn("mt-2 flex flex-wrap gap-2", options.length > 4 && "grid grid-cols-2 max-[420px]:grid-cols-1")}>
+                  {(q.type === "yesno" ? ["Yes", "No"] : options).map((o) => (
+                    <label key={o} className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#ccc] px-3 py-2 text-[14px] font-medium transition-colors has-[:checked]:border-[#19191b] has-[:checked]:bg-[#f4f4f6]">
+                      <input type={multi ? "checkbox" : "radio"} name={`q${i}`} value={o} required={!multi && q.required} className="h-4 w-4 shrink-0 accent-[#19191b]" />
+                      {o}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          }
+          return (
+            <label key={`${q.label}${i}`} className="font-semibold">
+              {title}
+              {q.type === "long" ? (
+                <textarea name={`q${i}`} required={q.required} maxLength={600} className={cn(field, "min-h-[80px]")} />
+              ) : q.type === "choice" ? (
+                <select name={`q${i}`} required={q.required} defaultValue="" className={field}>
+                  <option value="" disabled={q.required}>
+                    {"Choose…"}
+                  </option>
+                  {options.map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              ) : q.type === "date" ? (
+                <input type="date" name={`q${i}`} required={q.required} min={today} className={field} />
+              ) : (
+                <input name={`q${i}`} required={q.required} inputMode={q.type === "number" ? "numeric" : undefined} pattern={q.type === "number" ? "[0-9][0-9,.]*" : undefined} maxLength={q.type === "number" ? 12 : 200} className={field} />
+              )}
+            </label>
+          );
+        })}
+        <button type="submit" disabled={sending || !onSubmit} className={cn(dark, "disabled:opacity-60")}>
+          {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} {"Send booking request"}
+        </button>
+      </form>
+    </>
   );
 }
 
@@ -68,6 +165,7 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
   const kinds = kindsOf(artist);
   const show = artist.show;
   const first = firstName(artist.name);
+  const bookLabel = bookLabelOf(artist);
 
   const events = show?.events ?? [];
   const upcoming = events.filter((e) => e.when === "upcoming" && isUpcoming(e.date)).sort((a, b) => a.date.localeCompare(b.date));
@@ -127,13 +225,19 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
   async function share() {
     if (preview) return notice("Visitors use this to share your page");
     try {
-      if (navigator.share) await navigator.share({ url: location.href, title: document.title });
-      else {
+      if (navigator.share) {
+        await navigator.share({ url: location.href, title: document.title });
+        void likes.shared(artist.id, "app");
+      } else {
         await navigator.clipboard.writeText(location.href);
         notice("Profile link copied");
+        void likes.shared(artist.id, "link");
       }
     } catch (e) {
-      if ((e as Error).name !== "AbortError") window.prompt("Copy profile link", location.href);
+      if ((e as Error).name !== "AbortError") {
+        window.prompt("Copy profile link", location.href);
+        void likes.shared(artist.id, "link");
+      }
     }
   }
 
@@ -145,10 +249,13 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
     const form = e.currentTarget;
     const f = new FormData(form);
     const get = (k: string) => String(f.get(k) ?? "").trim();
+    // tick boxes send every box ticked; one that must be answered needs at least one
+    const missed = questions.find((q, i) => q.type === "multi" && q.required && f.getAll(`q${i}`).length === 0);
+    if (missed) return window.alert(`Please tick at least one for “${missed.label}”.`);
     setSending(true);
     try {
       await request(`/artist-enquiries/${artist.id}`, {
-        body: { name: get("name"), phone: get("phone"), email: get("email"), date: get("date"), place: get("place"), answers: questions.map((_, i) => get(`q${i}`)) },
+        body: { name: get("name"), phone: get("phone"), email: get("email"), date: get("date"), place: get("place"), answers: questions.map((q, i) => (q.type === "multi" ? f.getAll(`q${i}`).map(String) : get(`q${i}`))) },
         auth: true,
       });
       form.reset();
@@ -168,8 +275,6 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
     [artist.gallery.length, "Photos"],
     [videos.length, "Videos"],
   ].filter(([n]) => (n as number) > 0).slice(0, 3) as [number, string][];
-
-  const today = new Date().toLocaleDateString("sv-SE");
 
   return (
     <div className="font-dm flow-root bg-[#efeff2] py-8 text-[15px] text-[#19191b] max-[680px]:py-4">
@@ -292,7 +397,7 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
                 ))}
               </div>
               <button type="button" onClick={() => setBooking(true)} className={cn(dark, "shrink-0 max-[680px]:w-full")}>
-                <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {`Book ${first}`}
+                <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {bookLabel}
               </button>
             </div>
           </div>
@@ -491,60 +596,7 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
       {!preview && <AdSlot />}
 
       <Dialog open={booking} onClose={() => setBooking(false)}>
-        <h2 className={heading}>{`Book ${first}`}</h2>
-        <p className="mt-1.5 text-[14px] text-[#73747d]">{`Your request goes to ${first}. They will call or write to you.`}</p>
-        <form onSubmit={book} className="mt-5 grid max-h-[62vh] gap-3.5 overflow-y-auto pr-1">
-          <label className="font-semibold">
-            {"Your name"}
-            <input name="name" required minLength={2} maxLength={100} autoComplete="name" className={field} />
-          </label>
-          <div className="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
-            <label className="font-semibold">
-              {"Phone number"}
-              <input type="tel" name="phone" required pattern="[+0-9][0-9 \-]{6,18}" maxLength={20} autoComplete="tel" className={field} />
-            </label>
-            <label className="font-semibold">
-              {"Email "}
-              <span className="text-[13px] font-normal text-[#8a8b94]">{"(optional)"}</span>
-              <input type="email" name="email" maxLength={200} autoComplete="email" className={field} />
-            </label>
-          </div>
-          <div className="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
-            <label className="font-semibold">
-              {"Event date"}
-              <input type="date" name="date" required min={today} className={field} />
-            </label>
-            <label className="font-semibold">
-              {"City or venue"}
-              <input name="place" required minLength={2} maxLength={200} className={field} />
-            </label>
-          </div>
-          {questions.map((q, i) => (
-            <label key={`${q.label}${i}`} className="font-semibold">
-              {q.label}
-              {!q.required && <span className="ml-1 text-[13px] font-normal text-[#8a8b94]">{"(optional)"}</span>}
-              {q.type === "long" ? (
-                <textarea name={`q${i}`} required={q.required} maxLength={600} className={cn(field, "min-h-[80px]")} />
-              ) : q.type === "choice" && q.options?.length ? (
-                <select name={`q${i}`} required={q.required} defaultValue="" className={field}>
-                  <option value="" disabled={q.required}>
-                    {"Choose…"}
-                  </option>
-                  {q.options.map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input name={`q${i}`} required={q.required} inputMode={q.type === "number" ? "numeric" : undefined} pattern={q.type === "number" ? "[0-9][0-9,.]*" : undefined} maxLength={q.type === "number" ? 12 : 200} className={field} />
-              )}
-            </label>
-          ))}
-          <button type="submit" disabled={sending} className={cn(dark, "disabled:opacity-60")}>
-            {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} {"Send booking request"}
-          </button>
-        </form>
+        <BookingForm title={bookLabel} first={first} questions={questions} onSubmit={book} sending={sending} />
       </Dialog>
 
       <Dialog open={received} onClose={() => setReceived(false)}>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -12,9 +13,31 @@ const chip = "inline-flex h-8 items-center gap-1 rounded-full border border-prim
 export function DropdownMulti({ id, options, value, onChange }: { id: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  // the list floats over the page (outside every card, so nothing cuts it off), under the box or above it when there is no room below
+  const [place, setPlace] = useState<CSSProperties | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const put = () => {
+      const r = ref.current?.getBoundingClientRect();
+      if (!r) return;
+      const below = window.innerHeight - r.bottom - 16;
+      const above = r.top - 16;
+      const up = below < 220 && above > below;
+      const room = Math.max(140, Math.min(256, (up ? above : below) - 8));
+      setPlace({ position: "fixed", left: r.left, width: r.width, maxHeight: room, ...(up ? { bottom: window.innerHeight - r.top + 8 } : { top: r.bottom + 8 }) });
+    };
+    put();
+    window.addEventListener("resize", put);
+    window.addEventListener("scroll", put, true);
+    return () => {
+      window.removeEventListener("resize", put);
+      window.removeEventListener("scroll", put, true);
+    };
+  }, [open, value.length]);
   useEffect(() => {
     if (!open) return;
-    const away = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const away = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && !list.current?.contains(e.target as Node) && setOpen(false);
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", away);
     document.addEventListener("keydown", esc);
@@ -51,23 +74,25 @@ export function DropdownMulti({ id, options, value, onChange }: { id: string; op
         ))}
         <ChevronDown className={cn("pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary transition-transform", open && "rotate-180")} aria-hidden />
       </div>
-      {open && (
-        <ul id={`${id}-list`} role="listbox" aria-multiselectable className="absolute left-0 right-0 z-50 mt-2 max-h-64 overflow-auto rounded-xl border border-border p-1 shadow-xl" style={{ backgroundColor: "#ffffff" }}>
-          {all.map((o) => {
-            const on = value.includes(o);
-            return (
-              <li key={o} role="option" aria-selected={on}>
-                <button type="button" onClick={() => toggle(o)} className={cn("flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-cream-light", on && "font-semibold text-maroon")}>
-                  <span className={cn("flex h-4 w-4 shrink-0 items-center justify-center rounded border", on ? "border-primary bg-primary text-white" : "border-border")}>
-                    {on && <Check className="h-3 w-3" aria-hidden />}
-                  </span>
-                  {o}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {open && place &&
+        createPortal(
+          <ul ref={list} id={`${id}-list`} role="listbox" aria-multiselectable className="z-[200] overflow-auto rounded-xl border border-border p-1 shadow-xl" style={{ ...place, backgroundColor: "#ffffff" }}>
+            {all.map((o) => {
+              const on = value.includes(o);
+              return (
+                <li key={o} role="option" aria-selected={on}>
+                  <button type="button" onClick={() => toggle(o)} className={cn("flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-cream-light", on && "font-semibold text-maroon")}>
+                    <span className={cn("flex h-4 w-4 shrink-0 items-center justify-center rounded border", on ? "border-primary bg-primary text-white" : "border-border")}>
+                      {on && <Check className="h-3 w-3" aria-hidden />}
+                    </span>
+                    {o}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>,
+          document.body,
+        )}
     </div>
   );
 }
