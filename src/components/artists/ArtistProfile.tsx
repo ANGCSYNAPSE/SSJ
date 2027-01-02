@@ -11,7 +11,7 @@ import { BrandMark } from "@/components/artists/BrandMark";
 import BackButton from "@/components/ui/BackButton";
 import AdSlot from "@/components/ui/AdSlot";
 import { filledLinks } from "@/components/profile/socialLinks";
-import { contactApi } from "@/lib/api";
+import { request } from "@/lib/api";
 import { useArtistLikes } from "@/lib/artistLikes";
 import { dayLabel, kindsOf, lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
 import { isUpcoming, listingHref, useListings, videoOf, worksOf, type Listing, type PublicShowcase } from "@/lib/listings";
@@ -137,19 +137,19 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
     }
   }
 
-  // A booking request goes to the foundation's team (as a contact message), who connect the host with the artist.
+  // A booking request goes to the artist (on their profile, with a notification); the team sees it too.
+  const questions = artist.bookingForm ?? [];
   async function book(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (preview) return notice("Visitors send this to you; it comes to your profile");
     const form = e.currentTarget;
     const f = new FormData(form);
     const get = (k: string) => String(f.get(k) ?? "").trim();
     setSending(true);
     try {
-      await contactApi.send({
-        name: get("name"),
-        email: get("email"),
-        subject: `Booking request: ${artist.name}`.slice(0, 200),
-        message: [`Artist: ${artist.name} (${location.origin}${listingHref(artist)})`, `Event date: ${get("date")}`, `City: ${get("city")}`, "", get("event")].join("\n").slice(0, 2000),
+      await request(`/artist-enquiries/${artist.id}`, {
+        body: { name: get("name"), phone: get("phone"), email: get("email"), date: get("date"), place: get("place"), answers: questions.map((_, i) => get(`q${i}`)) },
+        auth: true,
       });
       form.reset();
       setBooking(false);
@@ -177,7 +177,7 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
         {/* their card: the cover, their photo, name and links, the numbers, and Book */}
         <section className="relative overflow-hidden rounded-[28px] bg-white p-1 shadow-[0_3px_12px_#20203308]">
           <div
-            className="h-[clamp(200px,22vw,240px)] rounded-3xl bg-cover bg-top max-[680px]:h-44 max-[680px]:bg-[64%_top]"
+            className="h-[clamp(200px,22vw,240px)] rounded-3xl bg-cover bg-center max-[680px]:h-44"
             style={{
               backgroundImage: cover
                 ? `linear-gradient(transparent 34%, #ffffff50 58%, white 99%), url("${cover}")`
@@ -199,7 +199,7 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
               title={liked ? "You liked this" : "Give a like"}
               aria-pressed={liked}
               aria-label={`${liked ? "You liked this. Take your like back" : "Give a like"} · ${likeCount} ${likeCount === 1 ? "like" : "likes"}`}
-              onClick={() => (preview ? notice("Visitors use this to like your page") : void likes.toggle(artist.id))}
+              onClick={() => (preview ? notice("Visitors use this to like your page") : void likes.toggle(artist.id).then((problem) => problem && notice(problem)))}
               className={cn("flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-[14px] font-semibold transition active:scale-95 max-[680px]:h-8 max-[680px]:px-2.5 max-[680px]:text-[12px]", liked ? "text-[#e11d48]" : "text-[#19191b] hover:text-[#e11d48]")}
             >
               <Heart className="h-[18px] w-[18px]" strokeWidth={1.8} fill={liked ? "currentColor" : "none"} aria-hidden /> {likeCount}
@@ -291,7 +291,7 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
                   </div>
                 ))}
               </div>
-              <button type="button" onClick={() => (preview ? notice("Visitors press this to send you a booking request") : setBooking(true))} className={cn(dark, "shrink-0 max-[680px]:w-full")}>
+              <button type="button" onClick={() => setBooking(true)} className={cn(dark, "shrink-0 max-[680px]:w-full")}>
                 <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {`Book ${first}`}
               </button>
             </div>
@@ -492,27 +492,55 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
 
       <Dialog open={booking} onClose={() => setBooking(false)}>
         <h2 className={heading}>{`Book ${first}`}</h2>
-        <form onSubmit={book} className="mt-6 grid gap-3.5">
+        <p className="mt-1.5 text-[14px] text-[#73747d]">{`Your request goes to ${first}. They will call or write to you.`}</p>
+        <form onSubmit={book} className="mt-5 grid max-h-[62vh] gap-3.5 overflow-y-auto pr-1">
           <label className="font-semibold">
             {"Your name"}
-            <input name="name" required minLength={2} maxLength={100} className={field} />
+            <input name="name" required minLength={2} maxLength={100} autoComplete="name" className={field} />
           </label>
-          <label className="font-semibold">
-            {"Email"}
-            <input type="email" name="email" required maxLength={200} className={field} />
-          </label>
-          <label className="font-semibold">
-            {"Event date"}
-            <input type="date" name="date" required min={today} className={field} />
-          </label>
-          <label className="font-semibold">
-            {"City"}
-            <input name="city" required maxLength={80} className={field} />
-          </label>
-          <label className="font-semibold">
-            {"Event details"}
-            <textarea name="event" required minLength={5} maxLength={1500} placeholder="Occasion, venue, audience size…" className={cn(field, "min-h-[90px]")} />
-          </label>
+          <div className="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+            <label className="font-semibold">
+              {"Phone number"}
+              <input type="tel" name="phone" required pattern="[+0-9][0-9 \-]{6,18}" maxLength={20} autoComplete="tel" className={field} />
+            </label>
+            <label className="font-semibold">
+              {"Email "}
+              <span className="text-[13px] font-normal text-[#8a8b94]">{"(optional)"}</span>
+              <input type="email" name="email" maxLength={200} autoComplete="email" className={field} />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+            <label className="font-semibold">
+              {"Event date"}
+              <input type="date" name="date" required min={today} className={field} />
+            </label>
+            <label className="font-semibold">
+              {"City or venue"}
+              <input name="place" required minLength={2} maxLength={200} className={field} />
+            </label>
+          </div>
+          {questions.map((q, i) => (
+            <label key={`${q.label}${i}`} className="font-semibold">
+              {q.label}
+              {!q.required && <span className="ml-1 text-[13px] font-normal text-[#8a8b94]">{"(optional)"}</span>}
+              {q.type === "long" ? (
+                <textarea name={`q${i}`} required={q.required} maxLength={600} className={cn(field, "min-h-[80px]")} />
+              ) : q.type === "choice" && q.options?.length ? (
+                <select name={`q${i}`} required={q.required} defaultValue="" className={field}>
+                  <option value="" disabled={q.required}>
+                    {"Choose…"}
+                  </option>
+                  {q.options.map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input name={`q${i}`} required={q.required} inputMode={q.type === "number" ? "numeric" : undefined} pattern={q.type === "number" ? "[0-9][0-9,.]*" : undefined} maxLength={q.type === "number" ? 12 : 200} className={field} />
+              )}
+            </label>
+          ))}
           <button type="submit" disabled={sending} className={cn(dark, "disabled:opacity-60")}>
             {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} {"Send booking request"}
           </button>
@@ -521,7 +549,7 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
 
       <Dialog open={received} onClose={() => setReceived(false)}>
         <h2 className={heading}>{"Request received"}</h2>
-        <p className="mt-[15px] text-[17px]">{"Your booking request has been sent to the Shyam Jagat Foundation team. The date is pending confirmation; they will write to you."}</p>
+        <p className="mt-[15px] text-[17px]">{`Your request has been sent to ${first}. They will call or write to you to confirm the date.`}</p>
       </Dialog>
 
       <Dialog open={!!detail} onClose={() => setDetail(null)}>

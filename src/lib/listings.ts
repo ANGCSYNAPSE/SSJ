@@ -35,6 +35,23 @@ export interface ListingRole {
   nameHi: string | null;
 }
 
+
+/** A question an artist adds to their Book form. */
+export type BookingQuestion = { label: string; type: "text" | "long" | "number" | "choice"; options?: string[]; required: boolean };
+
+export function bookingQuestions(raw: unknown): BookingQuestion[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((q): q is Record<string, unknown> => Boolean(q) && typeof q === "object" && typeof (q as { label?: unknown }).label === "string")
+    .map((q) => ({
+      label: String(q.label),
+      type: (["text", "long", "number", "choice"].includes(String(q.type)) ? q.type : "text") as BookingQuestion["type"],
+      options: Array.isArray(q.options) ? q.options.map(String).filter(Boolean) : undefined,
+      required: q.required === true,
+    }))
+    .slice(0, 4);
+}
+
 export interface Listing {
   bookings?: { date: string; start: string; end: string }[];
   /** Kinds chosen under their role (Bhajan singer, Kirtan singer …). */
@@ -59,6 +76,8 @@ export interface Listing {
   cover?: string | null;
   /** The pictures an artist picked for their card on the Artists page. */
   cardPhotos?: string[];
+  /** The questions an artist added to their Book form (after name, phone, date and place). */
+  bookingForm?: BookingQuestion[];
   gallery: string[];
   videos: string[];
   audios: string[];
@@ -261,6 +280,7 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
     image: photo,
     cover: web(raw.coverPhoto),
     cardPhotos: webList(raw.cardPhotos).filter(isPicture),
+    bookingForm: bookingQuestions(raw.bookingForm),
     gallery: [...work.filter(isPicture), ...(show?.photos.map((p) => p.url) ?? [])],
     videos: work.filter(isVideo),
     audios: work.filter(isAudio),

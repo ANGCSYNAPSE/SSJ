@@ -56,6 +56,9 @@ const GENDERS = [
  * Edit the things that show on a profile and card: name, city, a line about yourself, and your links. Each link must be a link
  * on its own platform; the server checks it, and its message is shown beside the field.
  */
+
+/** The line about themselves: short, so it fits under their name. */
+const BIO_MAX = 150;
 export default function EditProfileDialog({
   account,
   onClose,
@@ -147,7 +150,7 @@ export default function EditProfileDialog({
         fullName: name.trim(),
         location: [city.trim(), region.trim()].filter(Boolean).join(", ") || null,
         ...(account.address !== undefined && { address: address.trim() || null }),
-        bio: bio.trim() || null,
+        bio: bio.trim().slice(0, BIO_MAX) || null,
         socialLinks: Object.fromEntries(PLATFORMS.map((p) => [p.key, linkFrom(p, links[p.key])])),
         ...(had && {
           dateOfBirth: dob || null,
@@ -298,9 +301,9 @@ export default function EditProfileDialog({
                 {"A line about yourself"}
                 <span className="ml-1.5 text-xs font-normal text-[#8c8c8c]">{"(optional)"}</span>
               </span>
-              <span className="text-xs font-normal text-[#8c8c8c]">{bio.length}/300</span>
+              <span className={`text-xs font-normal ${bio.length > BIO_MAX ? "text-red-600" : "text-[#8c8c8c]"}`}>{`${bio.length}/${BIO_MAX}`}</span>
             </span>
-            <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 300))} rows={2} placeholder="For example: Bhajan singer from Jaipur. Seva is my prayer." className="w-full resize-none rounded-xl border border-[#e8ddd0] bg-white p-4 text-sm leading-relaxed text-pf-3e1815 placeholder-[#a39a92] shadow-sm transition focus:border-pf-e87722 focus:outline-none focus:ring-4 focus:ring-pf-e87722/15" />
+            <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, BIO_MAX))} maxLength={BIO_MAX} rows={2} placeholder="For example: Bhajan singer from Jaipur. Seva is my prayer." className="w-full resize-none rounded-xl border border-[#e8ddd0] bg-white p-4 text-sm leading-relaxed text-pf-3e1815 placeholder-[#a39a92] shadow-sm transition focus:border-pf-e87722 focus:outline-none focus:ring-4 focus:ring-pf-e87722/15" />
           </label>
 
           {had && (

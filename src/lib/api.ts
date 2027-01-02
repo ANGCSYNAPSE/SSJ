@@ -555,7 +555,7 @@ export type Dashboard = {
     mobileVerified: boolean;
     location: string | null;
     avatarUrl: string | null;
-    /** A few words about themselves (up to 300 characters). */
+    /** A few words about themselves (up to 150 characters; older ones may be longer). */
     bio?: string | null;
     /** Their own links: only the ones they have filled in. */
     socialLinks?: SocialLinks;

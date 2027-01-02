@@ -148,6 +148,14 @@ export default function ArtistDirectory() {
   const roles = useRoles();
   const { counts, mine, toggle } = useArtistLikes();
   const [query, setQuery] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  async function like(id: string) {
+    const problem = await toggle(id);
+    if (problem) {
+      setNote(problem);
+      window.setTimeout(() => setNote(null), 4000);
+    }
+  }
 
   const rows = useMemo<Row[]>(() => items.map((item) => ({ item, look: lookOf(item, roles), kinds: kindsOf(item) })), [items, roles]);
   // the most liked first; with the same likes, the newest
@@ -237,7 +245,7 @@ export default function ArtistDirectory() {
           {shown.length > 0 && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {shown.map((row) => (
-                <ArtistCard key={row.item.id} row={row} likes={counts[row.item.id] ?? 0} liked={mine.has(row.item.id)} onLike={() => void toggle(row.item.id)} top={row.item.id === topId} />
+                <ArtistCard key={row.item.id} row={row} likes={counts[row.item.id] ?? 0} liked={mine.has(row.item.id)} onLike={() => void like(row.item.id)} top={row.item.id === topId} />
               ))}
             </div>
           )}
@@ -310,6 +318,11 @@ export default function ArtistDirectory() {
             </div>
           </div>
         </section>
+      )}
+      {note && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-[95] max-w-[90vw] -translate-x-1/2 rounded-full bg-[#222] px-5 py-3 text-[14px] text-white shadow-lg">
+          {note}
+        </div>
       )}
     </div>
   );

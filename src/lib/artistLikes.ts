@@ -5,7 +5,6 @@
  * kept live by the server's stream, so every card and artist page shows the same number the moment anyone likes.
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { API_URL, request } from "@/lib/api";
 
@@ -17,6 +16,20 @@ let stream: EventSource | null = null;
 let users = 0;
 let loadedFor: string | null | undefined;
 
+/** This browser's own id, kept on it, so someone who is not signed in can like (once per artist). */
+function visitor() {
+  try {
+    let id = localStorage.getItem("sj-visitor");
+    if (!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)) {
+      id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem("sj-visitor", id);
+    }
+    return id;
+  } catch {
+    return undefined;
+  }
+}
+
 function set(next: Partial<State>) {
   state = { ...state, ...next };
   subscribers.forEach((f) => f());
@@ -25,7 +38,8 @@ function set(next: Partial<State>) {
 async function load(userId: string | null) {
   loadedFor = userId;
   try {
-    const { data } = await request<{ data: { counts: Record<string, number>; mine: string[] } }>("/artist-likes", { method: "GET", auth: Boolean(userId) });
+    const me = visitor();
+    const { data } = await request<{ data: { counts: Record<string, number>; mine: string[] } }>(`/artist-likes${me ? `?visitor=${encodeURIComponent(me)}` : ""}`, { method: "GET", auth: Boolean(userId) });
     set({ counts: data.counts, mine: new Set(data.mine), ready: true });
   } catch {
     set({ ready: true });
@@ -56,11 +70,9 @@ const subscribe = (f: () => void) => {
 };
 const snapshot = () => state;
 
-/** The likes of every artist, live; `toggle` likes or takes back (asking them to sign in first). */
+/** The likes of every artist, live; `toggle` likes or takes the like back, signed in or not. */
 export function useArtistLikes() {
   const { user, loading } = useAuth();
-  const router = useRouter();
-  const path = usePathname();
   const current = useSyncExternalStore(subscribe, snapshot, snapshot);
   const userId = user?.id ?? null;
 
@@ -78,11 +90,7 @@ export function useArtistLikes() {
     };
   }, []);
 
-  async function toggle(id: string) {
-    if (!user) {
-      router.push(`/login?next=${encodeURIComponent(path ?? "/artists")}`);
-      return;
-    }
+  async function toggle(id: string): Promise<string | null> {
     const liked = !state.mine.has(id);
     const before = { counts: state.counts, mine: state.mine };
     // shown at once; put back if the server says no
@@ -91,10 +99,13 @@ export function useArtistLikes() {
     else mine.delete(id);
     set({ mine, counts: { ...state.counts, [id]: Math.max(0, (state.counts[id] ?? 0) + (liked ? 1 : -1)) } });
     try {
-      const { data } = await request<{ data: { id: string; count: number } }>(`/artist-likes/${id}`, { method: "PUT", body: { liked }, auth: true });
+      const me = visitor();
+      const { data } = await request<{ data: { id: string; count: number } }>(`/artist-likes/${id}`, { method: "PUT", body: { liked, ...(me ? { visitor: me } : {}) }, auth: Boolean(user) });
       set({ counts: { ...state.counts, [id]: data.count } });
-    } catch {
+      return null;
+    } catch (error) {
       set(before);
+      return error instanceof Error ? error.message : "Could not save your like. Please try again.";
     }
   }
 

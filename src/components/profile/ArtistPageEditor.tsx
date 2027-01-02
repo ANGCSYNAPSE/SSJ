@@ -2,19 +2,21 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowUpRight, BadgeCheck, CalendarDays, Camera, Check, CircleAlert, Eye, Facebook, Globe, ImagePlus, Linkedin, Loader2, Lock, MapPin, PenLine, Play, RotateCcw, Twitter, X,
+  ArrowUpRight, BadgeCheck, CalendarDays, Camera, Check, CircleAlert, Eye, Facebook, Globe, ImagePlus, Linkedin, Loader2, MapPin, PenLine, Play, RotateCcw, Twitter, X,
 } from "lucide-react";
 import FieldGrid, { type FieldErrors, type FieldValue, type FileValues, type FormValues, type UploadedFiles } from "@/components/auth/signup/FieldInputs";
 import { MAX_FILE_MB, type Field, type Step } from "@/components/auth/signup/categories";
 import { Profile } from "@/components/artists/ArtistProfile";
 import { BrandMark } from "@/components/artists/BrandMark";
 import { initialsOf } from "@/components/directory/ListingCard";
+import BookingFormEditor from "@/components/profile/BookingFormEditor";
+import PhotoCropDialog from "@/components/ui/PhotoCropDialog";
 import { ShowsEditor, WorksEditor, cleanShows, cleanWorks, type ShowRow, type WorkRow } from "@/components/profile/PerformerExtras";
 import SocialLinksEditor, { linksFrom, type LinkRows } from "@/components/profile/SocialLinksEditor";
 import { filledLinks } from "@/components/profile/socialLinks";
 import { API_URL, type CategoryKey, type LinkKey, type SocialLinks } from "@/lib/api";
 import { lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
-import { toListing, type Listing, type ListingKind } from "@/lib/listings";
+import { toListing, type BookingQuestion, type Listing, type ListingKind } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
 /* The public page's pieces (ArtistProfile), so the editor looks like the page it changes. */
@@ -131,6 +133,9 @@ export interface ArtistPageEditorProps {
   onShowRows: (rows: ShowRow[]) => void;
   workRows: WorkRow[];
   onWorkRows: (rows: WorkRow[]) => void;
+  /** their own questions on their Book form */
+  bookingForm: BookingQuestion[];
+  onBookingForm: (q: BookingQuestion[]) => void;
   works: { title: string; add: string; placeholder: string };
   formError: string[];
   pending: string | null;
@@ -147,6 +152,9 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
   const { values, files, uploaded, errors, onChange, onFiles, owner } = p;
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [linksOpen, setLinksOpen] = useState(false);
+  const [bookOpen, setBookOpen] = useState(false);
+  // a picture just chosen, opened to be framed before it is used
+  const [framing, setFraming] = useState<{ field: Field; file: File; wide: boolean } | null>(null);
   const roles = useRoles();
   const busy = Boolean(p.pending);
 
@@ -163,7 +171,9 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
   const keptCard = useMemo(() => p.kept.cardPhotos ?? [], [p.kept.cardPhotos]);
   const newCardFiles = useMemo(() => files.cardPhotos ?? [], [files.cardPhotos]);
   const newCard = useObjectUrls(newCardFiles);
+  // date of birth, gender and consent were asked when they registered: not asked again on their page
   const privateFields = byTitle("Private");
+  const missing = p.missing.filter((f) => !privateFields.some((x) => x.key === f.key));
 
   const newCover = useObjectUrls(useMemo(() => files.coverPhoto ?? [], [files.coverPhoto]))[0];
   const newPhoto = useObjectUrls(useMemo(() => files.profilePhoto ?? [], [files.profilePhoto]))[0];
@@ -183,6 +193,7 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
       coverPhoto: uploaded.coverPhoto,
       workFiles: keptWork,
       cardPhotos: keptCard,
+      bookingForm: p.bookingForm,
       shows: cleanShows(p.showRows),
       playlist: cleanWorks(p.workRows),
     });
@@ -197,7 +208,7 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
       videos: [...listing.videos, ...videos],
       cardPhotos: [...(listing.cardPhotos ?? []), ...newCard],
     };
-  }, [p.kind, p.data, owner, p.linkRows, values, uploaded, p.accountPhoto, keptWork, keptCard, p.showRows, p.workRows, newWork, newWorkFiles, newPhoto, newCover, newCard]);
+  }, [p.kind, p.data, owner, p.linkRows, values, uploaded, p.accountPhoto, keptWork, keptCard, p.showRows, p.workRows, p.bookingForm, newWork, newWorkFiles, newPhoto, newCover, newCard]);
   const look = useMemo(() => lookOf(item, roles), [item, roles]);
   const { theme } = look;
   const [c1, c2, c3] = theme.wash;
@@ -249,11 +260,11 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
 
       <div className="flex flex-col gap-6 px-3 py-6 sm:px-6">
         {/* what is still needed, each a link to its place */}
-        {p.missing.length > 0 ? (
+        {missing.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#fff4e5] px-4 py-3 text-[14px] text-[#8a4b00]">
             <CircleAlert className="h-4 w-4 shrink-0" aria-hidden />
             <span className="font-semibold">{"Still needed:"}</span>
-            {p.missing.map((f) => (
+            {missing.map((f) => (
               <button key={f.key} type="button" onClick={() => goTo(f.key)} className="rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-[#8a4b00] shadow-sm hover:bg-[#fffaf2]">
                 {f.label.replace(" (Optional)", "")}
               </button>
@@ -279,9 +290,9 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
         ) : (
           <>
             {/* the top of the page, edited in place */}
-            <section id="page-top" className="relative scroll-mt-40 overflow-hidden rounded-[28px] bg-white p-1 shadow-[0_3px_12px_#20203308]">
+            <section id="page-top" className="relative scroll-mt-40 rounded-[28px] bg-white p-1 shadow-[0_3px_12px_#20203308]">
               <div
-                className="relative h-[clamp(200px,22vw,240px)] rounded-3xl bg-cover bg-top max-[680px]:h-44"
+                className="relative h-[clamp(200px,22vw,240px)] rounded-3xl bg-cover bg-center max-[680px]:h-44"
                 style={{
                   backgroundImage: cover
                     ? `linear-gradient(transparent 34%, #ffffff50 58%, white 99%), url("${cover}")`
@@ -290,7 +301,7 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
               >
                 {coverField && (
                   <div className="absolute right-4 top-4 flex flex-wrap justify-end gap-2">
-                    <PickButton field={coverField} onPick={(f) => onFiles(coverField, f)} className={pill} label={savedCover || newCover ? "Change cover" : "Add a cover"}>
+                    <PickButton field={coverField} onPick={(f) => setFraming({ field: coverField, file: f[0], wide: true })} className={pill} label={savedCover || newCover ? "Change cover" : "Add a cover"}>
                       <ImagePlus className="h-4 w-4" aria-hidden /> {savedCover || newCover ? "Change cover" : "Add a cover"}
                     </PickButton>
                     {newCover && (
@@ -318,7 +329,7 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
                     </span>
                   )}
                   {photoField && (
-                    <PickButton field={photoField} onPick={(f) => { onFiles(photoField, f); p.onAccountPhoto(false); }} className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#19191b] text-white shadow-md transition-opacity hover:opacity-80" label="Change your photo">
+                    <PickButton field={photoField} onPick={(f) => setFraming({ field: photoField, file: f[0], wide: false })} className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#19191b] text-white shadow-md transition-opacity hover:opacity-80" label="Change your photo">
                       <Camera className="h-4 w-4" aria-hidden />
                     </PickButton>
                   )}
@@ -389,10 +400,24 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
                   <div className="min-w-0 flex-1">
                     <FieldGrid fields={besideFields} values={values} files={files} uploaded={uploaded} errors={errors} onChange={onChange} onFiles={onFiles} />
                   </div>
-                  <span aria-hidden className="flex shrink-0 cursor-default items-center justify-center gap-2 rounded-full bg-[#19191b] px-8 py-4 text-[16px] font-semibold text-white opacity-90">
-                    <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} /> {`Book ${first}`}
-                  </span>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5 max-[680px]:items-stretch">
+                    <button type="button" onClick={() => setBookOpen((o) => !o)} aria-expanded={bookOpen} className="flex items-center justify-center gap-2 rounded-full bg-[#19191b] px-8 py-4 text-[16px] font-semibold text-white transition-opacity hover:opacity-85">
+                      <CalendarDays className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden /> {`Book ${first}`}
+                    </button>
+                    <button type="button" onClick={() => setBookOpen((o) => !o)} className="flex items-center justify-center gap-1 text-[13px] font-semibold text-[#4b4c55] hover:text-[#19191b]">
+                      {bookOpen ? <X className="h-3.5 w-3.5" aria-hidden /> : <PenLine className="h-3.5 w-3.5" aria-hidden />}
+                      {bookOpen ? "Close" : p.bookingForm.length ? `Your Book form · ${p.bookingForm.length} question${p.bookingForm.length === 1 ? "" : "s"}` : "Set up your Book form"}
+                    </button>
+                  </div>
                 </div>
+
+                {bookOpen && (
+                  <div id="page-book" className="mb-6 scroll-mt-40 rounded-2xl bg-[#f7f7f9] p-4 sm:p-5">
+                    <h3 className="text-[17px] font-bold">{"Your Book form"}</h3>
+                    <p className="mb-4 mt-1 text-[13px] text-[#73747d]">{"What visitors fill in when they press Book. Their request comes to your profile, with a notification, and the team sees it too. Check it in Preview."}</p>
+                    <BookingFormEditor questions={p.bookingForm} onChange={p.onBookingForm} />
+                  </div>
+                )}
               </div>
             </section>
 
@@ -471,17 +496,23 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
               </Section>
             )}
 
-            {privateFields.length > 0 && (
-              <Section id="page-private" title="Only for our team" hint="Never shown on your page.">
-                <p className="-mt-2 mb-4 flex items-center gap-1.5 text-[13px] text-[#73747d]">
-                  <Lock className="h-3.5 w-3.5" aria-hidden /> {"Private"}
-                </p>
-                <FieldGrid fields={privateFields} values={values} files={files} uploaded={uploaded} errors={errors} onChange={onChange} onFiles={onFiles} />
-              </Section>
-            )}
           </>
         )}
       </div>
+
+      {framing && (
+        <PhotoCropDialog
+          file={framing.file}
+          aspect={framing.wide ? 4 : undefined}
+          title={framing.wide ? "Adjust your cover" : "Adjust your photo"}
+          onCancel={() => setFraming(null)}
+          onDone={(cropped) => {
+            onFiles(framing.field, [cropped]);
+            if (!framing.wide) p.onAccountPhoto(false);
+            setFraming(null);
+          }}
+        />
+      )}
     </div>
   );
 }

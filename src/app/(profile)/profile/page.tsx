@@ -4,11 +4,12 @@ import { notificationsApi } from "@/lib/api";
 import NotificationInbox from "@/components/notifications/NotificationInbox";
 import { useProfileHeaderAvatar, useProfileRoleTheme } from "@/components/profile/ProfileShell";
 import MyArtistPage from "@/components/profile/MyArtistPage";
+import ArtistEnquiries, { useNewEnquiries } from "@/components/profile/ArtistEnquiries";
 import { lookOf, useRoles } from "@/lib/artistLook";
 import { roleIcon, roleTheme as themeOf } from "@/lib/roleLook";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowLeft, History, Trophy, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, SquareUser, CircleArrowUp, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
+import { ArrowLeft, History, Trophy, ArrowRight, Award, Bell, ClipboardList, Menu, CalendarCheck, Gift, Images, Inbox, Network, CheckCircle2, CircleAlert, HandHeart, CreditCard, UsersRound, SquareUser, CircleArrowUp, LayoutDashboard, MessageSquareText, Pencil, Settings, Star, UserRound, Users, Wallet } from "lucide-react";
 import { ProfileBottomNav, ProfileSidebar, useSideWidth, type NavGroup, type NavTab } from "@/components/profile/ProfileNav";
 import UpgradeProfileDialog from "@/components/profile/UpgradeProfileDialog";
 import RequireAuth from "@/components/auth/RequireAuth";
@@ -212,6 +213,7 @@ type TabKey =
   | "personal"
   | "requests"
   | "artist"
+  | "enquiries"
   | "gallery"
   | "events"
   | "seva"
@@ -227,13 +229,13 @@ type TabKey =
   | "notifications"
   | "reviews"
   | "settings";
-const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "artist", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "rank", "history", "payments", "notifications", "reviews", "settings"];
+const TAB_KEYS: TabKey[] = ["overview", "personal", "requests", "artist", "enquiries", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "referrals", "members", "rank", "history", "payments", "notifications", "reviews", "settings"];
 
 /** What a volunteer-only account (free, nothing else done yet) sees. */
-const SHORT_TABS: TabKey[] = ["overview", "personal", "requests", "artist", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
+const SHORT_TABS: TabKey[] = ["overview", "personal", "requests", "artist", "enquiries", "gallery", "events", "seva", "certificates", "team", "membership", "upgrade", "notifications", "settings"];
 
 /** The sections shown as tabs under "My details", and under "Rewards". */
-const DETAIL_TABS: TabKey[] = ["personal", "requests", "artist", "gallery", "certificates", "upgrade", "team"];
+const DETAIL_TABS: TabKey[] = ["personal", "requests", "artist", "enquiries", "gallery", "certificates", "upgrade", "team"];
 const REWARD_TABS: TabKey[] = ["referrals", "rank", "history"];
 const ACTIVITY_TABS: TabKey[] = ["events", "seva", "reviews"];
 
@@ -248,6 +250,7 @@ const LEGACY: Record<string, { tab: TabKey; scroll?: string }> = {
   registrations: { tab: "requests" },
   requests: { tab: "requests" },
   "artist-page": { tab: "artist" },
+  bookings: { tab: "enquiries" },
   // "Points & rewards" was folded into Points history; links in messages already sent still open it
   points: { tab: "history" },
   messages: { tab: "notifications" },
@@ -441,6 +444,9 @@ function DashboardView() {
   const myRole = customRoles.find((r) => r.status === "approved" && r.look) ?? null;
   const olderRole = data?.profiles.filter((p) => p.status === "approved").map((p) => roles.find((r) => r.category === p.category)).find(Boolean) ?? null;
   useProfileRoleTheme(myRole?.look?.theme ?? olderRole?.theme ?? null);
+  // an artist, dancer or musician (or an artist role with a page): people can book them, so they have Booking enquiries
+  const performs = Boolean(data?.profiles.some((p) => p.status === "approved" && ["artist", "dancer", "musician"].includes(p.category)) || customRoles.some((r) => r.status === "approved" && r.look?.formActive && r.submission));
+  const newEnquiries = useNewEnquiries(performs);
 
   if (error) return <p className="py-20 text-center text-sm text-red-600">{error}</p>;
   if (!data) return <p className="py-20 text-center text-sm text-[#595656]">Loading your dashboard…</p>;
@@ -467,6 +473,7 @@ function DashboardView() {
   // "My artist page": for an approved role with a page (from the Role Manager)
   const pageRole = myRole?.look?.formActive && myRole.submission ? myRole : null;
   if (shownTab === "artist" && !pageRole) shownTab = rolesCount ? "requests" : "personal";
+  if (shownTab === "enquiries" && !performs) shownTab = "personal";
   if (short && !SHORT_TABS.includes(shownTab)) shownTab = "overview";
   // the side panel marks the heading the section is under
   const navTab: TabKey = DETAIL_TABS.includes(shownTab) ? "personal" : REWARD_TABS.includes(shownTab) ? "referrals" : ACTIVITY_TABS.includes(shownTab) ? "events" : shownTab;
@@ -491,6 +498,7 @@ function DashboardView() {
     { key: "personal", label: "My details", short: "Details", icon: UserRound, badge: incomplete || undefined },
     { key: "requests", label: "My roles", short: "Roles", icon: ClipboardList, badge: waitingCount || undefined },
     { key: "artist", label: "My artist page", short: "My page", icon: pageRole ? roleIcon(pageRole.look?.icon, pageRole.role) : SquareUser, dot: Boolean(pageRole?.submission?.showcaseDraft) },
+    { key: "enquiries", label: "Booking enquiries", short: "Bookings", icon: Inbox, badge: newEnquiries || undefined },
     { key: "events", label: "My events", short: "Events", icon: CalendarCheck },
     { key: "seva", label: "My seva activities", short: "Seva", icon: HandHeart },
     { key: "certificates", label: "My certificates", short: "Certificates", icon: Award },
@@ -508,7 +516,7 @@ function DashboardView() {
     { key: "settings", label: "Settings", short: "Settings", icon: Settings },
   ];
   // while a post from an upgrade runs (a year), there is no upgrading: the section is not shown
-  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm) && !(t.key === "requests" && !rolesCount) && !(t.key === "artist" && !pageRole));
+  const tabs = (short ? allTabs.filter((t) => SHORT_TABS.includes(t.key)) : allTabs).filter((t) => !(t.key === "upgrade" && data.upgradeTerm) && !(t.key === "requests" && !rolesCount) && !(t.key === "artist" && !pageRole) && !(t.key === "enquiries" && !performs));
   // the sections under a few headings, so the list stays short; a heading left with nothing in it is not shown
   const of = (...keys: TabKey[]) => keys.map((k) => tabs.find((t) => t.key === k)).filter((t): t is NavTab<TabKey> => Boolean(t));
   const groups: NavGroup<TabKey>[] = [
@@ -532,6 +540,7 @@ function DashboardView() {
     { key: "personal", label: "My details", icon: UserRound, dot: feeDue },
     { key: "requests", label: waitingCount ? `My roles · ${waitingCount} pending` : "My roles", icon: ClipboardList, dot: profiles.some((p) => !p.isComplete) },
     { key: "artist", label: pageRole?.submission?.showcaseDraft ? "My page · waiting" : "My page", icon: pageRole ? roleIcon(pageRole.look?.icon, pageRole.role) : SquareUser },
+    { key: "enquiries", label: newEnquiries ? `Bookings · ${newEnquiries} new` : "Bookings", icon: Inbox, dot: newEnquiries > 0 },
     { key: "gallery", label: "My gallery", icon: Images },
     { key: "certificates", label: "My certificates", icon: Award },
     ...(inTeam ? [{ key: "team", label: "My team", icon: Network }] : has("upgrade") ? [{ key: "upgrade", label: "Join Team", icon: UsersRound }] : []),
@@ -809,6 +818,8 @@ function DashboardView() {
           )}
 
           {shownTab === "artist" && pageRole && user && <MyArtistPage key={pageRole.id} request={pageRole} userId={user.id} onChanged={load} />}
+
+          {shownTab === "enquiries" && <ArtistEnquiries />}
 
           {shownTab === "gallery" && <ProfileGallery />}
 

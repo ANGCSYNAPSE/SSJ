@@ -3,16 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, CircleCheck, Clock3, Loader2, Send, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, CircleCheck, Clock3, Loader2, PenLine, Send, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { ApiError, meApi, request, uploadsApi } from "@/lib/api";
 import { roleIcon, roleTheme, showcaseOf, type RoleForm } from "@/lib/roleLook";
 import { RoleQuestion, type Answer, type Booking } from "./RoleFields";
+import { accountPatch, factsOf, knownAnswer, type AccountFacts } from "./knownAnswers";
 import { AwardsStep, EventsStep, GalleryStep, KindsStep, LinksStep, emptyShowcase, showcaseBody, showcaseProblem, type ShowcaseDraft } from "./ShowcaseSteps";
 
-type Step =
-  | { key: "kinds"; title: string; hint: string }
-  | { key: "form"; title: string; hint: string; from: number; to: number }
-  | { key: "events" | "gallery" | "links" | "awards" | "review"; title: string; hint: string };
+type Step = { key: "kinds" | "form" | "media" | "extras" | "review"; title: string; hint: string };
 
 const MB = 1024 * 1024;
 
@@ -26,6 +24,9 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
   const [role, setRole] = useState<RoleForm | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
+  // what the account already knows (asked once, when they made it): filled in, and not asked again
+  const [facts, setFacts] = useState<AccountFacts | null>(null);
+  const [showKnown, setShowKnown] = useState(false);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [show, setShow] = useState<ShowcaseDraft>(emptyShowcase);
   const [shareMedia, setShareMedia] = useState(true);
@@ -54,6 +55,7 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
       .then((d) => {
         if (!live) return;
         setAvatar(d.account.avatarUrl ?? null);
+        setFacts(factsOf(d));
         const links = d.account.socialLinks ?? {};
         setShow((s) => ({ ...s, socials: { youtube: links.youtube, instagram: links.instagram, facebook: links.facebook, website: links.website, ...s.socials } }));
       })
@@ -64,27 +66,40 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
   }, [roleId]);
 
   const parts = useMemo(() => (role ? showcaseOf(role) : null), [role]);
+  const covered = useMemo(() => new Set(parts ? ([parts.events && "events", parts.gallery && "photos", parts.videos && "videos"].filter(Boolean) as string[]) : []), [parts]);
+  // the questions the account answers already, by their place in the form
+  const known = useMemo(() => {
+    const map = new Map<number, Answer>();
+    if (!role || !facts) return map;
+    role.fields.forEach((f, i) => {
+      const v = knownAnswer(f, facts);
+      if (v !== undefined) map.set(i, v);
+    });
+    return map;
+  }, [role, facts]);
+  useEffect(() => {
+    if (known.size) setAnswers((a) => a.map((x, i) => (x == null || x === "" || (Array.isArray(x) && !x.length) ? (known.get(i) ?? x) : x)));
+  }, [known]);
+  const asked = (i: number) => {
+    const f = role?.fields[i];
+    return Boolean(f && f.type !== "section" && !covered.has(f.type) && (showKnown || !known.has(i)));
+  };
+
+  // At most five steps: the kinds, the role's own questions (all on one step, under their headings), events and gallery,
+  // links and achievements, and a last look before it is sent.
   const steps = useMemo<Step[]>(() => {
     if (!role || !parts) return [];
-    const covered = new Set([parts.events && "events", parts.gallery && "photos", parts.videos && "videos"].filter(Boolean) as string[]);
     const list: Step[] = [];
     if (role.subtypes?.length) list.push({ key: "kinds", title: "Your kinds", hint: `Which ${role.name.toLowerCase()} are you?` });
-    // the role's own steps; questions the showcase asks later are left out
-    role.fields.forEach((f, i) => {
-      if (i === 0 || f.type === "section") {
-        let to = role.fields.findIndex((g, j) => j > i && g.type === "section");
-        if (to < 0) to = role.fields.length;
-        const asks = role.fields.slice(i, to).some((g) => g.type !== "section" && !covered.has(g.type));
-        if (asks) list.push({ key: "form", title: f.type === "section" ? f.label : "Your details", hint: f.type === "section" ? (f.help ?? "") : "", from: i, to });
-      }
-    });
-    if (parts.events) list.push({ key: "events", title: "Events", hint: "Past and upcoming" });
-    if ((parts.gallery && parts.photos > 0) || (parts.videos && parts.clips > 0)) list.push({ key: "gallery", title: "Gallery", hint: "Photos and videos" });
-    if (parts.socials || parts.playlist) list.push({ key: "links", title: parts.socials ? "Links" : "Playlist", hint: parts.socials && parts.playlist ? "Social links and songs" : "" });
-    if (parts.achievements) list.push({ key: "awards", title: "Achievements", hint: "Your milestones" });
+    const ownQuestions = role.fields.some((f, i) => f.type !== "section" && !covered.has(f.type) && !known.has(i));
+    if (ownQuestions || known.size) list.push({ key: "form", title: "About your work", hint: "Your details for this role" });
+    const media = parts.events || (parts.gallery && parts.photos > 0) || (parts.videos && parts.clips > 0);
+    if (media) list.push({ key: "media", title: parts.events ? "Events & gallery" : "Gallery", hint: [parts.events && "Past and upcoming", (parts.gallery || parts.videos) && "photos and videos"].filter(Boolean).join(", ") });
+    if (parts.socials || parts.playlist || parts.achievements)
+      list.push({ key: "extras", title: [parts.socials ? "Links" : parts.playlist ? "Songs" : "", parts.achievements ? "achievements" : ""].filter(Boolean).join(" & ").replace(/^./, (c) => c.toUpperCase()), hint: "Optional" });
     list.push({ key: "review", title: "Send for review", hint: "Check and send" });
     return list;
-  }, [role, parts]);
+  }, [role, parts, covered, known]);
 
   const theme = roleTheme(role?.theme);
   const Icon = roleIcon(role?.icon, role?.name);
@@ -165,12 +180,16 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
     if (!role) return null;
     if (s.key === "kinds" && !show.kinds.length) return `Choose at least one kind of ${role.name.toLowerCase()}.`;
     if (s.key === "form") {
-      for (let i = s.from; i < s.to; i++) {
+      for (let i = 0; i < role.fields.length; i++) {
         const f = role.fields[i];
         const a = answers[i];
-        if (f.type === "section") continue;
+        if (f.type === "section" || covered.has(f.type)) continue;
         if (f.type === "bookings" && (a as Booking[] | null)?.some((b) => !b.date || !b.start || !b.end || b.start >= b.end)) return "Each booked time needs a date, and must end after it starts.";
-        if (f.required && (a == null || a === "" || a === false || (Array.isArray(a) && !a.length))) return `Please fill in “${f.label}”.`;
+        if (f.required && (a == null || a === "" || a === false || (Array.isArray(a) && !a.length))) {
+          // a detail from their account that is empty after all: show it, so it can be filled in
+          if (known.has(i)) setShowKnown(true);
+          return `Please fill in “${f.label}”.`;
+        }
         if (f.type === "url" && typeof a === "string" && a && !/^https?:\/\//i.test(a)) return `“${f.label}” must be a link starting with https://`;
       }
     }
@@ -188,6 +207,10 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
     setError("");
     try {
       await request(`/me/role-requests/forms/${role.id}`, { auth: true, body: { revision: role.revision, answers, shareMedia, showcase: showcaseBody(show) } });
+      if (facts) {
+        const patch = accountPatch(role.fields, answers, facts);
+        if (Object.keys(patch).length) await meApi.update(patch).catch(() => {});
+      }
       setSent(true);
       top.current?.scrollIntoView({ behavior: "smooth" });
     } catch (e) {
@@ -208,7 +231,7 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
       <div aria-hidden className="ru-drift-slow absolute -bottom-52 right-[-10rem] h-[38rem] w-[38rem] rounded-full opacity-30 blur-[130px]" style={{ background: theme.accent }} />
       <div aria-hidden className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:22px_22px]" style={{ color: theme.ink }} />
 
-      <div className="relative mx-auto flex max-w-[1180px] flex-col gap-6 px-4 pb-16 pt-5 sm:px-6 lg:flex-row lg:gap-10 lg:pt-8">
+      <div className="relative mx-auto flex max-w-[1180px] flex-col gap-6 px-4 pb-16 pt-5 sm:px-6 lg:min-h-screen lg:flex-row lg:items-center lg:gap-10 lg:py-10">
         {/* who they are becoming */}
         <aside className="flex flex-col gap-5 lg:sticky lg:top-8 lg:h-fit lg:w-[340px] lg:shrink-0" style={{ color: theme.ink }}>
           <button type="button" onClick={back} className="flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-2 text-sm font-semibold shadow-sm backdrop-blur-md transition hover:bg-white/25" style={{ color: theme.ink }}>
@@ -291,38 +314,68 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
                   <header>
                     <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[color:var(--rad)]">{`Step ${step + 1} of ${steps.length}`}</p>
                     <h2 className="mt-1 font-serif text-[28px] font-bold leading-tight text-[#2c1a10]">{current.title}</h2>
-                    {current.key === "form" && current.hint && <p className="mt-1 text-sm text-[#7a6a5c]">{current.hint}</p>}
+                    {current.hint && current.key !== "review" && <p className="mt-1 text-sm text-[#7a6a5c]">{current.hint}</p>}
                   </header>
 
                   {current.key === "kinds" && <KindsStep kinds={role.subtypes ?? []} chosen={show.kinds} onChange={(kinds) => setShow((s) => ({ ...s, kinds }))} Icon={Icon} role={role.name} />}
 
                   {current.key === "form" && (
-                    <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-                      {role.fields.slice(current.from, current.to).map((f, k) => {
-                        const i = current.from + k;
-                        if (f.type === "section") return null;
-                        if (parts && ((parts.events && f.type === "events") || (parts.gallery && f.type === "photos") || (parts.videos && f.type === "videos"))) return null;
-                        return (
-                          <RoleQuestion
-                            key={i}
-                            field={f}
-                            answer={answers[i]}
-                            state={stateAt >= 0 ? String(answers[stateAt] ?? "") : ""}
-                            hasState={stateAt >= 0}
-                            avatar={avatar}
-                            uploading={uploading === `q${i}`}
-                            onChange={(v) => setAnswers((a) => a.map((x, j) => (j === i ? v : x)))}
-                            onStateChange={() => setAnswers((a) => a.map((x, j) => (role.fields[j].type === "city" ? null : x)))}
-                            onUpload={(files) => void uploadAnswer(i, files)}
-                          />
-                        );
-                      })}
+                    <div className="flex flex-col gap-5">
+                      {known.size > 0 && (
+                        <div className="flex flex-col gap-2 rounded-2xl border border-[color:var(--ram)] bg-[var(--ras)] p-4">
+                          <p className="flex items-center gap-2 text-[13px] font-bold text-[#3a2416]">
+                            <UserRoundCheck className="h-4 w-4 text-[color:var(--rad)]" aria-hidden /> {"Filled in from your profile"}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {[...known.keys()].map((i) => (
+                              <span key={i} className="rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-[#4a3424]">
+                                {role.fields[i].label}
+                              </span>
+                            ))}
+                          </div>
+                          <button type="button" onClick={() => setShowKnown((v) => !v)} className="flex w-fit items-center gap-1.5 text-[12px] font-bold text-[color:var(--rad)] hover:underline">
+                            <PenLine className="h-3.5 w-3.5" aria-hidden /> {showKnown ? "Hide these" : "Change any of these"}
+                          </button>
+                        </div>
+                      )}
+                      <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                        {role.fields.map((f, i) => {
+                          if (f.type === "section") {
+                            const next = role.fields.findIndex((g, j) => j > i && g.type === "section");
+                            const anyAsked = role.fields.slice(i + 1, next < 0 ? undefined : next).some((_, k) => asked(i + 1 + k));
+                            return anyAsked && i > 0 ? (
+                              <h3 key={i} className="border-t border-[#efe6dc] pt-4 font-serif text-lg font-bold text-[#2c1a10] sm:col-span-2">
+                                {f.label}
+                              </h3>
+                            ) : null;
+                          }
+                          if (!asked(i)) return null;
+                          return (
+                            <RoleQuestion
+                              key={i}
+                              field={f}
+                              answer={answers[i]}
+                              state={stateAt >= 0 ? String(answers[stateAt] ?? "") : ""}
+                              hasState={stateAt >= 0}
+                              avatar={avatar}
+                              uploading={uploading === `q${i}`}
+                              onChange={(v) => setAnswers((a) => a.map((x, j) => (j === i ? v : x)))}
+                              onStateChange={() => setAnswers((a) => a.map((x, j) => (role.fields[j].type === "city" ? null : x)))}
+                              onUpload={(files) => void uploadAnswer(i, files)}
+                            />
+                          );
+                        })}
+                      </div>
+                      {!role.fields.some((_, i) => asked(i)) && <p className="text-sm text-[#7a6a5c]">{"Nothing more to ask here: your profile has it all. Press Next."}</p>}
                     </div>
                   )}
 
-                  {current.key === "events" && <EventsStep events={show.events} onChange={(events) => setShow((s) => ({ ...s, events }))} onPoster={(i, f) => void uploadPoster(i, f)} uploading={uploading?.startsWith("poster") ? Number(uploading.slice(6)) : null} />}
+                  {current.key === "media" && parts?.events && <EventsStep events={show.events} onChange={(events) => setShow((s) => ({ ...s, events }))} onPoster={(i, f) => void uploadPoster(i, f)} uploading={uploading?.startsWith("poster") ? Number(uploading.slice(6)) : null} />}
 
-                  {current.key === "gallery" && parts && (
+                  {current.key === "media" && parts && (parts.gallery || parts.videos) && (
+                    <h3 className="border-t border-[#efe6dc] pt-4 font-serif text-lg font-bold text-[#2c1a10]">{"Photos & videos"}</h3>
+                  )}
+                  {current.key === "media" && parts && (parts.gallery || parts.videos) && (
                     <GalleryStep
                       photos={show.photos}
                       videos={show.videos}
@@ -335,11 +388,14 @@ export default function RoleUpgrade({ roleId, from }: { roleId: string; from?: s
                     />
                   )}
 
-                  {current.key === "links" && parts && (
+                  {current.key === "extras" && parts && (parts.socials || parts.playlist) && (
                     <LinksStep socials={show.socials} playlist={show.playlist} showSocials={parts.socials} showPlaylist={parts.playlist} onSocials={(socials) => setShow((s) => ({ ...s, socials }))} onPlaylist={(playlist) => setShow((s) => ({ ...s, playlist }))} />
                   )}
 
-                  {current.key === "awards" && <AwardsStep achievements={show.achievements} onChange={(achievements) => setShow((s) => ({ ...s, achievements }))} />}
+                  {current.key === "extras" && parts?.achievements && (parts.socials || parts.playlist) && (
+                    <h3 className="border-t border-[#efe6dc] pt-4 font-serif text-lg font-bold text-[#2c1a10]">{"Achievements"}</h3>
+                  )}
+                  {current.key === "extras" && parts?.achievements && <AwardsStep achievements={show.achievements} onChange={(achievements) => setShow((s) => ({ ...s, achievements }))} />}
 
                   {current.key === "review" && (
                     <Review role={role} show={show} answers={answers} shareMedia={shareMedia} onShare={setShareMedia} onEdit={(key) => go(Math.max(0, steps.findIndex((s) => s.key === key)))} />
@@ -385,19 +441,19 @@ function Review({ role, show, answers, shareMedia, onShare, onEdit }: { role: Ro
   const rows: [string, string, string][] = [
     ...(role.subtypes?.length ? [["kinds", "Kinds", show.kinds.join(", ")] as [string, string, string]] : []),
     ["form", "Your answers", `${answered} of ${asked} answered`],
-    ["events", "Events", `${show.events.filter((e) => e.when === "upcoming").length} upcoming · ${show.events.filter((e) => e.when === "past").length} past`],
-    ["gallery", "Gallery", `${show.photos.length} photo${show.photos.length === 1 ? "" : "s"} · ${show.videos.length} video${show.videos.length === 1 ? "" : "s"}`],
-    ["links", "Links", `${socials} link${socials === 1 ? "" : "s"} · ${show.playlist.length} song${show.playlist.length === 1 ? "" : "s"}`],
-    ["awards", "Achievements", `${show.achievements.length}`],
+    ["media", "Events", `${show.events.filter((e) => e.when === "upcoming").length} upcoming · ${show.events.filter((e) => e.when === "past").length} past`],
+    ["media", "Gallery", `${show.photos.length} photo${show.photos.length === 1 ? "" : "s"} · ${show.videos.length} video${show.videos.length === 1 ? "" : "s"}`],
+    ["extras", "Links", `${socials} link${socials === 1 ? "" : "s"} · ${show.playlist.length} song${show.playlist.length === 1 ? "" : "s"}`],
+    ["extras", "Achievements", `${show.achievements.length}`],
   ];
   const parts = showcaseOf(role);
-  const shown = rows.filter(([key]) => key === "kinds" || key === "form" || (key === "events" && parts.events) || (key === "gallery" && (parts.gallery || parts.videos)) || (key === "links" && (parts.socials || parts.playlist)) || (key === "awards" && parts.achievements));
+  const shown = rows.filter(([key, label]) => key === "kinds" || key === "form" || (label === "Events" && parts.events) || (label === "Gallery" && (parts.gallery || parts.videos)) || (label === "Links" && (parts.socials || parts.playlist)) || (label === "Achievements" && parts.achievements));
   const media = show.photos.length + show.videos.length > 0;
   return (
     <div className="flex flex-col gap-4">
       <ul className="divide-y divide-[#f0e7dd] overflow-hidden rounded-2xl border border-[#efe6dc] bg-white">
         {shown.map(([key, label, value]) => (
-          <li key={key} className="flex items-center gap-3 px-4 py-3">
+          <li key={label} className="flex items-center gap-3 px-4 py-3">
             <CircleCheck className="h-5 w-5 shrink-0 text-[color:var(--rad)]" aria-hidden />
             <span className="w-32 shrink-0 text-[13px] font-semibold text-[#3a2416]">{label}</span>
             <span className="min-w-0 flex-1 truncate text-[13px] text-[#6b5b4d]">{value || "—"}</span>

@@ -16,8 +16,9 @@ import FieldGrid, {
 } from "@/components/auth/signup/FieldInputs";
 import type { Category, Field } from "@/components/auth/signup/categories";
 import { ApiError, meApi, registrationsApi, uploadsApi, type LinkKey, type SocialLinks } from "@/lib/api";
+import { cleanQuestions, questionsProblem } from "@/components/profile/BookingFormEditor";
 import { ShowsEditor, WorksEditor, cleanShows, cleanWorks, showsFrom, showsProblem, worksFrom, worksProblem, type ShowRow, type WorkRow } from "@/components/profile/PerformerExtras";
-import { worksOf } from "@/lib/listings";
+import { bookingQuestions, worksOf, type BookingQuestion } from "@/lib/listings";
 import SocialLinksEditor, { linksFrom, rowsFrom, type LinkRows } from "@/components/profile/SocialLinksEditor";
 import ArtistPageEditor, { absolute, type PageOwner } from "@/components/profile/ArtistPageEditor";
 
@@ -61,6 +62,7 @@ export default function RegistrationEditor({
   const pageExtras = Boolean(given.pageSections);
   const [showRows, setShowRows] = useState<ShowRow[]>(() => showsFrom(data.shows));
   const [workRows, setWorkRows] = useState<WorkRow[]>(() => worksFrom(data.playlist));
+  const [bookingForm, setBookingForm] = useState<BookingQuestion[]>(() => bookingQuestions(data.bookingForm));
   const works = worksOf(category.key, [typeof values.primarySpecialty === "string" ? values.primarySpecialty : ""]);
 
   const uploaded = useMemo(() => uploadedFromProfile(category, data), [category, data]);
@@ -101,7 +103,7 @@ export default function RegistrationEditor({
 
   async function save() {
     setFormError([]);
-    const extrasWrong = pageExtras ? (showsProblem(showRows) ?? worksProblem(workRows, works.item)) : null;
+    const extrasWrong = pageExtras ? (showsProblem(showRows) ?? worksProblem(workRows, works.item) ?? questionsProblem(bookingForm)) : null;
     if (extrasWrong) {
       setFormError([extrasWrong]);
       return;
@@ -164,6 +166,8 @@ export default function RegistrationEditor({
       if (pageExtras) {
         if (JSON.stringify(cleanShows(showRows)) !== JSON.stringify(cleanShows(showsFrom(data.shows)))) extras.shows = cleanShows(showRows);
         if (JSON.stringify(cleanWorks(workRows)) !== JSON.stringify(cleanWorks(worksFrom(data.playlist)))) extras.playlist = cleanWorks(workRows);
+        const questions = cleanQuestions(bookingForm);
+        if (JSON.stringify(questions) !== JSON.stringify(bookingQuestions(data.bookingForm))) extras.bookingForm = questions;
       }
       await registrationsApi.updateMine(category.key, { ...buildPayload({ ...category, steps } as Category, values), ...filePatch, ...extras });
       await onSaved();
@@ -210,6 +214,8 @@ export default function RegistrationEditor({
           onShowRows={(r) => { setShowRows(r); setFormError([]); }}
           workRows={workRows}
           onWorkRows={(r) => { setWorkRows(r); setFormError([]); }}
+          bookingForm={bookingForm}
+          onBookingForm={(q) => { setBookingForm(q); setFormError([]); }}
           works={works}
           formError={formError}
           pending={pending}

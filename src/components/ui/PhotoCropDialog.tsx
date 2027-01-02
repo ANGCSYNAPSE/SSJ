@@ -12,7 +12,29 @@ const OUTPUT = 640;
  * After a photo is chosen: it opens here to be framed before it is used. Drag it to move it, zoom in or out, and turn it a
  * quarter at a time; what is inside the circle is saved as a square picture.
  */
-export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjust your photo", allowMirror = false }: { file: File; onCancel: () => void; onDone: (cropped: File) => void; title?: string; allowMirror?: boolean }) {
+export default function PhotoCropDialog({
+  file,
+  onCancel,
+  onDone,
+  title = "Adjust your photo",
+  allowMirror = false,
+  aspect,
+}: {
+  file: File;
+  onCancel: () => void;
+  onDone: (cropped: File) => void;
+  title?: string;
+  allowMirror?: boolean;
+  /** width ÷ height of a wide, square-cornered frame (a cover); without it, the round frame of a profile photo */
+  aspect?: number;
+}) {
+  const wide = Boolean(aspect && aspect > 0);
+  // the wide frame fits the screen it is on
+  const [room] = useState(() => (typeof window === "undefined" ? 460 : Math.min(460, window.innerWidth - 48)));
+  const frameW = wide ? room : FRAME;
+  const frameH = wide ? Math.round(room / aspect!) : FRAME;
+  const outW = wide ? 1800 : OUTPUT;
+  const outH = wide ? Math.round(1800 / aspect!) : OUTPUT;
   const [src, setSrc] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -47,13 +69,13 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
   const sideways = turn % 2 === 1;
   const w = img ? (sideways ? img.naturalHeight : img.naturalWidth) : 1;
   const h = img ? (sideways ? img.naturalWidth : img.naturalHeight) : 1;
-  const cover = FRAME / Math.min(w, h);
+  const cover = Math.max(frameW / w, frameH / h);
   const scale = cover * zoom;
 
   /** Keeps the photo covering the whole circle, so no empty corner is ever saved. */
   const clamp = (x: number, y: number, s = scale) => {
-    const maxX = Math.max(0, (w * s - FRAME) / 2);
-    const maxY = Math.max(0, (h * s - FRAME) / 2);
+    const maxX = Math.max(0, (w * s - frameW) / 2);
+    const maxY = Math.max(0, (h * s - frameH) / 2);
     return { x: Math.min(maxX, Math.max(-maxX, x)), y: Math.min(maxY, Math.max(-maxY, y)) };
   };
 
@@ -68,18 +90,18 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
     setSaving(true);
     setError(false);
     const canvas = document.createElement("canvas");
-    canvas.width = OUTPUT;
-    canvas.height = OUTPUT;
+    canvas.width = outW;
+    canvas.height = outH;
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       setSaving(false);
       setError(true);
       return;
     }
-    const k = OUTPUT / FRAME;
+    const k = outW / frameW;
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, OUTPUT, OUTPUT);
-    ctx.translate(OUTPUT / 2 + offset.x * k, OUTPUT / 2 + offset.y * k);
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.translate(outW / 2 + offset.x * k, outH / 2 + offset.y * k);
     ctx.scale(mirrored ? -1 : 1, 1);
     ctx.rotate((turn * Math.PI) / 2);
     const s = scale * k;
@@ -101,7 +123,7 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="gs-rise flex max-h-[100dvh] w-full max-w-[420px] flex-col overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div role="dialog" aria-modal="true" aria-label={title} className={`gs-rise flex max-h-[100dvh] w-full ${wide ? "max-w-[540px]" : "max-w-[420px]"} flex-col overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl`}>
         <header className="flex items-center justify-between gap-3 border-b border-[#f0e6d9] px-5 py-4">
           <div>
             <h2 className="font-serif text-xl font-bold text-[#6b1f1f]">{title}</h2>
@@ -114,8 +136,8 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
 
         <div className="flex flex-col items-center gap-4 bg-[#1d0b0b] px-3 py-6">
           <div
-            className="relative touch-none select-none overflow-hidden rounded-full ring-4 ring-[#e0b94f] ring-offset-4 ring-offset-[#1d0b0b]"
-            style={{ width: FRAME, height: FRAME, cursor: drag.current ? "grabbing" : "grab" }}
+            className={`relative max-w-full touch-none select-none overflow-hidden ring-4 ring-[#e0b94f] ring-offset-4 ring-offset-[#1d0b0b] ${wide ? "rounded-xl" : "rounded-full"}`}
+            style={{ width: frameW, height: frameH, cursor: drag.current ? "grabbing" : "grab" }}
             onPointerDown={(e) => {
               (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
               drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
@@ -144,7 +166,7 @@ export default function PhotoCropDialog({ file, onCancel, onDone, title = "Adjus
             )}
           </div>
 
-          <div className="flex w-full max-w-[300px] items-center gap-1.5 text-white sm:gap-3">
+          <div className="flex w-full max-w-[340px] items-center gap-1.5 text-white sm:gap-3">
             <button type="button" onClick={() => setZoomTo(zoom - 0.25)} aria-label="Zoom out" className="rounded-full p-1.5 hover:bg-white/10">
               <ZoomOut className="h-5 w-5" />
             </button>
