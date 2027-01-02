@@ -121,9 +121,9 @@ export interface ArtistPageEditorProps {
   /** they use their account photo as the photo of their page */
   accountPhoto: boolean;
   onAccountPhoto: (on: boolean) => void;
-  /** the saved photos and videos they keep (they can take any off) */
-  keptWork: string[];
-  onKeptWork: (urls: string[]) => void;
+  /** the saved files of each list (videos and photos, card photos) they keep: they can take any off */
+  kept: Record<string, string[]>;
+  onKept: (key: string, urls: string[]) => void;
   linkRows: LinkRows;
   onLinkRows: (rows: LinkRows) => void;
   linkErrors: Partial<Record<LinkKey, string>>;
@@ -158,6 +158,11 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
   const besideFields = byTitle("Beside the Book button");
   const aboutFields = byTitle("About");
   const workField = byTitle("Videos & photos").find((f) => f.key === "workFiles");
+  const cardField = byTitle("Your card").find((f) => f.key === "cardPhotos");
+  const keptWork = useMemo(() => p.kept.workFiles ?? [], [p.kept.workFiles]);
+  const keptCard = useMemo(() => p.kept.cardPhotos ?? [], [p.kept.cardPhotos]);
+  const newCardFiles = useMemo(() => files.cardPhotos ?? [], [files.cardPhotos]);
+  const newCard = useObjectUrls(newCardFiles);
   const privateFields = byTitle("Private");
 
   const newCover = useObjectUrls(useMemo(() => files.coverPhoto ?? [], [files.coverPhoto]))[0];
@@ -176,7 +181,8 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
       ...values,
       profilePhoto: uploaded.profilePhoto ?? (p.accountPhoto ? owner.photo : undefined),
       coverPhoto: uploaded.coverPhoto,
-      workFiles: p.keptWork,
+      workFiles: keptWork,
+      cardPhotos: keptCard,
       shows: cleanShows(p.showRows),
       playlist: cleanWorks(p.workRows),
     });
@@ -189,8 +195,9 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
       cover: newCover ?? listing.cover,
       gallery: [...listing.gallery, ...pictures],
       videos: [...listing.videos, ...videos],
+      cardPhotos: [...(listing.cardPhotos ?? []), ...newCard],
     };
-  }, [p.kind, p.data, owner, p.linkRows, values, uploaded, p.accountPhoto, p.keptWork, p.showRows, p.workRows, newWork, newWorkFiles, newPhoto, newCover]);
+  }, [p.kind, p.data, owner, p.linkRows, values, uploaded, p.accountPhoto, keptWork, keptCard, p.showRows, p.workRows, newWork, newWorkFiles, newPhoto, newCover, newCard]);
   const look = useMemo(() => lookOf(item, roles), [item, roles]);
   const { theme } = look;
   const [c1, c2, c3] = theme.wash;
@@ -201,15 +208,18 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
 
   // which card holds each field still needed, to take them there
   const where = (key: string) =>
-    topFields.some((f) => f.key === key) ? "page-top" : besideFields.some((f) => f.key === key) ? "page-beside" : aboutFields.some((f) => f.key === key) ? "page-about" : privateFields.some((f) => f.key === key) ? "page-private" : "page-media";
+    topFields.some((f) => f.key === key) ? "page-top" : besideFields.some((f) => f.key === key) ? "page-beside" : aboutFields.some((f) => f.key === key) ? "page-about" : privateFields.some((f) => f.key === key) ? "page-private" : key === "cardPhotos" ? "page-card" : "page-media";
   const goTo = (key: string) => {
     setMode("edit");
     window.setTimeout(() => document.getElementById(where(key))?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
   const maxWork = workField?.maxFiles ?? 5;
-  const workCount = p.keptWork.length + newWorkFiles.length;
+  const workCount = keptWork.length + newWorkFiles.length;
   const workInput = useRef<HTMLInputElement>(null);
+  const maxCard = cardField?.maxFiles ?? 6;
+  const cardCount = keptCard.length + newCardFiles.length;
+  const cardInput = useRef<HTMLInputElement>(null);
 
   return (
     <div className="font-dm bg-[#efeff2] text-[15px] text-[#19191b]">
@@ -399,11 +409,42 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
               </Section>
             </div>
 
+            {cardField && (
+              <Section id="page-card" title="Your card on the Artists page" hint={`The photos people swipe through on your card, before they open your page. Up to ${maxCard}; the first shows first. With none, your photo and gallery are used.`}>
+                <div className="grid grid-cols-6 gap-3 max-[880px]:grid-cols-3 max-[520px]:grid-cols-2">
+                  {keptCard.map((u, i) => (
+                    <Tile key={u} url={absolute(u)!} video={false} audio={false} first={i === 0} onRemove={() => p.onKept("cardPhotos", keptCard.filter((k) => k !== u))} />
+                  ))}
+                  {newCard.map((u, i) => (
+                    <Tile key={u} url={u} video={false} audio={false} fresh first={keptCard.length === 0 && i === 0} onRemove={() => onFiles(cardField, newCardFiles.filter((_, j) => j !== i))} />
+                  ))}
+                  {cardCount < maxCard && (
+                    <button type="button" onClick={() => cardInput.current?.click()} className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-[15px] border-2 border-dashed border-[#d3d3da] text-[13px] font-semibold text-[#4b4c55] transition-colors hover:border-[#19191b] hover:text-[#19191b]">
+                      <ImagePlus className="h-6 w-6" aria-hidden /> {"Add photos"}
+                    </button>
+                  )}
+                </div>
+                <input
+                  ref={cardInput}
+                  type="file"
+                  hidden
+                  multiple
+                  accept={cardField.accept?.join(",")}
+                  onChange={(e) => {
+                    const picked = Array.from(e.target.files ?? []).slice(0, Math.max(0, maxCard - cardCount));
+                    e.target.value = "";
+                    if (picked.length) onFiles(cardField, [...newCardFiles, ...picked]);
+                  }}
+                />
+                {errors.cardPhotos && <p className="mt-2 text-[13px] text-red-600">{errors.cardPhotos}</p>}
+              </Section>
+            )}
+
             {workField && (
               <Section id="page-media" title="Videos & live gallery" hint={`Photos go in Live gallery and videos in Videos on your page. Up to ${maxWork} files, ${MAX_FILE_MB}MB each.`}>
                 <div className="grid grid-cols-5 gap-3 max-[880px]:grid-cols-3 max-[520px]:grid-cols-2">
-                  {p.keptWork.map((u) => (
-                    <Tile key={u} url={absolute(u)!} video={isVideoUrl(u)} audio={isAudioUrl(u)} onRemove={() => p.onKeptWork(p.keptWork.filter((k) => k !== u))} />
+                  {keptWork.map((u) => (
+                    <Tile key={u} url={absolute(u)!} video={isVideoUrl(u)} audio={isAudioUrl(u)} onRemove={() => p.onKept("workFiles", keptWork.filter((k) => k !== u))} />
                   ))}
                   {newWork.map((u, i) => (
                     <Tile key={u} url={u} video={isVideoFile(newWorkFiles[i])} audio={isAudioFile(newWorkFiles[i])} fresh onRemove={() => onFiles(workField, newWorkFiles.filter((_, j) => j !== i))} />
@@ -445,7 +486,7 @@ export default function ArtistPageEditor(p: ArtistPageEditorProps) {
   );
 }
 
-function Tile({ url, video, audio, fresh, onRemove }: { url: string; video: boolean; audio: boolean; fresh?: boolean; onRemove: () => void }) {
+function Tile({ url, video, audio, fresh, first, onRemove }: { url: string; video: boolean; audio: boolean; fresh?: boolean; first?: boolean; onRemove: () => void }) {
   return (
     <div className="group relative aspect-square overflow-hidden rounded-[15px] bg-[#f5f5f7]">
       {video ? (
@@ -463,7 +504,7 @@ function Tile({ url, video, audio, fresh, onRemove }: { url: string; video: bool
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" className="h-full w-full object-cover" />
       )}
-      {fresh && <span className="absolute left-2 top-2 rounded-full bg-[#19191b] px-2 py-0.5 text-[11px] font-semibold text-white">{"New"}</span>}
+      {(fresh || first) && <span className="absolute left-2 top-2 rounded-full bg-[#19191b] px-2 py-0.5 text-[11px] font-semibold text-white">{first ? "First" : "New"}</span>}
       <button type="button" onClick={onRemove} aria-label="Take this off" title="Take this off" className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#19191b] shadow transition-opacity hover:opacity-80">
         <X className="h-4 w-4" aria-hidden />
       </button>

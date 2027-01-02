@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowUpRight, BadgeCheck, Bookmark, CalendarDays, ChevronRight, ExternalLink, Facebook, Globe, Linkedin, Loader2, MapPin, Music2, Share2, Twitter, X,
+  ArrowLeft, ArrowUpRight, BadgeCheck, Bookmark, Heart, CalendarDays, ChevronRight, ExternalLink, Facebook, Globe, Linkedin, Loader2, MapPin, Music2, Share2, Twitter, X,
 } from "lucide-react";
 import { initialsOf } from "@/components/directory/ListingCard";
 import { Countdown, VideoTile } from "@/components/artists/ArtistMedia";
@@ -12,6 +12,7 @@ import BackButton from "@/components/ui/BackButton";
 import AdSlot from "@/components/ui/AdSlot";
 import { filledLinks } from "@/components/profile/socialLinks";
 import { contactApi } from "@/lib/api";
+import { useArtistLikes } from "@/lib/artistLikes";
 import { dayLabel, kindsOf, lookOf, tint, useRoles, type ArtistLook } from "@/lib/artistLook";
 import { isUpcoming, listingHref, useListings, videoOf, worksOf, type Listing, type PublicShowcase } from "@/lib/listings";
 import { cn } from "@/lib/utils";
@@ -92,6 +93,10 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState("");
   const timer = useRef<number>();
+  // likes, live: everyone sees the count; a signed-in visitor can like
+  const likes = useArtistLikes();
+  const likeCount = likes.counts[artist.id] ?? 0;
+  const liked = likes.mine.has(artist.id);
   const saveKey = `sj-saved-artist:${artist.id}`;
   const [saved, setSaved] = useState(false);
   useEffect(() => setSaved(localStorage.getItem(saveKey) === "yes"), [saveKey]);
@@ -189,6 +194,16 @@ export function Profile({ item: artist, look, others, preview = false }: { item:
             </Link>
           )}
           <div className="absolute right-6 top-6 flex items-center gap-2 max-[680px]:right-4 max-[680px]:top-4">
+            <button
+              type="button"
+              title={liked ? "You liked this" : "Give a like"}
+              aria-pressed={liked}
+              aria-label={`${liked ? "You liked this. Take your like back" : "Give a like"} · ${likeCount} ${likeCount === 1 ? "like" : "likes"}`}
+              onClick={() => (preview ? notice("Visitors use this to like your page") : void likes.toggle(artist.id))}
+              className={cn("flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-[14px] font-semibold transition active:scale-95 max-[680px]:h-8 max-[680px]:px-2.5 max-[680px]:text-[12px]", liked ? "text-[#e11d48]" : "text-[#19191b] hover:text-[#e11d48]")}
+            >
+              <Heart className="h-[18px] w-[18px]" strokeWidth={1.8} fill={liked ? "currentColor" : "none"} aria-hidden /> {likeCount}
+            </button>
             <button type="button" title="Save profile" aria-pressed={saved} onClick={toggleSave} className={cn(circle, "max-[680px]:h-8 max-[680px]:w-8")}>
               <Bookmark className="h-[18px] w-[18px]" strokeWidth={1.8} fill={saved ? "black" : "none"} />
             </button>

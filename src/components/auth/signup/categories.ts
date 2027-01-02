@@ -181,6 +181,11 @@ function performer(o: {
         ],
         change: { primarySpecialty: { half: true }, experience: { half: true }, guruName: { half: true } },
       },
+      {
+        title: "Your card",
+        blurb: "The photos on your card on the Artists page, swiped through there. The first one shows first.",
+        fields: [{ key: "cardPhotos", label: "Card Photos (Optional)", type: "files", accept: IMAGES, maxFiles: 6, hint: "Photos of you, e.g. on stage" }],
+      },
       { title: "Videos & photos", blurb: "Shown in Videos and Live gallery on your page.", fields: ["workFiles"] },
       { title: "Private", blurb: "Only our team sees these. They are never shown on your page.", fields: ["dateOfBirth", "gender", "consentContact"] },
     ]),

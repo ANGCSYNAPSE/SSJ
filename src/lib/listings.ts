@@ -57,6 +57,8 @@ export interface Listing {
   image: string | null;
   /** An artist's own cover picture, for the top of their page. */
   cover?: string | null;
+  /** The pictures an artist picked for their card on the Artists page. */
+  cardPhotos?: string[];
   gallery: string[];
   videos: string[];
   audios: string[];
@@ -258,6 +260,7 @@ export function toListing(kind: ListingKind, raw: Raw): Listing {
     about: text(raw.bio),
     image: photo,
     cover: web(raw.coverPhoto),
+    cardPhotos: webList(raw.cardPhotos).filter(isPicture),
     gallery: [...work.filter(isPicture), ...(show?.photos.map((p) => p.url) ?? [])],
     videos: work.filter(isVideo),
     audios: work.filter(isAudio),

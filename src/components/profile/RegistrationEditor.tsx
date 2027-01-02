@@ -26,6 +26,9 @@ import ArtistPageEditor, { absolute, type PageOwner } from "@/components/profile
  * never has to leave. Every step's fields are shown one under another. Saving sends only what was filled in; new files are
  * uploaded first. Nothing is lost if they cancel.
  */
+/** Every field of the category's form, in its steps. */
+const fields0 = (c: Category) => c.steps.flatMap((s) => s.fields);
+
 export default function RegistrationEditor({
   category: given,
   data,
@@ -62,13 +65,16 @@ export default function RegistrationEditor({
 
   const uploaded = useMemo(() => uploadedFromProfile(category, data), [category, data]);
   // on an artist's page: the saved photos and videos they keep, and whether their account photo is the photo of the page
-  const savedWork = useMemo(() => (Array.isArray(uploaded.workFiles) ? uploaded.workFiles : []), [uploaded]);
-  const [keptWork, setKeptWork] = useState<string[]>(savedWork);
+  const savedLists = useMemo(
+    () => Object.fromEntries(fields0(category).filter((f) => f.type === "files").map((f) => [f.key, Array.isArray(uploaded[f.key]) ? (uploaded[f.key] as string[]) : []])),
+    [category, uploaded],
+  );
+  const [kept, setKept] = useState<Record<string, string[]>>(savedLists);
   const [accountPhoto, setAccountPhoto] = useState(false);
   const pagePhoto = accountPhoto && !uploaded.profilePhoto ? absolute(owner?.photo) : null;
   const uploadedNow = useMemo(
-    () => (pageExtras ? { ...uploaded, workFiles: keptWork, ...(pagePhoto ? { profilePhoto: pagePhoto } : {}) } : uploaded),
-    [pageExtras, uploaded, keptWork, pagePhoto],
+    () => (pageExtras ? { ...uploaded, ...kept, ...(pagePhoto ? { profilePhoto: pagePhoto } : {}) } : uploaded),
+    [pageExtras, uploaded, kept, pagePhoto],
   );
   // A declaration ("I confirm all this is true") belongs to the first registration, not to a later edit.
   const steps = useMemo(() => category.steps.map((s) => ({ ...s, fields: s.fields.filter((f) => !f.local) })).filter((s) => s.fields.length > 0), [category]);
@@ -127,7 +133,8 @@ export default function RegistrationEditor({
         }
         if (pageExtras && field.type === "files") {
           // the saved ones they kept, then the new ones
-          if (urls.length > 0 || JSON.stringify(keptWork) !== JSON.stringify(savedWork)) filePatch[field.key] = [...keptWork, ...urls];
+          const keep = kept[field.key] ?? [];
+          if (urls.length > 0 || JSON.stringify(keep) !== JSON.stringify(savedLists[field.key] ?? [])) filePatch[field.key] = [...keep, ...urls];
         } else if (urls.length > 0) filePatch[field.key] = field.type === "files" ? urls : urls[0];
       }
       if (pagePhoto && !filePatch.profilePhoto) filePatch.profilePhoto = pagePhoto;
@@ -194,8 +201,8 @@ export default function RegistrationEditor({
           owner={owner}
           accountPhoto={accountPhoto}
           onAccountPhoto={setAccountPhoto}
-          keptWork={keptWork}
-          onKeptWork={setKeptWork}
+          kept={kept}
+          onKept={(key, urls) => setKept((k) => ({ ...k, [key]: urls }))}
           linkRows={linkRows}
           onLinkRows={(r) => { setLinkRows(r); setFormError([]); }}
           linkErrors={linkErrors}
